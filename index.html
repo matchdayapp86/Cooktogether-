@@ -36870,7 +36870,7 @@ function ingredientPreparationHelp(r,i,portions){
   function renderClassicHome(){
     return `<section class="beginner-home"><div class="eyebrow">COOK TOGETHER</div><h1>What would you like to do?</h1><p>You don’t know how to cook? We’ll show you.</p><div class="beginner-home-choices"><button type="button" data-action="go-recipes" class="beginner-home-choice"><span aria-hidden="true">🍳</span><span><strong>Find a meal</strong><small>Choose a recipe and cook along.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="go-planner" class="beginner-home-choice"><span aria-hidden="true">📅</span><span><strong>Plan meals</strong><small>Choose what’s on the menu.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="home-stock" class="beginner-home-choice"><span aria-hidden="true">🛒</span><span><strong>Shopping &amp; pantry</strong><small>Check what you have and what to buy.</small></span><b aria-hidden="true">→</b></button></div><div class="beginner-home-secondary">${btn('Cooking School','go-school','','btn btn-plain btn-sm')}${btn('Ideas from my pantry','go-tonight','','btn btn-plain btn-sm')}</div></section>`;
   }
-  const RECIPE_MEAL_TABS=['Breakfast','Dinner','Lunch'];
+  const RECIPE_MEAL_TABS=['Breakfast','Lunch','Dinner'];
   const RECIPE_PROTEIN_TABS=['Chicken','Beef','Pork','Lamb','Fish','Vegetarian','Vegan'];
   const RECIPE_TABS=['All',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
     'Quick','Budget','New to test','Nutrition','Favourites'];
