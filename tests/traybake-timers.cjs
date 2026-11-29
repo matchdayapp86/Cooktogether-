@@ -6,7 +6,7 @@ for(const n of ['assets/techniques/catalog.js','assets/techniques/catalog-extra.
 s.CookIllustrations=s.window.CookIllustrations;
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
- vm.runInContext(m[1].replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,setPortions:n=>guideServings=n,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,extend:extendBeginnerTimer,tick:tickBeginnerTimers}; return; const initial=location.hash.slice(1);`),s);
+ vm.runInContext(m[1].replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,setPortions:n=>guideServings=n,options:reminderOptions,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,extend:extendBeginnerTimer,tick:tickBeginnerTimers}; return; const initial=location.hash.slice(1);`),s);
 }
 
 const assert=require('node:assert/strict'),api=s.window.testApi;
@@ -48,3 +48,46 @@ for(const index of [3,8]){
 const other=api.recipes.find(r=>r.id==='chicken-fajitas'),task=api.tasks(other)[5];
 api.start(other,task,5,300);assert.equal(api.timers().length,1);assert.equal(api.timers()[0].title,task.title);
 console.log('Both traybake stages: paired deadlines, labels, restart, midpoint expiry, independent dismissal and extension passed; ordinary timer unchanged.');
+
+// Stir reminders share one slot and repeat on the original countdown.
+const chilli=api.recipes.find(r=>r.id==='beef-chilli'), simmerIndex=6;
+const simmer=api.tasks(chilli)[simmerIndex], option=api.options(simmer.instructions)[0];
+const realNow=Date.now;
+let now=realNow();
+Date.now=()=>now;
+try {
+ api.dismiss(api.timers()[0].id);
+ assert.match(api.render(chilli,simmerIndex), /small bubbles break the surface/);
+ assert.match(api.render(chilli,simmerIndex), /stir every 3 min/);
+ api.start(chilli,simmer,simmerIndex,1200,option);
+ api.start(chilli,simmer,simmerIndex,1200,option);
+ assert.equal(api.timers().length,2);
+ const main=api.timers().find(t=>!t.simmerTimerId);
+ const stir=()=>api.timers().find(t=>t.simmerTimerId===main.id);
+ const started=now;
+ assert.equal(stir().deadline,started+180000);
+ now+=180000;api.tick();
+ assert.equal(stir().alertedAt,now);
+ assert.equal(main.alertedAt,undefined);
+ api.dismiss(stir().id);
+ assert.equal(main.deadline,started+1200000);
+ assert.equal(stir().deadline,started+360000);
+ now=started+1100000;api.tick();
+ api.dismiss(stir().id);
+ assert.equal(stir(),undefined,'missed reminders must not play in a backlog');
+ api.extend(main.id,2);
+ assert.equal(stir().deadline,started+1260000);
+ now=main.deadline;api.tick();
+ assert.equal(stir(),undefined,'stir alerts stop when the simmer timer ends');
+ assert.equal(main.alertedAt,now);
+ api.start(chilli,simmer,simmerIndex,1200,option);
+ const restarted=api.timers().find(t=>!t.simmerTimerId);
+ api.dismiss(restarted.id);
+ assert.equal(api.timers().length,0,'stopping the main timer stops its stir reminder');
+ const paella=api.recipes.find(r=>r.id==='prawn-pea-paella');
+ assert.match(api.render(paella,4), /small bubbles break the surface/);
+ assert.doesNotMatch(api.render(paella,4), /stir every 3 min/);
+} finally {
+ Date.now=realNow;
+}
+console.log('Simmer cues, three-minute reminders, acknowledgement, extension, expiry and cancellation passed.');

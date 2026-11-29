@@ -35856,7 +35856,15 @@ function reminderOptions(text){
   if(/less|short(?:er)?|before/i.test(after)||/°C\s*(?:for|maintained for)?\s*$/i.test(before))continue;
   const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
   if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
-  if(!out.some(x=>x.seconds===seconds))out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0]});
+  if(!out.some(x=>x.seconds===seconds)){
+   const sentences=s.slice(0,m.index).split(/[.!?](?!\d)/);
+   const beforeTime=sentences.pop();
+   const previous=sentences.at(-1)||'';
+   const simmer=/\bsimmer\b/i.test(beforeTime)
+     || (/^\s*(?:cook|cover and cook)\b/i.test(beforeTime)&&/\bsimmer\b/i.test(previous))
+     || /^\s+of (?:a )?(?:gentle )?simmer\b/i.test(after);
+   out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer});
+  }
  }return out;
 }
 // The traybake has two roasting stages. Use the first doneness-check time
@@ -35891,6 +35899,32 @@ function taskTurnReminders(r,task,seconds){
    return Array.from({length:Math.min(8,Math.ceil(seconds/gap)-1)},(_,i)=>({seconds:gap*(i+1),title:/stir(?:ring)?\s+(?:occasionally|every few)/i.test(text)?'Check and stir the food':'Check and turn the food'}));
  }
  return [];
+}
+const SIMMER_STIR_MS=3*60*1000;
+function simmerStirAllowed(r,task,option){
+ if(!option?.simmer||option.seconds<600)return false;
+ const text=task.instructions;
+ // Plain potatoes, absorption rice and delicate poached meatballs have their own checks.
+ return !/\b(?:boil potatoes|simmer (?:the )?potatoes|make the mash|choose mash|coconut rice)\b/i.test(task.title)
+   && !/\bsimmer (?:the )?potatoes\b|\bpeel sweet potatoes, cut evenly and simmer\b|\bwithout frequent stirring\b|\bturning them gently once\b/i.test(text)
+   && !['chicken-biryani-one-pan','chicken-chorizo-jambalaya'].includes(r.id);
+}
+function taskTimerActions(r,task,option){
+ const actions=taskTurnReminders(r,task,option.seconds);
+ return simmerStirAllowed(r,task,option)?actions.filter(action=>!/^((check and )?stir)\b/i.test(action.title)):actions;
+}
+function renderTaskReminders(r,task,index,options){
+ if(!options.length)return '';
+ const buttons=options.map(option=>{
+   const actions=taskTimerActions(r,task,option);
+   const label=option.range?'Check at '+option.label+' (range '+option.rangeLabel+')':option.label;
+   const turns=actions.length?' + '+actions.length+' action reminder'+(actions.length===1?'':'s'):'';
+   const stir=simmerStirAllowed(r,task,option)?' + stir every 3 min':'';
+   return `<button type="button" class="btn btn-sm" data-action="beginner-start-timer" data-seconds="${option.seconds}" data-task-index="${index}">⏱ ${esc(label)}${turns}${stir}</button>`;
+ }).join('');
+ const actions=taskTimerActions(r,task,options[0]);
+ const timedActions=actions.length?`<p class="beginner-turn-help">Starting the cooking timer also sets: ${actions.map(a=>esc(a.title)+' at '+count(a.seconds/60)+' minutes').join('; ')}. Follow any other stirring or turning in the step. The main timer keeps running.</p>`:'';
+ return `<div class="beginner-reminder-buttons"><h4>Optional check reminders</h4>${buttons}<small>Start when this cooking or waiting period actually begins. A reminder does not mean the food is done.</small>${timedActions}</div>`;
 }
 const BEGINNER_TIMER_KEY='cookTogetherBeginnerReminders29';
 let beginnerTimers=[];
@@ -35980,17 +36014,35 @@ function playBeginnerAlarm(id){
   return true;
  }catch{stopBeginnerAlarm(id);return false;}
 }
-function startBeginnerTimer(r,task,index,seconds){
+function removeBeginnerTimer(id){
+ stopBeginnerAlarm(id);closeBeginnerNotification(id);announcedBeginnerTimers.delete(id);
+ beginnerTimers=beginnerTimers.filter(t=>t.id!==id);
+}
+function scheduleSimmerStir(parent,now){
+ const deadline=parent.simmerStartedAt+(Math.floor((now-parent.simmerStartedAt)/SIMMER_STIR_MS)+1)*SIMMER_STIR_MS;
+ if(deadline>=parent.deadline)return;
+ const id=parent.id+'|stir';
+ if(beginnerTimers.some(t=>t.id===id))return;
+ beginnerTimers.push({id,recipeId:parent.recipeId,recipeTitle:parent.recipeTitle,title:'Stir the simmering dish',deadline,simmerTimerId:parent.id});
+}
+function startBeginnerTimer(r,task,index,seconds,option={seconds}){
  if(!Number.isFinite(seconds)||seconds<1||seconds>86400)return;
  armBeginnerAudio();
- const now=Date.now(),turns=taskTurnReminders(r,task,seconds),tray=r.id==='chicken-roast'&&turns.length;
+ const now=Date.now(),turns=taskTimerActions(r,task,option),tray=r.id==='chicken-roast'&&turns.length;
+ const id=r.id+'|'+index+'|'+seconds,stir=simmerStirAllowed(r,task,option);
+ removeBeginnerTimer(id+'|stir');
  const add=(id,title,duration)=>{
-  stopBeginnerAlarm(id);closeBeginnerNotification(id);announcedBeginnerTimers.delete(id);
-  beginnerTimers=beginnerTimers.filter(t=>t.id!==id);
-  beginnerTimers.push({id,recipeId:r.id,recipeTitle:r.title.slice(0,100),title:title.slice(0,100),deadline:now+duration*1000});
+  removeBeginnerTimer(id);
+  const timer={id,recipeId:r.id,recipeTitle:r.title.slice(0,100),title:title.slice(0,100),deadline:now+duration*1000};
+  beginnerTimers.push(timer);
+  return timer;
  };
- add(r.id+'|'+index+'|'+seconds,tray?'Check the traybake — continue cooking if needed':r.id==='lamb-koftas'&&turns.length?'Check koftas are cooked through':task.title,seconds);
- turns.forEach((turn,i)=>add(r.id+'|'+index+'|'+seconds+'|turn-'+i,turn.title,turn.seconds));
+ const main=add(id,tray?'Check the traybake — continue cooking if needed':r.id==='lamb-koftas'&&turns.length?'Check koftas are cooked through':task.title,seconds);
+ if(stir){
+  main.simmerStartedAt=now;
+  scheduleSimmerStir(main,now);
+ }
+ turns.forEach((turn,i)=>add(id+'|turn-'+i,turn.title,turn.seconds));
  for(const t of beginnerTimers.slice(0,-128))stopBeginnerAlarm(t.id);
  beginnerTimers=beginnerTimers.slice(-128);saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
 
@@ -36004,15 +36056,23 @@ function startBeginnerTimer(r,task,index,seconds){
  }
 }
 function extendBeginnerTimer(id,minutes){
- const t=beginnerTimers.find(t=>t.id===id);if(!t||![1,2,3].includes(minutes))return;
- armBeginnerAudio();stopBeginnerAlarm(id);closeBeginnerNotification(id);t.deadline=Math.max(Date.now(),t.deadline)+minutes*60000;
+ const t=beginnerTimers.find(t=>t.id===id);if(!t||t.simmerTimerId||![1,2,3].includes(minutes))return;
+ const now=Date.now();
+ armBeginnerAudio();stopBeginnerAlarm(id);closeBeginnerNotification(id);t.deadline=Math.max(now,t.deadline)+minutes*60000;
+ if(Number.isFinite(t.simmerStartedAt))scheduleSimmerStir(t,now);
  delete t.alertedAt;announcedBeginnerTimers.delete(id);saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
 }
 function dismissBeginnerTimer(id){
- stopBeginnerAlarm(id);closeBeginnerNotification(id);beginnerTimers=beginnerTimers.filter(t=>t.id!==id);announcedBeginnerTimers.delete(id);if(!beginnerTimers.length)setBeginnerTimersExpanded(false);saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
+ const timer=beginnerTimers.find(t=>t.id===id),now=Date.now();
+ const parent=beginnerTimers.find(t=>t.id===timer?.simmerTimerId);
+ removeBeginnerTimer(id);
+ if(Number.isFinite(timer?.simmerStartedAt))removeBeginnerTimer(id+'|stir');
+ if(parent&&timer.deadline<=now)scheduleSimmerStir(parent,now);
+ if(!beginnerTimers.length)setBeginnerTimersExpanded(false);
+ saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
 }
 function timerText(t,now=Date.now()){
- const left=Math.max(0,Math.ceil((t.deadline-now)/1000));if(!left)return 'Time to check';
+ const left=Math.max(0,Math.ceil((t.deadline-now)/1000));if(!left)return t.simmerTimerId?'Time to stir':'Time to check';
  const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
  return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;
 }
@@ -36023,7 +36083,7 @@ function renderBeginnerTimers(){
  if(!beginnerTimers.length)return '';
  const next=nextBeginnerTimer(),now=Date.now(),due=beginnerTimers.filter(t=>t.deadline<=now).length;
  const soundReady=beginnerAudio&&beginnerAudio.state==='running';
- const count=due?`${due} to check · ${beginnerTimers.length} timer${beginnerTimers.length===1?'':'s'}`:`${beginnerTimers.length} timer${beginnerTimers.length===1?'':'s'}`;
+ const count=due?`${due} due · ${beginnerTimers.length} timer${beginnerTimers.length===1?'':'s'}`:`${beginnerTimers.length} timer${beginnerTimers.length===1?'':'s'}`;
   const notifyControls=beginnerNotificationCapable()
     ? (window.Notification.permission==='granted' ? '<small>✓ Phone notifications enabled (best effort)</small>' :
        window.Notification.permission==='denied' ? '<small>Phone alerts blocked in browser settings</small>' :
@@ -36044,7 +36104,7 @@ function renderBeginnerTimers(){
        <p class="beginner-timer-sound-note">${soundReady?'Three-ding alarm enabled.':'Tap Test alarm to enable and check sound.'} Use Test alarm and turn up your phone's media volume too. The three-note alarm repeats until stopped while the browser permits it. Phone notifications are optional and may be delayed or missed while the page is in the background, closed or the phone is locked; use your phone's Clock app for a dependable backup.</p>
      </div>
    </div>`;
- return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${alarmSettings}${[...beginnerTimers].sort((a,b)=>a.deadline-b.deadline).map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button></div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
+ return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${alarmSettings}${[...beginnerTimers].sort((a,b)=>a.deadline-b.deadline).map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${t.simmerTimerId?(t.deadline<=now?`<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}">Stirred</button>`:''):`${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button>`}</div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
 }
 function refreshBeginnerTimerPanels(){
  const active=document.activeElement,action=active?.dataset?.action,timerId=active?.dataset?.timerId,minutes=active?.dataset?.minutes;
@@ -36062,16 +36122,18 @@ function refreshBeginnerTimerPanels(){
 }
 function tickBeginnerTimers(){
  const now=Date.now(),due=[],newlyDue=[];
+ const endedStirs=beginnerTimers.filter(t=>t.simmerTimerId&&!beginnerTimers.some(main=>main.id===t.simmerTimerId&&main.deadline>now));
+ for(const stir of endedStirs)removeBeginnerTimer(stir.id);
  for(const t of beginnerTimers){
   if(t.deadline<=now&&!announcedBeginnerTimers.has(t.id)){
    announcedBeginnerTimers.add(t.id);t.alertedAt=t.deadline;due.push(t.title);newlyDue.push(t);
   }
  }
  if(newlyDue.length&&document.visibilityState==='hidden')notifyDueBeginnerTimers(newlyDue);
- if(newlyDue.length){
+ if(newlyDue.length||endedStirs.length){
    saveBeginnerTimers();refreshBeginnerTimerPanels();
    const a=document.getElementById('beginner-timer-announcement');
-   if(a)a.textContent='Time to check: '+due.join('; ');
+   if(a&&due.length)a.textContent=due.join('; ');
  }
  const overdue=beginnerTimers.filter(t=>t.deadline<=now);
  // A loud repeating local alarm works when browser audio is running. Background browsers can suspend this.
@@ -36135,11 +36197,13 @@ function renderBeginnerTask(r,index){
  const instructions=(Array.isArray(t.how)&&t.how.length?t.how:t.skills.filter(k=>(!preparationSkills.has(k)||illustrationKeys.includes(k)||(k==='pepper'&&illustrationKeys.some(v=>v.startsWith('pepper-'))))&&(k!=='canned-beans'||(/\b(?:drain|rinse)\b/i.test(t.instructions)&&!/\bdried\b/i.test(t.instructions)))&&(k!=='whisk'||/\b(?:beat|whisk)\b/i.test(t.instructions))).map(k=>k==='mix'?relevantMixHelp(t.instructions):k==='cool'?{title:'Let the food cool for the next step',actions:['Move the food to the heatproof surface, rack or container named in this step. Use oven gloves for hot cookware.','Wait for the stated time and texture before handling or continuing. Follow the recipe storage instructions for leftovers.']}:BEGINNER_TECHNIQUES[k])).filter(Boolean);
  const amounts=beginnerIngredientRows(r,t,guideServings);
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}
+ ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
  <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${renderGuideActions(text)}</div>${CookIllustrations.render(illustrationKeys)}</div>
  ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
  ${t.check?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
- ${reminders.length?`<div class="beginner-reminder-buttons"><h4>Optional check reminders</h4>${reminders.map(o=>`<button type="button" class="btn btn-sm" data-action="beginner-start-timer" data-seconds="${o.seconds}" data-task-index="${index}">⏱ ${o.range?'Check at ':''}${esc(o.label)}${o.range?' (range '+esc(o.rangeLabel)+')':''}${taskTurnReminders(r,t,o.seconds).length?(' + '+taskTurnReminders(r,t,o.seconds).length+' action reminder'+(taskTurnReminders(r,t,o.seconds).length===1?'':'s')):''}</button>`).join('')}<small>Start when this cooking or waiting period actually begins. A reminder does not mean the food is done.</small>${reminders.some(o=>taskTurnReminders(r,t,o.seconds).length)?`<p class="beginner-turn-help">Starting the cooking timer also sets: ${taskTurnReminders(r,t,reminders[0].seconds).map(c=>esc(c.title)+' at '+count(c.seconds/60)+' minutes').join('; ')}. Continue any regular stirring or turning stated in the step between alerts. Use oven gloves for hot cookware. The main cooking timer keeps running; its alarm means check doneness, not that the food is guaranteed cooked.</p>`:''}</div>`:''}
+ ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
+ ${renderTaskReminders(r,t,index,reminders)}
  ${/pack(?:et)?|according to/i.test(text)&&/cook|boil|noodle|pasta|rice|pea|gnocchi/i.test(text)?`<div class="beginner-packet-timer"><label for="beginner-packet-minutes">Reminder from your packet (minutes)</label><input type="number" id="beginner-packet-minutes" min="0.5" max="180" step="0.5" inputmode="decimal" placeholder="Read packet"><button type="button" class="btn btn-sm" data-action="beginner-packet-timer" data-task-index="${index}">Start reminder</button><small>Use your packet’s cooking time, including any adjustment stated in this task.</small></div>`:''}
  ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
  ${amounts}
@@ -37683,7 +37747,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act.startsWith('go-')){closeModal();navigate(({ 'go-planner':'planner','go-recipes':'recipes','go-shopping':'shopping','go-settings':'settings','go-pantry':'pantry','go-tonight':'tonight','go-school':'school' })[act]||'home');return}
     if(act==='home-stock'){document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="stock-choice-title"><button type="button" class="modal-x" data-action="close-modal" aria-label="Close">×</button><div class="modal-body"><h2 id="stock-choice-title">Shopping &amp; pantry</h2><div class="beginner-home-choices">${btn('🛒 Shopping list','go-shopping','','btn btn-primary')}${btn('🥕 My pantry','go-pantry','','btn')}</div></div></section></div>`;document.querySelector('.modal-x')?.focus();return}
-    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())&&reminderOptions(scaledInstruction(task.instructions,r,guideServings)).some(o=>o.seconds===seconds))startBeginnerTimer(r,task,index,seconds);return}
+    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=reminderOptions(scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds);if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
     if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}startBeginnerTimer(r,task,index,minutes*60);return}
     if(act==='beginner-toggle-timers'){setBeginnerTimersExpanded(!beginnerTimersExpanded);refreshBeginnerTimerPanels();return}
     if(act==='beginner-toggle-alarm-settings'){beginnerAlarmSettingsExpanded=!beginnerAlarmSettingsExpanded;refreshBeginnerTimerPanels();return}
