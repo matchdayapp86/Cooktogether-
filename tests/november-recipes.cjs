@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,picker:(f)=>{pickerFilter=f;pickerQuery="";return filteredPickerRecipes()},browse:(f)=>{filter=f;search="";return recipeResults()},reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{filter='Favourites';return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,picker:(f)=>{pickerFilter=f;pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{filter=f;search=q;return recipeResults()},renderRecipeSearch,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{filter='Favourites';return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -29,6 +29,14 @@ assert.deepEqual(Array.from(a.browse('Curry').matchAll(/<article[^>]*data-id="([
 assert(a.picker('Chicken').some(r => r.id === 'chicken-poondu-milagu-kuzhambu'));
 assert(a.picker('Vegetarian').some(r => r.id === 'paneer-pea-masala'));
 assert(a.picker('Slow Cooker').some(r => r.id === 'slow-sweet-potato-chickpea'));
+const cardIds=markup=>Array.from(markup.matchAll(/<article[^>]*data-id="([^"]+)"/g),match=>match[1]);
+const broccoliRecipes=a.recipes.filter(r=>r.ingredients.some(i=>/broccoli/i.test(i[1])));
+assert(broccoliRecipes.some(r=>!/broccoli/i.test([r.title,r.description,...r.tags].join(' '))));
+assert.deepEqual(cardIds(a.browse('All',' BROCCOLI ')),Array.from(broccoliRecipes,r=>r.id));
+assert.deepEqual(cardIds(a.browse('Chicken','broccoli')),Array.from(broccoliRecipes.filter(r=>r.category==='Chicken'),r=>r.id));
+assert(cardIds(a.browse('All','chicken katsu')).includes('chicken-katsu-rice'));
+assert.match(a.renderRecipeSearch(),/Type in an ingredient[^<]*<\/p>.*aria-describedby="recipe-search-hint"/);
+
 
 let missingNutrition=new Set();
 for(const r of added){

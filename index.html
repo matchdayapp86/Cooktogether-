@@ -581,6 +581,7 @@ body.picker-open{overflow:hidden}
 #guide-timer-rack{flex:0 0 auto;max-height:none;overflow:visible;min-height:0}#guide-timer-rack .beginner-timers,#beginner-global-timers .beginner-timers{padding:0;margin:0;display:flex;flex-direction:column;max-height:40dvh;overflow:hidden}#beginner-global-timers{max-height:none;overflow:visible}#guide-timer-rack .beginner-timers{border-radius:0}.beginner-timer-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;flex-shrink:0;min-height:56px;box-sizing:border-box;border:0;background:#fff8e9;color:#244c3d;padding:8px 14px;text-align:left;font:inherit}.beginner-timer-summary{min-width:0;display:grid;gap:2px}.beginner-timer-summary strong{font-size:12px}.beginner-timer-summary>span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.beginner-timer-bar output{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.beginner-timer-view{font-size:12px;font-weight:800;white-space:nowrap;text-decoration:underline}.beginner-timer-bar.timer-due{background:#ffebd6;color:#923d1d}.beginner-timer-details{min-height:0;max-height:min(30dvh,260px);overflow-y:auto;overscroll-behavior:contain;padding:10px 14px;border-top:1px solid #e7d8ad}.beginner-timer-sound-note{font-size:11px;line-height:1.45;margin:10px 0 0;color:#76684a}.beginner-timer-details .beginner-timer-controls button{min-height:40px}
 .filters-row .filter-pills{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;width:100%;padding:3px 0 8px;scrollbar-width:thin;scrollbar-color:#b6c9bb transparent;overscroll-behavior-x:contain}.filters-row .filter-btn{flex:0 0 auto;white-space:nowrap}.picker-top{min-width:0}.picker-scroll{position:relative;z-index:0}
 
+.recipe-search{display:grid;gap:6px;width:100%;min-width:0}.recipe-search .search-box{justify-self:start}.recipe-search-hint{margin:0;color:var(--ink);font-size:.875rem}
 .guide-timer-volume-hint{flex-shrink:0;margin:0}.guide-timer-volume-hint:not(:empty){padding:8px 16px;background:#eef5ef;color:#244c3d;font-size:13px;line-height:1.4}
 .beginner-alarm-settings-toggle{min-height:44px}
 .beginner-alarm-settings-toggle::after{content:"";display:inline-block;width:.45em;height:.45em;margin-left:.6em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.15em) rotate(45deg)}
@@ -36937,9 +36938,14 @@ function ingredientPreparationHelp(r,i,portions){
       return `<button type="button" class="filter-btn ${active?'active':''}" data-action="filter" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${number} ${number===1?'recipe':'recipes'}">${esc(label)} · ${number}</button>`;
     }).join('');
   }
+  function recipeMatchesSearch(recipe,query){
+    if(!query)return true;
+    return [recipe.title,recipe.description,recipe.category,...recipe.tags,...recipe.ingredients.map(ingredient=>ingredient[1])]
+      .join(' ').toLocaleLowerCase('en-GB').includes(query);
+  }
   function recipeResults(){
-    const list=recipesInTab(filter)
-      .filter(r=>`${r.title} ${r.description} ${r.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase()));
+    const query=search.trim().toLocaleLowerCase('en-GB');
+    const list=recipesInTab(filter).filter(recipe=>recipeMatchesSearch(recipe,query));
     if(!list.length)return `<div class="empty-state"><div class="big">🍽️</div><h3>No recipes found</h3><p>Try another search or filter to see more ideas.</p>${btn('Show all recipes','clear-filter')}</div>`;
     if(nutritionBrowse)return window.CookNutrition.sortRecipes(list,nutritionSort).map(({recipe,nutritionLabel})=>recipeCard(recipe,nutritionLabel)).join('');
     return list.map(r=>recipeCard(r)).join('');
@@ -36947,7 +36953,10 @@ function ingredientPreparationHelp(r,i,portions){
   function renderNutritionSort(){
     return `<div class="recipe-nutrition-sort" id="recipe-nutrition-controls"><label for="recipe-nutrition-sort">Sort by</label><select id="recipe-nutrition-sort" class="select-field">${Object.entries(window.CookNutrition.sortOptions).map(([key,[label]])=>`<option value="${key}" ${key===nutritionSort?'selected':''}>${label}</option>`).join('')}</select><p>Estimates per serving for the standard recipe before optional extras.</p></div>`;
   }
-  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with full cooking methods. Development recipes awaiting kitchen testing.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Learn techniques before choosing a recipe.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div><div class="filters-row"><label class="search-box">${ic('search')}<input id="recipe-search" aria-label="Search recipes" placeholder="Search meals or ingredients" value="${esc(search)}"></label><div class="filter-pills" role="group" aria-label="Recipe categories">${renderRecipeTabs()}</div></div>${nutritionBrowse?renderNutritionSort():''}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Recipe development status:</strong> All ${RECIPES.length} recipes are development recipes, not independently kitchen-tested by Cook Together. New recipes have references for cross-checking techniques, but are not licensed copies. *Prices are indicative placeholders, not live basket quotes. Check all real food labels, dietary needs and current prices.</div>`}
+  function renderRecipeSearch(){
+    return `<div class="recipe-search"><p class="recipe-search-hint" id="recipe-search-hint">Type in an ingredient to see what meals you can cook with it.</p><div class="search-box">${ic('search')}<input id="recipe-search" aria-label="Search recipes" aria-describedby="recipe-search-hint" placeholder="Search meals or ingredients" value="${esc(search)}"></div></div>`;
+  }
+  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with full cooking methods. Development recipes awaiting kitchen testing.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Learn techniques before choosing a recipe.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div><div class="filters-row">${renderRecipeSearch()}<div class="filter-pills" role="group" aria-label="Recipe categories">${renderRecipeTabs()}</div></div>${nutritionBrowse?renderNutritionSort():''}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Recipe development status:</strong> All ${RECIPES.length} recipes are development recipes, not independently kitchen-tested by Cook Together. New recipes have references for cross-checking techniques, but are not licensed copies. *Prices are indicative placeholders, not live basket quotes. Check all real food labels, dietary needs and current prices.</div>`}
   // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
   let saucePromptDay=null;
   function closePlanSaucePrompt(){saucePromptDay=null;document.getElementById('modal-root').innerHTML=''}
@@ -37660,8 +37669,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         pickerFilter==='Favourites'?state.favorites.includes(r.id):
         pickerFilter==='Family'?(votedCount(r.id)>0||state.feedback?.[r.id]?.verdict==='yes'):
         matchesRecipeTab(r,pickerFilter);
-      const searchable=[r.title,r.description,r.category,...r.tags,...r.ingredients.map(x=>x[1])].join(' ').toLocaleLowerCase('en-GB');
-      return matches&&(!q||searchable.includes(q));
+      return matches&&recipeMatchesSearch(r,q);
     });
   }
   function pickerCard(r){
