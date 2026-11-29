@@ -106,7 +106,11 @@ const hooks=`window.cookTest={
  assert.equal(await page.locator('.beginner-task [data-illustration="dice"]').count(),0);
  // Named timers, compact bar, expiry, extensions, and stop.
  await page.evaluate(()=>cookTest.open('shepherds-pie',3));
- await page.locator('[data-action="beginner-start-timer"]').first().click();
+ const startTimer=page.locator('[data-action="beginner-start-timer"]').first();
+ const volumeHint=page.locator('#guide-timer-volume-hint');
+ await startTimer.click();
+ assert.match(await volumeHint.innerText(),/Timer started.*phone’s media volume/);
+ assert(await startTimer.evaluate(button=>button===document.activeElement),'Volume reminder moved focus');
  assert.equal(await page.locator('.beginner-timer-bar').count(),1);
  assert.equal(await page.locator('#beginner-timer-details').count(),0);
  await page.locator('[data-action="beginner-toggle-timers"]').click();
@@ -124,6 +128,16 @@ const hooks=`window.cookTest={
  assert((await page.locator('.beginner-timer-bar').innerText()).includes('Time to check'));
  await page.locator('[data-action="beginner-stop-timer"]').click();
  assert.equal(await page.locator('.beginner-timer-bar').count(),0);
+ await page.evaluate(()=>cookTest.open('chicken-katsu-rice',8));
+ await page.locator('#beginner-packet-minutes').fill('5');
+ await page.locator('[data-action="beginner-packet-timer"]').click();
+ assert.match(await volumeHint.innerText(),/Timer started.*phone’s media volume/);
+ await page.locator('[data-action="beginner-toggle-timers"]').click();
+ await page.locator('[data-action="beginner-toggle-alarm-settings"]').click();
+ await slider.evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.locator('[data-action="beginner-packet-timer"]').click();
+ assert.match(await volumeHint.innerText(),/Raise Alarm volume in Alarm settings/);
+ await page.locator('[data-action="beginner-stop-timer"]').click();
  // Recipe favourites and weekly plan still feed shopping and pantry.
  await page.locator('[data-action="guide-close"]').click();
  await page.locator('[data-action="close-modal"]').click();
