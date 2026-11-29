@@ -111,10 +111,10 @@
   }
 
   const sortOptions = {
-    protein: ['Most protein', 2, -1, 'protein'],
+    calories: ['Least calories', 0, 1, 'kcal'],
+    salt: ['Least salt', 8, 1, 'salt'],
     fibre: ['Most fibre', 7, -1, 'fibre'],
-    calories: ['Fewest calories', 0, 1, 'kcal'],
-    salt: ['Least salt', 8, 1, 'salt']
+    protein: ['Most protein', 2, -1, 'protein']
   };
 
   function sortRecipes(recipes, key) {
