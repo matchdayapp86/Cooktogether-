@@ -1,5 +1,23 @@
 // Original Work illustration panels. Loaded after catalog.js and before illustration-ui.js.
 window.COOK_ILLUSTRATIONS = Object.assign(window.COOK_ILLUSTRATIONS || {}, {
+  "potato-sticks": {
+    "title": "Cut potato sticks",
+    "steps": [
+      "Wash the whole potato and peel it if the recipe asks",
+      "Cut a thin slice off one side to make a flat base and set the potato flat-side down",
+      "Slice lengthways, lay each slice flat and cut it lengthways into even sticks"
+    ],
+    "note": "The sticks should be about the same thickness along their length. Use the size in your recipe."
+  },
+  "chicken-slice-cooked": {
+    "title": "Slice cooked chicken",
+    "steps": [
+      "Confirm the chicken is cooked through using the recipe’s doneness check",
+      "Move the cooked chicken to a clean chopping board",
+      "Use a clean knife to cut across the cooked breast into even slices"
+    ],
+    "note": "A clean board and knife keep cooked chicken separate from equipment used for raw chicken."
+  },
   "carrot-batons": {
     "title": "Cut carrot batons",
     "steps": [
@@ -389,6 +407,11 @@ window.COOK_ILLUSTRATIONS = Object.assign(window.COOK_ILLUSTRATIONS || {}, {
   }
 });
 window.COOK_ILLUSTRATION_IMAGES = {
+  "potato-sticks": "potato-sticks",
+  "chicken-slice-cooked": "chicken-slice-cooked",
+  "pepper-strips": "pepper-strips",
+  "pepper-prep": "pepper-prep",
+  "garlic-chop": "garlic-chop",
   "carrot-batons": "carrot-batons",
   "carrot-dice": "carrot-dice",
   "ginger-grate": "ginger-grate",

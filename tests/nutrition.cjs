@@ -8,15 +8,15 @@ const context = vm.createContext({window: {}});
 const html = read('index.html');
 const start = html.indexOf('window.COOK_RECIPES =');
 vm.runInContext(html.slice(start, html.indexOf('</script>', start)), context);
-for (const file of ['breakfast-options.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
+for (const file of ['breakfast-options.js', 'recipes-november.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
   vm.runInContext(read(file), context, {filename: file});
 }
 
-const {COOK_RECIPES: recipes, COOK_OPTIONAL_SAUCES: sauces, CookBreakfast, CookNutrition} = context.window;
+const {COOK_RECIPES: recipes, COOK_LEGACY_RECIPES: legacyRecipes, COOK_OPTIONAL_SAUCES: sauces, CookBreakfast, CookNutrition} = context.window;
 const {calculate, render} = CookNutrition;
 const closeTo = (left, right) => assert(Math.abs(left - right) < 1e-8, left + ' differs from ' + right);
 
-for (const recipe of recipes) {
+for (const recipe of [...recipes, ...legacyRecipes]) {
   const sauce = sauces[recipe.id];
   const single = calculate(recipe, 1, sauce);
   const doubled = calculate(recipe, 2, sauce);
@@ -25,6 +25,7 @@ for (const recipe of recipes) {
   for (const line of [...single.ingredients, ...single.extras]) {
     assert(line.entry, 'No reference for ' + recipe.id + ' / ' + line.name);
     assert(line.amount > 0, 'No edible weight for ' + recipe.id + ' / ' + line.name);
+    assert(line.values[0] !== null, 'No energy reference for ' + recipe.id + ' / ' + line.name);
     assert(line.values.every(value => value === null || (Number.isFinite(value) && value >= 0)), line.name);
   }
   single.batch.forEach((value, index) => {
@@ -77,4 +78,4 @@ for (const [key, [, index, direction]] of Object.entries(CookNutrition.sortOptio
     previous = current;
   }
 }
-console.log('Nutrition checked for ' + recipes.length + ' recipes and ' + Object.keys(sauces).length + ' optional sauces.');
+console.log('Nutrition checked for ' + recipes.length + ' current recipes, ' + legacyRecipes.length + ' saved-only recipes and ' + Object.keys(sauces).length + ' optional sauces.');

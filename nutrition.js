@@ -7,13 +7,22 @@
   const usda = 'https://fdc.nal.usda.gov/download-datasets/';
   const html = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
 
+  const ingredientAliases = {
+    bacon: 'back-bacon',
+    'egg-noodles': 'noodles',
+    ginger: 'fresh-ginger',
+    sesame: 'sesame-seeds',
+    'sweet-paprika': 'paprika'
+  };
+
   function referenceFor(id, name, unit) {
     if (id === 'eggs' && /medium/i.test(name)) return 'medium-eggs';
     if (id === 'butter' && /unsalted/i.test(name)) return 'unsalted-butter';
     if (id === 'soy-sauce' && /reduced.salt/i.test(name)) return 'less-salt-soy';
     if (id === 'tortillas' && /large/i.test(name)) return 'large-tortillas';
     if (id === 'sweetcorn' && unit === 'g' && /frozen/i.test(name)) return 'frozen-sweetcorn';
-    return id;
+    if (id === 'orange' && unit === 'ml' && /juice/i.test(name)) return 'orange-juice';
+    return Object.hasOwn(ingredientAliases, id) ? ingredientAliases[id] : id;
   }
 
   function ingredient(id, name, quantity, unit, scale) {

@@ -63,11 +63,17 @@ for (const [ingredient,note,key] of [
  ['onion','Peel and slice very thinly.','slice-onion'],
  ['red onion','Peel and cut into eight wedges.','onion-wedges'],
  ['spring onions','Wash, trim roots and slice into rings.','spring-onion'],
- ['garlic','Peel and finely chop.','garlic-chop']
+ ['garlic','Peel and finely chop.','garlic-chop'],
+ ['carrots','Peel and finely dice.','carrot-dice'],
+ ['mushrooms','Wipe clean and cut into thin slices.','mushroom-slice'],
+ ['mixed peppers','Wash and remove the seeds, then slice into strips.','pepper-strips'],
+ ['chicken thighs','Cut boneless thighs into 2cm pieces on a separate board.','chicken-cube'],
+ ['floury potatoes','Cut into even sticks.','potato-sticks'],
+ ['floury potatoes','Peel and dice 1cm.','potato-prep']
 ]) assert(select(note,{ingredient}).includes(key),ingredient+': '+note);
 for (const [key,info] of Object.entries(catalog)) assert.equal(info.steps.length,3,key);
 const approved=Object.keys(catalog).filter(key=>imageSrc(key));
-assert.equal(approved.length,53,'all approved illustration types available');
+assert.equal(approved.length,58,'all approved illustration types available');
 for(const key of approved){
  const src=imageSrc(key);
  assert(src && src.endsWith('.webp'),key+' approved WebP file');

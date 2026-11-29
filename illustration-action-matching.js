@@ -37,12 +37,21 @@
       if (act('grate','(?:fresh )?ginger')&&!fmt('ginger paste|ground ginger')) add('ginger-grate');
       if(act('chop|slice','(?:fresh )?(?:herbs?|parsley|coriander|cilantro|mint|basil|dill|chives)') && !has(clause+' '+ingredient,'dried|powdered')) add('herbs-chop');
       if(act('slice|chop|cut|prepare','leeks?') && !has(clause+' '+ingredient,'already cooked')) add('leeks-prep');
-      if(act('slice|cut','potatoes?') && fmt('slices?|rounds?')&&!fmt('wedges?|cubes?|batons?')) add('potato-slices');
+      if (act('cut|slice|chop','potato(?:es)?') && fmt('sticks?|batons?|chips')) {
+        drop('potato-prep');
+        add('potato-sticks');
+      }
+      if (act('dice|cube','potato(?:es)?')) add('potato-prep');
+      if (act('cut','mushrooms?') && fmt('slices?|rounds?')) add('mushroom-slice');
+      if (act('break|divide','broccoli') && fmt('florets?')) add('broccoli-florets');
+      if(act('slice|cut','potato(?:es)?') && fmt('slices?|rounds?')&&!fmt('wedges?|cubes?|batons?')) add('potato-slices');
       if(act('dice|cube','aubergines?|eggplants?')||(act('cut','aubergines?|eggplants?')&&fmt('cubes?|chunks?'))) add('aubergine-cube');
       if (act('drain|rinse','(?:canned |tinned )?(?:beans?|chickpeas?|cannellini|kidney beans?|black beans?)') && !fmt('dried|uncooked|raw')) add('beans-drain-rinse');
       if(act('peel|cube|dice|cut|prepare','(?:butternut )?squash') && !fmt('roasted|cooked')) add('butternut-squash');
       if(act('cut|separate|break','cauliflower')&&fmt('florets?')) add('cauliflower-florets');
-      if(act('slice|cut','(?:raw )?chicken(?: breasts?| fillets?)?')&&fmt('strips?')&&!fmt('cubes?|dice|diced')&&!has(clause+' '+ingredient,'leftover|pre-cooked')) add('chicken-strips');
+      const chickenCut = act('slice|cut','chicken(?: breasts?| fillets?| thighs?)?');
+      const cookedChicken = has(clause+' '+ingredient,'cooked|leftover|pre-cooked') && !fmt('uncooked|raw');
+      if (chickenCut && fmt('strips?') && !fmt('cubes?|dice|diced') && !cookedChicken) add('chicken-strips');
       if(act('cut|slice','courgettes?|zucchinis?')&&fmt('half.moons?|semi.circles?')) add('courgette-half-moons');
       else if(act('dice|cube','courgettes?|zucchinis?')||(act('cut|chop','courgettes?|zucchinis?')&&fmt('cubes?|diced'))) add('courgette-dice');
       if(act('slice|cut','halloumi')) add('halloumi-slice');

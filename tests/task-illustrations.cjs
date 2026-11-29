@@ -6,11 +6,21 @@ for(const n of ['assets/techniques/catalog.js','assets/techniques/catalog-extra.
 s.CookIllustrations=s.window.CookIllustrations;
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
- vm.runInContext(m[1].replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,setPortions:n=>guideServings=n}; return; const initial=location.hash.slice(1);`),s);
+ vm.runInContext(m[1].replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,renderPrep:prepDisplay,school:schoolResults,tonight:renderTonight,setPortions:n=>guideServings=n}; return; const initial=location.hash.slice(1);`),s);
 }
 const assert=require('node:assert/strict');
 const api=s.window.testApi, illustrations=s.window.CookIllustrations;
+const katsu=api.recipes.find(r=>r.id==='chicken-katsu-rice');
+const prep=api.renderPrep(katsu,3,[]);
+assert.match(prep,/Keep the chicken breasts whole and chilled until the coating step/);
+assert.doesNotMatch(prep,/data-illustration="chicken-(?:strips|cube|slice-cooked)"/);
+assert.match(prep,/data-illustration="carrot-dice"/);
+const school=api.school();
+const cutIds=[...school.matchAll(/id="lesson-action-(potato-wedges|potato-sticks|potato-prep)"/g)].map(match=>match[1]);
+assert.deepEqual(cutIds,['potato-wedges','potato-sticks','potato-prep']);
+assert.match(api.tonight(),/class="tonight-pantry-note"[^>]*>[^<]*quantities saved in your pantry[^<]*<\/p>\s*<div class="tonight-stats"/);
 const cases=[
+ ['chicken-katsu-rice',9,['chicken-slice-cooked']],
  ['chicken-roast',1,['potato-prep','carrot-batons']],
  ['chicken-fajitas',2,['slice-onion','pepper-strips']],
  ['beef-pepper-skillet',2,['pepper-strips','slice-onion','ginger-grate','garlic']],

@@ -48,11 +48,13 @@
       // Newly illustrated prep actions. Only match a performed action, never "add sliced carrot".
       if (near('slice', 'carrots?') || (near('cut', 'carrots?') && /\b(?:rounds?|slices?)\b/.test(clause)) || (/carrots?/.test(ingredient) && /\bslice\b|\bcut\b[^.;]{0,35}\brounds?\b/.test(clause))) add('carrot-slice');
       if (near('slice', 'mushrooms?') || (/mushrooms?/.test(ingredient) && /\bslice\b/.test(clause))) add('mushroom-slice');
-      const rawChicken = /\bchicken\b/.test(clause) || /\bchicken\b/.test(ingredient);
+      const chickenIngredient = /\bchicken\b/.test(ingredient) && !/stock|powder|gravy|sauce/.test(ingredient);
+      const chickenPieces = /\b(?:cubes?|chunks?|pieces?|bite.size)\b/.test(clause);
+      const rawChicken = /\bchicken\b/.test(clause) || chickenIngredient;
       if (rawChicken && !/\b(?:cooked|pre-cooked|leftover|shredded)\b/.test(clause+' '+ingredient) &&
-        (near('cube|dice', 'chicken(?: breasts?| fillets?)?') ||
-        (near('cut|chop', 'chicken(?: breasts?| fillets?)?') && /\b(?:cubes?|chunks?|pieces?|bite.size)\b/.test(clause)) ||
-        (/chicken/.test(ingredient) && /\b(?:cube|dice)\b|\bcut into\b[^.;]{0,30}\b(?:cubes?|chunks?|pieces?)\b/.test(clause)))) add('chicken-cube');
+        (near('cube|dice', 'chicken(?: breasts?| fillets?| thighs?)?') ||
+        (near('cut|chop', 'chicken(?: breasts?| fillets?| thighs?)?') && chickenPieces) ||
+        (chickenIngredient && (/\b(?:cube|dice)\b/.test(clause) || /\bcut\b[^.;]{0,45}\binto\b/.test(clause) && chickenPieces)))) add('chicken-cube');
       const beef = /\b(?:beef|steaks?|sirloin)\b/.test(clause+' '+ingredient);
       if (beef && !/\b(?:cooked|leftover|pre-cooked)\b/.test(clause+' '+ingredient) &&
         ((near('slice|cut', '(?:beef|steaks?|sirloin)(?: steaks?)?') && /\b(?:strips?|thinly|grain)\b/.test(clause)) ||

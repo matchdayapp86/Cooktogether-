@@ -90,13 +90,13 @@ window.COOK_ILLUSTRATIONS = {
     "note": "Use the recipe’s quantities, heat and timing."
   },
   "potato-prep": {
-    "title": "Cut potato chunks",
+    "title": "Dice potatoes into cubes",
     "steps": [
-      "Wash; peel if asked",
-      "Make a flat base; cut steadily",
-      "Cut even recipe-sized chunks"
+      "Wash the whole potato and peel it if the recipe asks",
+      "Cut a flat base, then cut the potato into slices and the slices into sticks",
+      "Cut across the sticks to make even cubes"
     ],
-    "note": "This diagram is for chunks, not wedges, thin slices or whole baking potatoes. Follow the size in the recipe."
+    "note": "Keep the slices, sticks and cubes about as thick as the recipe asks so the pieces cook evenly."
   },
   "potato-boil": {
     "title": "Boil potato pieces",

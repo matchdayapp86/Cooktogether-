@@ -7,6 +7,13 @@
   const illustrations = window.CookIllustrations;
   const reviewed = [
   {
+    "recipeId": "chicken-katsu-rice",
+    "instruction": "Once the chicken is cooked through, transfer it to a clean board and slice it into strips with a clean knife. Serve over rice with the hot curry sauce alongside to keep the coating crisp.",
+    "keys": [
+      "chicken-slice-cooked"
+    ]
+  },
+  {
     "recipeId": "chicken-roast",
     "instruction": "Chop potatoes into 2 cm chunks and carrots into slim batons.",
     "keys": [
