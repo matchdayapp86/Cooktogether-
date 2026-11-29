@@ -35,6 +35,18 @@ assert(broccoliRecipes.some(r=>!/broccoli/i.test([r.title,r.description,...r.tag
 assert.deepEqual(cardIds(a.browse('All',' BROCCOLI ')),Array.from(broccoliRecipes,r=>r.id));
 assert.deepEqual(cardIds(a.browse('Chicken','broccoli')),Array.from(broccoliRecipes.filter(r=>r.category==='Chicken'),r=>r.id));
 assert(cardIds(a.browse('All','chicken katsu')).includes('chicken-katsu-rice'));
+const broccoliChicken=['ginger-chicken-rice','chicken-adobo-rice'];
+for(const query of ['broccoli and chicken','broccoli, chicken',' CHICKEN + BROCCOLI ','broccoli & chicken']){
+ assert.deepEqual(cardIds(a.browse('All',query)),broccoliChicken);
+}
+assert.deepEqual(cardIds(a.browse('All','broccoli and chicken stock')),['pork-chops']);
+assert.deepEqual(cardIds(a.browse('All','broccoli, chicken, soy sauce')),['ginger-chicken-rice','chicken-adobo-rice']);
+assert.deepEqual(cardIds(a.browse('Beef','broccoli and chicken')),[]);
+assert.deepEqual(cardIds(a.browse('All','broccoli, chocolate')),[]);
+assert(cardIds(a.browse('All','Broccoli and cheddar pasta bake')).includes('broccoli-cheddar-pasta-bake'));
+const titleWithComma=a.recipes.find(r=>r.title==='Sausage, pepper and potato traybake');
+assert(cardIds(a.browse('All',titleWithComma.title)).includes(titleWithComma.id));
+
 assert.match(a.renderRecipeSearch(),/Type in an ingredient[^<]*<\/p>.*aria-describedby="recipe-search-hint"/);
 
 
