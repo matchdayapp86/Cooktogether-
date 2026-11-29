@@ -23,7 +23,7 @@ const hooks=`window.cookTest={
  const context=await browser.newContext({viewport:{width:390,height:844}});
  const page=await context.newPage(); page.setDefaultTimeout(7000); const errors=[]; const broken=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)broken.push(r.status()+' '+r.url());});
- await page.route(base+'/',route=>route.fulfill({contentType:'text/html',body:html.replace('// Single-file demo intentionally',hooks+'\n// Single-file demo intentionally')}));
+ await page.route(base+'/',route=>route.fulfill({contentType:'text/html',body:html.replace('const initial=location.hash.slice(1);',hooks+'\nconst initial=location.hash.slice(1);')}));
  await page.goto(base+'/');
  const carousel=page.locator('#home-feature');
  const counter=carousel.locator('.home-slide-count');
@@ -55,12 +55,17 @@ const hooks=`window.cookTest={
    for(const key of t.keys)assert(fs.existsSync(path.join(__dirname,'../assets/techniques',key+'.svg'))||fs.existsSync(path.join(__dirname,'../assets/techniques',key+'.webp')),'Missing illustration for '+key);
  }
  const prep=await page.evaluate(()=>cookTest.recipes.flatMap(r=>r.ingredients.map(i=>({recipe:r.id,ingredient:i[1],note:cookTest.prepNoteForStart(r,i),keys:CookIllustrations.select(cookTest.prepNoteForStart(r,i),{ingredient:i[1].toLowerCase()})}))));
- for(const row of prep.filter(r=>/onion/i.test(r.ingredient))){
-  assert(row.keys.length>0,'Missing onion action: '+JSON.stringify(row));
+ const onions=prep.filter(r=>/\bonions?(?:$|[, (])/i.test(r.ingredient) && !/gravy|powder/.test(r.ingredient));
+ for(const row of onions){
+  if (/\bgrate\b/.test(row.note)) {
+   assert(!row.keys.includes('grate'),'Cheese grating picture appeared on onion prep');
+  } else {
+   assert(row.keys.length>0,'Missing onion action: '+JSON.stringify(row));
+  }
   assert(/root/.test(row.note),'Missing root instruction: '+row.recipe);
  }
  fs.writeFileSync(path.join(artifacts,'illustration-audit.json'),JSON.stringify({tasks:rendered.map(({html,...t})=>t),prep},null,2));
- console.log(`Rendered ${rendered.length} cooking tasks; checked ${prep.length} prep notes, including ${prep.filter(r=>/onion/i.test(r.ingredient)).length} onions.`);
+ console.log(`Rendered ${rendered.length} cooking tasks; checked ${prep.length} prep notes, including ${onions.length} onions.`);
  // Normal recipe/portion/guide interaction.
  await page.locator('[data-action="go-recipes"]').first().click();
  await page.locator('#recipe-search').fill('shepherd');
@@ -152,8 +157,8 @@ const hooks=`window.cookTest={
      await page.goto(base+'/#'+screen);
      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),screen+' overflow at '+width);
    }
-   await page.evaluate(()=>cookTest.open('shepherds-pie',5));
-   assert((await page.locator('.beginner-task [data-illustration]').count())>=1,'Approved prep art missing');
+   await page.evaluate(()=>cookTest.open('beef-pepper-skillet',2));
+   assert((await page.locator('.beginner-task [data-illustration]').count())===4,'Approved prep art missing');
    assert(await page.locator('.guide-shell').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'guide overflow at '+width);
    assert(await page.locator('.guide-scroller').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'scroller overflow at '+width);
    for(const box of await page.locator('.beginner-task .action-illustration').evaluateAll(es=>es.map(e=>({width:e.offsetWidth,height:e.offsetHeight}))))assert(box.width<=210&&box.height<=290,'preview too large');
@@ -179,13 +184,20 @@ const hooks=`window.cookTest={
  await page.locator('#school-search').fill('');
  await page.locator('[data-action="school-filter"][data-filter="Knife & prep skills"]').click();
  assert((await page.locator('.school-lesson').count())>=45,'Prep School lessons missing');
+ const potatoLessons=page.locator('.school-potato-cuts .school-lesson');
+ assert.deepEqual(await potatoLessons.locator('.school-summary-main strong').allTextContents(),
+   ['Cut potato wedges','Cut potato sticks','Dice potatoes into cubes']);
+ const positions=await potatoLessons.evaluateAll(lessons=>lessons.map(lesson=>lesson.getBoundingClientRect().top));
+ assert(positions[0]<positions[1] && positions[1]<positions[2],'Potato cuts must be stacked in lesson order');
+ await page.goto(base+'/#tonight');
+ assert.match(await page.locator('.tonight-stats').evaluate(e=>e.previousElementSibling.textContent),/saved in your pantry/);
  const vegetarian=await page.evaluate(()=>cookTest.recipes.filter(r=>cookTest.categoryMatch(r,'Vegetarian')).map(r=>r.mealType));
  assert(!vegetarian.includes('Bakery'));
  // Decode every authored asset in the actual browser.
  const images=await page.evaluate(async()=>{
   return await Promise.all(Object.keys(CookIllustrations.catalog).filter(key=>CookIllustrations.imageSrc(key)).map(async key=>{const image=new Image();image.src=CookIllustrations.imageSrc(key);try{await image.decode();return {key,ok:image.naturalWidth>0};}catch{return {key,ok:false};}}));
  });
- assert.equal(images.length,53,'Approved WebP count changed');assert(images.every(i=>i.ok),'WebP decode failed');
+ assert.equal(images.length,58,'Approved WebP count changed');assert(images.every(i=>i.ok),'WebP decode failed');
  assert.deepEqual(errors,[]);assert.deepEqual(broken,[]);
  console.log(`All ${lessonCount} School lessons, search/category filters, 5 viewport widths, ${images.length} image decodes, and vegetarian filter passed. No page errors or failed requests.`);
  console.log('Screenshots and full mapping audit: '+artifacts);
