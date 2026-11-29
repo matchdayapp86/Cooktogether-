@@ -56,10 +56,18 @@ for(const r of a.recipes){
   const rendered=a.render(r,n);assert(rendered.includes('Do this'));
   assert(!rendered.includes('undefined'),r.id+' undefined UI');
   const options=a.reminders(t.instructions);
+  const shownTimes=Array.from(rendered.matchAll(/data-action="beginner-start-timer" data-seconds="(\d+)"/g),match=>Number(match[1]));
+  assert.deepEqual(shownTimes,Array.from(options,option=>option.seconds),r.id+' timer placement changed the available durations');
   for(const option of options){const cues=a.actions(r,t,option.seconds);if(cues.length)actionSteps++;for(const c of cues)assert(c.seconds>0&&c.seconds<option.seconds,r.id+' reminder outside cooking period');}
  }
  for(const id of ids)assert(used.has(id),r.id+' ingredient missing from every task: '+id);
 }
+const riceStep=a.render(a.resolve('chicken-katsu-rice'),8);
+assert.match(riceStep,/Cook rice following pack instructions while chicken bakes\.<\/p><div class="beginner-packet-timer"/);
+const pastaStep=a.render(a.resolve('beef-meatballs-spaghetti'),7);
+assert.match(pastaStep,/Cook spaghetti following pack instructions\.<div class="beginner-packet-timer".*<\/div><\/li><li>Check a thick meatball/);
+assert.match(pastaStep,/add cooked meatballs to the sauce for 3–5 minutes\.<div class="beginner-reminder-buttons"[^>]*><button[^>]*data-seconds="180"/);
+assert.doesNotMatch(pastaStep,/data-seconds="30"/);
 const r=a.resolve('halloumi-couscous'),task=r.beginnerTasks.find(t=>/Roast 22/.test(t.instructions));
 assert.equal(a.actions(r,task,1320)[0].seconds,660);
 const lamb=a.resolve('lamb-koftas'),kofta=lamb.beginnerTasks.find(t=>/Fry koftas/.test(t.instructions));
