@@ -30,12 +30,34 @@ for(const id of ['breakfast-bacon-sandwich','breakfast-bacon-sandwich~0~2~0~oven
  assert.match(r.steps.at(-1),/cooked bacon evenly over half the slices/);
  for(let n=0;n<r.beginnerTasks.length;n++)assert.doesNotMatch(a.render(r,n),irrelevant);
  a.show(id);
- assert.doesNotMatch(elements['modal-root'].innerHTML.replace(/<[^>]*>/g,' '),irrelevant);
+ const instructions=elements['modal-root'].innerHTML.match(/<ol class="steps-list">([\s\S]*?)<\/ol>/)[1];
+ assert.doesNotMatch(instructions,irrelevant);
  assert.match(elements['modal-root'].innerHTML,/<option value="air"[^>]*>Air fryer<\/option>/);
+ assert.match(elements['modal-root'].innerHTML,/<option value="bacon-oven"[^>]*>Oven<\/option>/);
 }
+const ovenButty=b.changed(a.resolve('breakfast-bacon-sandwich'),'method','bacon-oven');
+assert.equal(ovenButty.id,'breakfast-bacon-sandwich~0~2~0~bacon-oven');
+assert.match(ovenButty.steps[0],/180°C fan \/ 200°C conventional for the bacon/);
+assert.doesNotMatch(ovenButty.steps.join(' '),/\b(?:sausages?|eggs?|hob|air fryer)\b/i);
+assert.match(ovenButty.steps[1],/10–15 minutes/);
+assert.match(a.render(ovenButty,1),/Check at 10 minutes/);
+assert.match(a.render(ovenButty,1),/Turn halfway through at 5 minutes/);
+const ovenMuffin=b.changed(a.resolve('breakfast-bacon-egg-muffin'),'method','bacon-oven');
+assert.match(ovenMuffin.steps[0],/oven.*bacon.*hob for the eggs/);
+assert.equal(b.changed(ovenMuffin,'bacon','0').breakfast.method,'oven');
+const ovenEnglish=b.changed(a.resolve('breakfast-full-english'),'method','bacon-oven');
+assert.deepEqual(Array.from(ovenEnglish.beginnerTasks[1].uses),['pork-sausages','back-bacon']);
+assert.match(ovenEnglish.steps[1],/sausage tray in by itself for 15 minutes/);
+assert.match(ovenEnglish.steps[1],/separate shelf/);
+assert.match(a.render(ovenEnglish,1),/Check at 10 minutes/);
+const hobEnglish=b.changed(a.resolve('breakfast-full-english'),'method','hob');
+assert.match(hobEnglish.steps[0],/Use the hob for the sausages, bacon, eggs/);
+assert.match(hobEnglish.steps[1],/Fry for about 15–20 minutes/);
+assert.equal(b.changed(hobEnglish,'sausage','0').breakfast.method,'oven');
 const sausageBap=a.resolve('breakfast-sausage-bap');
 assert.doesNotMatch(sausageBap.steps.join(' '),/\b(?:bacon|eggs?|muffins?|vegetables?|holding dish)\b/i);
 assert.match(sausageBap.steps.at(-1),/sausages between the rolls/);
+assert.doesNotMatch(b.changed(sausageBap,'method','hob').steps.join(' '),/\b(?:oven|air fryer)\b/i);
 const eggMuffin=a.resolve('breakfast-bacon-egg-muffin~0~0~1~air');
 assert.doesNotMatch(eggMuffin.steps.join(' '),/\b(?:bacon|sausages?|air fryer|oven)\b/i);
 assert.match(eggMuffin.steps.at(-1),/fried eggs between the muffins/);
@@ -47,7 +69,7 @@ for(let sausages=0;sausages<=4;sausages++)for(let bacon=0;bacon<=4;bacon++)for(l
   assert.equal(term.test(r.steps.join(' ')),quantity>0,r.id);
  }
 }
-for(const id of ['breakfast-full-english~9~2~1~air','breakfast-full-english~2~2~1~pressure','breakfast-bacon-sandwich~1~2~0~air','breakfast-bacon-sandwich~0~0~0~air','breakfast-steel-cut-oats~air','breakfast-full-english~2~2~1~air~junk'])assert(!a.resolve(id),id);
+for(const id of ['breakfast-full-english~9~2~1~air','breakfast-full-english~2~2~1~pressure','breakfast-bacon-sandwich~1~2~0~air','breakfast-bacon-sandwich~0~0~0~air','breakfast-steel-cut-oats~air','breakfast-full-english~2~2~1~air~junk','breakfast-sausage-bap~2~0~0~bacon-oven','breakfast-bacon-egg-muffin~0~0~1~bacon-oven','breakfast-veggie-cooked~2~0~1~hob'])assert(!a.resolve(id),id);
 const first='breakfast-full-english~3~1~2~air',second='breakfast-full-english~1~0~1~oven';
 a.getState().plan={Monday:{id:first,servings:2},Tuesday:{id:second,servings:4}};a.getState().cooked={};
 const shop=a.shop();
@@ -61,6 +83,13 @@ a.show(first,'Monday');assert(elements['modal-root'].innerHTML.includes('For 2 p
 listeners.change({target:{dataset:{breakfastChoice:'bacon'},value:'0'}});
 assert.equal(a.getState().plan.Monday.id,'breakfast-full-english~3~0~2~air');assert.equal(a.getState().plan.Monday.servings,2);assert.equal(a.getState().plan.Tuesday.id,second);
 assert(!a.shop().some(i=>i.id==='back-bacon'));
+a.getState().plan.Monday={id:'breakfast-bacon-sandwich',servings:2};
+a.show('breakfast-bacon-sandwich','Monday');
+listeners.change({target:{dataset:{breakfastChoice:'method'},value:'bacon-oven'}});
+assert.equal(a.getState().plan.Monday.id,ovenButty.id);
+assert.equal(a.getState().plan.Monday.servings,2);
+assert.equal(a.shop().find(i=>i.id==='back-bacon').qty,4);
+assert.equal(a.validate({...a.defaults(),version:1,plan:a.getState().plan}).plan.Monday.id,ovenButty.id);
 for(const method of ['hob','pressure']){
  const r=a.resolve('breakfast-steel-cut-oats~'+method);assert(r.fixedBatch);assert.equal(r.servings,4);assert.equal(r.ingredients.find(i=>i[0]==='water')[2],720);
  assert.equal(r.steps.some(s=>s.includes('High Pressure for 12 minutes')),method==='pressure');
