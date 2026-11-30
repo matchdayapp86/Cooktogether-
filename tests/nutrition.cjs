@@ -8,7 +8,7 @@ const context = vm.createContext({window: {}});
 const html = read('index.html');
 const start = html.indexOf('window.COOK_RECIPES =');
 vm.runInContext(html.slice(start, html.indexOf('</script>', start)), context);
-for (const file of ['breakfast-options.js', 'recipes-november.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
+for (const file of ['breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
   vm.runInContext(read(file), context, {filename: file});
 }
 

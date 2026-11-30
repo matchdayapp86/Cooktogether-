@@ -98,4 +98,34 @@ for(const method of ['hob','pressure']){
 for(const r of a.recipes.filter(r=>r.id.startsWith('breakfast-'))){
  assert(r.beginnerTasks.length);for(const t of r.beginnerTasks){assert(t.check&&t.instructions&&t.title);for(const id of t.uses)assert(r.ingredients.some(i=>i[0]===id),r.id+': '+id);}
 }
-console.log('PASS: 13 new breakfasts; 125 quantity combinations; method-specific steps; zero omissions; real shopping totals; backup restore; isolated planned changes; fixed pressure-cooker batch.');
+const dinner=a.resolve('sausage-mash-beans'),methods=sandbox.window.CookMethods;
+assert.equal(dinner.mealType,'Dinner');
+assert.equal(dinner.cookingMethod.selected,'oven');
+assert(!a.resolve('sausage-mash-beans~oven'));
+assert(!a.resolve('sausage-mash-beans~slow'));
+assert(!a.resolve('pork-toad-hole~air'));
+assert.equal(methods.controls(a.resolve('pork-toad-hole')),'');
+const sides=r=>r.beginnerTasks.filter(t=>!t.uses.includes('pork-sausages')&&t.title!=='Peel and chop the potatoes');
+for(const [method,needed] of [['oven','Oven'],['air','Air fryer'],['hob','Non-stick frying pan']]){
+ const variant=methods.change(dinner,method);
+ assert.deepEqual(variant.ingredients,dinner.ingredients);
+ assert.deepEqual(sides(variant).map(t=>t.instructions),sides(dinner).map(t=>t.instructions));
+ const index=variant.beginnerTasks.findIndex(t=>t.title==='Start cooking the sausages');
+ assert.equal(index,method==='oven'?1:2);
+ assert(variant.beginnerTasks[index].tools.includes(needed));
+ assert.match(a.render(variant,index),/keep the sausage timer running/);
+ a.show(variant.id);
+ assert.match(elements['modal-root'].innerHTML,/The mash and baked beans cook on the hob/);
+ assert(elements['modal-root'].innerHTML.includes(`<option value="${method}" selected>`));
+}
+a.getState().plan={Monday:{id:dinner.id,servings:3}};a.getState().cooked={};
+a.show(dinner.id,'Monday');
+const dinnerShopping=JSON.stringify(a.shop());
+listeners.change({target:{dataset:{cookingMethod:'true'},value:'air'}});
+assert.equal(a.getState().plan.Monday.id,'sausage-mash-beans~air');
+assert.equal(a.getState().plan.Monday.servings,3);
+assert.equal(JSON.stringify(a.shop()),dinnerShopping);
+assert.equal(a.validate({...a.defaults(),version:1,plan:a.getState().plan}).plan.Monday.id,'sausage-mash-beans~air');
+listeners.change({target:{dataset:{cookingMethod:'true'},value:'oven'}});
+assert.equal(a.getState().plan.Monday.id,dinner.id);
+console.log('PASS: breakfast quantity combinations; appliance-specific cooking steps and fixed sides; unchanged shopping quantities; backup restore; isolated planned changes; fixed pressure-cooker batch.');
