@@ -1,4 +1,4 @@
-# Cook Together
+# It’s Cooking Simple
 
 Static cooking app served from `main` by GitHub Pages. Open `index.html` through a static server; there is no build or package-install step.
 
