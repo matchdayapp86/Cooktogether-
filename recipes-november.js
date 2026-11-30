@@ -934,7 +934,8 @@
         "skills": [],
         "tools": [
           "Large frying pan",
-          "Food thermometer"
+          "Food thermometer",
+          "Heatproof spoon"
         ],
         "sourceStage": 2
       },
@@ -2351,7 +2352,8 @@
         "skills": [],
         "tools": [
           "Large frying pan",
-          "Food thermometer"
+          "Food thermometer",
+          "Heatproof spoon"
         ],
         "sourceStage": 3
       },
@@ -3318,7 +3320,8 @@
         "tools": [
           "Large frying pan",
           "Pan from the previous step",
-          "Food thermometer"
+          "Food thermometer",
+          "Heatproof spoon"
         ],
         "sourceStage": 4
       },
@@ -4630,7 +4633,8 @@
         "skills": [],
         "tools": [
           "Large frying pan",
-          "Food thermometer"
+          "Food thermometer",
+          "Heatproof spoon"
         ],
         "sourceStage": 2
       },
