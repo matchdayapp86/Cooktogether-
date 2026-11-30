@@ -5594,7 +5594,7 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Heat oil in a wide non-stick pan. Cut sausages into bite-size pieces and fry over medium-high heat for 7–9 minutes until deeply browned and cooked through.",
+      "Heat 1 tbsp olive oil in a wide non-stick pan. Cut sausages into bite-size pieces and fry over medium-high heat for 7–9 minutes until deeply browned and cooked through.",
       "Add finely diced onion and cook 5 minutes until soft. Stir in crushed garlic, smoked paprika and tomato purée for 1 minute.",
       "Pour in passata and 100 ml water. Simmer uncovered for 7–8 minutes until thickened. Taste and add a little seasoning if needed.",
       "Add gnocchi and cook according to the pack directions, stirring gently and adding a splash of water only if the sauce becomes too dry.",
@@ -5622,7 +5622,7 @@ window.COOK_RECIPES = [
       "gnocchi": "Measure gnocchi; check its packet for whether to simmer in sauce or cook separately."
     },
     "methodBeforeBeginner": [
-      "Heat oil in a wide non-stick pan. Cut sausages into bite-size pieces and fry over medium-high heat for 7–9 minutes until deeply browned and cooked through.",
+      "Heat 1 tbsp olive oil in a wide non-stick pan. Cut sausages into bite-size pieces and fry over medium-high heat for 7–9 minutes until deeply browned and cooked through.",
       "Add finely diced onion and cook 5 minutes until soft. Stir in crushed garlic, smoked paprika and tomato purée for 1 minute.",
       "Pour in passata and 100 ml water. Simmer uncovered for 7–8 minutes until thickened. Taste and add a little seasoning if needed.",
       "Add gnocchi and cook according to the pack directions, stirring gently and adding a splash of water only if the sauce becomes too dry.",
@@ -5631,7 +5631,7 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Heat oil in a wide non-stick pan",
+        "title": "Heat the olive oil",
         "uses": [
           "olive-oil"
         ],
@@ -5641,7 +5641,7 @@ window.COOK_RECIPES = [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 0,
-        "instructions": "Heat oil in a wide non-stick pan."
+        "instructions": "Heat 1 tbsp olive oil in a wide non-stick pan."
       },
       {
         "title": "Cut sausages into bite-size pieces and fry over medium-high…",
@@ -36176,7 +36176,7 @@ window.addEventListener('pageshow',()=>{if(beginnerTimers.some(t=>t.deadline<=Da
 function beginnerIngredientRows(r,task,portions){
  const keys=task.uses||[];const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
  if(!items.length)return '';
- return `<section class="beginner-amounts" id="guide-task-amounts" tabindex="-1" aria-label="Ingredient amounts for this task"><h4>Measured recipe amounts</h4><p>These are recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. Use only the share named in this task; do not add the total again.</p><ul>${items.map(i=>`<li><strong>${esc(i[1])}</strong><span>${ingredientAmount(i[2]*portions/r.servings,i[3])}</span></li>`).join('')}</ul></section>`;
+ return `<section class="beginner-amounts" id="guide-task-amounts" tabindex="-1" aria-label="Ingredient amounts for this task"><h4>Measured recipe amounts</h4><p>These are recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. If this step gives a specific amount, use that amount. Only add ingredients when the step tells you to.</p><ul>${items.map(i=>`<li><strong>${esc(i[1])}</strong><span>${ingredientAmount(i[2]*portions/r.servings,i[3])}</span></li>`).join('')}</ul></section>`;
 }
 function renderGlobalBeginnerTimers(){const root=document.getElementById('beginner-global-timers');if(root)root.innerHTML=guideId?'':renderBeginnerTimers();}
 // Choose technique help using the actual action, rather than a broad imported "mix" tag.
