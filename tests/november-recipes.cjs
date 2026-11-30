@@ -47,6 +47,15 @@ assert(cardIds(a.browse('All','Broccoli and cheddar pasta bake')).includes('broc
 const titleWithComma=a.recipes.find(r=>r.title==='Sausage, pepper and potato traybake');
 assert(cardIds(a.browse('All',titleWithComma.title)).includes(titleWithComma.id));
 
+const easy=a.picker('Easy');
+assert.equal(easy.length,9);
+assert.equal(easy[0].id,'sausage-mash-beans~air');
+assert(easy.every(r=>r.time<=30&&r.beginnerTasks.length>0));
+assert.deepEqual(cardIds(a.browse('Easy')),Array.from(easy,r=>r.id));
+assert.deepEqual(cardIds(a.browse('Easy','baked beans')),['sausage-mash-beans~air','breakfast-cheesy-beans-toast']);
+assert.deepEqual(cardIds(a.browse('Easy','chicken')),[]);
+assert(cardIds(a.browse('Dinner')).includes('sausage-mash-beans'));
+
 assert.match(a.renderRecipeSearch(),/Type in an ingredient[^<]*<\/p>.*aria-describedby="recipe-search-hint"/);
 
 

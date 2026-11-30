@@ -35780,7 +35780,7 @@ window.COOK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Sat
 
 </script>
 <script src="breakfast-options.js?v=20261130b"></script>
-<script src="recipe-methods.js?v=20261130"></script>
+<script src="recipe-methods.js?v=20261130-gravy"></script>
 <script src="recipes-november.js?v=20261130-seasoning"></script>
 <script src="nutrition-data.js?v=20261129-coverage"></script>
 <script src="nutrition.js?v=20261129-coverage"></script>
@@ -36348,7 +36348,7 @@ function ingredientPreparationHelp(r,i,portions){
   function cleanCookAlong(raw){
     const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
     for(const [key,val] of Object.entries(raw).slice(0,80)){
-      if(!/^(recipe|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\|[a-z0-9-]{1,70}$/.test(key)||!val||typeof val!=='object')continue;
+      if(!/^(recipe|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\|[a-z0-9~-]{1,70}$/.test(key)||!val||typeof val!=='object')continue;
       const id=key.split('|')[1],r=recipeById(id);if(!r)continue;
       out[key]={instructionsVersion:29,updatedInstructions:val.instructionsVersion!==29,step:val.instructionsVersion===29?Math.min(guideTaskCount(r)+2,Math.max(0,Math.floor(Number(val.step)||0))):0,portions:Math.min(12,Math.max(1,Math.floor(Number(val.portions)||r.servings))),checked:Array.isArray(val.checked)?val.checked.filter(i=>Number.isInteger(i)&&i>=0&&i<r.ingredients.length).slice(0,100):[],prepVisitedV22:!!val.prepVisitedV22,sauceEnabled:!!val.sauceEnabled,sauceTimelineVersion:Number(val.sauceTimelineVersion)===1?1:0,sessionId:/^[0-9]{13}-[a-z0-9]{4,10}$/.test(String(val.sessionId||''))?val.sessionId:null};
     }return out;
@@ -36904,7 +36904,19 @@ function ingredientPreparationHelp(r,i,portions){
   }
   const RECIPE_MEAL_TABS=['Breakfast','Lunch','Dinner'];
   const RECIPE_PROTEIN_TABS=['Chicken','Beef','Pork','Lamb','Fish','Vegetarian','Vegan'];
-  const RECIPE_TABS=['All',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
+  // A starter collection based on familiar ingredients and basic cooking techniques.
+  const EASY_RECIPES=[
+    'sausage-mash-beans~air',
+    'breakfast-cheesy-beans-toast',
+    'breakfast-eggs-toast',
+    'breakfast-bacon-sandwich',
+    'lunch-cheddar-tomato-toasties',
+    'breakfast-banana-porridge',
+    'lunch-egg-cress-sandwiches',
+    'breakfast-creamy-mushroom-toast',
+    'breakfast-spinach-cheese-omelette'
+  ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
+  const RECIPE_TABS=['All','Easy',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
     'Quick','Budget','New to test','Favourites'];
   function recipeTabLabel(tab){return tab==='Curry'?'Curries':tab;}
   function mealSection(r){return r.mealType||'Dinner';}
@@ -36959,6 +36971,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function recipesInTab(tab){
     if(tab==='All')return RECIPES;
+    if(tab==='Easy')return EASY_RECIPES;
     if(tab==='Favourites')return state.favorites.map(recipeById).filter(Boolean);
     return RECIPES.filter(recipe=>matchesRecipeTab(recipe,tab));
   }
@@ -37001,7 +37014,7 @@ function ingredientPreparationHelp(r,i,portions){
   function renderRecipeSearch(){
     return `<div class="recipe-search"><p class="recipe-search-hint" id="recipe-search-hint">Type in an ingredient to find meals. Try “broccoli and chicken” to find recipes that use both.</p><div class="search-box">${ic('search')}<input id="recipe-search" aria-label="Search recipes" aria-describedby="recipe-search-hint" placeholder="Search meals or ingredients" value="${esc(search)}"></div></div>`;
   }
-  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with full cooking methods. Development recipes awaiting kitchen testing.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Learn techniques before choosing a recipe.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div><div class="filters-row">${renderRecipeSearch()}<div class="filter-pills" role="group" aria-label="Recipe categories">${renderRecipeTabs()}</div></div>${renderNutritionSort()}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Recipe development status:</strong> All ${RECIPES.length} recipes are development recipes, not independently kitchen-tested by Cook Together. New recipes have references for cross-checking techniques, but are not licensed copies. *Prices are indicative placeholders, not live basket quotes. Check all real food labels, dietary needs and current prices.</div>`}
+  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with full cooking methods. Development recipes awaiting kitchen testing.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Choose Easy for familiar meals you can make in about 30 minutes or less.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div><div class="filters-row">${renderRecipeSearch()}<div class="filter-pills" role="group" aria-label="Recipe categories">${renderRecipeTabs()}</div></div>${renderNutritionSort()}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Recipe development status:</strong> All ${RECIPES.length} recipes are development recipes, not independently kitchen-tested by Cook Together. New recipes have references for cross-checking techniques, but are not licensed copies. *Prices are indicative placeholders, not live basket quotes. Check all real food labels, dietary needs and current prices.</div>`}
   // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
   let saucePromptDay=null;
   function closePlanSaucePrompt(){saucePromptDay=null;document.getElementById('modal-root').innerHTML=''}
@@ -37741,11 +37754,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   });
   function filteredPickerRecipes(){
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
-    return RECIPES.filter(r=>{
+    const specialFilter=['Quick','Favourites','Family'].includes(pickerFilter);
+    const recipes=specialFilter?RECIPES:recipesInTab(pickerFilter);
+    return recipes.filter(r=>{
       const matches=pickerFilter==='Quick'?r.time<=30:
         pickerFilter==='Favourites'?state.favorites.includes(r.id):
         pickerFilter==='Family'?(votedCount(r.id)>0||state.feedback?.[r.id]?.verdict==='yes'):
-        matchesRecipeTab(r,pickerFilter);
+        true;
       return matches&&recipeMatchesSearch(r,q);
     });
   }
@@ -38156,20 +38171,21 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       updatePickerResults(true);
       return;
     }
-    const breakfastChoice=el.dataset.breakfastChoice;
-    if((breakfastChoice||el.dataset.cookingMethod)&&modalRecipe){
+    const {breakfastChoice,cookingMethod,recipeSide}=el.dataset;
+    if((breakfastChoice||cookingMethod||recipeSide)&&modalRecipe){
       const r=recipeById(modalRecipe);
-      const next=breakfastChoice?window.CookBreakfast?.changed(r,breakfastChoice,el.value):window.CookMethods?.change(r,el.value);
-      const currentValue=breakfastChoice?r.breakfast[breakfastChoice]:r.cookingMethod.selected;
-      if(!next){toast(breakfastChoice?'Keep at least one filling in your sandwich.':'Choose an available cooking method.');el.value=String(currentValue);return;}
+      const next=breakfastChoice?window.CookBreakfast?.changed(r,breakfastChoice,el.value):
+        recipeSide?window.CookMethods?.change(r,r.cookingMethod.selected,el.value):window.CookMethods?.change(r,el.value);
+      const currentValue=breakfastChoice?r.breakfast[breakfastChoice]:r.cookingMethod[recipeSide?'side':'selected'];
+      if(!next){toast(breakfastChoice?'Keep at least one filling in your sandwich.':'Choose an available option.');el.value=String(currentValue);return;}
       const day=recipePreviewKey?.split('|')[1],planned=day&&day!=='recipe'&&state.plan[day]?.id===modalRecipe;
-      if(planned&&state.cooked?.[day]){toast('This meal is already recorded as cooked. Add it again to choose a different cooking method.');el.value=String(currentValue);return;}
+      if(planned&&state.cooked?.[day]){toast('This meal is already recorded as cooked. Add it again to change your choices.');el.value=String(currentValue);return;}
       if(planned){state.plan[day].id=next.id;save();}
       const scroll=document.querySelector('#modal-backdrop .modal')?.scrollTop||0;
       recipePreviewKey=next.id+'|'+(planned?day:'recipe');
       showRecipe(next.id,planned?day:null);
       const modal=document.querySelector('#modal-backdrop .modal');if(modal)modal.scrollTop=scroll;
-      document.querySelector(breakfastChoice?'[data-breakfast-choice="'+breakfastChoice+'"]':'[data-cooking-method]')?.focus({preventScroll:true});return;
+      document.querySelector(breakfastChoice?'[data-breakfast-choice="'+breakfastChoice+'"]':recipeSide?'[data-recipe-side]':'[data-cooking-method]')?.focus({preventScroll:true});return;
     }
     if(el.matches('[data-cook-sub-unit]')){
       const idx=Number(el.dataset.cookSubUnit),item=cookReviewItems[idx];if(item?.substitute){item.substitute.unit=el.value;updateCookReviewPreview()}return;
