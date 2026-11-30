@@ -1,4 +1,4 @@
-/* CookTogether optional notification click handler. Not a background alarm scheduler. */
+/* It’s Cooking Simple optional notification click handler. Not a background alarm scheduler. */
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async openPages=>{
