@@ -634,7 +634,7 @@
       "Slide the raw chicken strips into the simmering soup and separate with a clean spoon. Simmer for 10–12 minutes, stirring carefully. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Cook noodles in a separate pan following their packet. Drain carefully and divide between bowls.",
       "Stir spinach into the soup for 2 minutes until wilted.",
-      "Turn off the heat. Stir in the fish sauce and half the lime juice, taste with a clean spoon and add more lime juice if wanted. Ladle over the noodles and scatter with coriander."
+      "Turn off the heat. Stir in the fish sauce and half the lime juice, then taste with a clean spoon. If you want more lime flavour, stir in a little of the remaining lime juice and taste again. Ladle over the noodles and scatter with coriander."
     ],
     "beginnerTasks": [
       {
@@ -736,7 +736,7 @@
           "lime",
           "fresh-coriander"
         ],
-        "instructions": "Turn off the heat. Stir in the fish sauce and half the lime juice, taste with a clean spoon and add more lime juice if wanted. Ladle over the noodles and scatter with coriander.",
+        "instructions": "Turn off the heat. Stir in the fish sauce and half the lime juice, then taste with a clean spoon. If you want more lime flavour, stir in a little of the remaining lime juice and taste again. Ladle over the noodles and scatter with coriander.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -1117,7 +1117,7 @@
       "Heat oven to 180°C fan / 200°C conventional. Cut bread into 2cm cubes, toss with half the measured oil on a tray, and bake for 10–15 minutes, turning halfway, until crisp.",
       "On a separate board, slice chicken horizontally into cutlets about 1.5cm thick. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the remaining oil in a frying pan over medium heat. Cook cutlets for about 5–7 minutes per side, in batches if needed. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
-      "Finely grate the Parmesan. Mix mayonnaise, yoghurt, Worcestershire sauce, half the Parmesan and half the lemon juice in a clean bowl. Taste and add more lemon juice if desired.",
+      "Finely grate the Parmesan. Mix mayonnaise, yoghurt, Worcestershire sauce, half the Parmesan and half the lemon juice in a clean bowl. Taste. If you want more lemon flavour, mix in a little of the remaining lemon juice and taste again.",
       "Rest cooked chicken on a clean plate off the heat for 3 minutes, then slice. Tear lettuce into bite-size pieces. Toss with dressing and croutons, top with chicken and the remaining Parmesan."
     ],
     "beginnerTasks": [
@@ -1191,7 +1191,7 @@
           "parmesan",
           "worcestershire-sauce"
         ],
-        "instructions": "Finely grate the Parmesan. Mix mayonnaise, yoghurt, Worcestershire sauce, half the Parmesan and half the lemon juice in a clean bowl. Taste and add more lemon juice if desired.",
+        "instructions": "Finely grate the Parmesan. Mix mayonnaise, yoghurt, Worcestershire sauce, half the Parmesan and half the lemon juice in a clean bowl. Taste. If you want more lemon flavour, mix in a little of the remaining lemon juice and taste again.",
         "check": "Dressing is smooth and tangy.",
         "skills": [],
         "tools": [
@@ -1597,7 +1597,7 @@
       "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Rinse the rice. Put in a lidded saucepan with coconut milk, measured water and spring onions. Bring to a simmer, stir once, cover and turn heat very low. Cook for 15 minutes; check packet guidance for your rice and add a little boiling water if still hard and dry.",
       "Drain and rinse the canned beans. Fold through rice, cover and cook gently for 5 minutes until beans are steaming throughout. Turn off heat and stand covered for 5 minutes.",
-      "Rest cooked chicken off the heat for 3 minutes. Serve with the rice, diced cucumber and squeezed lime to taste."
+      "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Squeeze a little lime juice over your portion and taste before adding more."
     ],
     "beginnerTasks": [
       {
@@ -1684,7 +1684,7 @@
           "lime",
           "cucumber"
         ],
-        "instructions": "Rest cooked chicken off the heat for 3 minutes. Serve with the rice, diced cucumber and squeezed lime to taste.",
+        "instructions": "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Squeeze a little lime juice over your portion and taste before adding more.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -2285,7 +2285,7 @@
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
       "Heat oil in a wide frying pan over medium-high heat. Cook carrots for 4 minutes, stirring often. Add chicken and cook for 8–10 minutes, turning frequently. Add spring onions, garlic and ginger for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Stir soy sauce, honey, cashews and a splash of water through the cooked filling. Bubble for 2 minutes until glossy.",
-      "Arrange clean dry lettuce leaves on plates. Spoon in the hot chicken mixture and squeeze over lime to taste. Serve rice alongside; fold the leaves around the filling to eat."
+      "Arrange clean dry lettuce leaves on plates. Spoon in the hot chicken mixture, squeeze a little lime juice over the filling and taste before adding more. Serve rice alongside; fold the leaves around the filling to eat."
     ],
     "beginnerTasks": [
       {
@@ -2378,7 +2378,7 @@
           "lettuce",
           "lime"
         ],
-        "instructions": "Arrange clean dry lettuce leaves on plates. Spoon in the hot chicken mixture and squeeze over lime to taste. Serve rice alongside; fold the leaves around the filling to eat.",
+        "instructions": "Arrange clean dry lettuce leaves on plates. Spoon in the hot chicken mixture, squeeze a little lime juice over the filling and taste before adding more. Serve rice alongside; fold the leaves around the filling to eat.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -2997,7 +2997,7 @@
       "Heat oil in a wide pan over medium-high heat. Add pork and break up clumps with a spoon. Cook for 8–10 minutes, stirring and turning, then add garlic and ginger for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Add cabbage and a splash of water to the pork. Cook for 4–5 minutes, stirring, until tender.",
       "Cook noodles separately following the packet; drain carefully.",
-      "Stir peanut sauce and noodles into the hot pork for 2 minutes until everything is steaming hot. Turn off the heat and squeeze lime over individual bowls to taste."
+      "Stir peanut sauce and noodles into the hot pork for 2 minutes until everything is steaming hot. Turn off the heat. Squeeze a little lime juice over each bowl and taste before adding more."
     ],
     "beginnerTasks": [
       {
@@ -3084,7 +3084,7 @@
         "uses": [
           "lime"
         ],
-        "instructions": "Stir peanut sauce and noodles into the hot pork for 2 minutes until everything is steaming hot. Turn off the heat and squeeze lime over individual bowls to taste.",
+        "instructions": "Stir peanut sauce and noodles into the hot pork for 2 minutes until everything is steaming hot. Turn off the heat. Squeeze a little lime juice over each bowl and taste before adding more.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -5827,7 +5827,7 @@
     "steps": [
       "Fresh parsley: Rinse, dry and finely chop. Garlic: Peel and crush with a garlic press, or finely chop. Cucumber: Wash and dice. Lemon: Wash, cut in half and squeeze into a bowl; remove pips. Prepare these before handling raw meat.",
       "Mix chopped parsley, crushed garlic, vinegar, chilli flakes and two thirds of the measured oil in a clean bowl. Set aside, away from raw steak.",
-      "Put couscous in a heatproof bowl and add the packet amount of boiling water. Cover for the packet standing time, fluff with a fork, then add cucumber and lemon juice to taste.",
+      "Put couscous in a heatproof bowl and add the packet amount of boiling water. Cover for the packet standing time, fluff with a fork and add the cucumber. Use the fork to mix in a small squeeze of lemon juice, then taste before adding more.",
       "On a separate board, cut steak into strips about 1cm thick. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat remaining oil in a large frying pan over medium-high heat. Cook steak strips in uncrowded batches for about 4–6 minutes, turning until cooked throughout. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Rest cooked steak on a clean plate off the heat for 3 minutes. Serve over couscous with the fresh parsley sauce."
@@ -5875,7 +5875,7 @@
           "cucumber",
           "lemon"
         ],
-        "instructions": "Put couscous in a heatproof bowl and add the packet amount of boiling water. Cover for the packet standing time, fluff with a fork, then add cucumber and lemon juice to taste.",
+        "instructions": "Put couscous in a heatproof bowl and add the packet amount of boiling water. Cover for the packet standing time, fluff with a fork and add the cucumber. Use the fork to mix in a small squeeze of lemon juice, then taste before adding more.",
         "check": "Couscous is tender and cucumber stays crisp.",
         "skills": [],
         "tools": [
@@ -6803,7 +6803,7 @@
       "Heat oil in a large saucepan over medium heat. Cook carrot, celery and onion for 8 minutes, stirring, until beginning to soften.",
       "Add stock and bring to a gentle simmer. Lower meatballs into the liquid with a spoon. Simmer for 15 minutes, turning them gently once. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Add orzo to the bubbling soup and cook for its packet time, stirring along the base so it does not stick. Add hot water if too thick.",
-      "Stir spinach into the hot soup for 2 minutes until wilted. Turn off heat and add lemon juice a little at a time to taste before serving."
+      "Stir spinach into the hot soup for 2 minutes until wilted. Turn off the heat. Stir in a small squeeze of lemon juice and taste before adding more."
     ],
     "beginnerTasks": [
       {
@@ -6892,7 +6892,7 @@
           "spinach",
           "lemon"
         ],
-        "instructions": "Stir spinach into the hot soup for 2 minutes until wilted. Turn off heat and add lemon juice a little at a time to taste before serving.",
+        "instructions": "Stir spinach into the hot soup for 2 minutes until wilted. Turn off the heat. Stir in a small squeeze of lemon juice and taste before adding more.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -7044,7 +7044,7 @@
       "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince and break up clumps; cook for 8–10 minutes, stirring. Add garlic for the final minute.",
       "Stir in cumin and cinnamon, then tomatoes, chopped olives, raisins and the measured water.",
       "Simmer uncovered for 15–20 minutes, stirring occasionally, until thick. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
-      "Taste the cooked sauce before adding any salt, because olives are salty. Serve over rice."
+      "Taste the cooked sauce first, as the olives may already be salty. Add one small pinch of salt only if needed, then stir and taste again before adding more. Serve over rice."
     ],
     "beginnerTasks": [
       {
@@ -7132,7 +7132,7 @@
       {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Taste the cooked sauce before adding any salt, because olives are salty. Serve over rice.",
+        "instructions": "Taste the cooked sauce first, as the olives may already be salty. Add one small pinch of salt only if needed, then stir and taste again before adding more. Serve over rice.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -7283,7 +7283,7 @@
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
       "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
-      "Switch off the cooker, then stir in the measured sour cream. Do not boil after adding it. Stir in the measured lime juice to taste just before serving.",
+      "Switch off the cooker, then stir in the measured sour cream. Do not boil after adding it. Just before serving, stir in a little of the measured lime juice and taste. Add more a little at a time if you want more lime flavour.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
     ],
@@ -7387,7 +7387,7 @@
           "sour-cream",
           "lime"
         ],
-        "instructions": "Switch off the cooker, then stir in the measured sour cream. Do not boil after adding it. Stir in the measured lime juice to taste just before serving.",
+        "instructions": "Switch off the cooker, then stir in the measured sour cream. Do not boil after adding it. Just before serving, stir in a little of the measured lime juice and taste. Add more a little at a time if you want more lime flavour.",
         "check": "Finish ingredients are combined and the sauce has the stated consistency.",
         "skills": [],
         "tools": [
@@ -7850,7 +7850,7 @@
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
       "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
-      "Stir in the measured lemon juice to taste just before serving.",
+      "Just before serving, stir in a little of the measured lemon juice and taste. Add more a little at a time if you want more lemon flavour.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
     ],
@@ -7954,7 +7954,7 @@
         "uses": [
           "lemon"
         ],
-        "instructions": "Stir in the measured lemon juice to taste just before serving.",
+        "instructions": "Just before serving, stir in a little of the measured lemon juice and taste. Add more a little at a time if you want more lemon flavour.",
         "check": "Finish ingredients are combined and the sauce has the stated consistency.",
         "skills": [],
         "tools": [
