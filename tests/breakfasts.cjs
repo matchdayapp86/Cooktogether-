@@ -22,10 +22,30 @@ for(const id of ids){
  for(let n=0;n<v.beginnerTasks.length;n++)assert(a.render(v,n).includes(v.beginnerTasks[n].title));
  }
 }
+for(const id of ['breakfast-bacon-sandwich','breakfast-bacon-sandwich~0~2~0~oven','breakfast-bacon-sandwich~0~2~0~air']){
+ const r=a.resolve(id);
+ assert.deepEqual(Array.from(r.ingredients,i=>i[0]),['back-bacon','bread-slices']);
+ const irrelevant=/\b(?:sausages?|eggs?|vegetables?|oven|grill|ovenproof)\b/i;
+ assert.match(r.steps[0],r.breakfast.method==='air'?/Use the air fryer for the bacon/:/Use the hob for the bacon/);
+ assert.match(r.steps.at(-1),/cooked bacon evenly over half the slices/);
+ for(let n=0;n<r.beginnerTasks.length;n++)assert.doesNotMatch(a.render(r,n),irrelevant);
+ a.show(id);
+ assert.doesNotMatch(elements['modal-root'].innerHTML.replace(/<[^>]*>/g,' '),irrelevant);
+ assert.match(elements['modal-root'].innerHTML,/<option value="air"[^>]*>Air fryer<\/option>/);
+}
+const sausageBap=a.resolve('breakfast-sausage-bap');
+assert.doesNotMatch(sausageBap.steps.join(' '),/\b(?:bacon|eggs?|muffins?|vegetables?|holding dish)\b/i);
+assert.match(sausageBap.steps.at(-1),/sausages between the rolls/);
+const eggMuffin=a.resolve('breakfast-bacon-egg-muffin~0~0~1~air');
+assert.doesNotMatch(eggMuffin.steps.join(' '),/\b(?:bacon|sausages?|air fryer|oven)\b/i);
+assert.match(eggMuffin.steps.at(-1),/fried eggs between the muffins/);
 for(let sausages=0;sausages<=4;sausages++)for(let bacon=0;bacon<=4;bacon++)for(let eggs=0;eggs<=4;eggs++){
  const r=a.resolve(`breakfast-full-english~${sausages}~${bacon}~${eggs}~air`);assert(r);
  for(const [id,n] of [['pork-sausages',sausages],['back-bacon',bacon],['eggs',eggs]])assert.equal(r.ingredients.find(i=>i[0]===id)?.[2]||0,n*4);
  for(const t of r.beginnerTasks)for(const id of t.uses)assert(r.ingredients.some(i=>i[0]===id));
+ for(const [quantity,term] of [[sausages,/\bsausages?\b/i],[bacon,/\bbacon\b/i],[eggs,/\beggs?\b/i]]){
+  assert.equal(term.test(r.steps.join(' ')),quantity>0,r.id);
+ }
 }
 for(const id of ['breakfast-full-english~9~2~1~air','breakfast-full-english~2~2~1~pressure','breakfast-bacon-sandwich~1~2~0~air','breakfast-bacon-sandwich~0~0~0~air','breakfast-steel-cut-oats~air','breakfast-full-english~2~2~1~air~junk'])assert(!a.resolve(id),id);
 const first='breakfast-full-english~3~1~2~air',second='breakfast-full-english~1~0~1~oven';
