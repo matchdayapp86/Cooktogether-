@@ -880,7 +880,7 @@
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
       "On a separate board, cut chicken into 2cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes. Add chicken and cook for 8–10 minutes, turning regularly. Add garlic, cumin and paprika for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add chicken and cook for 8–10 minutes, turning regularly. Add garlic, cumin and paprika for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Drain and rinse the canned beans. Add them and half the passata to the chicken. Simmer for 5 minutes until hot and thick enough to spoon. Heat oven to 180°C fan / 200°C conventional.",
       "Spoon a little of the remaining passata into a baking dish. Divide filling evenly between the tortillas, roll each around it and arrange seam-side down. Spoon all remaining passata over the rolls.",
       "Grate cheddar over the top. Bake for 20–25 minutes until the sauce bubbles at the centre and cheese is melted.",
@@ -929,7 +929,7 @@
           "ground-cumin",
           "smoked-paprika"
         ],
-        "instructions": "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes. Add chicken and cook for 8–10 minutes, turning regularly. Add garlic, cumin and paprika for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add chicken and cook for 8–10 minutes, turning regularly. Add garlic, cumin and paprika for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Chicken is fully cooked before filling the tortillas.",
         "skills": [],
         "tools": [
@@ -2028,7 +2028,7 @@
       "Mushrooms: Wipe clean and cut into thin slices. Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
       "On a separate board, cut chicken into 2cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat oil in a wide pan over medium heat. Cook chicken and mushrooms for 10–12 minutes, turning regularly; use batches if crowded. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean bowl.",
-      "Melt butter in the same pan. Soften onion over medium-low heat for 6 minutes, then garlic for 1 minute. Add dry risotto rice and stir for 1 minute until coated.",
+      "Melt butter in the same pan. Soften onion over medium-low heat for 6 minutes, stirring often, then add garlic for 1 minute. Add dry risotto rice and stir for 1 minute until coated.",
       "Keep prepared stock hot in another saucepan. Add a ladle to the rice and stir until mostly absorbed, then add another. Continue for 20–25 minutes, stirring frequently. Use hot water if stock runs out before rice is tender.",
       "Return cooked chicken, mushrooms and their juices. Stir gently for 3–5 minutes until steaming hot throughout. Turn off heat and stir in finely grated Parmesan.",
       "Serve straight away. Cool any leftover rice quickly in shallow portions and refrigerate ideally within one hour; use within 24 hours and reheat only once."
@@ -2090,7 +2090,7 @@
           "butter",
           "risotto-rice"
         ],
-        "instructions": "Melt butter in the same pan. Soften onion over medium-low heat for 6 minutes, then garlic for 1 minute. Add dry risotto rice and stir for 1 minute until coated.",
+        "instructions": "Melt butter in the same pan. Soften onion over medium-low heat for 6 minutes, stirring often, then add garlic for 1 minute. Add dry risotto rice and stir for 1 minute until coated.",
         "check": "Rice is glossy and onion is soft.",
         "skills": [],
         "tools": [
@@ -2282,7 +2282,7 @@
       "Carrots: Peel and cut into small 1cm cubes. Spring onions: Trim, rinse and finely slice. Garlic: Peel and crush with a garlic press, or finely chop. Fresh ginger: Peel and finely grate. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Romaine lettuce: Separate leaves, wash and dry thoroughly. Prepare these before handling raw meat.",
       "On a separate board, cut chicken into small 1cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Heat oil in a wide frying pan over medium-high heat. Cook carrots for 4 minutes. Add chicken and cook for 8–10 minutes, turning frequently. Add spring onions, garlic and ginger for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Heat oil in a wide frying pan over medium-high heat. Cook carrots for 4 minutes, stirring often. Add chicken and cook for 8–10 minutes, turning frequently. Add spring onions, garlic and ginger for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Stir soy sauce, honey, cashews and a splash of water through the cooked filling. Bubble for 2 minutes until glossy.",
       "Arrange clean dry lettuce leaves on plates. Spoon in the hot chicken mixture and squeeze over lime to taste. Serve rice alongside; fold the leaves around the filling to eat."
     ],
@@ -2346,7 +2346,7 @@
           "fresh-ginger",
           "vegetable-oil"
         ],
-        "instructions": "Heat oil in a wide frying pan over medium-high heat. Cook carrots for 4 minutes. Add chicken and cook for 8–10 minutes, turning frequently. Add spring onions, garlic and ginger for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oil in a wide frying pan over medium-high heat. Cook carrots for 4 minutes, stirring often. Add chicken and cook for 8–10 minutes, turning frequently. Add spring onions, garlic and ginger for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Chicken is fully cooked and carrots have softened.",
         "skills": [],
         "tools": [
@@ -3235,7 +3235,7 @@
       "On a separate board, cut pork into 2cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
       "Mix cornflour with the cold measured water first, then stir in ketchup, vinegar, soy sauce and sugar until smooth.",
-      "Heat oil in a wide pan over medium-high heat. Cook pork for 8–10 minutes, turning regularly, in batches if needed. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean plate. Cook onion and peppers in the same pan for 6–8 minutes until softened.",
+      "Heat oil in a wide pan over medium-high heat. Cook pork for 8–10 minutes, turning regularly, in batches if needed. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean plate. Cook onion and peppers in the same pan for 6–8 minutes, stirring often, until softened.",
       "Drain pineapple. Return pork and add pineapple, then stir the prepared sauce again and pour it in. Bubble for 3–4 minutes, stirring, until glossy and hot throughout.",
       "Spoon over the cooked rice."
     ],
@@ -3312,7 +3312,7 @@
           "peppers",
           "onion"
         ],
-        "instructions": "Heat oil in a wide pan over medium-high heat. Cook pork for 8–10 minutes, turning regularly, in batches if needed. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean plate. Cook onion and peppers in the same pan for 6–8 minutes until softened.",
+        "instructions": "Heat oil in a wide pan over medium-high heat. Cook pork for 8–10 minutes, turning regularly, in batches if needed. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean plate. Cook onion and peppers in the same pan for 6–8 minutes, stirring often, until softened.",
         "check": "Pork is cooked through and vegetables are tender.",
         "skills": [],
         "tools": [
@@ -4576,7 +4576,7 @@
     "steps": [
       "Courgettes: Wash; follow the task for cutting. Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
       "Heat oven to 180°C fan / 200°C conventional. Halve courgettes lengthways. Use a teaspoon to scoop out the centres, leaving a wall about 1cm thick. Chop the scooped flesh and keep it for the filling. Set shells cut-side up in a baking dish.",
-      "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes. Add pork and break up clumps; cook 8–10 minutes, then garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes, stirring often. Add pork and break up clumps; cook 8–10 minutes, then garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Stir half the passata into pork and simmer for 5 minutes. Spoon into courgette shells. Pour remaining passata around the boats and scatter grated cheddar over them.",
       "Cover the dish with foil and bake for 20 minutes. Remove foil carefully and bake for 15 minutes more until courgettes are tender and the centre of the filling is steaming hot.",
       "Cover couscous with the boiling water amount stated on its packet in a heatproof bowl. Cover for the packet standing time, then fluff with a fork.",
@@ -4625,7 +4625,7 @@
           "olive-oil",
           "dried-oregano"
         ],
-        "instructions": "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes. Add pork and break up clumps; cook 8–10 minutes, then garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes, stirring often. Add pork and break up clumps; cook 8–10 minutes, then garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Pork is cooked through.",
         "skills": [],
         "tools": [
@@ -6066,7 +6066,7 @@
     ],
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Romaine lettuce: Separate leaves, wash and dry thoroughly. Cucumber: Wash and dice. Prepare these before handling raw meat.",
-      "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes. Add beef and break up clumps; cook for 8–10 minutes. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add beef and break up clumps; cook for 8–10 minutes. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Spread filling in a shallow bowl and leave for about 20 minutes until no longer hot enough to soften pastry. Do not leave cooked food at room temperature for longer than necessary. Heat oven to 180°C fan / 200°C conventional.",
       "Unroll pastry on its paper. Cut into large equal squares, sharing the pastry evenly for two parcels per person. Divide filling between them, leaving a 1cm clear border. Fold each into a triangle and press edges firmly with a fork.",
       "Beat the egg and brush lightly over the parcels. Cut a small steam slit in each. Bake on a lined tray for 25–30 minutes until golden with cooked bases and steaming-hot centres. Discard unused egg wash.",
@@ -6104,7 +6104,7 @@
           "water",
           "olives"
         ],
-        "instructions": "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes. Add beef and break up clumps; cook for 8–10 minutes. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add beef and break up clumps; cook for 8–10 minutes. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Beef is cooked through and filling is not watery.",
         "skills": [],
         "tools": [
@@ -6311,7 +6311,7 @@
     ],
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. White cabbage: Remove the hard core and finely shred the leaves. Prepare these before handling raw meat.",
-      "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes. Add mince, break it up and cook for 8–10 minutes, turning and stirring.",
+      "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince, break it up and cook for 8–10 minutes, turning and stirring.",
       "Stir in passata, ketchup, Worcestershire sauce and paprika. Simmer uncovered for 15 minutes, stirring occasionally, until thick enough to sit in a roll without running out. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Mix shredded cabbage with mayonnaise in a clean bowl. Refrigerate until serving.",
       "Split the rolls and spoon in the hot filling. Serve the slaw alongside and provide forks for any filling that escapes."
@@ -6342,7 +6342,7 @@
           "peppers",
           "olive-oil"
         ],
-        "instructions": "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes. Add mince, break it up and cook for 8–10 minutes, turning and stirring.",
+        "instructions": "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince, break it up and cook for 8–10 minutes, turning and stirring.",
         "check": "Mince is broken into small cooked clumps.",
         "skills": [],
         "tools": [
@@ -6530,7 +6530,7 @@
       "Boil broccoli in a saucepan for 3 minutes, then drain; it will finish in the stir-fry.",
       "Stir cornflour into the cold measured water, then mix in the black bean sauce.",
       "Heat oil in a wide frying pan over high heat. Cook beef in uncrowded batches for 3–5 minutes, turning until cooked throughout. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean plate.",
-      "Cook peppers in the same pan over medium-high heat for 4 minutes. Add garlic and ginger for 30 seconds, then broccoli, beef and the stirred sauce. Bubble for 3 minutes, stirring, until thick and hot throughout.",
+      "Cook peppers in the same pan over medium-high heat for 4 minutes, stirring often. Add garlic and ginger for 30 seconds, then broccoli, beef and the stirred sauce. Bubble for 3 minutes, stirring, until thick and hot throughout.",
       "Serve immediately over rice."
     ],
     "beginnerTasks": [
@@ -6634,7 +6634,7 @@
           "fresh-ginger",
           "beef-steak"
         ],
-        "instructions": "Cook peppers in the same pan over medium-high heat for 4 minutes. Add garlic and ginger for 30 seconds, then broccoli, beef and the stirred sauce. Bubble for 3 minutes, stirring, until thick and hot throughout.",
+        "instructions": "Cook peppers in the same pan over medium-high heat for 4 minutes, stirring often. Add garlic and ginger for 30 seconds, then broccoli, beef and the stirred sauce. Bubble for 3 minutes, stirring, until thick and hot throughout.",
         "check": "Broccoli is tender and sauce coats the food.",
         "skills": [],
         "tools": [
@@ -7037,7 +7037,7 @@
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes. Add mince and break up clumps; cook for 8–10 minutes, stirring. Add garlic for the final minute.",
+      "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince and break up clumps; cook for 8–10 minutes, stirring. Add garlic for the final minute.",
       "Stir in cumin and cinnamon, then tomatoes, chopped olives, raisins and the measured water.",
       "Simmer uncovered for 15–20 minutes, stirring occasionally, until thick. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Taste the cooked sauce before adding any salt, because olives are salty. Serve over rice."
@@ -7084,7 +7084,7 @@
           "garlic",
           "olive-oil"
         ],
-        "instructions": "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes. Add mince and break up clumps; cook for 8–10 minutes, stirring. Add garlic for the final minute.",
+        "instructions": "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince and break up clumps; cook for 8–10 minutes, stirring. Add garlic for the final minute.",
         "check": "Mince is separated and browning.",
         "skills": [],
         "tools": [
