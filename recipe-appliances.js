@@ -107,8 +107,9 @@
         .map(tool => requiredTools[tool]).filter(Boolean);
       return [[...new Set(appliances)]];
     }
-    if (alternatives.has(recipe.id)) return alternatives.get(recipe.id);
-    if (requirements.has(recipe.id)) return [requirements.get(recipe.id)];
+    const base = recipe.chickenCut?.base || recipe.id;
+    if (alternatives.has(base)) return alternatives.get(base);
+    if (requirements.has(base)) return [requirements.get(base)];
     return [];
   }
 

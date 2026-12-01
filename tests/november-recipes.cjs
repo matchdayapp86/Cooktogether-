@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,picker:(f)=>{pickerFilter=f;pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{filter=f;search=q;return recipeResults()},renderRecipeSearch,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{filter='Favourites';return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{pickerFilter=f;pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{filter=f;search=q;return recipeResults()},renderRecipeSearch,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{filter='Favourites';return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -109,3 +109,64 @@ for(const r of added){
 }
 console.log('PASS: 30 distinct standard recipes + 15 slow-cooker recipes; browse/picker, step rendering at portions, shopping, fixed batches and long timers.');
 console.log('Nutrition references not yet available for: '+[...missingNutrition].join(', '));
+
+async function verifyChickenCuts(){
+ const cuts=sandbox.window.CookChickenCuts;
+ const originals=a.recipes.filter(r=>r.ingredients.some(i=>i[0]==='chicken-thighs'));
+ assert.equal(originals.length,13);
+ assert.equal(cuts.change(a.resolve('chicken-fajitas'),'breast'),null);
+ for(const original of originals){
+  const variant=cuts.change(original,'breast');
+  assert(variant,original.id+' missing breast option');
+  assert.equal(a.resolve(variant.id),variant);
+  assert.equal(cuts.change(variant,'thighs'),original);
+  assert.deepEqual(Array.from(equipment.needsFor(variant),xs=>Array.from(xs)),Array.from(equipment.needsFor(original),xs=>Array.from(xs)));
+  const ingredient=variant.ingredients.find(i=>i[0]==='chicken-breast');
+  assert.equal(ingredient[2],original.ingredients.find(i=>i[0]==='chicken-thighs')[2]);
+  assert.equal(ingredient[3],'g');
+  assert(!/\bthighs?\b/i.test(JSON.stringify([variant.ingredients,variant.prep,variant.beginnerTasks,variant.safety])));
+  assert(variant.steps.some(step=>/75°C for 30 seconds/.test(step)));
+  assert.equal(variant.steps.join('|'),variant.beginnerTasks.map(t=>t.instructions).join('|'));
+  a.setPortions(variant.fixedBatch?4:3);
+  for(const [n,t] of variant.beginnerTasks.entries()){
+   assert(t.uses.every(key=>variant.ingredients.some(i=>i[0]===key)),variant.id+': '+t.title);
+   assert(a.render(variant,n).includes('Do this'));
+  }
+  const nutrition=sandbox.window.CookNutrition.calculate(variant,variant.servings);
+  assert(nutrition.ingredients.some(i=>i.name==='Boneless skinless chicken breast'&&i.entry));
+  if(variant.fixedBatch){
+   assert.equal(variant.servings,4);
+   const slowCook=variant.beginnerTasks.find(t=>t.title==='Cook the breast on LOW');
+   assert(a.reminders(slowCook.instructions).some(o=>o.seconds===18000));
+   assert(!slowCook.instructions.includes('6 hours'));
+  }
+ }
+ const tray=a.resolve('chicken-roast~breast');
+ const roast=tray.beginnerTasks.find(t=>t.title==='Roast the chicken breasts');
+ assert.equal(a.actions(tray,roast,900)[0].title,'Turn the vegetables');
+ assert(a.sauceFor(tray));
+
+ const state=a.getState();
+ state.plan={Monday:{id:'chicken-roast',servings:3,sauceEnabled:true}};state.cooked={};
+ a.show('chicken-roast','Monday');
+ assert.match(elements['modal-root'].innerHTML,/value="thighs" selected/);
+ await listeners.change({target:{dataset:{chickenCut:'true'},value:'breast'}});
+ assert.equal(state.plan.Monday.id,tray.id);
+ assert.equal(state.plan.Monday.servings,3);
+ assert.equal(state.plan.Monday.sauceEnabled,true);
+ assert.equal(a.shop().find(i=>i.id==='chicken-breast').qty,525);
+ assert(!a.shop().some(i=>i.id==='chicken-thighs'));
+ assert.match(elements['modal-root'].innerHTML,/value="breast" selected/);
+ assert.match(a.renderPlanner(),/Chicken breast ·/);
+ assert.equal(a.validate(state).plan.Monday.id,tray.id);
+ await listeners.change({target:{dataset:{chickenCut:'true'},value:'thighs'}});
+ assert.equal(state.plan.Monday.id,'chicken-roast');
+ assert.equal(a.shop().find(i=>i.id==='chicken-thighs').qty,525);
+
+ a.show('chicken-roast');
+ await listeners.change({target:{dataset:{chickenCut:'true'},value:'breast'}});
+ assert.equal(state.plan.Monday.id,'chicken-roast');
+ assert.match(elements['modal-root'].innerHTML,/guide-start" data-id="chicken-roast~breast"/);
+ console.log('PASS: all 13 chicken breast methods, portion scaling, nutrition, appliance filters, Cook Along, backup and planned chicken swaps.');
+}
+verifyChickenCuts().catch(error=>{console.error(error);process.exitCode=1;});
