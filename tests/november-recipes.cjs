@@ -141,6 +141,22 @@ async function verifyChickenCuts(){
    assert(!slowCook.instructions.includes('6 hours'));
   }
  }
+ for (const id of ['chicken-souvlaki-pittas','chicken-souvlaki-pittas~breast']){
+  const souvlaki=a.resolve(id);
+  a.setPortions(3);
+  assert.match(a.render(souvlaki,0),/Lemon<\/strong><span class="ingredient-usage">Zest and half the juice/);
+  assert.match(a.render(souvlaki,0),/Ground cumin<\/strong><span>¾ tsp/);
+  assert.doesNotMatch(a.render(souvlaki,2),/<strong>Lemon<\/strong>/);
+  assert.match(a.render(souvlaki,3),/Lemon<\/strong><span class="ingredient-usage">Juice saved in Task 1/);
+  assert.match(a.render(souvlaki,1),/class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="1800"/);
+  a.getState().plan={Monday:{id,servings:3}};
+  const amounts=Object.fromEntries(a.shop().map(i=>[i.id,i.qty]));
+  assert.equal(amounts.lemon,1);
+  assert.equal(amounts.garlic,3);
+  assert.equal(amounts.cucumber,.5);
+  assert.equal(amounts['ground-cumin'],.25);
+ }
+
  const tray=a.resolve('chicken-roast~breast');
  const roast=tray.beginnerTasks.find(t=>t.title==='Roast the chicken breasts');
  assert.equal(a.actions(tray,roast,900)[0].title,'Turn the vegetables');

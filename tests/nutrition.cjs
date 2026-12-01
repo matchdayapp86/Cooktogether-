@@ -30,9 +30,15 @@ for (const recipe of [...recipes, ...legacyRecipes]) {
   }
   single.batch.forEach((value, index) => {
     if (value === null) assert.equal(doubled.batch[index], null);
-    else closeTo(doubled.batch[index], value * 2);
+    else if (!recipe.ingredientRoundUp) closeTo(doubled.batch[index], value * 2);
   });
 }
+
+const souvlaki = recipes.find(recipe => recipe.id === 'chicken-souvlaki-pittas');
+const souvlakiIngredients = portions => Object.fromEntries(calculate(souvlaki, portions).ingredients.map(line => [line.name, line.amount]));
+const forThree = souvlakiIngredients(3), forFour = souvlakiIngredients(4);
+for (const name of ['Lemon', 'Garlic cloves', 'Cucumber', 'Medium tomatoes']) closeTo(forThree[name], forFour[name]);
+closeTo(forThree['Ground cumin'], forFour['Ground cumin'] * 0.75);
 
 const breakfast = recipes.find(recipe => recipe.id === 'breakfast-full-english');
 const fewerEggs = CookBreakfast.changed(breakfast, 'eggs', 0);
