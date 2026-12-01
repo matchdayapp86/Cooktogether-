@@ -25,6 +25,8 @@ const hooks=`window.cookTest={
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)broken.push(r.status()+' '+r.url());});
  await page.route(base+'/',route=>route.fulfill({contentType:'text/html',body:html.replace('const initial=location.hash.slice(1);',hooks+'\nconst initial=location.hash.slice(1);')}));
  await page.goto(base+'/');
+ assert(await page.getByRole('heading',{name:'What can you cook with?'}).isVisible());
+ await page.getByRole('button',{name:'Skip for now'}).click();
  const carousel=page.locator('#home-feature');
  const counter=carousel.locator('.home-slide-count');
  const startingTitle=await carousel.locator('h3').innerText();
@@ -318,6 +320,33 @@ const hooks=`window.cookTest={
  assert.match(await page.locator('.tonight-stats').evaluate(e=>e.previousElementSibling.textContent),/saved in your pantry/);
  const vegetarian=await page.evaluate(()=>cookTest.recipes.filter(r=>cookTest.categoryMatch(r,'Vegetarian')).map(r=>r.mealType));
  assert(!vegetarian.includes('Bakery'));
+ // A fresh weekly picker also asks for equipment. Save, edit and reload without disturbing plans.
+ const kitchen=await browser.newContext({viewport:{width:390,height:844}});
+ const cookPage=await kitchen.newPage();
+ cookPage.on('pageerror',e=>errors.push(e.message));
+ await cookPage.goto(base+'/#planner');
+ await cookPage.locator('[data-action="fill-day"]').first().click();
+ assert(await cookPage.getByRole('heading',{name:'What can you cook with?'}).isVisible());
+ await cookPage.getByRole('checkbox',{name:'Air fryer',exact:true}).check();
+ await cookPage.getByRole('button',{name:'Save appliances'}).click();
+ const picker=cookPage.getByRole('dialog');
+ assert.equal(await picker.locator('[data-action="picker-add"][data-id^="sausage-mash-beans"]').count(),0);
+ assert.equal(await picker.locator('[data-action="picker-add"][data-id="breakfast-bacon-sandwich~0~2~0~air"]').count(),1);
+ await picker.getByRole('button',{name:'Back to my week'}).click();
+ await cookPage.locator('.mobile-nav').getByRole('button',{name:'Settings'}).click();
+ assert(await cookPage.getByRole('checkbox',{name:'Air fryer',exact:true}).isChecked());
+ await cookPage.getByRole('checkbox',{name:'Hob',exact:true}).check();
+ await cookPage.getByRole('button',{name:'Save appliances'}).click();
+ await cookPage.reload();
+ assert(await cookPage.getByRole('checkbox',{name:'Hob',exact:true}).isChecked());
+ await cookPage.goto(base+'/#recipes');
+ await cookPage.locator('#recipe-search').fill('sausages, mash');
+ assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans~air"]').count(),1);
+ await cookPage.getByRole('button',{name:'Show all recipes',exact:true}).click();
+ assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans"]').count(),1);
+ await cookPage.getByRole('button',{name:'Show recipes for my appliances'}).click();
+ assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans~air"]').count(),1);
+ await kitchen.close();
  // Decode every authored asset in the actual browser.
  const images=await page.evaluate(async()=>{
   return await Promise.all(Object.keys(CookIllustrations.catalog).filter(key=>CookIllustrations.imageSrc(key)).map(async key=>{const image=new Image();image.src=CookIllustrations.imageSrc(key);try{await image.decode();return {key,ok:image.naturalWidth>0};}catch{return {key,ok:false};}}));

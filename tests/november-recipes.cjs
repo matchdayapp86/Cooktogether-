@@ -56,6 +56,34 @@ assert.deepEqual(cardIds(a.browse('Easy','baked beans')),['sausage-mash-beans~ai
 assert.deepEqual(cardIds(a.browse('Easy','chicken')),[]);
 assert(cardIds(a.browse('Dinner')).includes('sausage-mash-beans'));
 
+const equipment=sandbox.window.CookAppliances;
+for (const r of a.recipes) assert(equipment.needsFor(r).length, 'Missing appliances for '+r.id);
+assert.equal(equipment.match(a.resolve('sausage-mash-beans'),['air']),null);
+assert.equal(equipment.match(a.resolve('sausage-mash-beans'),['oven']),null);
+assert.equal(equipment.match(a.resolve('sausage-mash-beans'),['oven','hob']).id,'sausage-mash-beans');
+assert.equal(equipment.match(a.resolve('sausage-mash-beans'),['hob']).id,'sausage-mash-beans~hob');
+assert.equal(equipment.match(a.resolve('sausage-mash-beans'),['air','hob','oven']).id,'sausage-mash-beans~air');
+assert.equal(equipment.match(a.resolve('breakfast-bacon-sandwich'),['oven']).breakfast.method,'bacon-oven');
+assert.equal(equipment.match(a.resolve('breakfast-bacon-egg-muffin'),['air','hob']),null);
+assert.equal(equipment.match(a.resolve('breakfast-bacon-egg-muffin'),['air','hob','grill']).breakfast.method,'oven');
+assert.equal(equipment.match(a.resolve('breakfast-steel-cut-oats'),['pressure']).breakfast.method,'pressure');
+assert.equal(equipment.match(a.resolve('slow-chicken-apricot'),['slow','oven']).id,'slow-chicken-apricot');
+assert.equal(equipment.match(a.resolve('slow-beef-black-bean'),['slow']),null);
+assert.equal(equipment.match(a.resolve('chicken-roast'),['air']),null);
+assert.equal(a.validate(a.defaults()).appliances,null);
+assert.deepEqual(Array.from(a.validate({...a.defaults(),appliances:['bad','air','air','hob']}).appliances),['hob','air']);
+a.getState().appliances=['air'];
+assert.deepEqual(cardIds(a.browse('All')),Array.from(a.picker('All'),r=>r.id));
+assert.equal(a.picker('All').filter(r=>r.id.startsWith('sausage-mash')).length,0);
+a.getState().appliances=['hob','air'];
+assert(a.picker('Easy').some(r=>r.id==='sausage-mash-beans~air'));
+a.getState().appliances=[];
+assert.equal(a.picker('All').length,7);
+a.getState().useApplianceFilter=false;
+assert.equal(a.picker('All').length,a.recipes.length);
+a.getState().appliances=null;
+a.getState().useApplianceFilter=true;
+
 assert.match(a.renderRecipeSearch(),/Type in an ingredient[^<]*<\/p>.*aria-describedby="recipe-search-hint"/);
 
 
