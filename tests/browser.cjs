@@ -148,10 +148,29 @@ const hooks=`window.cookTest={
  assert.equal(await page.locator('.beginner-task [data-illustration="soften"]').count(),0); // SVGs deliberately no longer appear
  assert.equal(await page.locator('.beginner-task [data-illustration="dice"]').count(),0);
  // Named timers, compact bar, expiry, extensions, and stop.
+ await page.setViewportSize({width:390,height:640});
  await page.evaluate(()=>cookTest.open('shepherds-pie',3));
  const startTimer=page.locator('[data-action="beginner-start-timer"]').first();
  const volumeHint=page.locator('#guide-timer-volume-hint');
  await startTimer.click();
+ const layout=await page.locator('#guide-scroller').evaluate(scroller=>{
+   const scrollerTop=scroller.getBoundingClientRect().top;
+   const header=scroller.querySelector('.guide-header');
+   const shell=scroller.closest('.guide-shell');
+   const rack=shell.querySelector('#guide-timer-rack');
+   const footer=shell.querySelector('.guide-footer');
+   const initialTop=header.getBoundingClientRect().top+scroller.scrollTop;
+   const timerTop=rack.getBoundingClientRect().top,footerTop=footer.getBoundingClientRect().top;
+   scroller.scrollTop=scroller.scrollHeight;
+   const withinViewport=element=>element.getBoundingClientRect().top>=0&&element.getBoundingClientRect().bottom<=window.innerHeight;
+   return {
+     moved:header.getBoundingClientRect().top<initialTop&&scroller.scrollTop>0,
+     headerOutOfView:header.getBoundingClientRect().bottom<=scrollerTop+1,
+     controlsStayed:rack.getBoundingClientRect().top===timerTop&&footer.getBoundingClientRect().top===footerTop,
+     controlsVisible:withinViewport(rack)&&withinViewport(footer)
+   };
+ });
+ assert.deepEqual(layout,{moved:true,headerOutOfView:true,controlsStayed:true,controlsVisible:true});
  assert.match(await volumeHint.innerText(),/Timer started.*phone’s media volume/);
  assert(await startTimer.evaluate(button=>button===document.activeElement),'Volume reminder moved focus');
  assert.equal(await page.locator('.beginner-timer-bar').count(),1);
@@ -171,6 +190,7 @@ const hooks=`window.cookTest={
  assert((await page.locator('.beginner-timer-bar').innerText()).includes('Time to check'));
  await page.locator('[data-action="beginner-stop-timer"]').click();
  assert.equal(await page.locator('.beginner-timer-bar').count(),0);
+ await page.setViewportSize({width:390,height:844});
  await page.evaluate(()=>cookTest.open('chicken-katsu-rice',8));
  await page.locator('#beginner-packet-minutes').fill('5');
  await page.locator('[data-action="beginner-packet-timer"]').click();
