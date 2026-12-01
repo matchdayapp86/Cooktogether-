@@ -35779,7 +35779,7 @@ window.COOK_LEGACY_RECIPES = [
 window.COOK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 </script>
-<script src="breakfast-options.js?v=20261130b"></script>
+<script src="breakfast-options.js?v=20261201"></script>
 <script src="recipe-methods.js?v=20261130-gravy"></script>
 <script src="recipes-november.js?v=20261130-seasoning"></script>
 <script src="nutrition-data.js?v=20261129-coverage"></script>
@@ -35886,6 +35886,11 @@ function vegetableTurnReminder(r,task,seconds){
 }
 function taskTurnReminders(r,task,seconds){
  const tray=vegetableTurnReminder(r,task,seconds);if(tray)return [tray];
+ if(r.breakfast?.method==='bacon-oven'&&task.uses.includes('back-bacon')){
+  const option=reminderOptions(task.instructions).find(option=>option.seconds===seconds);
+  const action=task.instructions.split(GUIDE_ACTION_BREAK)[option?.actionIndex];
+  return /\b(?:thinner|thicker) rashers\b/.test(action||'')?[{seconds:Math.round(seconds/2),title:'Turn the bacon'}]:[];
+ }
  if(r.id==='lamb-koftas'&&/fry koftas in uncrowded batches/i.test(task.instructions)&&/turning every few minutes/i.test(task.instructions)){
   const first=reminderOptions(task.instructions)[0];
   if(first&&first.seconds===seconds)return [3,6,9].filter(min=>min*60<seconds).map(min=>({seconds:min*60,title:'Turn koftas ('+min+' minutes)'}));

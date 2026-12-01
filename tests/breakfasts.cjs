@@ -39,9 +39,6 @@ const ovenButty=b.changed(a.resolve('breakfast-bacon-sandwich'),'method','bacon-
 assert.equal(ovenButty.id,'breakfast-bacon-sandwich~0~2~0~bacon-oven');
 assert.match(ovenButty.steps[0],/180°C fan \/ 200°C conventional for the bacon/);
 assert.doesNotMatch(ovenButty.steps.join(' '),/\b(?:sausages?|eggs?|hob|air fryer)\b/i);
-assert.match(ovenButty.steps[1],/10–15 minutes/);
-assert.match(a.render(ovenButty,1),/Check at 10 minutes/);
-assert.match(a.render(ovenButty,1),/Turn halfway through at 5 minutes/);
 const ovenMuffin=b.changed(a.resolve('breakfast-bacon-egg-muffin'),'method','bacon-oven');
 assert.match(ovenMuffin.steps[0],/oven.*bacon.*hob for the eggs/);
 assert.equal(b.changed(ovenMuffin,'bacon','0').breakfast.method,'oven');
@@ -49,7 +46,18 @@ const ovenEnglish=b.changed(a.resolve('breakfast-full-english'),'method','bacon-
 assert.deepEqual(Array.from(ovenEnglish.beginnerTasks[1].uses),['pork-sausages','back-bacon']);
 assert.match(ovenEnglish.steps[1],/sausage tray in by itself for 15 minutes/);
 assert.match(ovenEnglish.steps[1],/separate shelf/);
-assert.match(a.render(ovenEnglish,1),/Check at 10 minutes/);
+for(const r of [ovenButty,ovenMuffin,ovenEnglish]){
+ assert.match(r.steps[1],/thinner rashers for about 10–15 minutes/);
+ assert.match(r.steps[1],/thicker rashers for about 12–20 minutes/);
+ const guide=a.render(r,1);
+ assert.match(guide,/data-seconds="600"[^>]*>[^<]*Check at 10 minutes \(range 10–15 minutes\) \+ 1 action reminder/);
+ assert.match(guide,/data-seconds="720"[^>]*>[^<]*Check at 12 minutes \(range 12–20 minutes\) \+ 1 action reminder/);
+ assert.match(guide,/Turn the bacon at 5 minutes/);
+ assert.match(guide,/Turn the bacon at 6 minutes/);
+ a.show(r.id);
+ assert.match(elements['modal-root'].innerHTML,/<ol class="steps-list">.*thinner rashers for about 10–15 minutes.*thicker rashers for about 12–20 minutes/);
+}
+assert.match(a.render(ovenEnglish,1),/Start timer · 15 minutes<\/button>/);
 const hobEnglish=b.changed(a.resolve('breakfast-full-english'),'method','hob');
 assert.match(hobEnglish.steps[0],/Use the hob for the sausages, bacon, eggs/);
 assert.match(hobEnglish.steps[1],/Fry for about 15–20 minutes/);
