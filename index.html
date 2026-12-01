@@ -20,7 +20,7 @@
 body.picker-open{overflow:hidden}
 .picker-backdrop{position:fixed;inset:0;background:rgba(9,31,25,.63);z-index:75;display:flex;justify-content:center;align-items:center;padding:16px;overscroll-behavior:contain;backdrop-filter:blur(3px)}
 .meal-picker{width:min(100%,850px);height:min(785px,calc(100dvh - 32px));background:#fffdf8;border:1px solid #e4e9dd;border-radius:25px;box-shadow:0 25px 85px rgba(9,33,26,.26);display:flex;flex-direction:column;overflow:hidden;min-height:0;isolation:isolate}
-.picker-top{flex-shrink:0;background:#fffdf8;padding:26px 29px 12px;box-shadow:0 5px 15px rgba(21,56,42,.035);z-index:1}
+.picker-top{min-width:0;padding:26px 29px 12px}
 .picker-handle{display:none}
 .picker-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .picker-kicker{letter-spacing:.145em;font-size:10px;font-weight:850;color:#67907b;margin-bottom:5px}
@@ -45,8 +45,8 @@ body.picker-open{overflow:hidden}
 .picker-chip.is-active{color:#fff;background:#205b46;border-color:#205b46}
 .picker-results-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#84948a;font-size:11px;line-height:1.35;padding:2px 0 0}
 .picker-results-heading strong{color:#38584a;font-size:12px}
-.picker-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:17px 29px 20px;scrollbar-color:#b6c9bb transparent}
-.picker-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.picker-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-color:#b6c9bb transparent}
+.picker-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;padding:17px 29px 20px}
 .picker-card{background:white;border:1px solid #e1e8dc;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(29,64,41,.035);min-width:0;transition:border-color .15s,box-shadow .15s}
 .picker-card:hover{border-color:#a4c6ac;box-shadow:0 6px 18px rgba(29,64,41,.075)}
 .picker-card-current{border-color:#74b38a;background:#f8fcf7}
@@ -90,8 +90,7 @@ body.picker-open{overflow:hidden}
   .picker-handle{display:block;width:43px;height:5px;border-radius:100px;background:#d6e1d6;margin:0 auto 14px}
   .picker-heading-row h2{font-size:27px}
   .picker-subtitle{margin:8px 0 13px;font-size:12px}
-  .picker-scroll{padding:12px 17px 15px}
-  .picker-results{grid-template-columns:1fr;gap:10px}
+  .picker-results{grid-template-columns:1fr;gap:10px;padding:12px 17px 15px}
   .picker-card{padding:12px}
   .picker-card-row{gap:12px}
   .picker-art{width:100px;height:118px;font-size:53px}
@@ -579,7 +578,7 @@ body.picker-open{overflow:hidden}
 .beginner-amounts-reminder{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 16px;background:#eef5ef;border-radius:9px;color:#416450;font-size:12px}.beginner-amounts-reminder button{border:0;background:transparent;color:#205e48;font-weight:750;text-decoration:underline;padding:5px 0;min-height:32px}.beginner-amounts{scroll-margin-top:12px}
 /* Compact timer bar keeps task instructions available, regardless of timer count. */
 #guide-timer-rack{flex:0 0 auto;max-height:none;overflow:visible;min-height:0}#guide-timer-rack .beginner-timers,#beginner-global-timers .beginner-timers{padding:0;margin:0;display:flex;flex-direction:column;max-height:40dvh;overflow:hidden}#beginner-global-timers{max-height:none;overflow:visible}#guide-timer-rack .beginner-timers{border-radius:0}.beginner-timer-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;flex-shrink:0;min-height:56px;box-sizing:border-box;border:0;background:#fff8e9;color:#244c3d;padding:8px 14px;text-align:left;font:inherit}.beginner-timer-summary{min-width:0;display:grid;gap:2px}.beginner-timer-summary strong{font-size:12px}.beginner-timer-summary>span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.beginner-timer-bar output{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.beginner-timer-view{font-size:12px;font-weight:800;white-space:nowrap;text-decoration:underline}.beginner-timer-bar.timer-due{background:#ffebd6;color:#923d1d}.beginner-timer-details{min-height:0;max-height:min(30dvh,260px);overflow-y:auto;overscroll-behavior:contain;padding:10px 14px;border-top:1px solid #e7d8ad}.beginner-timer-sound-note{font-size:11px;line-height:1.45;margin:10px 0 0;color:#76684a}.beginner-timer-details .beginner-timer-controls button{min-height:40px}
-.filters-row .filter-pills{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;width:100%;padding:3px 0 8px;scrollbar-width:thin;scrollbar-color:#b6c9bb transparent;overscroll-behavior-x:contain}.filters-row .filter-btn{flex:0 0 auto;white-space:nowrap}.picker-top{min-width:0}.picker-scroll{position:relative;z-index:0}
+.filters-row .filter-pills{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;width:100%;padding:3px 0 8px;scrollbar-width:thin;scrollbar-color:#b6c9bb transparent;overscroll-behavior-x:contain}.filters-row .filter-btn{flex:0 0 auto;white-space:nowrap}
 
 .recipe-search{display:grid;gap:6px;width:100%;min-width:0}.recipe-search .search-box{justify-self:start}.recipe-search-hint{margin:0;color:var(--ink);font-size:.875rem}
 .guide-timer-volume-hint{flex-shrink:0;margin:0}.guide-timer-volume-hint:not(:empty){padding:8px 16px;background:#eef5ef;color:#244c3d;font-size:13px;line-height:1.4}
@@ -37814,16 +37813,18 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     pickerPreviousFocus=opener;
     const root=document.getElementById('modal-root');
     root.innerHTML=`<div class="picker-backdrop" id="picker-backdrop"><section class="meal-picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" aria-describedby="picker-description">
-      <div class="picker-top">
-        <div class="picker-handle" aria-hidden="true"></div>
-        <div class="picker-heading-row"><div><div class="picker-kicker">YOUR WEEKLY MENU</div><h2 id="picker-title">What's for <span>${esc(day)}</span>?</h2></div><button class="picker-close" type="button" data-action="close-picker" aria-label="Close meal picker">×</button></div>
-        <p id="picker-description" class="picker-subtitle">Pick a dinner. We'll add its ingredients to your shopping list.</p>
-        <div class="picker-toolbar"><label class="picker-search">${ic('search')}<input type="search" id="picker-search" placeholder="Search meals…" autocomplete="off" aria-label="Search recipes, ingredients or dietary tags"><button id="picker-clear-search" type="button" data-action="picker-clear-search" aria-label="Clear search" hidden>×</button></label><label class="picker-portions"><span>Portions</span><select id="picker-portions" aria-label="Number of portions">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===pickerServings?'selected':''}>${n}</option>`).join('')}</select></label></div>
-        <div class="picker-chips" role="group" aria-label="Filter meals">${pickerChips.map(([key,label])=>`<button type="button" class="picker-chip ${key==='All'?'is-active':''}" aria-pressed="${key==='All'}" data-action="picker-filter" data-filter="${key}" aria-label="${key==='Quick'?'Quick meals (30 minutes or less)':key==='Vegetarian'?'Vegetarian and vegan meals':key==='Favourites'?'Your saved favourite meals':esc(label)}">${esc(label)}</button>`).join('')}</div>
-        ${renderNutritionSort('picker-nutrition-sort',pickerNutritionSort)}
-        <div class="picker-results-heading"><strong id="picker-count" aria-live="polite"></strong><span>Swipe categories ↔</span></div>
+      <div class="picker-scroll" id="picker-scroll" tabindex="-1">
+        <div class="picker-top">
+          <div class="picker-handle" aria-hidden="true"></div>
+          <div class="picker-heading-row"><div><div class="picker-kicker">YOUR WEEKLY MENU</div><h2 id="picker-title">What's for <span>${esc(day)}</span>?</h2></div><button class="picker-close" type="button" data-action="close-picker" aria-label="Close meal picker">×</button></div>
+          <p id="picker-description" class="picker-subtitle">Pick a dinner. We'll add its ingredients to your shopping list.</p>
+          <div class="picker-toolbar"><label class="picker-search">${ic('search')}<input type="search" id="picker-search" placeholder="Search meals…" autocomplete="off" aria-label="Search recipes, ingredients or dietary tags"><button id="picker-clear-search" type="button" data-action="picker-clear-search" aria-label="Clear search" hidden>×</button></label><label class="picker-portions"><span>Portions</span><select id="picker-portions" aria-label="Number of portions">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===pickerServings?'selected':''}>${n}</option>`).join('')}</select></label></div>
+          <div class="picker-chips" role="group" aria-label="Filter meals">${pickerChips.map(([key,label])=>`<button type="button" class="picker-chip ${key==='All'?'is-active':''}" aria-pressed="${key==='All'}" data-action="picker-filter" data-filter="${key}" aria-label="${key==='Quick'?'Quick meals (30 minutes or less)':key==='Vegetarian'?'Vegetarian and vegan meals':key==='Favourites'?'Your saved favourite meals':esc(label)}">${esc(label)}</button>`).join('')}</div>
+          ${renderNutritionSort('picker-nutrition-sort',pickerNutritionSort)}
+          <div class="picker-results-heading"><strong id="picker-count" aria-live="polite"></strong><span>Swipe categories ↔</span></div>
+        </div>
+        <div class="picker-results" id="picker-results"></div>
       </div>
-      <div class="picker-scroll" id="picker-scroll" tabindex="-1"><div class="picker-results" id="picker-results"></div></div>
       <div class="picker-foot"><span>${ic('check')} Your plan is saved on this device</span><button type="button" class="picker-foot-close" data-action="close-picker">Back to my week</button></div>
     </section></div>`;
     document.body.classList.add('picker-open');
