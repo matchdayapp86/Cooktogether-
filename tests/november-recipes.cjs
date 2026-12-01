@@ -151,7 +151,9 @@ async function verifyChickenCuts(){
   const yoghurtTask=a.render(souvlaki,3);
   assert.match(yoghurtTask,/Lemon<\/strong><span class="ingredient-usage">Juice saved in Task 1/);
   assert.match(yoghurtTask,/Cucumber<\/strong><span>½<\/span>/);
-  assert.match(yoghurtTask,/large holes of a box grater.*clean tea towel.*squeeze out the water.*Stir the cucumber shreds into the yoghurt/);
+  assert.match(yoghurtTask,/large holes of a box grater.*With clean hands, squeeze the grated cucumber a small handful at a time over the sink.*Stir the cucumber shreds into the yoghurt/);
+  assert.doesNotMatch(yoghurtTask,/tea towel/i);
+  assert.doesNotMatch(souvlaki.prep.cucumber,/tea towel/i);
   a.setPortions(8);
   assert.match(a.render(souvlaki,3),/Cucumber<\/strong><span>1<\/span>/);
   a.setPortions(3);
