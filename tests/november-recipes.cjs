@@ -145,9 +145,16 @@ async function verifyChickenCuts(){
   const souvlaki=a.resolve(id);
   a.setPortions(3);
   assert.match(a.render(souvlaki,0),/Lemon<\/strong><span class="ingredient-usage">Zest and half the juice/);
+  assert.match(a.render(souvlaki,0),/fine grater .* yellow outer skin of the lemon/);
   assert.match(a.render(souvlaki,0),/Ground cumin<\/strong><span>¾ tsp/);
   assert.doesNotMatch(a.render(souvlaki,2),/<strong>Lemon<\/strong>/);
-  assert.match(a.render(souvlaki,3),/Lemon<\/strong><span class="ingredient-usage">Juice saved in Task 1/);
+  const yoghurtTask=a.render(souvlaki,3);
+  assert.match(yoghurtTask,/Lemon<\/strong><span class="ingredient-usage">Juice saved in Task 1/);
+  assert.match(yoghurtTask,/Cucumber<\/strong><span>½<\/span>/);
+  assert.match(yoghurtTask,/large holes of a box grater.*clean tea towel.*squeeze out the water.*Stir the cucumber shreds into the yoghurt/);
+  a.setPortions(8);
+  assert.match(a.render(souvlaki,3),/Cucumber<\/strong><span>1<\/span>/);
+  a.setPortions(3);
   assert.match(a.render(souvlaki,1),/class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="1800"/);
   a.getState().plan={Monday:{id,servings:3}};
   const amounts=Object.fromEntries(a.shop().map(i=>[i.id,i.qty]));
