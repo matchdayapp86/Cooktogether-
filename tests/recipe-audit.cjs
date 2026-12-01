@@ -82,4 +82,31 @@ const main=a.timers().find(t=>!t.id.includes('|turn-'));a.dismiss(a.timers().fin
 for(const [id,index,key] of [['lamb-tagine',5,'dried-apricots'],['breakfast-pepper-potato-hash',6,'eggs'],['fish-pie-cheddar-mash',6,'dijon-mustard'],['beef-lasagne',7,'lasagne-sheets']])assert(a.resolve(id).beginnerTasks[index].uses.includes(key));
 assert(!a.render(a.resolve('roasted-cauliflower-lentils'),4).includes('Drain and rinse canned beans'));
 assert(a.resolve('chicken-roast').beginnerTasks[10].instructions.includes('Resting means'));
+const overlaps=[
+ ['pesto-chicken',1,/tomatoes, garlic, spinach and sauce ingredients/],
+ ['chicken-roast',3,/mix the honey-mustard glaze/],
+ ['salmon-traybake',4,/mix the lemon dressing/],
+ ['cod-parcels',6,/make the couscous/],
+ ['dinner-sausage-veg-traybake',3,/cut the peppers and onions/],
+ ['lunch-lemon-chickpea-couscous',3,/drain and rinse the chickpeas/],
+ ['chicken-tikka-masala-rice',5,/put the rice on/],
+ ['beef-meatballs-spaghetti',4,/start the tomato sauce/],
+ ['pork-apple-meatballs',8,/check the potatoes/],
+ ['chicken-katsu-rice',7,/put the rice on/],
+ ['sausage-mash-beans',1,/put the potatoes on/],
+ ['sausage-mash-beans~air~gravy',1,/start the sausages/],
+ ['sausage-mash-beans~air~gravy',2,/onion gravy/]
+];
+for(const [id,index,next] of overlaps){
+ const recipe=a.resolve(id),rendered=a.render(recipe,index);
+ assert.match(rendered,/class="beginner-check beginner-while-cooking"/);
+ assert.match(recipe.beginnerTasks[index].whileCooking,next);
+ assert(!a.render(recipe,index,false).includes('beginner-while-cooking'),id+' optional sauce step interrupts this handoff');
+}
+for(const [id,index] of [['lamb-koftas',3],['slow-beef-black-bean',5],['sausage-mash-beans~hob',2]]){
+ assert(!a.render(a.resolve(id),index).includes('beginner-while-cooking'),id+' shows an unreviewed handoff');
+}
+assert.match(a.resolve('chicken-roast').beginnerTasks[7].instructions,/finished their first roast/);
+assert.match(a.resolve('cod-parcels').beginnerTasks[9].instructions,/opaque and flakes easily/);
+assert.match(a.resolve('chicken-katsu-rice').beginnerTasks[8].check,/75°C for 30 seconds before slicing/);
 console.log(`PASS: ${a.recipes.length} recipes, ${taskCount} tasks rendered; all ingredients linked; ${actionSteps} timed action steps; kofta schedules, halfway deadlines and independent dismissal.`);

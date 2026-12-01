@@ -61,6 +61,14 @@
     const boil = task('Boil the potatoes', ['potatoes'],
       'Put the lid on the saucepan and heat it on high until the water boils. Take the lid off and turn the heat down so the water bubbles gently. Cook for about 12–15 minutes from that point. Keep the pan on the hob and keep its timer running while you get on with the meal.',
       'The potatoes are bubbling gently. Check them with a fork when the timer sounds.', ['Saucepan with lid', 'Fork']);
+    if (oven) {
+      startSausages.whileCooking = 'Once the sausages are in the oven and the timer is running, you can tap Next task to put the potatoes on. Turn and check the sausages as directed.';
+    } else {
+      boil.whileCooking = 'Once the potatoes are bubbling gently and the timer is running, you can tap Next task to start the sausages. Check the potatoes with a fork when reminded.';
+      if (method === 'air') {
+        startSausages.whileCooking = `Once the air fryer is running, you can tap Next task to see what to get ready for the ${topping.name}. Start that side when the potatoes are nearly tender.`;
+      }
+    }
     const makeSide = gravy
       ? task('Make the onion gravy', [toppingId],
         'When the potatoes are nearly tender, put the measured gravy granules in a heatproof jug on the worktop. Carefully pour in 280ml of freshly boiled water and stir until smooth. If your packet gives a different amount of water, follow the packet.',
