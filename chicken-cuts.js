@@ -9,12 +9,12 @@
   const slowReference = 'https://www.bbcgoodfood.com/recipes/slow-cooker-chicken-korma';
   const checkBreast = 'With a clean food thermometer, check the centre of the thickest pieces reaches at least 75°C for 30 seconds. Cook longer and check again if needed.';
   const cookedCheck = 'The thickest part of the breast has reached at least 75°C for 30 seconds.';
-  const chilled = 'Keep the chicken chilled until needed. Use a separate board for raw chicken and wash your hands, knife and board afterwards.';
+  const chilled = 'Use a separate board for raw chicken. Keep the chicken chilled until needed and wash your hands, knife and board after handling it.';
   const whole = 'Leave the breasts whole. ' + chilled;
   const diced = size => `Cut the breasts into even ${size} pieces. ${chilled}`;
   const task = (title, instructions, check, probe = false) => ({title, instructions, check, probe});
-  const brown = (pan, duration, prep = '') => task('Brown the breast pieces',
-    `${prep}Heat the measured oil in ${pan} over medium-high heat. Brown the chicken in a single layer for ${duration} minutes, turning regularly. Cook in batches if crowded. Move the pieces to a plate while you make the sauce. They will finish cooking in the sauce.`,
+  const brown = (pan, duration) => task('Brown the breast pieces',
+    `Heat the measured oil in ${pan} over medium-high heat. Brown the chicken in a single layer for ${duration} minutes, turning regularly. Cook in batches if crowded. Move the pieces to a plate while you make the sauce. They will finish cooking in the sauce.`,
     'The outside has started to colour. The chicken still needs to finish cooking.');
   const slowCheck = vegetables => task('Cook the breast on LOW',
     'Fit the lid and set the slow cooker to LOW as soon as it is loaded. Cook on LOW with the lid closed for 5 hours. Do not use WARM to cook raw chicken. ' +
@@ -38,22 +38,24 @@
       }
     },
     'lemon-chicken-orzo': {
+      prepBeforeHeat: true,
       prep: diced('3 cm'),
       reference: simmerReference,
       edits: {
-        2: brown('the deep pan', '3–4', diced('3 cm') + ' '),
+        2: brown('the deep pan', '3–4'),
         5: task('Simmer the breast pieces with the orzo',
           'Return the chicken and its juices to the pan. Cover and simmer gently for 12–15 minutes, stirring regularly so the orzo doesn’t stick. Add a splash of water if the pan looks dry. ' + checkBreast,
           cookedCheck + ' The orzo is tender.', true)
       }
     },
     'chicken-leek-puff-pie': {
+      prepBeforeHeat: true,
       time: 85,
       prep: diced('2 cm'),
       reference: simmerReference,
       edits: {
         1: task('Fry the chicken breast pieces',
-          diced('2 cm') + ' Add the pieces to the softened leeks and fry for 4–5 minutes, stirring.',
+          'Add the pieces to the softened leeks and fry for 4–5 minutes, stirring.',
           'The outside of the chicken is opaque. It still needs to finish cooking in the stock.'),
         3: task('Simmer the chicken and thicken the filling',
           'Stir in the stock a little at a time. Bring to a gentle simmer and cook for 8–10 minutes, stirring regularly, until the filling thickens. ' + checkBreast,
@@ -74,12 +76,13 @@
       }
     },
     'chicken-poondu-milagu-kuzhambu': {
+      prepBeforeHeat: true,
       time: 50,
       prep: diced('3 cm'),
       reference: simmerReference,
       edits: {
         3: task('Simmer the chicken breast in the tamarind gravy',
-          diced('3 cm') + ' Mix the tamarind paste with the measured curry water. Pour it into the pan with the salt. Add the chicken breast pieces in one layer and bring to a gentle simmer. Partly cover and simmer for about 15–20 minutes, stirring occasionally. Start the timer when it starts bubbling gently, then put the rice on. Check the chicken at the next temperature-check step.',
+          'Mix the tamarind paste with the measured curry water. Pour it into the pan with the salt. Add the chicken breast pieces in one layer and bring to a gentle simmer. Partly cover and simmer for about 15–20 minutes, stirring occasionally. Start the timer when it starts bubbling gently, then put the rice on. Check the chicken at the next temperature-check step.',
           'The gravy is bubbling gently. Keep the simmer going while you put the rice on.')
       }
     },
@@ -171,14 +174,21 @@
     delete prep[thighs];
     const beginnerTasks = original.beginnerTasks.map((entry, index) => {
       const {probe, ...edit} = data.edits[index] || {};
+      const uses = entry.uses.map(key => key === thighs ? breast : key);
+      const tools = [...entry.tools];
+      const prepareFirst = data.prepBeforeHeat && index === 0;
+      if (prepareFirst) {
+        if (!uses.includes(breast)) uses.push(breast);
+        tools.push('Separate raw-chicken board', 'Knife');
+      }
+      if (probe && !tools.includes('Food thermometer')) tools.push('Food thermometer');
       return {
         ...entry,
         title: breastText(entry.title),
-        instructions: breastText(entry.instructions),
+        instructions: (prepareFirst ? data.prep + ' ' : '') + breastText(entry.instructions),
         check: breastText(entry.check),
         ...edit,
-        uses: entry.uses.map(key => key === thighs ? breast : key),
-        tools: probe && !entry.tools.includes('Food thermometer') ? [...entry.tools, 'Food thermometer'] : entry.tools
+        uses, tools
       };
     });
     variants.set(id, {
