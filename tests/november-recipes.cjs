@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{pickerFilter=f;pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{filter=f;search=q;return recipeResults()},renderRecipeSearch,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{filter='Favourites';return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{pickerFilter=f;pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{filter=f;search=q;return recipeResults()},renderRecipeSearch,taskHeat,taskInternalTemperature,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{filter='Favourites';return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -158,6 +158,14 @@ async function verifyChickenCuts(){
   assert.match(a.render(souvlaki,3),/Cucumber<\/strong><span>1<\/span>/);
   a.setPortions(3);
   assert.match(a.render(souvlaki,1),/class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="1800"/);
+  assert.match(a.render(souvlaki,5),/Heat: <strong>200°C fan<\/strong>/);
+  const chickenCheck=a.render(souvlaki,8);
+  assert.match(chickenCheck,/<h3>Check the chicken is cooked<\/h3>/);
+  assert.match(chickenCheck,/Internal temperature <strong>75°C for 30 seconds<\/strong>/);
+  assert.match(chickenCheck,/Wait for the baking timer to reach the first check/);
+  assert.doesNotMatch(chickenCheck,/Heat: <strong>75°C/);
+  assert.doesNotMatch(chickenCheck,/id="guide-task-amounts"/);
+  assert.doesNotMatch(a.render(souvlaki,7),/Internal temperature/);
   a.getState().plan={Monday:{id,servings:3}};
   const amounts=Object.fromEntries(a.shop().map(i=>[i.id,i.qty]));
   assert.equal(amounts.lemon,1);
@@ -166,6 +174,12 @@ async function verifyChickenCuts(){
   assert.equal(amounts['ground-cumin'],.25);
  }
 
+ const mixed='Bake at 200°C for 20 minutes, then check the centre reaches 75°C for 30 seconds.';
+ assert.equal(a.taskHeat(mixed),'200°C');
+ assert.equal(a.taskInternalTemperature(mixed),'75°C for 30 seconds');
+ assert.equal(a.taskHeat('Cook to 75°C for 30 seconds in the centre.'),null);
+ assert.equal(a.taskInternalTemperature('Confirm 75°C held for 30 seconds with a clean thermometer.'),'75°C for 30 seconds');
+ assert.equal(a.reminders('Confirm 75°C held for 30 seconds with a clean thermometer.').length,0);
  const tray=a.resolve('chicken-roast~breast');
  const roast=tray.beginnerTasks.find(t=>t.title==='Roast the chicken breasts');
  assert.equal(a.actions(tray,roast,900)[0].title,'Turn the vegetables');

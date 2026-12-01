@@ -71,8 +71,8 @@
           diced('2 cm') + ' Coat with the marinade, cover and refrigerate for at least 30 minutes.',
           'The chicken is marinated and has stayed chilled. Keep it separate from the serving sauce.'),
         7: task('Bake the marinated chicken breast pieces',
-          'Bake the pieces in a single layer for about 12–18 minutes, turning once. Start checking near the lower end of the range. ' + checkBreast,
-          cookedCheck, true)
+          'Bake the pieces in a single layer for about 12–18 minutes, turning once. Start the timer when the tray goes into the oven. Check the chicken at the next task when the timer goes off.',
+          'The chicken is in the oven and the timer is running.')
       }
     },
     'chicken-poondu-milagu-kuzhambu': {

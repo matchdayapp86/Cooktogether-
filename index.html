@@ -26173,7 +26173,7 @@ window.COOK_RECIPES = [
       "Mix the measured oil, oregano and cumin in a bowl. Use a fine grater to grate just the yellow outer skin of the lemon, stopping when you see the white layer underneath. Add the grated yellow skin (the zest) to the marinade. Cut the same lemon in half, squeeze out the juice into a bowl and remove any pips. Stir half the juice into the marinade. Split the crushed garlic into three roughly equal piles and add two piles to the marinade. Save the rest of the juice and garlic in a clean bowl for the yoghurt before the marinade touches raw chicken. Coat the chicken, cover and refrigerate for at least 30 minutes.",
       "Wash and dry the salad leaves. Wash and dice the tomatoes on a clean board, using utensils that have not touched raw chicken. Wash the cucumber and grate the amount in the ingredients list using the large holes of a box grater. With clean hands, squeeze the grated cucumber a small handful at a time over the sink to remove the excess water. Stir the cucumber shreds into the yoghurt with the lemon juice and garlic you saved from the marinade step. Keep the yoghurt separate from the raw chicken and its marinade. Cover and refrigerate until serving.",
       "Heat oven to 200°C fan. Spread chicken in one layer on a lined roasting tray. Bake for 20–25 minutes, turning once, until browned and cooked through.",
-      "Use a clean probe to check thickest pieces reach 75°C for 30 seconds. Use oven gloves to move the cooked food off the heat onto a heatproof surface. Rest 5 minutes. Resting means leaving it undisturbed before cutting or serving; do not keep cooking it during this wait. Warm pittas following their pack instructions.",
+      "Wait for the baking timer to reach the first check. Use a clean food thermometer to check the centre of the largest pieces. They need to reach at least 75°C for 30 seconds. If they need longer, return the tray to the oven for a few more minutes and check again with a clean thermometer. Use oven gloves to move the cooked food off the heat onto a heatproof surface. Rest 5 minutes. Resting means leaving it undisturbed before cutting or serving; do not keep cooking it during this wait. Warm pittas following their pack instructions.",
       "Fill pittas with salad, chicken and yoghurt. Discard raw marinade."
     ],
     "prep": {
@@ -26214,7 +26214,7 @@ window.COOK_RECIPES = [
       "Mix the measured oil, oregano and cumin in a bowl. Use a fine grater to grate just the yellow outer skin of the lemon, stopping when you see the white layer underneath. Add the grated yellow skin (the zest) to the marinade. Cut the same lemon in half, squeeze out the juice into a bowl and remove any pips. Stir half the juice into the marinade. Split the crushed garlic into three roughly equal piles and add two piles to the marinade. Save the rest of the juice and garlic in a clean bowl for the yoghurt before the marinade touches raw chicken. Coat the chicken, cover and refrigerate for at least 30 minutes.",
       "Wash and dry the salad leaves. Wash and dice the tomatoes on a clean board, using utensils that have not touched raw chicken. Wash the cucumber and grate the amount in the ingredients list using the large holes of a box grater. With clean hands, squeeze the grated cucumber a small handful at a time over the sink to remove the excess water. Stir the cucumber shreds into the yoghurt with the lemon juice and garlic you saved from the marinade step. Keep the yoghurt separate from the raw chicken and its marinade. Cover and refrigerate until serving.",
       "Heat oven to 200°C fan. Spread chicken in one layer on a lined roasting tray. Bake for 20–25 minutes, turning once, until browned and cooked through.",
-      "Use a clean probe to check thickest pieces reach 75°C for 30 seconds. Use oven gloves to move the cooked food off the heat onto a heatproof surface. Rest 5 minutes. Resting means leaving it undisturbed before cutting or serving; do not keep cooking it during this wait. Warm pittas following their pack instructions.",
+      "Wait for the baking timer to reach the first check. Use a clean food thermometer to check the centre of the largest pieces. They need to reach at least 75°C for 30 seconds. If they need longer, return the tray to the oven for a few more minutes and check again with a clean thermometer. Use oven gloves to move the cooked food off the heat onto a heatproof surface. Rest 5 minutes. Resting means leaving it undisturbed before cutting or serving; do not keep cooking it during this wait. Warm pittas following their pack instructions.",
       "Fill pittas with salad, chicken and yoghurt. Discard raw marinade."
     ],
     "instructionVersion": 29,
@@ -26357,19 +26357,18 @@ window.COOK_RECIPES = [
         "instructions": "Bake for 20–25 minutes, turning once, until browned and cooked through."
       },
       {
-        "title": "Use a clean probe to check thickest pieces reach 75°C for 30…",
-        "uses": [
-          "pitta-breads"
-        ],
+        "title": "Check the chicken is cooked",
+        "uses": [],
         "skills": [
           "probe"
         ],
-        "check": "The required centre temperature has been maintained for the full stated time.",
+        "check": "The centres of the largest pieces have reached at least 75°C for 30 seconds.",
         "tools": [
-          "Clean food thermometer"
+          "Food thermometer",
+          "Dry oven gloves"
         ],
         "sourceStage": 3,
-        "instructions": "Use a clean probe to check thickest pieces reach 75°C for 30 seconds."
+        "instructions": "Wait for the baking timer to reach the first check. Use a clean food thermometer to check the centre of the largest pieces. They need to reach at least 75°C for 30 seconds. If they need longer, return the tray to the oven for a few more minutes and check again with a clean thermometer."
       },
       {
         "title": "Rest 5 minutes",
@@ -35820,7 +35819,7 @@ window.cookRecipeQuantity = (recipe, id, quantity, portions) => {
 <script src="breakfast-options.js?v=20261201"></script>
 <script src="recipe-methods.js?v=20261201-overlap"></script>
 <script src="recipes-november.js?v=20261130-seasoning"></script>
-<script src="chicken-cuts.js?v=20261201-prep"></script>
+<script src="chicken-cuts.js?v=20261201-temperature"></script>
 <script src="recipe-appliances.js?v=20261201-chicken"></script>
 <script src="nutrition-data.js?v=20261129-coverage"></script>
 <script src="nutrition.js?v=20261201-portions"></script>
@@ -35893,19 +35892,33 @@ function scaledInstruction(text,r,portions){
  return s;
 }
 
+const GUIDE_ACTION_BREAK=/(?<=[.!?])\s+(?=[A-Z])/;
 function taskHeat(text){
- const s=String(text);const oven=s.match(/\b(?:\d{2,3})\s*°C\s*(?:fan)?/i);if(oven)return oven[0];
- const hob=s.match(/\b(?:medium[-– ](?:high|low)|very low|low[-– ]medium|high|medium|low)\s+heat\b/i);if(hob)return hob[0];
- if(/\bgentle simmer\b/i.test(s))return 'Gentle simmer';
+ const s=String(text);
+ const fan=s.match(/\b\d{2,3}\s*°C\s+fan\b(?:\s*(?:\/|\()\s*\d{2,3}\s*°C\s*conventional\)?)?/i);
+ if(fan)return fan[0];
+ const appliance=s.match(/\b(?:(?:oven|air[- ]fryer|set)\s+(?:to|at)|(?:bake|roast|cook)\s+at)\s+(\d{2,3}\s*°C)/i);
+ if(appliance)return appliance[1];
+ const hob=s.match(/\b(?:medium[-– ](?:high|low)|very low|low[-– ]medium|high|medium|low)\s+heat\b/i);
+ if(hob)return hob[0];
+ return /\bgentle simmer\b/i.test(s)?'Gentle simmer':null;
+}
+function taskInternalTemperature(text){
+ for(const action of text.split(GUIDE_ACTION_BREAK)){
+   if(!/\b(?:probe|thermometer|centre|thickest|reach(?:es)?|internal)\b/i.test(action))continue;
+   const heat=taskHeat(action);
+   for(const read of action.matchAll(/\b(\d{2,3}\s*°C)\s+(?:(?:held|maintained)\s+)?for\s+(\d+\s+(?:seconds?|minutes?))\b/gi)){
+     if(read[1]!==heat)return read[1]+' for '+read[2];
+   }
+ }
  return null;
 }
-const GUIDE_ACTION_BREAK=/(?<=[.!?])\s+(?=[A-Z])/;
 function reminderOptions(text){
  const s=String(text).replace(/(\d+)½/g,(_,n)=>String(Number(n)+.5)).replace(/½/g,'0.5');const out=[];
  const re=/\b(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(minutes?|mins?|seconds?|secs?|hours?|hrs?)\b/gi;
  for(const m of s.matchAll(re)){
   const before=s.slice(Math.max(0,m.index-28),m.index),after=s.slice(m.index+m[0].length,m.index+m[0].length+24);
-  if(/less|short(?:er)?|before/i.test(after)||/°C\s*(?:for|maintained for)?\s*$/i.test(before))continue;
+  if(/less|short(?:er)?|before/i.test(after)||/°C\s*(?:for|held for|maintained for)?\s*$/i.test(before))continue;
   const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
   if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
   if(!out.some(x=>x.seconds===seconds)){
@@ -36263,7 +36276,7 @@ function relevantMixHelp(instruction){
 }
 function renderBeginnerTask(r,index,showNextTaskHint=true){
  const t=currentBeginnerTask(r,index);if(!t)return '';
- const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),reminders=reminderOptions(text);
+ const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=reminderOptions(text);
  const illustrationKeys=CookIllustrations.selectTask(t.instructions,{recipeId:r.id,taskIndex:index,skills:t.skills});
  // Old imported skill tags can describe ingredients that are already prepared.
  // Keep instruction help only when that technique is actually performed here.
@@ -36275,7 +36288,7 @@ function renderBeginnerTask(r,index,showNextTaskHint=true){
  const actionMarkup=renderGuideActions(actions,actionIndex=>
    renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
    (actionIndex===packetAction?renderPacketTimer(index):''));
- return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}
+ return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
  <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>${CookIllustrations.render(illustrationKeys)}</div>
