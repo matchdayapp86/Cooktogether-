@@ -189,6 +189,7 @@ for r in recipes:
    if t['title']=='Cook on LOW' and r['category']=='Vegetarian':t['instructions']=t['instructions'].replace('all roots and lentils, where present,','the vegetables and red lentils' if any(i[0]=='red-lentils' for i in r['ingredients']) else 'the vegetables')
   r['family']='This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.'
   if r['id']=='slow-chicken-apricot':
+   r['reviewStatus']='Kitchen-tested at home with couscous on 26 November 2026. The tester found the original quantities and timings accurate. The mash and wedges are pending a kitchen test.'
    r['prep']['chicken-thighs']='Keep the boneless, skinless thighs whole and chilled until you are ready to cook.'
    r['beginnerTasks'][1:6]=[
     task('Prepare the vegetables, apricots and chickpeas','onion garlic carrots dried-apricots chickpeas',
@@ -221,5 +222,5 @@ for recipe in recipes:
   recipe['tags'].append('Curry')
 
 assert len(recipes)==45,len(recipes)
-Path('recipes-november.js').write_text('/* 45 original development recipes. Not kitchen-tested. */\n(()=>{\n const additions='+json.dumps(recipes,ensure_ascii=False,indent=2)+';\n const existing=new Set(window.COOK_RECIPES.map(r=>r.id));\n for(const recipe of additions){if(existing.has(recipe.id))throw new Error("Duplicate recipe: "+recipe.id);window.COOK_RECIPES.push(recipe);existing.add(recipe.id);}\n})();\n')
+Path('recipes-november.js').write_text('/* 45 original recipes with individual kitchen-test status. */\n(()=>{\n const additions='+json.dumps(recipes,ensure_ascii=False,indent=2)+';\n const existing=new Set(window.COOK_RECIPES.map(r=>r.id));\n for(const recipe of additions){if(existing.has(recipe.id))throw new Error("Duplicate recipe: "+recipe.id);window.COOK_RECIPES.push(recipe);existing.add(recipe.id);}\n})();\n')
 print('Built',len(recipes),'recipes and',sum(len(r['beginnerTasks']) for r in recipes),'tasks')

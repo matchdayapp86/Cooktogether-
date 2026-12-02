@@ -64,6 +64,7 @@
     },
     'chicken-souvlaki-pittas': {
       time: 75,
+      reviewStatus: 'Kitchen-tested with chicken breast. The home tester cooked it for 18 minutes.',
       prep: diced('2 cm'),
       reference: ovenReference,
       edits: {
@@ -203,7 +204,7 @@
       beginnerTasks,
       steps: beginnerTasks.map(t => t.instructions),
       safety: {...original.safety, cooking: breastText(original.safety?.cooking) || checkBreast},
-      reviewStatus: 'Breast method adapted from published guidance. Kitchen test pending.',
+      reviewStatus: data.reviewStatus ?? 'Breast method adapted from published guidance. Kitchen test pending.',
       references: [...new Set([...(original.references || []), data.reference, fsa])]
     });
   }

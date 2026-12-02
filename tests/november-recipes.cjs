@@ -29,6 +29,26 @@ assert.deepEqual(Array.from(a.browse('Curry').matchAll(/<article[^>]*data-id="([
 assert(a.picker('Chicken').some(r => r.id === 'chicken-poondu-milagu-kuzhambu'));
 assert(a.picker('Vegetarian').some(r => r.id === 'paneer-pea-masala'));
 assert(a.picker('Slow Cooker').some(r => r.id === 'slow-sweet-potato-chickpea'));
+const kitchenTestedIds = [
+  'chicken-roast', 'beef-stew', 'sausage-gnocchi', 'lentil-bolognese', 'three-bean-chilli',
+  'ginger-chicken-rice', 'pork-apple-meatballs', 'beef-pepper-skillet', 'chicken-katsu-rice',
+  'chicken-souvlaki-pittas', 'lamb-keema-peas', 'slow-chicken-apricot'
+];
+const testedCards = [...a.browse('All').matchAll(/<article[^>]*data-id="([^"]+)"[^>]*>[\s\S]*?<\/article>/g)]
+  .filter(([card]) => card.includes('class="pill kitchen-tested-pill">Kitchen-tested'))
+  .map(([, id]) => id);
+assert.deepEqual(testedCards.sort(), kitchenTestedIds.sort());
+a.show('lamb-keema-peas');
+assert.match(elements['modal-root'].innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*Optional extra chilli/);
+a.show('slow-chicken-apricot');
+assert.match(elements['modal-root'].innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*couscous[^<]*mash and wedges are pending/);
+assert.match(a.browse('All','souvlaki'), /Kitchen-tested \(breast\)/);
+a.show('chicken-souvlaki-pittas');
+assert.match(elements['modal-root'].innerHTML, /Kitchen test pending for the chicken thigh method/);
+a.show('chicken-souvlaki-pittas~breast');
+assert.match(elements['modal-root'].innerHTML, /Kitchen-tested with chicken breast[^<]*18 minutes/);
+a.show('chicken-roast~breast');
+assert.doesNotMatch(elements['modal-root'].innerHTML, /class="recipe-test-note"/);
 const cardIds=markup=>Array.from(markup.matchAll(/<article[^>]*data-id="([^"]+)"/g),match=>match[1]);
 const broccoliRecipes=a.recipes.filter(r=>r.ingredients.some(i=>/broccoli/i.test(i[1])));
 assert(broccoliRecipes.some(r=>!/broccoli/i.test([r.title,r.description,...r.tags].join(' '))));
@@ -91,7 +111,7 @@ let missingNutrition=new Set();
 for(const r of added){
  assert(r.ingredients.every(i=>i[2]>0&&Number.isFinite(i[2])));
  assert(r.beginnerTasks.length>=5);
- assert(r.reviewStatus.includes('not kitchen-tested'));
+ assert.equal(r.reviewStatus.startsWith('Kitchen-tested'),r.id==='slow-chicken-apricot');
  assert.equal(r.steps.join('|'),r.beginnerTasks.map(t=>t.instructions).join('|'));
  for(const n of (r.fixedBatch?[4]:[1,2,4,6])){
   a.setPortions(n);for(let index=0;index<r.beginnerTasks.length;index++){const html=a.render(r,index);assert(!html.includes('undefined'));assert(html.includes('Do this'));}

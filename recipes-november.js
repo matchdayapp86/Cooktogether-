@@ -1,4 +1,4 @@
-/* 45 original development recipes. Not kitchen-tested. */
+/* 45 original recipes with individual kitchen-test status. */
 (()=>{
  const additions=[
   {
@@ -8284,7 +8284,7 @@
     },
     "flavour": "Apricots add gentle sweetness to a cumin-spiced chicken stew.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
-    "reviewStatus": "Home tester found the original quantities and timings accurate on 26 November 2026. The potato sides are not kitchen-tested with this recipe yet.",
+    "reviewStatus": "Kitchen-tested at home with couscous on 26 November 2026. The tester found the original quantities and timings accurate. The mash and wedges are pending a kitchen test.",
     "instructionVersion": 31,
     "safety": {
       "recipeAllergens": [
