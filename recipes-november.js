@@ -7845,12 +7845,12 @@
     ],
     "steps": [
       "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Potatoes: Peel and cut into 2cm chunks. Carrots: Peel and cut into small 1cm cubes. Lemon: Wash, cut in half and squeeze into a bowl; remove pips. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
+      "Set out the prepared chicken stock, pitted olives and dried oregano in the amounts shown. Put the onion, garlic, potatoes and carrots from Get Ready next to them so everything is within reach when it’s time to load the slow cooker.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
       "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
-      "Just before serving, stir in a little of the measured lemon juice and taste. Add more a little at a time if you want more lemon flavour.",
+      "Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Stir a little juice into the sauce and taste. Add more a little at a time if you want more lemon flavour.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
     ],
@@ -7867,21 +7867,17 @@
         "sourceStage": 0
       },
       {
-        "title": "Prepare the vegetables first",
+        "title": "Get the stock, olives and oregano ready",
         "uses": [
-          "onion",
-          "garlic",
-          "potatoes",
-          "carrots",
-          "lemon"
+          "chicken-stock",
+          "olives",
+          "dried-oregano"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Potatoes: Peel and cut into 2cm chunks. Carrots: Peel and cut into small 1cm cubes. Lemon: Wash, cut in half and squeeze into a bowl; remove pips. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Set out the prepared chicken stock, pitted olives and dried oregano in the amounts shown. Put the onion, garlic, potatoes and carrots from Get Ready next to them so everything is within reach when it’s time to load the slow cooker.",
+        "check": "The prepared vegetables, stock, olives and oregano are ready to add after browning the chicken.",
         "skills": [],
         "tools": [
-          "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Measuring jug"
         ],
         "sourceStage": 1
       },
@@ -7954,11 +7950,13 @@
         "uses": [
           "lemon"
         ],
-        "instructions": "Just before serving, stir in a little of the measured lemon juice and taste. Add more a little at a time if you want more lemon flavour.",
+        "instructions": "Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Stir a little juice into the sauce and taste. Add more a little at a time if you want more lemon flavour.",
         "check": "Finish ingredients are combined and the sauce has the stated consistency.",
         "skills": [],
         "tools": [
-          "Cup",
+          "Clean board",
+          "Knife",
+          "Small bowl",
           "Spoon"
         ],
         "sourceStage": 6
@@ -8000,7 +7998,7 @@
       "olives": "Measure the amount shown.",
       "dried-oregano": "Measure the amount shown.",
       "chicken-stock": "Measure prepared liquid, not dry stock powder; make stock to the packet dilution.",
-      "lemon": "Wash, cut in half and squeeze into a bowl; remove pips.",
+      "lemon": "Set the lemon aside. You’ll squeeze it when finishing the sauce.",
       "bread": "Cut into slices or cubes when instructed."
     },
     "flavour": "A herby chicken supper with potatoes cooked in the sauce.",

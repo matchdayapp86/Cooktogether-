@@ -188,6 +188,13 @@ for r in recipes:
     t['instructions']=t['instructions'].replace('Put the prepared firm root vegetables at the bottom of the cooker where present. ', 'Put the prepared root vegetables at the bottom of the cooker. ' if any(i[0] in ['potatoes','carrots','parsnips','sweet-potatoes'] and i[0] in t['uses'] for i in r['ingredients']) else '')
    if t['title']=='Cook on LOW' and r['category']=='Vegetarian':t['instructions']=t['instructions'].replace('all roots and lentils, where present,','the vegetables and red lentils' if any(i[0]=='red-lentils' for i in r['ingredients']) else 'the vegetables')
   r['family']='This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.'
+  if r['id']=='slow-chicken-lemon-olive':
+   r['prep']['lemon']='Set the lemon aside. You’ll squeeze it when finishing the sauce.'
+   ts[1]=task('Get the stock, olives and oregano ready','chicken-stock olives dried-oregano',
+              'Set out the prepared chicken stock, pitted olives and dried oregano in the amounts shown. Put the onion, garlic, potatoes and carrots from Get Ready next to them so everything is within reach when it’s time to load the slow cooker.',
+              'The prepared vegetables, stock, olives and oregano are ready to add after browning the chicken.',['Measuring jug'])
+   ts[6]['instructions']='Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Stir a little juice into the sauce and taste. Add more a little at a time if you want more lemon flavour.'
+   ts[6]['tools']=['Clean board','Knife','Small bowl','Spoon']
   if r['id']=='slow-chicken-apricot':
    r['reviewStatus']='Kitchen-tested at home with couscous on 26 November 2026. The tester found the original quantities and timings accurate. The mash and wedges are pending a kitchen test.'
    r['prep']['chicken-thighs']='Keep the boneless, skinless thighs whole and chilled until you are ready to cook.'
