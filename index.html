@@ -554,12 +554,11 @@ body.picker-open{overflow:hidden}
 /* v0.22: Preparation first; visual guidance only where it adds genuine instructional value */
 .ready-guide{display:grid;gap:15px;padding:4px 0 10px}
 .ready-hero{display:flex;gap:13px;align-items:flex-start;padding:18px;background:#eaf3ec;border:1px solid #cfe0d2;border-radius:20px}
-.ready-icon{font-size:32px}.ready-eyebrow{display:block;letter-spacing:.09em;font-size:10px;font-weight:800;color:#4c7865;margin-bottom:5px}
+.ready-icon{font-size:32px}
 .ready-hero h3{color:#164d3e;font-size:27px;line-height:1.15;margin:0 0 8px}.ready-hero p{font-size:14px;line-height:1.55;margin:0;color:#405b51}
 .ready-checks{border-radius:17px;border:1px solid #e1e8dd;background:#fff;padding:15px;display:grid;gap:11px}.ready-checks>strong{color:#174d3b}
 .ready-checks label{display:flex;gap:11px;align-items:flex-start;line-height:1.45;font-size:14px;color:#31483f;cursor:pointer}.ready-checks input{width:20px;height:20px;accent-color:#216651;flex:0 0 20px}
 .ready-list-header{display:flex;justify-content:space-between;gap:10px;align-items:center}.ready-list-header h4{margin:0;font-size:18px;color:#183c30}.ready-list-header span{font-size:12px;color:#61776a;white-space:nowrap}
-.ready-explainer{font-size:13px;line-height:1.55;color:#566b5f;margin:-5px 1px 0}
 .ready-ingredients{background:#fff;border:1px solid #e4e9e0;border-radius:17px;overflow:hidden}
 .ready-ingredient{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-bottom:1px solid #e7ede6;cursor:pointer}.ready-ingredient:last-child{border-bottom:0}
 .ready-ingredient input{height:21px;width:21px;accent-color:#24684e;flex:0 0 21px;margin-top:3px}
@@ -27530,17 +27529,17 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Heat oil in a deep pan over medium heat. Cook onion for 8 minutes, stirring often, then add garlic and ginger for 1 minute.",
+      "Before heating the oil, peel and finely dice the onion, crush the peeled garlic and finely grate the peeled ginger. Keep the onion in one bowl and the garlic and ginger in another. Heat the oil in a deep pan over medium heat. Add the diced onion and cook for 8 minutes, stirring frequently so it doesn't stick. When the onion is soft and looks slightly see-through, stir in the garlic and ginger and cook for 1 minute, stirring, until fragrant.",
       "Add lamb and break into small pieces. Cook for 8–10 minutes until browned with no raw clumps.",
       "Add garam masala, turmeric, cumin and chilli powder; stir for 1 minute. Add tomatoes, then simmer gently for 20 minutes, stirring and adding a splash of water if dry. Cook rice following its pack instructions during this time.",
       "Stir peas into the mince and cook for at least the pack time until hot throughout. Check mince is fully cooked, ideally 75°C for 30 seconds using a clean probe.",
       "Serve keema over rice with yoghurt alongside."
     ],
     "prep": {
-      "lamb-mince": "Measure the amount shown in your ingredients list.",
-      "onion": "Peel and finely dice.",
-      "garlic": "Peel and crush.",
-      "fresh-ginger": "Peel and grate.",
+      "lamb-mince": "Keep the mince in the fridge until the task that adds it to the pan.",
+      "onion": "Peel and finely dice into roughly 5 mm pieces. Set aside in its own bowl for Task 2.",
+      "garlic": "Peel and crush with a garlic press, or chop very finely. Set aside with the grated ginger.",
+      "fresh-ginger": "Scrape off the skin with a teaspoon, then finely grate the ginger. Set it aside with the crushed garlic.",
       "vegetable-oil": "Measure the amount shown in your ingredients list.",
       "garam-masala": "Measure the amount shown in your ingredients list.",
       "turmeric": "Measure the amount shown in your ingredients list.",
@@ -27549,7 +27548,7 @@ window.COOK_RECIPES = [
       "chopped-tomatoes": "Open the listed number of 400g tins.",
       "frozen-peas": "Measure the amount shown in your ingredients list.",
       "plain-yoghurt": "Measure the amount shown in your ingredients list.",
-      "rice": "Measure the amount shown in your ingredients list."
+      "rice": "Weigh the dry rice and check the packet for water and cooking time. Start it in a separate saucepan while the keema simmers."
     },
     "flavour": "Browning mince before the tomatoes gives this quick curry a deeper savoury base.",
     "family": "Use the portions selector for ingredients. For larger quantities, use extra pans or trays rather than crowding; cooking may take longer.",
@@ -27571,7 +27570,7 @@ window.COOK_RECIPES = [
       "https://www.bbcgoodfood.com/recipes/keema-peas"
     ],
     "methodBeforeBeginner": [
-      "Heat oil in a deep pan over medium heat. Cook onion for 8 minutes, stirring often, then add garlic and ginger for 1 minute.",
+      "Before heating the oil, peel and finely dice the onion, crush the peeled garlic and finely grate the peeled ginger. Keep the onion in one bowl and the garlic and ginger in another. Heat the oil in a deep pan over medium heat. Add the diced onion and cook for 8 minutes, stirring frequently so it doesn't stick. When the onion is soft and looks slightly see-through, stir in the garlic and ginger and cook for 1 minute, stirring, until fragrant.",
       "Add lamb and break into small pieces. Cook for 8–10 minutes until browned with no raw clumps.",
       "Add garam masala, turmeric, cumin and chilli powder; stir for 1 minute. Add tomatoes, then simmer gently for 20 minutes, stirring and adding a splash of water if dry. Cook rice following its pack instructions during this time.",
       "Stir peas into the mince and cook for at least the pack time until hot throughout. Check mince is fully cooked, ideally 75°C for 30 seconds using a clean probe.",
@@ -27580,33 +27579,33 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Heat oil in a deep pan over medium heat",
+        "title": "Check the onion, garlic and ginger before heating the oil",
         "uses": [
           "vegetable-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The diced onion is in its own bowl. The crushed garlic and grated ginger are together in a second bowl.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Deep frying pan or saucepan"
         ],
         "sourceStage": 0,
-        "instructions": "Heat oil in a deep pan over medium heat."
+        "instructions": "Check that the onion, garlic and ginger are ready as shown in Get Ready. If they still need preparing, do that first. Then heat the measured oil in a deep pan over medium heat."
       },
       {
-        "title": "Cook onion for 8 minutes",
+        "title": "Soften the onion, then add garlic and ginger",
         "uses": [
           "onion",
           "garlic",
           "fresh-ginger"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The onion is soft and slightly see-through. The garlic and ginger smell fragrant.",
         "tools": [
-          "Saucepan or frying pan already in use",
+          "Deep frying pan or saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Cook onion for 8 minutes, stirring often, then add garlic and ginger for 1 minute."
+        "instructions": "Add the finely diced onion to the oil and cook over medium heat for 8 minutes, stirring frequently and sweeping the bottom of the pan so the onion doesn't stick. Lower the heat a little if the onion starts browning before it softens. When the onion is soft and looks slightly see-through, stir in the crushed garlic and grated ginger. Cook for 1 minute, stirring, until fragrant."
       },
       {
         "title": "Add lamb and break into small pieces",
@@ -27653,7 +27652,7 @@ window.COOK_RECIPES = [
         "instructions": "Add garam masala, turmeric, cumin and chilli powder; stir for 1 minute."
       },
       {
-        "title": "Add tomatoes, then simmer gently for 20 minutes, stirring and…",
+        "title": "Add the tomatoes and simmer the keema",
         "uses": [
           "chopped-tomatoes"
         ],
@@ -27666,10 +27665,11 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Add tomatoes, then simmer gently for 20 minutes, stirring and adding a splash of water if dry."
+        "instructions": "Stir in the chopped tomatoes with their juice. Once small bubbles appear, turn the heat down to keep the sauce at a gentle simmer for 20 minutes, stirring regularly. Add a splash of water if the sauce starts to look dry.",
+        "whileCooking": "Once the keema is simmering and the timer is running, go to the next task to start the rice."
       },
       {
-        "title": "Cook rice following its pack instructions during this time",
+        "title": "Start the rice while the keema simmers",
         "uses": [
           "rice"
         ],
@@ -27683,7 +27683,7 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 2,
-        "instructions": "Cook rice following its pack instructions during this time."
+        "instructions": "Cook the rice in a separate saucepan following its packet instructions. Keep the keema timer running and stir the sauce regularly while the rice cooks."
       },
       {
         "title": "Stir peas into the mince and cook for at least the pack time…",
@@ -37757,11 +37757,245 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(actions.length===1)return `<p class="guide-step-text">${esc(actions[0])}</p>${renderControls(0)}`;
     return `<ol class="guide-action-list">${actions.map((action,index)=>`<li>${esc(action)}${renderControls(index)}</li>`).join('')}</ol>`;
   }
-  // Focus-first preparation stage (step 0). Not every item needs cutting in advance.
-  // v0.24: Get Ready uses specific recipe prep and correct handling timing for meat and fish.
-  // The same authored notes appear in the recipe and the step-specific prep accordion.
+  // Keep the first prep jobs in recipe order while preserving ingredient indices for saved checkboxes.
+  const FIRST_PREP_INGREDIENTS = {
+    'shepherds-pie': ["potatoes", "onion", "carrots", "veg-stock"],
+    'lamb-koftas': ["garlic", "lemon", "greek-yoghurt", "red-onion"],
+    'lamb-tagine': ["onion", "carrots", "veg-stock"],
+    'chicken-fajitas': ["fajita-spice", "smoked-paprika", "ground-cumin", "peppers", "onion"],
+    'pesto-chicken': ["pasta", "cherry-tomatoes", "garlic"],
+    'chicken-roast': ["potatoes", "carrots", "red-onion", "garlic"],
+    'beef-chilli': ["onion", "peppers", "garlic", "kidney-beans"],
+    'beef-bolognese': ["onion", "carrots", "garlic"],
+    'beef-stew': ["onion", "plain-flour", "beef-stock", "garlic"],
+    'tomato-pasta': ["pasta", "onion", "garlic"],
+    'mushroom-risotto': ["veg-stock", "mushrooms", "onion", "garlic", "risotto-rice"],
+    'halloumi-couscous': ["courgette", "peppers", "chickpeas", "harissa-paste"],
+    'salmon-traybake': ["potatoes", "broccoli", "garlic", "lemon"],
+    'tuna-pasta': ["pasta", "garlic", "passata"],
+    'cod-parcels': ["cherry-tomatoes", "garlic", "lemon"],
+    'sausage-gnocchi': ["onion", "garlic", "smoked-paprika", "tomato-puree"],
+    'pork-chops': ["potatoes", "broccoli", "apples"],
+    'pork-stirfry': ["fresh-ginger", "garlic", "sweet-chilli", "soy-sauce", "rice-noodles"],
+    'chickpea-curry': ["rice", "onion", "garlic", "fresh-ginger"],
+    'lentil-bolognese': ["onion", "carrots", "mushrooms", "garlic"],
+    'three-bean-chilli': ["onion", "peppers", "garlic", "kidney-beans", "black-beans", "cannellini-beans"],
+    'veggie-fajitas': ["peppers", "onion", "mushrooms", "garlic"],
+    'mint-lamb-meatballs': ["red-onion", "garlic", "fresh-mint"],
+    'greek-lamb-traybake': ["potatoes", "red-onion", "courgette", "garlic"],
+    'lamb-aubergine-rice': ["aubergine", "onion", "garlic", "rice"],
+    'ginger-chicken-rice': ["rice", "broccoli", "fresh-ginger", "garlic"],
+    'lemon-chicken-orzo': ["onion", "garlic", "baby-spinach", "veg-stock"],
+    'creamy-chicken-mushroom': ["potatoes", "mushrooms", "onion", "garlic"],
+    'beef-sesame-rice': ["rice", "carrots", "fresh-ginger", "garlic", "spring-onions"],
+    'beef-pepper-skillet': ["rice-noodles", "peppers", "red-onion", "garlic", "fresh-ginger"],
+    'beef-sweet-potato-pie': ["sweet-potatoes", "onion", "carrots", "garlic"],
+    'sweet-potato-enchiladas': ["sweet-potatoes", "smoked-paprika", "ground-cumin", "red-onion"],
+    'paneer-pea-masala': ["rice", "onion", "garlic", "fresh-ginger", "paneer"],
+    'spinach-mushroom-gnocchi': ["mushrooms", "garlic", "gnocchi"],
+    'paprika-cod-beans': ["onion", "garlic", "butter-beans"],
+    'miso-salmon-rice': ["rice", "cucumber", "spring-onions", "white-miso", "honey", "soy-sauce"],
+    'crunchy-fish-tacos': ["red-cabbage", "carrots", "plain-flour", "eggs", "breadcrumbs", "smoked-paprika"],
+    'ginger-pork-noodles': ["rice-noodles", "fresh-ginger", "garlic", "stirfry-veg"],
+    'pork-apple-meatballs': ["apples", "onion", "dried-sage", "breadcrumbs", "potatoes"],
+    'paprika-pork-pepper-rice': ["onion", "peppers", "garlic", "rice"],
+    'roasted-cauliflower-lentils': ["cauliflower", "onion", "garlic", "fresh-ginger"],
+    'lemon-chickpea-orzo': ["onion", "garlic", "chickpeas", "veg-stock"],
+    'smoky-tofu-peanut-noodles': ["firm-tofu", "carrots", "peppers", "fresh-ginger", "garlic"],
+    'breakfast-banana-porridge': ["porridge-oats", "milk", "ground-cinnamon"],
+    'breakfast-eggs-toast': ["eggs", "milk", "bread-slices"],
+    'breakfast-lemon-pancakes': ["plain-flour", "eggs", "milk"],
+    'dinner-sausage-veg-traybake': ["baby-potatoes", "peppers", "red-onion"],
+    'dinner-red-lentil-soup': ["onion", "carrots", "red-lentils", "veg-stock"],
+    'bakery-plain-scones': ["self-raising-flour", "baking-powder", "caster-sugar", "butter", "milk"],
+    'bakery-banana-muffins': ["self-raising-flour", "baking-powder", "bicarb", "caster-sugar", "butter", "banana"],
+    'bakery-soda-bread': ["plain-flour", "wholemeal-flour", "bicarb", "salt", "buttermilk"],
+    'bakery-golden-flapjack': ["butter", "golden-syrup", "brown-sugar", "porridge-oats"],
+    'lunch-chicken-pepper-wraps': ["peppers", "red-onion", "lemon", "plain-yoghurt"],
+    'lunch-cheddar-tomato-toasties': ["mature-cheddar", "tomatoes", "bread-slices"],
+    'lunch-hummus-crunch-pittas': ["carrots", "cucumber", "baby-spinach"],
+    'lunch-lemon-chickpea-couscous': ["couscous", "vegetable-stock", "chickpeas"],
+    'lunch-egg-cress-sandwiches': ["eggs", "cress"],
+    'lunch-jackets-beans-cheese': ["baking-potatoes"],
+    'breakfast-smoky-pepper-shakshuka': ["red-pepper", "red-onion", "garlic", "smoked-paprika", "ground-cumin"],
+    'lunch-ginger-chicken-noodle-soup': ["chicken-stock", "fresh-ginger", "garlic"],
+    'bakery-cheddar-chive-scones': ["self-raising-flour", "baking-powder", "mustard-powder", "butter", "mature-cheddar", "fresh-chives"],
+    'breakfast-berry-overnight-oats': ["porridge-oats", "milk", "ground-cinnamon"],
+    'breakfast-cinnamon-french-toast': ["large-eggs", "milk", "vanilla", "ground-cinnamon", "bread-slices"],
+    'breakfast-pepper-potato-hash': ["potatoes", "red-pepper", "onion"],
+    'breakfast-avocado-burritos': ["eggs", "chipotle", "spinach", "cherry-tomatoes"],
+    'breakfast-potato-spinach-frittata': ["potatoes", "spring-onions", "spinach", "cheddar"],
+    'breakfast-creamy-mushroom-toast': ["mushrooms", "garlic"],
+    'breakfast-granola-yoghurt-pots': ["porridge-oats", "pumpkin-seeds", "maple-syrup", "vegetable-oil", "vanilla"],
+    'lunch-vegetable-minestrone': ["onion", "carrots", "celery", "courgette", "garlic"],
+    'lunch-leek-potato-soup': ["leeks", "onion", "potatoes", "veg-stock"],
+    'lunch-coronation-chicken-sandwiches': ["mayonnaise", "curry-powder", "mango-chutney"],
+    'lunch-tuna-white-bean-salad': ["lemon", "cannellini-beans", "red-pepper", "carrots"],
+    'lunch-black-bean-quesadillas': ["black-beans", "cheddar", "spring-onions", "ground-cumin", "smoked-paprika"],
+    'lunch-falafel-pittas': ["onion", "garlic", "chickpeas", "fresh-parsley"],
+    'lunch-greek-salad-flatbread': ["tomatoes", "cucumber", "red-onion"],
+    'lunch-mozzarella-pesto-ciabatta': ["ciabatta", "mozzarella", "roasted-peppers", "artichokes"],
+    'lunch-carrot-coriander-soup': ["onion", "carrots", "potatoes", "veg-stock"],
+    'lunch-courgette-feta-fritters': ["courgette", "spring-onions", "feta"],
+    'lunch-beetroot-lentil-salad': ["lemon", "lentils", "cucumber", "fresh-parsley", "fresh-mint"],
+    'chicken-tikka-masala-rice': ["onion", "red-pepper", "tikka-paste"],
+    'chicken-katsu-rice': ["onion", "carrots", "garlic", "fresh-ginger", "curry-powder"],
+    'chicken-satay-cucumber-rice': ["garlic", "fresh-ginger", "lime", "peanut-butter", "soy-sauce", "honey", "curry-powder"],
+    'chicken-chorizo-jambalaya': ["onion", "red-pepper", "garlic", "chicken-stock", "long-grain-rice"],
+    'chicken-biryani-one-pan': ["onion", "cardamom", "cinnamon-stick", "turmeric", "balti-paste", "rice"],
+    'chicken-leek-puff-pie': ["leeks", "plain-flour", "chicken-stock"],
+    'turkey-bbq-meatloaf': ["onion", "garlic", "worcestershire-sauce", "tomato-puree"],
+    'chicken-parmesan-spaghetti': ["plain-flour", "eggs", "breadcrumbs"],
+    'chicken-souvlaki-pittas': ["garlic", "lemon", "olive-oil", "dried-oregano", "ground-cumin"],
+    'beef-burgers-wedges': ["potatoes", "smoked-paprika", "onion"],
+    'beef-lasagne': ["onion", "carrots", "celery", "garlic"],
+    'beef-stroganoff-rice': ["rice", "onion", "garlic", "mushrooms"],
+    'lamb-keema-peas': ["onion", "garlic", "fresh-ginger", "garam-masala", "turmeric", "ground-cumin", "chilli-powder"],
+    'lamb-lancashire-hotpot': ["onion", "carrots", "potatoes", "beef-stock"],
+    'beef-ale-puff-pie': ["onion", "carrots", "plain-flour", "beef-stock"],
+    'beef-meatballs-spaghetti': ["onion", "breadcrumbs", "eggs", "hard-cheese"],
+    'fish-pie-cheddar-mash': ["potatoes", "spring-onions", "butter", "milk"],
+    'prawn-pea-paella': ["onion", "red-pepper", "garlic", "paella-rice", "veg-stock"],
+    'pork-schnitzel-potatoes': ["breadcrumbs", "dried-sage", "eggs", "baby-potatoes"],
+    'sausage-green-lentil-stew': ["onion", "red-pepper", "garlic", "green-lentils"],
+    'tuna-pea-fishcakes': ["potatoes", "spring-onions", "tuna"],
+    'aubergine-caponata-bread': ["aubergine", "onion", "celery", "garlic"],
+    'spinach-ricotta-cannelloni': ["garlic", "chopped-tomatoes", "spinach"],
+    'squash-red-lentil-dhal': ["onion", "butternut-squash", "red-lentils", "ground-cumin", "ground-coriander", "turmeric"],
+    'lemon-butterbeans-kale': ["garlic", "kale", "butter-beans", "veg-stock"],
+    'lentil-cottage-pie': ["onion", "carrots", "potatoes", "mushrooms"],
+    'lentil-aubergine-moussaka': ["aubergine", "onion", "garlic", "green-lentils"],
+    'tofu-vegetable-fried-rice': ["firm-tofu", "carrots", "spring-onions", "garlic"],
+    'mushroom-spinach-wellingtons': ["portobello", "garlic", "spinach"],
+    'rice-chickpea-stuffed-peppers': ["red-pepper", "garlic", "passata"],
+    'sweet-potato-peanut-stew': ["onion", "sweet-potatoes", "ground-cumin", "chilli-powder", "veg-stock"],
+    'broccoli-cheddar-pasta-bake': ["pasta", "broccoli", "cheddar"],
+    'bakery-chocolate-brownies': ["dark-chocolate", "butter", "plain-flour", "cocoa"],
+    'bakery-lemon-drizzle': ["butter", "caster-sugar", "large-eggs", "lemon"],
+    'bakery-chocolate-chip-cookies': ["butter", "brown-sugar", "caster-sugar", "vanilla", "large-eggs"],
+    'bakery-rosemary-focaccia': ["bread-flour", "fast-yeast", "salt", "olive-oil"],
+    'bakery-victoria-sponge': ["butter", "caster-sugar", "eggs", "self-raising-flour", "baking-powder"],
+    'bakery-apple-crumble': ["apples", "caster-sugar", "ground-cinnamon", "plain-flour", "butter"],
+    'chicken-poondu-milagu-kuzhambu': ["onion", "garlic", "curry-leaves", "ground-black-pepper", "ground-coriander", "ground-cumin", "turmeric"],
+    'breakfast-full-english': ["mushrooms", "tomatoes", "bread-slices"],
+    'breakfast-bacon-sandwich': ["bread-slices"],
+    'breakfast-sausage-bap': ["bread-rolls"],
+    'breakfast-bacon-egg-muffin': ["english-muffins", "eggs"],
+    'breakfast-sausage-egg-muffin': ["english-muffins", "cheddar", "eggs"],
+    'breakfast-veggie-cooked': ["mushrooms", "tomatoes", "bread-slices"],
+    'breakfast-apple-overnight-oats': ["apples", "porridge-oats", "milk", "cinnamon"],
+    'breakfast-cheesy-beans-toast': ["cheddar", "bread-slices"],
+    'breakfast-spinach-cheese-omelette': ["spinach", "cheddar", "eggs"],
+    'breakfast-tofu-scramble-toast': ["firm-tofu", "smoked-paprika", "turmeric", "spinach"],
+    'breakfast-banana-peanut-toast': ["bananas", "bread-slices", "peanut-butter"],
+    'breakfast-fruit-yoghurt-bowl': ["bananas", "strawberries", "yoghurt"],
+    'breakfast-steel-cut-oats': ["steel-cut-oats", "water"],
+    'sausage-mash-beans': ["potatoes"],
+    'chicken-olive-cacciatore': ["onion", "garlic", "mushrooms", "potatoes"],
+    'chicken-adobo-rice': ["garlic", "broccoli", "soy-sauce", "cider-vinegar"],
+    'chicken-coconut-lime-soup': ["mushrooms", "fresh-ginger", "garlic", "chicken-stock", "coconut-milk"],
+    'chicken-black-bean-enchiladas': ["onion", "peppers", "garlic", "black-beans"],
+    'chicken-caesar-salad': ["lettuce", "bread", "lemon"],
+    'chicken-harissa-chickpea-stew': ["onion", "carrots", "garlic"],
+    'jerk-chicken-rice-beans': ["jerk-paste", "rice", "spring-onions"],
+    'chicken-sweetcorn-chowder': ["leeks", "potatoes", "chicken-stock"],
+    'chicken-mushroom-risotto': ["mushrooms", "onion", "garlic", "risotto-rice", "chicken-stock"],
+    'chicken-cashew-lettuce-cups': ["carrots", "spring-onions", "garlic", "fresh-ginger", "lettuce"],
+    'pork-pulled-sliders': ["onion", "smoked-paprika", "brown-sugar", "cider-vinegar"],
+    'pork-toad-hole': ["plain-flour", "eggs", "milk", "onion"],
+    'pork-peanut-noodles': ["cabbage", "garlic", "fresh-ginger", "peanut-butter", "soy-sauce"],
+    'pork-sweet-sour-pineapple': ["peppers", "onion", "pineapple", "rice"],
+    'pork-balsamic-roast': ["potatoes", "carrots", "onion"],
+    'pork-white-bean-braise': ["onion", "carrots", "garlic"],
+    'bacon-leek-creamy-spaghetti': ["leeks", "garlic", "spaghetti"],
+    'ham-potato-gratin': ["potatoes", "leeks"],
+    'pork-cabbage-rice-pan': ["cabbage", "onion", "garlic", "rice"],
+    'pork-stuffed-courgettes': ["courgette", "onion", "garlic"],
+    'beef-paprika-goulash': ["onion", "garlic", "peppers"],
+    'beef-coconut-lemongrass': ["onion", "garlic", "fresh-ginger"],
+    'beef-japanese-style-curry': ["onion", "garlic", "carrots", "potatoes"],
+    'beef-mushroom-barley-soup': ["onion", "garlic", "carrots", "celery", "mushrooms"],
+    'steak-chimichurri-couscous': ["fresh-parsley", "garlic", "couscous"],
+    'beef-baked-empanadas': ["onion", "peppers", "ground-cumin", "smoked-paprika"],
+    'beef-sloppy-joe-rolls': ["onion", "peppers"],
+    'beef-broccoli-black-bean': ["broccoli", "peppers", "garlic", "fresh-ginger", "rice"],
+    'beef-lemon-orzo-soup': ["carrots", "celery", "onion", "breadcrumbs", "eggs", "dried-oregano"],
+    'beef-picadillo-rice': ["onion", "peppers", "garlic", "rice"],
+    'slow-chicken-white-bean': ["onion", "garlic", "peppers", "cannellini-beans"],
+    'slow-chicken-honey-garlic': ["onion", "garlic", "carrots", "soy-sauce", "honey", "cider-vinegar"],
+    'slow-chicken-lemon-olive': ["onion", "garlic", "potatoes", "carrots"],
+    'slow-chicken-apricot': ["onion", "garlic", "carrots", "dried-apricots", "chickpeas"],
+    'slow-pork-pear': ["onion", "garlic", "pears", "carrots"],
+    'slow-pork-orange-cumin': ["onion", "garlic", "peppers", "orange"],
+    'slow-pork-mushroom-mustard': ["onion", "garlic", "mushrooms", "carrots"],
+    'slow-sausage-bean': ["onion", "garlic", "peppers", "cannellini-beans"],
+    'slow-beef-brisket': ["onion", "garlic", "carrots", "beef-stock"],
+    'slow-beef-stout-roots': ["onion", "garlic", "carrots", "parsnips"],
+    'slow-beef-black-bean': ["onion", "garlic", "peppers", "black-beans"],
+    'slow-beef-wine-olive': ["onion", "garlic", "carrots", "mushrooms"],
+    'slow-sweet-potato-chickpea': ["onion", "garlic", "sweet-potatoes", "chickpeas"],
+    'slow-root-lentil': ["onion", "garlic", "carrots", "parsnips", "red-lentils"],
+    'slow-smoky-three-bean': ["onion", "garlic", "peppers", "carrots", "kidney-beans", "black-beans", "cannellini-beans"],
+    'veggie-stirfry': ["noodles", "stirfry-veg", "garlic", "ginger"],
+    'jacket-potatoes': ["potatoes"],
+    'teriyaki-noodles': ["noodles", "stirfry-veg", "teriyaki"],
+    'tortilla-pizzas': ["passata", "peppers", "mozzarella", "sweetcorn"],
+  };
+  const PREP_NOTE_OVERRIDES = {
+    'breakfast-full-english': {
+      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
+      tomatoes: 'Rinse and cut in half through the middle.'
+    },
+    'breakfast-veggie-cooked': {
+      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
+      tomatoes: 'Rinse and cut in half through the middle.'
+    },
+    'breakfast-sausage-egg-muffin': {cheddar: 'Slice or grate the cheddar for the muffins.'},
+    'breakfast-apple-overnight-oats': {apples: 'Wash, quarter and remove the cores, then grate into a bowl.'},
+    'breakfast-cheesy-beans-toast': {
+      cheddar: 'Grate the cheddar onto a plate.',
+      'bread-slices': 'Set out the bread ready to toast.'
+    },
+    'breakfast-spinach-cheese-omelette': {
+      spinach: 'Wash and shake dry. Divide into one pile per omelette.',
+      cheddar: 'Grate and divide into one pile per omelette.',
+      eggs: 'Set out a bowl and fork to beat the eggs in the next stage.'
+    },
+    'breakfast-tofu-scramble-toast': {
+      'firm-tofu': 'Drain, pat dry with kitchen paper and crumble into bite-size pieces.',
+      spinach: 'Wash and drain before adding to the scramble.'
+    },
+    'breakfast-banana-peanut-toast': {
+      bananas: 'Peel the bananas and slice into rounds.',
+      'bread-slices': 'Set out the bread ready to toast.'
+    },
+    'breakfast-fruit-yoghurt-bowl': {
+      bananas: 'Peel and slice the bananas.',
+      strawberries: 'Rinse, cut away the green tops and quarter large berries.'
+    },
+    'pork-stuffed-courgettes': {
+      courgette: 'Wash the courgettes. In the next stage, you’ll halve and scoop them to make the boats.'
+    },
+    'veggie-stirfry': {
+      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.',
+      garlic: 'Peel and chop the cloves very finely.',
+      ginger: 'Scrape off the skin with a teaspoon and chop the ginger very finely.'
+    },
+    'jacket-potatoes': {
+      potatoes: 'Scrub the skins, dry the potatoes and prick them with a fork.'
+    },
+    'teriyaki-noodles': {
+      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.'
+    },
+    'tortilla-pizzas': {
+      peppers: 'Wash, remove the stalk and seeds, then thinly slice.',
+      mozzarella: 'Drain if packed in liquid, then slice or tear into small pieces.',
+      sweetcorn: 'Drain the tin and set the sweetcorn aside for topping the pizzas.'
+    }
+  };
   function prepNoteForStart(recipe,i){
-    const explicit=recipe.prep?.[i[0]];
+    const baseId = recipe.id.split('~')[0];
+    const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
     if(explicit){
       if(/onion/.test(i[0])){
         const onionNote=explicit.replace(/\b(?:one|two|three|four|\d+)\s+(?=(?:red |spring )?onions?\b)/gi,'the ').replace(/\bslice (?:one|two|three|four|\d+)(?=[.,]|$)/gi,'slice the amount shown');
@@ -37789,13 +38023,24 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const fishOnly=meatFoods.length>0&&meatFoods.every(i=>/fish|salmon|cod/i.test(i[1]));
     const meatHelpTitle=fishOnly?'Should fish be left out to warm up before cooking?':'Should this meat be brought to room temperature before cooking?';
     const meatHelpText=fishOnly?'No. Prepare the other ingredients first and keep fish refrigerated until the pan, sauce or tray is ready. Check for bones and cook as directed; do not leave fish out to warm to room temperature. Keep raw fish separate from ready-to-eat foods.':'No room-temperature rest is needed for the meat in this particular recipe. Prepare the other ingredients first and take meat from the fridge near its preparation or cooking step. Some whole-steak and roasting methods suggest a brief stand, but it is not a universal requirement. Do not leave raw meat out unnecessarily. Mince, poultry, pork and processed strips must be cooked as directed for their type.';
-    const items=recipe.ingredients.map((i,k)=>{const yes=checked.includes(k);return `<div class="beginner-ready-item"><label class="ready-ingredient ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span class="ready-item-main"><strong>${esc(i[1])}</strong><small>${esc(scaledInstruction(prepNoteForStart(recipe,i),recipe,portions))}</small></span><span class="ready-item-qty">${recipeItemAmount(recipe,i,portions)}</span></label>${CookIllustrations.render(CookIllustrations.select(prepNoteForStart(recipe,i),{ingredient:i[1].toLowerCase()}))}${ingredientPreparationHelp(recipe,i,portions)}</div>`}).join('');
+    const ingredients = new Map(recipe.ingredients.map((ingredient,index)=>[ingredient[0],index]));
+    const firstPrep = (FIRST_PREP_INGREDIENTS[recipe.id.split('~')[0]] || [])
+      .map(key=>ingredients.get(key)).filter(index=>index!==undefined);
+    const renderItem = (i,k)=>{
+      const yes = checked.includes(k);
+      const note = prepNoteForStart(recipe,i);
+      return `<div class="beginner-ready-item"><label class="ready-ingredient ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span class="ready-item-main"><strong>${esc(i[1])}</strong><small>${esc(scaledInstruction(note,recipe,portions))}</small></span><span class="ready-item-qty">${recipeItemAmount(recipe,i,portions)}</span></label>${CookIllustrations.render(CookIllustrations.select(note,{ingredient:i[1].toLowerCase()}))}${ingredientPreparationHelp(recipe,i,portions)}</div>`;
+    };
+    const items = recipe.ingredients.map(renderItem);
+    const otherItems = items.filter((_,index)=>!firstPrep.includes(index));
     return `<div class="ready-guide">
-      <div class="ready-hero"><span class="ready-icon" aria-hidden="true">🥣</span><div><span class="ready-eyebrow">BEFORE YOU TURN ON THE HOB</span><h3>Get ready to cook</h3><p>A few minutes of preparation helps you focus once the cooking starts. You're not expected to memorise the recipe.</p></div></div>
-      <div class="ready-checks"><strong>Your three quick checks</strong><label><input type="checkbox" class="ready-general"> <span>Read the method and check the equipment you'll need.</span></label><label><input type="checkbox" class="ready-general"> <span>Clear a workspace, set out a non-slip board, knife and utensils.</span></label><label><input type="checkbox" class="ready-general"> <span>Wash produce where necessary and measure ingredients; leave raw meat or fish in the fridge while preparing other foods.</span></label></div>
-      <div class="ready-list-header"><h4>Gather your ingredients</h4><span>${checked.length} of ${recipe.ingredients.length} checked</span></div>
-      <p class="ready-explainer">Amounts are for <strong>${portions} ${portions===1?'person':'people'}</strong>. Tick as you gather. These preparation instructions match this meal. Prepare the vegetables now; take raw meat or fish from the fridge close to its preparation or cooking step, not to warm it to room temperature.</p>
-      <div class="ready-ingredients">${items}</div>
+      <div class="ready-hero"><span class="ready-icon" aria-hidden="true">🥣</span><div><h3>Get ready to cook</h3><p>Amounts are for <strong>${portions} ${portions===1?'person':'people'}</strong>. Tick off each ingredient as you get it ready.</p></div></div>
+      <div class="ready-list-header"><h4>${firstPrep.length?'Get these ready first':'Gather your ingredients'}</h4><span>${checked.length} of ${recipe.ingredients.length} checked</span></div>
+      ${firstPrep.length?`<div class="ready-ingredients">${firstPrep.map(index=>items[index]).join('')}</div>`:''}
+      ${otherItems.length?`
+        ${firstPrep.length?'<div class="ready-list-header"><h4>Other ingredients</h4></div>':''}
+        <div class="ready-ingredients">${otherItems.join('')}</div>`:''}
+      <div class="ready-checks"><strong>Your three quick checks</strong><label><input type="checkbox" class="ready-general"> <span>Read the method and check the equipment you’ll need.</span></label><label><input type="checkbox" class="ready-general"> <span>Clear a workspace and set out a stable board, knife and utensils as needed.</span></label><label><input type="checkbox" class="ready-general"> <span>Wash produce where necessary. Keep raw meat and fish chilled until the task that uses them.</span></label></div>
 
       ${recipe.ingredients.some(i=>i[4]==='Meat & fish')?`<details class="ready-meat-note"><summary>${meatHelpTitle}</summary><p>${meatHelpText}</p><a href="https://www.food.gov.uk/safety-hygiene/chilling" target="_blank" rel="noopener noreferrer">FSA chilling advice ↗</a></details>`:''}
       <div class="ready-important"><strong>Before you begin</strong><p>Check product allergens, use-by dates and storage instructions. Wash hands before cooking and after touching raw meat. Use a separate clean surface for ready-to-eat food. Do not wash raw meat or poultry.</p><a href="https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination" target="_blank" rel="noopener noreferrer">FSA hygiene guidance ↗</a></div>
