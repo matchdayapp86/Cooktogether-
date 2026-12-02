@@ -2994,7 +2994,7 @@
     "steps": [
       "White cabbage: Remove the hard core and finely shred the leaves. Garlic: Peel and crush with a garlic press, or finely chop. Fresh ginger: Peel and finely grate. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Prepare these before handling raw meat.",
       "Whisk peanut butter, soy sauce, chilli flakes and the measured warm water in a bowl until smooth.",
-      "Heat oil in a wide pan over medium-high heat. Add pork and break up clumps with a spoon. Cook for 8–10 minutes, stirring and turning, then add garlic and ginger for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Heat oil in a wide pan over medium-high heat. Add the pork mince and press large clumps against the pan with the back of a wooden spoon until they break into small pieces. Cook for 8–10 minutes, stirring and turning, then add garlic and ginger for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Add cabbage and a splash of water to the pork. Cook for 4–5 minutes, stirring, until tender.",
       "Cook noodles separately following the packet; drain carefully.",
       "Stir peanut sauce and noodles into the hot pork for 2 minutes until everything is steaming hot. Turn off the heat. Squeeze a little lime juice over each bowl and taste before adding more."
@@ -3043,7 +3043,7 @@
           "garlic",
           "fresh-ginger"
         ],
-        "instructions": "Heat oil in a wide pan over medium-high heat. Add pork and break up clumps with a spoon. Cook for 8–10 minutes, stirring and turning, then add garlic and ginger for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oil in a wide pan over medium-high heat. Add the pork mince and press large clumps against the pan with the back of a wooden spoon until they break into small pieces. Cook for 8–10 minutes, stirring and turning, then add garlic and ginger for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Mince is cooked through with no raw clumps.",
         "skills": [],
         "tools": [
@@ -4360,7 +4360,7 @@
     "steps": [
       "White cabbage: Remove the hard core and finely shred the leaves. Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Heat oil in a deep frying pan over medium-high heat. Add pork mince, break into small clumps and cook for 8–10 minutes, stirring.",
+      "Heat oil in a deep frying pan over medium-high heat. Add the pork mince and cook for 8–10 minutes, stirring and pressing any large clumps against the pan with the back of a wooden spoon to break them apart.",
       "Add onion and cabbage. Cook over medium heat for 8 minutes, stirring. Add garlic, caraway and paprika for the final minute.",
       "Stir in tomatoes and stock. Cover and simmer gently for 15 minutes, stirring occasionally. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Serve over rice with sour cream spooned onto each portion."
@@ -4404,7 +4404,7 @@
           "pork-mince",
           "olive-oil"
         ],
-        "instructions": "Heat oil in a deep frying pan over medium-high heat. Add pork mince, break into small clumps and cook for 8–10 minutes, stirring.",
+        "instructions": "Heat oil in a deep frying pan over medium-high heat. Add the pork mince and cook for 8–10 minutes, stirring and pressing any large clumps against the pan with the back of a wooden spoon to break them apart.",
         "check": "Mince is separated and beginning to brown.",
         "skills": [],
         "tools": [
@@ -4579,7 +4579,7 @@
     "steps": [
       "Courgettes: Wash; follow the task for cutting. Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
       "Heat oven to 180°C fan / 200°C conventional. Halve courgettes lengthways. Use a teaspoon to scoop out the centres, leaving a wall about 1cm thick. Chop the scooped flesh and keep it for the filling. Set shells cut-side up in a baking dish.",
-      "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes, stirring often. Add pork and break up clumps; cook 8–10 minutes, then garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes, stirring often. Add the pork mince and cook for 8–10 minutes, stirring and pressing large clumps against the pan with the back of a wooden spoon. Stir in the garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Stir half the passata into pork and simmer for 5 minutes. Spoon into courgette shells. Pour remaining passata around the boats and scatter grated cheddar over them.",
       "Cover the dish with foil and bake for 20 minutes. Remove foil carefully and bake for 15 minutes more until courgettes are tender and the centre of the filling is steaming hot.",
       "Cover couscous with the boiling water amount stated on its packet in a heatproof bowl. Cover for the packet standing time, then fluff with a fork.",
@@ -4628,7 +4628,7 @@
           "olive-oil",
           "dried-oregano"
         ],
-        "instructions": "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes, stirring often. Add pork and break up clumps; cook 8–10 minutes, then garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oil in a frying pan. Cook onion and chopped courgette centres over medium heat for 6 minutes, stirring often. Add the pork mince and cook for 8–10 minutes, stirring and pressing large clumps against the pan with the back of a wooden spoon. Stir in the garlic and oregano for 1 minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Pork is cooked through.",
         "skills": [],
         "tools": [
@@ -6070,7 +6070,7 @@
     ],
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Romaine lettuce: Separate leaves, wash and dry thoroughly. Cucumber: Wash and dice. Prepare these before handling raw meat.",
-      "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add beef and break up clumps; cook for 8–10 minutes. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add the beef mince and cook for 8–10 minutes, pressing large clumps against the pan with the back of a wooden spoon until the pieces are small and loose. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Spread filling in a shallow bowl and leave for about 20 minutes until no longer hot enough to soften pastry. Do not leave cooked food at room temperature for longer than necessary. Heat oven to 180°C fan / 200°C conventional.",
       "Unroll pastry on its paper. Cut into large equal squares, sharing the pastry evenly for two parcels per person. Divide filling between them, leaving a 1cm clear border. Fold each into a triangle and press edges firmly with a fork.",
       "Beat the egg and brush lightly over the parcels. Cut a small steam slit in each. Bake on a lined tray for 25–30 minutes until golden with cooked bases and steaming-hot centres. Discard unused egg wash.",
@@ -6108,7 +6108,7 @@
           "water",
           "olives"
         ],
-        "instructions": "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add beef and break up clumps; cook for 8–10 minutes. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oil in a frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add the beef mince and cook for 8–10 minutes, pressing large clumps against the pan with the back of a wooden spoon until the pieces are small and loose. Add cumin, paprika and purée, stir for 1 minute, then add water and chopped olives. Simmer for 5 minutes until the mixture is fairly dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Beef is cooked through and filling is not watery.",
         "skills": [],
         "tools": [
@@ -6315,7 +6315,7 @@
     ],
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. White cabbage: Remove the hard core and finely shred the leaves. Prepare these before handling raw meat.",
-      "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince, break it up and cook for 8–10 minutes, turning and stirring.",
+      "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add the beef mince and cook for 8–10 minutes, turning and stirring as you press large clumps against the pan with the back of a wooden spoon.",
       "Stir in passata, ketchup, Worcestershire sauce and paprika. Simmer uncovered for 15 minutes, stirring occasionally, until thick enough to sit in a roll without running out. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Mix shredded cabbage with mayonnaise in a clean bowl. Refrigerate until serving.",
       "Split the rolls and spoon in the hot filling. Serve the slaw alongside and provide forks for any filling that escapes."
@@ -6346,7 +6346,7 @@
           "peppers",
           "olive-oil"
         ],
-        "instructions": "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince, break it up and cook for 8–10 minutes, turning and stirring.",
+        "instructions": "Heat oil in a large frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add the beef mince and cook for 8–10 minutes, turning and stirring as you press large clumps against the pan with the back of a wooden spoon.",
         "check": "Mince is broken into small cooked clumps.",
         "skills": [],
         "tools": [
@@ -7041,7 +7041,7 @@
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince and break up clumps; cook for 8–10 minutes, stirring. Add garlic for the final minute.",
+      "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add the beef mince and cook for 8–10 minutes, stirring and pressing large clumps against the pan with the back of a wooden spoon to break them apart. Add garlic for the final minute.",
       "Stir in cumin and cinnamon, then tomatoes, chopped olives, raisins and the measured water.",
       "Simmer uncovered for 15–20 minutes, stirring occasionally, until thick. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Taste the cooked sauce first, as the olives may already be salty. Add one small pinch of salt only if needed, then stir and taste again before adding more. Serve over rice."
@@ -7088,7 +7088,7 @@
           "garlic",
           "olive-oil"
         ],
-        "instructions": "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add mince and break up clumps; cook for 8–10 minutes, stirring. Add garlic for the final minute.",
+        "instructions": "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add the beef mince and cook for 8–10 minutes, stirring and pressing large clumps against the pan with the back of a wooden spoon to break them apart. Add garlic for the final minute.",
         "check": "Mince is separated and browning.",
         "skills": [],
         "tools": [
