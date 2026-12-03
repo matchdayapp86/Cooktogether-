@@ -7,7 +7,7 @@ const path = require('node:path');
 const base = (process.argv[2] || 'http://127.0.0.1:8000').replace(/\/$/,'');
 const artifacts = process.env.COOK_TEST_ARTIFACTS || '/tmp/cooktogether-tests';
 fs.mkdirSync(artifacts,{recursive:true});
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 // Instrument a browser-only response to inspect exhaustive data and state, while
 // the interaction checks below still use the actual buttons and event handlers.
 const hooks=`window.cookTest={
@@ -23,7 +23,7 @@ const hooks=`window.cookTest={
  const context=await browser.newContext({viewport:{width:390,height:844}});
  const page=await context.newPage(); page.setDefaultTimeout(7000); const errors=[]; const broken=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)broken.push(r.status()+' '+r.url());});
- await page.route(base+'/',route=>route.fulfill({contentType:'text/html',body:html.replace('const initial=location.hash.slice(1);',hooks+'\nconst initial=location.hash.slice(1);')}));
+ await context.route('**/app.js?*',route=>route.fulfill({contentType:'text/javascript',body:source.replace('const initial=location.hash.slice(1);',hooks+'\nconst initial=location.hash.slice(1);')}));
  await page.goto(base+'/');
  assert(await page.getByRole('heading',{name:'What can you cook with?'}).isVisible());
  await page.getByRole('button',{name:'Skip for now'}).click();
@@ -73,6 +73,10 @@ const hooks=`window.cookTest={
  const dinnerTab=page.locator('[data-action="filter"][data-filter="Dinner"]');
  await dinnerTab.click();
  const recipeSearch=page.locator('#recipe-search');
+ await recipeSearch.fill('potato d');
+ assert(await page.getByRole('option',{name:/^Potatoes Ingredient$/i}).isVisible());
+ await recipeSearch.press('Escape');
+ assert.equal(await recipeSearch.getAttribute('aria-expanded'),'false');
  await recipeSearch.fill('chicken');
  const recipeSort=page.getByLabel('Sort by nutrition');
  assert.deepEqual(await recipeSort.locator('option').allTextContents(),['Default order','Least calories','Least salt','Most fibre','Most protein']);
@@ -89,26 +93,39 @@ const hooks=`window.cookTest={
  await scrolledRecipe.scrollIntoViewIfNeeded();
  const listScroll=await page.evaluate(()=>window.scrollY);
  assert(listScroll>0,'The recipe must be below the top of the list');
- const recipeDialog=page.locator('#modal-backdrop');
+ const recipeDetail=page.locator('.recipe-detail');
  await scrolledRecipe.click();
- await recipeDialog.waitFor();
+ await recipeDetail.waitFor();
+ assert.match(new URL(page.url()).pathname,/\/recipes\/[a-z0-9-]+\/$/);
+ assert.equal(await recipeDetail.getAttribute('role'),null);
  await page.goBack();
- await recipeDialog.waitFor({state:'detached'});
+ await recipeDetail.waitFor({state:'detached'});
  assert(new URL(page.url()).hash==='#recipes');
  assert.equal(await recipeSearch.inputValue(),'chicken');
  assert.equal(await dinnerTab.getAttribute('aria-pressed'),'true');
  assert(await scrolledRecipe.evaluate(button=>button===document.activeElement));
  assert(Math.abs(await page.evaluate(()=>window.scrollY)-listScroll)<=1,'Back must restore the list scroll position');
  await page.goForward();
- await recipeDialog.waitFor();
- await recipeDialog.getByRole('button',{name:'Close recipe'}).click();
- await recipeDialog.waitFor({state:'detached'});
+ await recipeDetail.waitFor();
+ await recipeDetail.getByRole('link',{name:'Back to recipes'}).click();
+ await recipeDetail.waitFor({state:'detached'});
  assert.equal(await dinnerTab.getAttribute('aria-pressed'),'true');
+ await page.locator('[data-action="filter"][data-filter="All"]').click();
+ await recipeSearch.fill('potato fritata');
+ assert.match(await page.locator('#recipe-suggestion-0').innerText(),/Potato, spinach and cheddar frittata/);
+ await recipeSearch.press('ArrowDown');
+ await recipeSearch.press('Enter');
+ await recipeDetail.waitFor();
+ assert.match(new URL(page.url()).pathname,/\/recipes\/breakfast-potato-spinach-frittata\/$/);
+ await page.goBack();
+ assert.equal(await recipeSearch.inputValue(),'potato fritata');
+ assert(await recipeSearch.evaluate(field=>document.activeElement===field));
+ await dinnerTab.click();
  await recipeSearch.fill('shepherd');
  const shepherdDetails=page.locator('#recipe-results .recipe-open[data-id="shepherds-pie"]');
  await shepherdDetails.click();
  await page.keyboard.press('Escape');
- await recipeDialog.waitFor({state:'detached'});
+ await recipeDetail.waitFor({state:'detached'});
  await shepherdDetails.click();
  await page.locator('#recipe-view-portions').selectOption('2');
  await page.locator('[data-action="guide-start"]').click();
@@ -137,7 +154,7 @@ const hooks=`window.cookTest={
  await page.locator('[data-action="guide-resume-prep"]').first().waitFor({state:'detached'});
  assert.equal(await page.evaluate(()=>cookTest.getProgress().step),5);
  await page.goBack();
- await recipeDialog.waitFor();
+ await recipeDetail.waitFor();
  await page.goForward();
  await page.locator('#guide-backdrop').waitFor();
  await page.reload();
@@ -203,7 +220,7 @@ const hooks=`window.cookTest={
  await page.locator('[data-action="beginner-stop-timer"]').click();
  // Recipe favourites and weekly plan still feed shopping and pantry.
  await page.locator('[data-action="guide-close"]').click();
- await recipeDialog.waitFor();
+ await recipeDetail.waitFor();
  await page.locator('[data-action="close-modal"]').click();
  await page.locator('#recipe-search').fill('shepherd');
  const favorite=page.locator('[data-action="favorite"][data-id="shepherds-pie"]');
@@ -220,7 +237,7 @@ const hooks=`window.cookTest={
  const plannedRecipe=page.locator('.plan-meal-trigger[data-day="Monday"]');
  await plannedRecipe.click();
  await page.goBack();
- await recipeDialog.waitFor({state:'detached'});
+ await recipeDetail.waitFor({state:'detached'});
  assert.equal(new URL(page.url()).hash,'#planner');
  assert(await plannedRecipe.evaluate(button=>button===document.activeElement));
  const plannedGuide=page.locator('.plan-cook-button[data-day="Monday"]');
@@ -353,6 +370,7 @@ const hooks=`window.cookTest={
  assert.equal(await picker.locator('[data-action="picker-add"][data-id^="sausage-mash-beans"]').count(),0);
  assert.equal(await picker.locator('[data-action="picker-add"][data-id="breakfast-bacon-sandwich~0~2~0~air"]').count(),1);
  await picker.getByRole('button',{name:'Back to my week'}).click();
+ await cookPage.locator('.mobile-nav').getByRole('button',{name:'Home',exact:true}).click();
  await cookPage.locator('.mobile-nav').getByRole('button',{name:'Settings'}).click();
  assert(await cookPage.getByRole('checkbox',{name:'Air fryer',exact:true}).isChecked());
  await cookPage.getByRole('checkbox',{name:'Hob',exact:true}).check();
@@ -360,13 +378,33 @@ const hooks=`window.cookTest={
  await cookPage.reload();
  assert(await cookPage.getByRole('checkbox',{name:'Hob',exact:true}).isChecked());
  await cookPage.goto(base+'/#recipes');
- await cookPage.locator('#recipe-search').fill('sausages, mash');
+ await cookPage.locator('#recipe-search').fill('sausages, potatoes');
  assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans~air"]').count(),1);
  await cookPage.getByRole('button',{name:'Show all recipes',exact:true}).click();
  assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans"]').count(),1);
  await cookPage.getByRole('button',{name:'Show recipes for my appliances'}).click();
  assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans~air"]').count(),1);
+ const shared=base+'/recipes/breakfast-potato-spinach-frittata/';
+ await cookPage.goto(shared);
+ assert.equal(await cookPage.locator('main h1').innerText(),'Potato, spinach and cheddar frittata');
+ assert.equal(await cookPage.locator('link[rel=canonical]').getAttribute('href'),
+   'https://matchdayapp86.github.io/Cooktogether-/recipes/breakfast-potato-spinach-frittata/');
+ await cookPage.locator('#recipe-view-portions').selectOption('3');
+ await cookPage.locator('[data-action="guide-start"]').click();
+ assert.match(await cookPage.locator('.ready-hero').innerText(),/3 people/);
+ await cookPage.goBack();
+ assert.equal(cookPage.url(),shared);
+ assert(await cookPage.locator('#recipe-view-portions').isVisible());
+ await cookPage.getByRole('link',{name:'Back to recipes'}).click();
+ assert.equal(new URL(cookPage.url()).hash,'#recipes');
  await kitchen.close();
+ const staticView=await browser.newContext({javaScriptEnabled:false});
+ const staticPage=await staticView.newPage();
+ assert.equal((await staticPage.goto(shared)).status(),200);
+ assert.equal(await staticPage.locator('h1').innerText(),'Potato, spinach and cheddar frittata');
+ assert((await staticPage.locator('.ingredients-list li').count())>0);
+ assert((await staticPage.locator('.steps-list li').count())>0);
+ await staticView.close();
  // Decode every authored asset in the actual browser.
  const images=await page.evaluate(async()=>{
   return await Promise.all(Object.keys(CookIllustrations.catalog).filter(key=>CookIllustrations.imageSrc(key)).map(async key=>{const image=new Image();image.src=CookIllustrations.imageSrc(key);try{await image.decode();return {key,ok:image.naturalWidth>0};}catch{return {key,ok:false};}}));

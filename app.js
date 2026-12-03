@@ -1,0 +1,3138 @@
+/* It’s Cooking Simple — browser-only demonstration. No backend, purchases or real household sync. */
+(() => {
+  'use strict';
+  const RECIPES = window.COOK_RECIPES;
+  const {count,onionWeights,isWeight,inGrams,recipeItemMeasure,ingredientAmount,
+    recipeItemAmount,formatRecipeItemAmount,homePhotos} = window.CookRecipePageData;
+  const recipeQuantity = window.cookRecipeQuantity;
+  const applianceProfile = window.CookAppliances;
+  const chickenCuts = window.CookChickenCuts;
+  const cleanAppliances = value => applianceProfile?.normalise(value) ?? null;
+
+  // Research-informed sauce add-ons never alter base ingredients, timed cooking tasks, or recipe status.
+  const OPTIONAL_SAUCES=window.COOK_OPTIONAL_SAUCES||{};
+  function sauceFor(r){return r&&OPTIONAL_SAUCES[r.chickenCut?.base||r.id]||null;}
+  function sauceIngredientsHtml(s,portions){
+    return '<ul class="optional-sauce-ingredients">'+s.ingredients.map(i=>'<li><span>'+esc(i[0])+'</span><strong>'+ingredientAmount(i[1]*portions/4,i[2])+'</strong></li>').join('')+'</ul>';
+  }
+  function sauceShopButton(r,portions){
+    return '<button class="btn btn-sm" type="button" data-action="sauce-add-shopping" data-id="'+esc(r.id)+'" data-portions="'+portions+'">Add sauce extras to shopping list</button>';
+  }
+  function renderRecipeSauceCard(r,portions){
+    const s=sauceFor(r);if(!s)return '';
+    return '<section class="optional-sauce-card"><h3>🍋 Fancy a sauce with that?</h3><strong>'+esc(s.name)+'</strong><p>'+esc(s.why)+'</p><p class="optional-sauce-small">Optional · About '+s.minutes+' minutes extra · Ingredients below are ADDITIONAL to the original recipe.</p><details><summary>Show sauce ingredients and steps</summary>'+sauceIngredientsHtml(s,portions)+'<ol class="optional-sauce-steps">'+s.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><p><strong>Check:</strong> '+esc(s.check)+'</p><p class="optional-sauce-small">'+esc(s.safety)+'</p></details>'+'<p class="optional-sauce-status">Research-informed, awaiting kitchen test. Original recipe and cooking times are unchanged. Choose this option when adding the recipe to your planner so extras go on the shopping list.</p></section>';
+  }
+  function renderGuideSauceChoice(r,p){
+    const s=sauceFor(r);if(!s)return '';
+    return '<section class="optional-sauce-prompt"><h3>🍋 Fancy a sauce with that?</h3><p>'+esc(s.name)+' — '+esc(s.why)+'</p><label class="optional-sauce-label"><input type="checkbox" data-action="guide-sauce-toggle" '+(p.sauceEnabled?'checked':'')+'> Yes, show an extra guided sauce stage</label><p class="optional-sauce-small">The existing cooking times are unchanged. When part of a planned meal, sauce ingredients are included in your shopping list.</p>'+(p.sauceEnabled?sauceIngredientsHtml(s,guideServings)+(guideDay?'<p class="optional-sauce-small">These extras are included in your planned shopping list.</p>':sauceShopButton(r,guideServings)):'')+'<p class="optional-sauce-status">Optional development add-on, not yet kitchen-tested. Planned sauce extras are recorded when you review what you used after cooking.</p></section>';
+  }
+  function renderGuideSauceStage(r,portions){
+    const s=sauceFor(r);if(!s)return '';
+    return '<section class="optional-sauce-card" id="guide-current-instruction"><div class="eyebrow">OPTIONAL SAUCE · EXTRA STAGE</div><h3>Make '+esc(s.name)+'</h3><p>'+esc(s.why)+'</p><p class="optional-sauce-small">About '+s.minutes+' minutes extra. Make this sauce at the indicated point, following the original recipe timers and doneness checks. Continue with the main cooking steps afterwards.</p><p class="optional-sauce-small"><strong>When to make it:</strong> '+esc(s.timingCue||'Prepare the sauce separately before the next main task.')+'</p><h4>Extra ingredients for '+portions+' people</h4>'+sauceIngredientsHtml(s,portions)+(guideDay?'':sauceShopButton(r,portions))+'<h4>Do this, in order</h4><ol class="optional-sauce-steps">'+s.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><div class="beginner-check"><strong>Check before serving</strong><p>'+esc(s.check)+'</p></div><p class="optional-sauce-small"><strong>Safety and allergens:</strong> '+esc(s.safety)+'</p><details><summary>Research references</summary>'+s.sources.map(url=>'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">View pairing reference</a></p>').join('')+'</details><p class="optional-sauce-status">Research-informed, not kitchen-tested. Planned sauce ingredients are included in your final Pantry usage review.</p></section>';
+  }
+  const BEGINNER_TECHNIQUES={"dice": {"title": "Finely dice an onion", "actions": ["Trim the pointed top, halve through the root and peel. Put a half flat-side down on a stable board.", "Keep the root end intact. Cut lengthways towards it, stopping short, with fingertips tucked back.", "Cut across those strips into small cubes, about 5mm for a fine dice. Stop before the root and discard it."], "check": "Pieces are small and fairly even; the hard root and papery skin are removed.", "tools": ["Non-slip board", "Sharp knife"], "source": "https://www.bbcgoodfood.com/howto/guide/how-cut-onion"}, "slice-onion": {"title": "Slice an onion", "actions": ["Trim the pointed top, halve through the root and remove the skin.", "Rest each half on its flat side. Slice across into thin half-moons, keeping fingers curled away from the blade.", "Discard the root. Use the thickness in the recipe if it specifies one."], "check": "Slices are similar in thickness so they soften together.", "tools": ["Non-slip board", "Sharp knife"], "source": "https://www.bbcgoodfood.com/howto/guide/how-cut-onion"}, "garlic": {"title": "Peel and crush garlic", "actions": ["Separate the cloves and peel off the papery skin.", "Put peeled cloves into a garlic press and squeeze into a small bowl. Scrape the crushed garlic off with a spoon.", "Without a press, hold a peeled clove on a board and chop into very small pieces, keeping fingers away from the blade."], "check": "No skin remains; the garlic is a soft paste or very fine pieces.", "tools": ["Garlic press or knife", "Board", "Small bowl"], "source": null}, "pepper": {"title": "Deseed a pepper", "actions": ["Wash the pepper and place it on a stable board.", "Cut it into quarters around the centre. Remove the stalk, seeds and pale inner ribs.", "Lay each piece flat. Cut into the strips or cubes stated in the recipe."], "check": "No stalk or seeds remain; pieces are evenly cut.", "tools": ["Non-slip board", "Knife"], "source": null}, "potato-prep": {"title": "Prepare potato pieces", "actions": ["Wash the potatoes. Remove peel with a vegetable peeler if the recipe says to peel.", "Cut a small flat face so each potato rests securely on the board.", "Cut into the size stated in this action. Similar-size pieces cook more evenly; keep fingers tucked back."], "check": "Pieces match the stated size, without large chunks mixed with tiny ones.", "tools": ["Peeler", "Board", "Knife"], "source": "https://www.bbcgoodfood.com/recipes/best-ever-creamy-mashed-potatoes"}, "potato-boil": {"title": "Boil potatoes", "actions": ["Use a saucepan large enough for the potatoes and water without filling it to the rim.", "For raw potato chunks, start in cold water covering them by about 2cm. Bring to a boil, then lower the heat to a steady, gentle bubble.", "Start the cooking reminder when the water is simmering. At the stated time, lift out a piece with a spoon and test it with a fork."], "check": "For mash, a fork should slide into the centre easily. If it meets firm resistance, cook longer and check again.", "tools": ["Saucepan", "Spoon", "Fork"], "source": "https://www.bbcgoodfood.com/recipes/best-ever-creamy-mashed-potatoes"}, "mash": {"title": "Mash cooked potatoes", "actions": ["Drain fully and return potatoes to the warm pan off the heat. Let excess steam escape for the time stated.", "Press down repeatedly with a potato masher, moving around the pan until lumps break up.", "Work in the butter or milk specified by this recipe. Do not use a blade blender, which can make potatoes gluey."], "check": "There are no firm potato lumps and no pool of cooking water.", "tools": ["Colander", "Potato masher", "Heatproof spoon"], "source": "https://www.bbcgoodfood.com/recipes/best-ever-creamy-mashed-potatoes"}, "drain": {"title": "Drain hot food", "actions": ["Put a heat-safe colander securely in the sink and clear the area first.", "Use dry oven gloves if handles are hot. Carry the pan with both hands and pour slowly, keeping your face and hands away from the steam.", "Let excess water drain. If this action asks for cooking water to be saved, scoop it into a heatproof jug before draining."], "check": "The food is drained; any cooking water needed later has been saved.", "tools": ["Heat-safe colander", "Dry oven gloves", "Heatproof jug if needed"], "source": null}, "pasta": {"title": "Boil pasta", "actions": ["Use a large saucepan with enough water for the pasta to move freely and space below the rim. Bring water to a full boil before adding dry pasta.", "Stir after adding it so the pieces separate. Start the cooking time on the packet; use a shorter time only where this recipe says so.", "Lift out one piece carefully, cool it before tasting and check the centre. Save water before draining if the recipe needs it."], "check": "The pasta has the texture asked for and no hard, chalky centre.", "tools": ["Large saucepan", "Spoon", "Colander"], "source": "https://www.bbcgoodfood.com/howto/guide/how-cook-pasta"}, "rice": {"title": "Cook plain rice from its packet", "actions": ["Read the packet for the rice type you have: measure the listed water for your scaled dry rice amount. Do not guess the water from the number of people.", "Use the lid position and heat in those instructions. If it says absorption method, bring to the boil, cover and reduce heat as directed.", "At the packet time, test a cooled grain. Drain or rest exactly as the packet says. This plain-rice method is not for rice already cooking in this recipe’s sauce."], "check": "A grain is tender with no hard centre; any required resting time is complete.", "tools": ["Saucepan and lid", "Measuring jug", "Fork"], "source": "https://www.bbcgoodfood.com/howto/guide/how-make-sticky-rice"}, "soften": {"title": "Soften vegetables in a pan", "actions": ["After adding the vegetables, spread them across the pan with a heatproof spoon.", "Stir across the bottom regularly so the same pieces do not stay against the hot surface.", "Onions soften when the pieces look more see-through and bend easily. If the edges darken before the pieces soften, lower the heat a little."], "check": "Onion looks more translucent and bends easily; other vegetables have softened as this action describes.", "tools": ["Pan named in the action", "Heatproof spoon"], "source": null}, "brown-mince": {"title": "Brown mince", "actions": ["Spread mince across the pan and break big clumps with a wooden spoon or spatula.", "Leave it briefly against the pan to colour, then turn and break it up again. Repeat until no large raw clumps remain.", "Browning develops flavour; continue with the full recipe and its final cooking check."], "check": "There are browned patches and small separated pieces. Colour alone does not establish safe cooking.", "tools": ["Frying pan or casserole", "Wooden spoon or spatula"], "source": null}, "brown-pieces": {"title": "Brown meat in batches", "actions": ["Place meat carefully in the heated pan in a single layer. If pieces overlap heavily, cook in batches.", "Let the underside colour before turning with tongs. Do not continually shuffle the pieces or crowd the pan.", "Transfer only where this action directs. A browned outside does not mean the centre is cooked."], "check": "Pieces have browned surfaces. They still need the recipe’s remaining cooking and doneness check.", "tools": ["Pan named in the action", "Tongs", "Plate"], "source": null}, "mushrooms": {"title": "Brown mushrooms", "actions": ["Spread mushrooms in a wide pan in one layer; use batches if crowded.", "Let released moisture evaporate. Turn the mushrooms so another side touches the pan.", "If they are swimming in liquid, keep cooking until it reduces before expecting browning."], "check": "Mushrooms have golden edges rather than sitting in a puddle.", "tools": ["Wide frying pan", "Heatproof spoon"], "source": null}, "simmer": {"title": "Keep a gentle simmer", "actions": ["Once the liquid starts bubbling, lower the hob heat.", "Look for small bubbles breaking the surface slowly, rather than a violent rolling boil.", "Keep the lid on or off as this action states. Stir along the bottom when asked so thick sauce does not stick."], "check": "The liquid bubbles gently. It is not spitting vigorously or catching on the pan base.", "tools": ["Saucepan or casserole", "Heatproof spoon"], "source": null}, "reduce": {"title": "Thicken by reducing", "actions": ["Leave the lid off when the action says to reduce uncovered.", "Keep a gentle bubble and stir across the base and corners as liquid evaporates.", "Stop at the consistency described; lower heat if the sauce starts sticking before it thickens evenly."], "check": "The sauce is thicker and clings as the recipe describes, without burnt patches.", "tools": ["Pan named in the action", "Heatproof spoon"], "source": null}, "roux": {"title": "Cook flour into a sauce base", "actions": ["Stir the flour into the melted butter or fat with a spoon, reaching the edges of the pan.", "Keep stirring for the stated time until the flour is moistened and forms a smooth paste.", "For a white sauce, keep it pale: lower heat if it starts to brown. Add liquid only at the next instructed stage."], "check": "There are no patches of dry flour in the paste.", "tools": ["Saucepan", "Heatproof spoon"], "source": "https://www.bbcgoodfood.com/recipes/white-sauce"}, "milk-sauce": {"title": "Add liquid without lumps", "actions": ["Add a small splash of the measured milk or stock first.", "Whisk that splash into the mixture until smooth before pouring in more. Keep adding small splashes until you have used the amount given in the step.", "Sweep the whisk around the base and sides to catch any dry flour or lumps."], "check": "The sauce is smooth, with no visible flour lumps.", "tools": ["Saucepan", "Whisk", "Measuring jug"], "source": "https://www.bbcgoodfood.com/recipes/white-sauce"}, "spinach": {"title": "Wilt spinach", "actions": ["Add washed, drained leaves in handfuls if they do not fit at once.", "Turn the leaves through the hot sauce or pan with a spoon until they shrink, then add the next handful.", "Wilted leaves look soft and take up much less room in the pan. Follow the time and other checks in the task before moving on."], "check": "Leaves have collapsed and are tender, with no stiff raw clumps.", "tools": ["Pan named in the action", "Spoon"], "source": null}, "scramble": {"title": "Fold eggs gently as they set", "actions": ["Keep the heat low enough that the eggs do not sizzle hard.", "Use a spatula to sweep the pan base and fold the setting egg from the edges towards the middle.", "Repeat slowly. For the fully set result in this recipe, stop once no liquid egg remains; serve promptly."], "check": "Soft curds have formed and there is no pool of liquid egg.", "tools": ["Non-stick frying pan", "Silicone spatula"], "source": "https://www.bbcgoodfood.com/howto/guide/how-make-scrambled-eggs"}, "whisk": {"title": "Whisk together", "actions": ["Hold the bowl steady on a non-slip surface.", "Move a fork or whisk briskly through the mixture, reaching the edges of the bowl.", "Pause to check for unmixed streaks, then continue until the consistency stated in the action is reached."], "check": "Ingredients are evenly combined, without separate streaks.", "tools": ["Bowl or jug", "Whisk or fork"], "source": null}, "fold": {"title": "Fold without knocking out the air", "actions": ["Use a large spoon or flexible spatula and keep the bowl steady.", "Cut down through the middle, sweep along the bottom and lift the mixture over itself.", "Turn the bowl slightly and repeat just until the dry streaks disappear. Avoid vigorous beating."], "check": "The mixture is combined without pockets of dry flour.", "tools": ["Mixing bowl", "Large spoon or spatula"], "source": "https://www.bbcgoodfood.com/howto/guide/guide-successful-cakes"}, "cream": {"title": "Cream butter and sugar", "actions": ["Use softened butter, not melted butter, in a deep bowl.", "Beat with sugar using an electric whisk, starting slowly to avoid scattering it.", "Stop and scrape the bowl sides with a spatula, then beat again until paler and fluffier."], "check": "The mixture is lighter in colour and texture, rather than dense lumps of butter.", "tools": ["Deep bowl", "Electric whisk or wooden spoon", "Spatula"], "source": "https://www.bbcgoodfood.com/technique/how-cream-butter-and-sugar"}, "rub": {"title": "Rub cold butter into flour", "actions": ["Put cold butter cubes into the flour in a wide bowl.", "Lift small amounts between your fingertips and rub gently, letting the mixture fall back into the bowl.", "Continue until the large butter pieces disappear. Do not squeeze into a dough unless the next action asks you to."], "check": "The mixture resembles the crumb texture stated in the recipe.", "tools": ["Mixing bowl", "Clean, dry hands"], "source": null}, "knead": {"title": "Knead yeast dough", "actions": ["Put the dough on the work surface prepared as the recipe states.", "Hold one end, stretch the other away with the heel of your hand, then fold it back over itself.", "Turn and repeat for the time stated. Keep the dough workable rather than adding lots of extra flour."], "check": "Dough feels smoother and more elastic. Use this for yeast bread, not scone or soda-bread dough.", "tools": ["Clean work surface", "Mixing bowl"], "source": "https://www.bbcgoodfood.com/videos/knead-dough"}, "prove": {"title": "Let yeast dough rise", "actions": ["Cover the bowl or tin as directed so the dough surface does not dry out.", "Leave it in a comfortably warm place, away from direct heat. A hot oven can damage the yeast.", "Check its size as well as the time: a cool kitchen can make the rise slower."], "check": "The dough has expanded to the size described, usually about doubled for its first rise.", "tools": ["Bowl or tin", "Clean cover"], "source": "https://www.bbcgoodfood.com/howto/guide/how-knead-dough"}, "coat": {"title": "Coat with flour, egg and crumbs", "actions": ["Set the coating bowls side by side in the order named in the action.", "Lift each piece through the coatings, allowing loose flour or extra egg to fall back before the next coating.", "Press crumbs gently onto the surface. Keep raw-food utensils separate and discard coatings that have touched raw meat."], "check": "The pieces are evenly coated; coatings used on raw food are not reused.", "tools": ["Shallow bowls", "Tongs", "Separate raw-food area"], "source": null}, "shape": {"title": "Shape evenly sized pieces", "actions": ["Divide the mixture into equal portions so one piece is not much thicker than another.", "Shape with clean hands or utensils as the action describes; keep the stated thickness.", "If the recipe asks for chilling, complete that stage before cooking rather than adding extra flour by guesswork."], "check": "Pieces are a similar size and thickness.", "tools": ["Board or tray", "Clean hands or utensils"], "source": null}, "roast": {"title": "Use the oven safely", "actions": ["Use the oven setting printed in this action. Let it finish preheating before the food goes in.", "Arrange the dish or tray on a suitable shelf with space around it for hot air.", "Use dry oven gloves to turn or remove hot cookware. Check the centre as instructed; a brown surface alone is insufficient."], "check": "The specific texture and doneness checks in this action are satisfied.", "tools": ["Oven-safe tray or dish", "Dry oven gloves"], "source": null}, "blend": {"title": "Blend hot soup carefully", "actions": ["Take the pan off the heat and set it on a stable surface.", "For a stick blender, keep the blade head submerged before switching on. Move slowly; switch off before lifting it out.", "If using a jug blender instead, follow its hot-liquid instructions and capacity limit; do not seal hot soup in an unsuitable closed blender."], "check": "The soup has the smoothness described, without large unblended pieces.", "tools": ["Stick blender or suitable jug blender", "Stable pan"], "source": null}, "probe": {"title": "Check the centre with a thermometer", "actions": ["Insert a clean food probe into the thickest part or centre, avoiding the pan and any bone.", "For food requiring thorough cooking, check the temperature-and-time combination stated here, such as 75°C maintained for 30 seconds.", "If it is below the requirement, cook longer. Clean the probe before checking again."], "check": "The required centre temperature has been maintained for the full stated time.", "tools": ["Clean food thermometer"], "source": "https://www.food.gov.uk/safety-hygiene/cooking-your-food"}, "marinate": {"title": "Keep raw marinade separate", "actions": ["Coat the raw food in the measured marinade and cover it.", "Keep it refrigerated during the stated standing time. Use clean utensils for salad and cooked food.", "A sauce portion meant for serving must be reserved before raw meat touches the marinade. Discard raw marinade unless the recipe explicitly cooks it safely."], "check": "The marinade time is complete and serving sauce has not contacted raw food.", "tools": ["Covered container", "Fridge", "Separate utensils"], "source": "https://www.food.gov.uk/safety-hygiene/cooking-your-food"}, "mix": {"title": "Combine without crushing", "actions": ["Use a bowl or pan large enough for the ingredients to move without spilling.", "Lift the mixture from the bottom and turn it over gently with a spoon.", "Repeat until evenly distributed; avoid pressing soft beans, fish or cooked vegetables into a paste unless instructed."], "check": "Ingredients are evenly distributed or coated.", "tools": ["Bowl or pan", "Large spoon"], "source": null}, "chill": {"title": "Chill until the stated stage", "actions": ["Cover the food or container as this action specifies.", "Put it in the fridge for the stated time, leaving it there until needed.", "For dough or patties, check that they have firmed enough to handle; keep chilled foods refrigerated rather than on the counter."], "check": "The stated chilling time and texture check are complete.", "tools": ["Covered container or tray", "Fridge"], "source": null}, "taste": {"title": "Adjust seasoning at the end", "actions": ["Only taste when the food is cooked and safe to eat; use a clean spoon.", "Start with one small pinch of salt or ground black pepper. If the step calls for lemon or lime, start with a small squeeze.", "Stir and taste again after each addition. It’s easy to add a little more and hard to take out once it’s mixed in.", "If a sauce is thin, let it thicken as the recipe directs before adjusting the flavour."], "check": "The flavour is balanced to your taste and the food is safely cooked.", "tools": ["Clean tasting spoon"], "source": null}, "cool": {"title": "Cool before the next action", "actions": ["Put the tin, tray or food on a heat-safe surface or rack as directed.", "Wait for the stated time and texture; a warm cake may melt its filling, and hot mash can be difficult to shape.", "Do not rush by handling a hot tin or sealing a steaming bake in a storage container."], "check": "The food is cool enough for the next action, not merely cool on the surface.", "tools": ["Cooling rack or heat-safe surface"], "source": null}, "grate": {"title": "Grate safely", "actions": ["Put the grater on a stable board and hold its handle firmly.", "Use the fine or coarse face specified in the ingredient note.", "Move the food against the grater with fingers clear of its teeth; stop before the remaining piece becomes too small to hold."], "check": "The grated pieces match the texture requested.", "tools": ["Grater", "Board", "Bowl"], "source": null}, "canned-beans": {"title": "Drain and rinse canned beans", "actions": ["Put a sieve over the sink and open the listed commercially canned, ready-cooked beans.", "Tip them into the sieve, let the liquid drain and rinse with cold running water.", "Shake gently until most water has drained. Keep any liquid only if this recipe explicitly asks for it."], "check": "The beans are rinsed and drained, without changing the listed number of tins.", "tools": ["Sieve", "Can opener"], "source": null}, "couscous": {"title": "Hydrate instant couscous", "actions": ["Weigh the couscous into a heatproof bowl. Read its packet for the liquid-to-couscous ratio and standing time.", "Measure that amount of freshly boiled water or the stock this recipe specifies. Pour carefully over the grains and cover the bowl.", "When the standing time ends, lift the cover away from your face and use a fork to separate the grains."], "check": "Grains are fluffy and tender, without a hard centre or a pool of unabsorbed liquid.", "tools": ["Heatproof bowl", "Measuring jug", "Cover", "Fork"], "source": "https://www.bbcgoodfood.com/videos/techniques/how-cook-couscous-video"}, "peas": {"title": "Cook frozen peas", "actions": ["Read the pea packet for its cooking method and time.", "If boiling, bring water to the boil first, add the measured peas and cook for the packet time; if this recipe cooks them in sauce, keep them in that sauce for the required time.", "Check peas are hot through. Drain separately boiled peas using a colander before serving or adding to the dish."], "check": "The peas have completed their packet cooking time and are hot through.", "tools": ["Saucepan or sauce pan already in use", "Colander if boiling separately"], "source": null}, "noodles": {"title": "Cook noodles using their own packet", "actions": ["Read the packet: some noodles need boiling, others soaking, and ready-to-wok types are different.", "Use the water temperature, method and time printed for your type. Separate gently with a fork or tongs as they soften.", "Check a cooled strand for the requested texture and drain if the packet says to. Reserve water first if this recipe needs it."], "check": "Noodles are tender with no hard middle and are not breaking into mush.", "tools": ["Saucepan or heatproof bowl", "Tongs", "Colander if required"], "source": null}, "gnocchi": {"title": "Cook gnocchi", "actions": ["Use the packet method for the gnocchi you have; do not assume chilled, dried and frozen types behave the same.", "For boiled gnocchi, add them carefully to simmering water and use the packet time and floating cue together.", "Save cooking water first if required, then lift out or drain gently so the dumplings keep their shape."], "check": "Gnocchi have completed their pack method and are tender at the centre.", "tools": ["Saucepan", "Slotted spoon or colander", "Heatproof jug"], "source": null}, "line-tin": {"title": "Grease or line a baking tin", "actions": ["Use the size and type of tin stated in the recipe.", "Where greasing is requested, wipe a thin coating of the measured butter or oil over the base and sides.", "Cut baking paper to fit the base or to cover the tin as directed. Use baking parchment, not ordinary writing paper."], "check": "The tin matches the stated dimensions and the required surfaces are lined or greased.", "tools": ["Baking tin", "Baking parchment", "Scissors"], "source": null}, "pat-dry": {"title": "Blot the surface dry", "actions": ["Keep raw food on its separate preparation surface.", "Press clean kitchen paper lightly against the wet surface, lifting it away rather than rubbing aggressively.", "Discard used paper and wash hands before touching ready-to-eat foods. Do not wash raw meat or poultry."], "check": "Visible surface moisture has been blotted away without contaminating clean food or equipment.", "tools": ["Kitchen paper", "Separate raw-food surface"], "source": "https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination"}, "seal-pastry": {"title": "Seal a pastry edge", "actions": ["Leave the pastry border clear of filling.", "Brush the border with the egg wash listed in the recipe, then lay the lid over it without trapping a large pocket of air.", "Press the edges together with a fork. Make a steam slit only where the recipe requests one."], "check": "Pastry edges are joined, the filling is enclosed and the stated steam vent is open.", "tools": ["Pastry brush", "Fork", "Baking tray"], "source": null}, "shred": {"title": "Shred cooked chicken", "actions": ["Use a clean board and two clean forks after the chicken has been cooked through.", "Hold a piece steady with one fork and pull with the other along the grain to separate thin strands.", "Keep fingers clear of hot meat. Return it to the hot broth or dish when the next action says to."], "check": "Chicken is in bite-size shreds; clean utensils have been used.", "tools": ["Clean board", "Two forks"], "source": null}};
+Object.assign(BEGINNER_TECHNIQUES,{
+ 'garlic-chop':{title:'Finely chop garlic',actions:['Peel the cloves and put them on a stable board.','Keep fingertips tucked back. Slice the clove, cut across the slices and chop into fine even pieces.','Scrape the pieces into a small bowl with a spoon, ready for the recipe.'],tools:['Stable board','Sharp knife'],source:null},
+ 'onion-wedges':{title:'Cut onion wedges',actions:['Trim the dry top, halve through the root and peel away the papery skin. Keep a small, clean root section attached.','Rest each half flat-side down on a stable board. Cut through the root into the number of wedges in the recipe, keeping fingers tucked back.','Remove any dirty or tough root fragments while leaving enough to hold the layers together for roasting.'],check:'Even wedges stay together at the root.',tools:['Stable board','Sharp knife'],source:'https://www.bbcgoodfood.com/howto/guide/how-cut-onion'},
+ 'spring-onion':{title:'Prepare spring onions',actions:['Wash under running water, removing any grit between the leaves. Remove tired outer leaves and tops.','Trim off the roots. Lay the onions on a stable board and slice across into even rings with fingertips tucked back.','Keep the white and green parts separate if the recipe uses them at different times.'],check:'Clean, even rings with roots removed.',tools:['Stable board','Sharp knife'],source:null}
+});
+// The beginner guide uses explicit task records. Original recipe methods remain available.
+function guideTasks(r){
+ // The optional sauce is a separate opt-in stage; never rewrite or insert into original tasks.
+ return r.beginnerTasks||r.steps.map((instructions,sourceStage)=>({instructions,sourceStage,title:'Cooking task',uses:[],skills:[],tools:[],check:null}));
+}
+function guideTaskCount(r){return guideTasks(r).length;}
+function currentBeginnerTask(r,index){return guideTasks(r)[index];}
+function scaledInstruction(text,r,portions){
+ let s=String(text||'');if(r.fixedBatch||portions===r.servings)return s;
+ const ratio=portions/r.servings,words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,both:2};
+ s=s.replace(/([¼½¾])(?=\s*(?:tsp|tbsp|g|ml)\b)/g,(_,x)=>({'¼':'0.25','½':'0.5','¾':'0.75'}[x]));
+ const packageTokens=[];
+ // Preserve individual pack sizes while allowing the number of packs to change.
+ s=s.replace(/\b(one|two|three|four|five|six|seven|eight|both|\d+)\s+(\d+(?:\.\d+)?)\s*(g|ml)\s+(tins?|cans?|pouches?|packs?)\b/gi,(all,count,size,unit,noun)=>{
+  const n=Number(words[count.toLowerCase()]||count)*ratio;const token='__PACK'+packageTokens.length+'__';packageTokens.push(Number(n.toFixed(2))+' × '+size+unit+' '+noun);return token;
+ });
+ s=s.replace(/\b(\d+(?:\.\d+)?)(?:\s*([–-])\s*(\d+(?:\.\d+)?))?\s*(g|ml|tsp|tbsp|tablespoons?|teaspoons?|litres?|liters?)\b/g,(all,lo,dash,hi,unit,offset)=>{
+  const after=s.slice(offset+all.length,offset+all.length+50),before=s.slice(Math.max(0,offset-25),offset);
+  if(/^\s*(?:tin|can|pouch|pack)\b/i.test(after)||/\b(?:each|per potato|per pancake)\b/i.test(after)||/^\s*batter/i.test(after)||/(?:per|each)\s*$/i.test(before))return all;
+  const first=Number((Number(lo)*ratio).toFixed(2)),last=hi?Number((Number(hi)*ratio).toFixed(2)):null;
+  return `${first}${hi?dash+last:''}${['g','ml'].includes(unit.toLowerCase())?'':' '}${unit}`;
+ });
+ s=s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)\s+(eggs?|bread slices?|slices|baking potatoes|tortillas?|wraps?|pancakes?|pittas?|flatbreads?|sandwiches|pockets|sausages|wells|koftas|meatballs|fishcakes|patties)\b/gi,(all,num,noun,offset)=>{
+  const after=s.slice(offset+all.length,offset+all.length+20),before=s.slice(Math.max(0,offset-20),offset);
+  if(/^\s*(?:per|each|at a time)\b/i.test(after)||/(?:each|per|one by)\s*$/i.test(before))return all;
+  return `${Number((Number(words[num.toLowerCase()]||num)*ratio).toFixed(2))} ${noun}`;
+ });
+ s=s.replace(/\btwo batches\b/gi,'uncrowded batches');
+ s=s.replace(/__PACK(\d+)__/g,(_,n)=>packageTokens[Number(n)]);
+ return s;
+}
+
+const GUIDE_ACTION_BREAK=/(?<=[.!?])\s+(?=[A-Z])/;
+function taskHeat(text){
+ const s=String(text);
+ const fan=s.match(/\b\d{2,3}\s*°C\s+fan\b(?:\s*(?:\/|\()\s*\d{2,3}\s*°C\s*conventional\)?)?/i);
+ if(fan)return fan[0];
+ const appliance=s.match(/\b(?:(?:oven|air[- ]fryer|set)\s+(?:to|at)|(?:bake|roast|cook)\s+at)\s+(\d{2,3}\s*°C)/i);
+ if(appliance)return appliance[1];
+ const hob=s.match(/\b(?:medium[-– ](?:high|low)|very low|low[-– ]medium|high|medium|low)\s+heat\b/i);
+ if(hob)return hob[0];
+ return /\bgentle simmer\b/i.test(s)?'Gentle simmer':null;
+}
+function taskInternalTemperature(text){
+ for(const action of text.split(GUIDE_ACTION_BREAK)){
+   if(!/\b(?:probe|thermometer|centre|thickest|reach(?:es)?|internal)\b/i.test(action))continue;
+   const heat=taskHeat(action);
+   for(const read of action.matchAll(/\b(\d{2,3}\s*°C)\s+(?:(?:held|maintained)\s+)?for\s+(\d+\s+(?:seconds?|minutes?))\b/gi)){
+     if(read[1]!==heat)return read[1]+' for '+read[2];
+   }
+ }
+ return null;
+}
+function reminderOptions(text){
+ const s=String(text).replace(/(\d+)½/g,(_,n)=>String(Number(n)+.5)).replace(/½/g,'0.5');const out=[];
+ const re=/\b(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(minutes?|mins?|seconds?|secs?|hours?|hrs?)\b/gi;
+ for(const m of s.matchAll(re)){
+  const before=s.slice(Math.max(0,m.index-28),m.index),after=s.slice(m.index+m[0].length,m.index+m[0].length+24);
+  if(/less|short(?:er)?|before/i.test(after)||/°C\s*(?:for|held for|maintained for)?\s*$/i.test(before))continue;
+  const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
+  if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
+  if(!out.some(x=>x.seconds===seconds)){
+   const sentences=s.slice(0,m.index).split(/[.!?](?!\d)/);
+   const beforeTime=sentences.pop();
+   const previous=sentences.at(-1)||'';
+   const simmer=/\bsimmer\b/i.test(beforeTime)
+     || (/^\s*(?:cook|cover and cook)\b/i.test(beforeTime)&&/\bsimmer\b/i.test(previous))
+     || /^\s+of (?:a )?(?:gentle )?simmer\b/i.test(after);
+   const actionIndex=s.slice(0,m.index+1).split(GUIDE_ACTION_BREAK).length-1;
+   out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer,actionIndex});
+  }
+ }return out;
+}
+// The traybake has two roasting stages. Use the first doneness-check time
+// for a range, rather than implying that the upper limit guarantees cooked food.
+function vegetableTurnReminder(r,task,seconds){
+ if((r.chickenCut?.base||r.id)!=='chicken-roast'||!/^Roast\b/i.test(task.instructions)||!/turn(?:ing)? (?:the )?(?:vegetables )?once/i.test(task.instructions))return null;
+ const cooking=reminderOptions(task.instructions)[0];
+ if(!cooking||seconds!==cooking.seconds)return null;
+ return {seconds:Math.round(seconds/2),title:'Turn the vegetables'};
+}
+function taskTurnReminders(r,task,seconds){
+ const tray=vegetableTurnReminder(r,task,seconds);if(tray)return [tray];
+ if(r.breakfast?.method==='bacon-oven'&&task.uses.includes('back-bacon')){
+  const option=reminderOptions(task.instructions).find(option=>option.seconds===seconds);
+  const action=task.instructions.split(GUIDE_ACTION_BREAK)[option?.actionIndex];
+  return /\b(?:thinner|thicker) rashers\b/.test(action||'')?[{seconds:Math.round(seconds/2),title:'Turn the bacon'}]:[];
+ }
+ if(r.id==='lamb-koftas'&&/fry koftas in uncrowded batches/i.test(task.instructions)&&/turning every few minutes/i.test(task.instructions)){
+  const first=reminderOptions(task.instructions)[0];
+  if(first&&first.seconds===seconds)return [3,6,9].filter(min=>min*60<seconds).map(min=>({seconds:min*60,title:'Turn koftas ('+min+' minutes)'}));
+ }
+ // Only attach action reminders to the first full cooking duration, not a
+ // second short time embedded in the same instruction (or a thermometer check).
+ const first=reminderOptions(task.instructions)[0];
+ if(!first||first.seconds!==seconds)return [];
+ const text=task.instructions;
+ if(/\b(?:turn(?:ing)?|stir(?:ring)?|shake|shaking|toss(?:ing)?)\b[^.!?]{0,35}\b(?:halfway|half.way|once)\b/i.test(text)){
+   return [{seconds:Math.round(seconds/2),title:/\bstir/i.test(text)?(/\bturn/i.test(text)?'Stir and turn halfway through':'Stir halfway through'):/\bshak/i.test(text)?'Shake halfway through':'Turn halfway through'}];
+ }
+ const interval=text.match(/\b(turn(?:ing)?|stir(?:ring)?|shake|shaking)\b[^.!?]{0,25}\bevery\s+(\d+)\s+minutes?/i);
+ if(interval){
+   const gap=Number(interval[2])*60;
+   if(gap>0)return Array.from({length:Math.min(8,Math.ceil(seconds/gap)-1)},(_,i)=>({seconds:gap*(i+1),title:(/^stir/i.test(interval[1])?'Stir the food':'Turn the food')+' — '+((i+1)*gap/60)+' minutes'}));
+ }
+ if(/\b(?:turn(?:ing)?|stir(?:ring)?)\s+(?:occasionally|every few minutes)\b/i.test(text)&&seconds>=240){
+   const gap=/every few minutes/i.test(text)?180:Math.min(900,Math.max(180,Math.round(seconds/4)));
+   return Array.from({length:Math.min(8,Math.ceil(seconds/gap)-1)},(_,i)=>({seconds:gap*(i+1),title:/stir(?:ring)?\s+(?:occasionally|every few)/i.test(text)?'Check and stir the food':'Check and turn the food'}));
+ }
+ return [];
+}
+const SIMMER_STIR_MS=3*60*1000;
+function simmerStirAllowed(r,task,option){
+ if(!option?.simmer||option.seconds<600)return false;
+ const text=task.instructions;
+ // Plain potatoes, absorption rice and delicate poached meatballs have their own checks.
+ return !/\b(?:boil potatoes|simmer (?:the )?potatoes|make the mash|choose mash|coconut rice)\b/i.test(task.title)
+   && !/\bsimmer (?:the )?potatoes\b|\bpeel sweet potatoes, cut evenly and simmer\b|\bwithout frequent stirring\b|\bturning them gently once\b/i.test(text)
+   && !['chicken-biryani-one-pan','chicken-chorizo-jambalaya'].includes(r.id);
+}
+function taskTimerActions(r,task,option){
+ const actions=taskTurnReminders(r,task,option.seconds);
+ return simmerStirAllowed(r,task,option)?actions.filter(action=>!/^((check and )?stir)\b/i.test(action.title)):actions;
+}
+function renderTaskReminders(r,task,index,options){
+ if(!options.length)return '';
+ const buttons=options.map(option=>{
+   const actions=taskTimerActions(r,task,option);
+   const label=option.range?'Check at '+option.label:'Start timer · '+option.label;
+   const turns=actions.length?' + '+actions.length+' action reminder'+(actions.length===1?'':'s'):'';
+   const stir=simmerStirAllowed(r,task,option)?' + stir every 3 min':'';
+   return `<button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="${option.seconds}" data-task-index="${index}">⏱ ${esc(label)}${option.range?' (range '+esc(option.rangeLabel)+')':''}${turns}${stir}</button>`;
+ }).join('');
+ const actions=taskTimerActions(r,task,options[0]);
+ const timedActions=actions.length?`<p class="beginner-turn-help">Starting the cooking timer also sets: ${actions.map(a=>esc(a.title)+' at '+count(a.seconds/60)+' minutes').join('; ')}. Follow any other stirring or turning in the step. The main timer keeps running.</p>`:'';
+ return `<div class="beginner-reminder-buttons" role="group" aria-label="Timers for this instruction">${buttons}<small>Start when this cooking or waiting period begins. A reminder does not mean the food is done.</small>${timedActions}</div>`;
+}
+function packetTimerActionIndex(text,actions){
+ const packet=/pack(?:et)?|according to/i;
+ if(!packet.test(text)||!/cook|boil|noodle|pasta|rice|pea|gnocchi/i.test(text))return -1;
+ const timing=actions.findIndex(action=>packet.test(action)&&/\b(?:times?|minutes?|standing|cook(?:s|ing)?|boil(?:s|ing)?|simmer(?:s|ing)?)\b/i.test(action));
+ return timing>=0?timing:actions.findIndex(action=>packet.test(action));
+}
+function renderPacketTimer(index){
+ return `<div class="beginner-packet-timer"><label for="beginner-packet-minutes">Packet cooking time (minutes)</label><input type="number" id="beginner-packet-minutes" min="0.5" max="180" step="0.5" inputmode="decimal" placeholder="Read packet"><button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-packet-timer" data-task-index="${index}">Start packet timer</button><small>Use your packet’s time, including any adjustment in this instruction.</small></div>`;
+}
+const BEGINNER_TIMER_KEY='cookTogetherBeginnerReminders29';
+let beginnerTimers=[];
+try{const raw=JSON.parse(localStorage.getItem(BEGINNER_TIMER_KEY)||'[]');if(Array.isArray(raw))beginnerTimers=raw.filter(t=>t&&typeof t.id==='string'&&typeof t.recipeId==='string'&&typeof t.title==='string'&&Number.isFinite(t.deadline)&&t.deadline>Date.now()-86400000&&t.deadline<Date.now()+86400000).slice(0,128);}catch{}
+let beginnerAudio=null;
+const BEGINNER_VOLUME_KEY='cookTogetherBeginnerAlarmVolume1';
+let beginnerAlarmVolume=75;
+try{
+ const v=localStorage.getItem(BEGINNER_VOLUME_KEY);
+ if(v!==null&&Number.isFinite(Number(v))) beginnerAlarmVolume=Math.max(0,Math.min(100,Number(v)));
+}catch{}
+let beginnerLastAlarmAt=0;
+let beginnerTimersExpanded=false;
+let beginnerAlarmSettingsExpanded=false;
+let beginnerVolumeHintTimeout;
+function setBeginnerTimersExpanded(expanded){
+ beginnerTimersExpanded=expanded;
+ if(!expanded)beginnerAlarmSettingsExpanded=false;
+}
+const beginnerAlarmNodes=new Map();
+let announcedBeginnerTimers=new Set(beginnerTimers.filter(t=>t.alertedAt===t.deadline).map(t=>t.id));
+function saveBeginnerTimers(){try{localStorage.setItem(BEGINNER_TIMER_KEY,JSON.stringify(beginnerTimers));}catch{}}
+function armBeginnerAudio(){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  if(!beginnerAudio||beginnerAudio.state==='closed')beginnerAudio=new Audio();
+  if(beginnerAudio.state!=='running')beginnerAudio.resume().then(refreshBeginnerTimerPanels).catch(refreshBeginnerTimerPanels);
+ }catch{}
+}
+function beginnerNotificationCapable(){
+ return !!(window.isSecureContext&&'Notification' in window&&'serviceWorker' in navigator);
+}
+function enableBeginnerNotifications(){
+ if(!beginnerNotificationCapable()){toast('Phone notifications need HTTPS and a compatible browser.');return;}
+ // Permission is requested directly from this tap: never prompt when the page loads.
+ const permission=window.Notification.permission==='granted'?Promise.resolve('granted'):window.Notification.requestPermission();
+ Promise.resolve(permission).then(result=>{
+   if(result!=='granted'){toast('Phone notifications were not enabled.');refreshBeginnerTimerPanels();return;}
+   return navigator.serviceWorker.register('./timer-alert-sw.js').then(()=>{
+     toast('Phone notifications enabled where supported. They may still be delayed when the phone is locked.');
+     refreshBeginnerTimerPanels();
+   });
+ }).catch(()=>toast('Phone notification setup failed. Keep a system timer as a backup.'));
+}
+function notifyDueBeginnerTimers(due){
+ if(!due.length||!beginnerNotificationCapable()||window.Notification.permission!=='granted')return;
+ navigator.serviceWorker.register('./timer-alert-sw.js').then(reg=>{
+   for(const t of due){
+     reg.showNotification('It’s Cooking Simple — Time to check!',{
+       body:(t.recipeTitle||'Cooking timer')+': '+t.title,
+       tag:'cooktogether-timer-'+t.id,
+       renotify:true,
+       data:{recipeId:t.recipeId},
+       vibrate:[220,110,220]
+     }).catch(()=>{});
+   }
+ }).catch(()=>{});
+}
+function closeBeginnerNotification(id){
+ if(!beginnerNotificationCapable()||window.Notification.permission!=='granted')return;
+ navigator.serviceWorker.getRegistration('./').then(reg=>reg?.getNotifications({tag:'cooktogether-timer-'+id})).then(list=>list?.forEach(n=>n.close())).catch(()=>{});
+}
+function stopDueAlarmIfAllStopped(){
+ if(beginnerTimers.every(t=>t.deadline>Date.now())){
+   stopBeginnerAlarm('__due-reminders');
+   beginnerLastAlarmAt=0;
+ }
+}
+function stopBeginnerAlarm(id){
+ const nodes=beginnerAlarmNodes.get(id)||[];for(const node of nodes){try{node.stop();}catch{}try{node.disconnect();}catch{}}
+ beginnerAlarmNodes.delete(id);
+}
+function playBeginnerAlarm(id){
+ stopBeginnerAlarm(id);
+ if(!beginnerAudio||beginnerAudio.state!=='running'||beginnerAlarmVolume<=0)return false;
+ try{
+  const nodes=[];beginnerAlarmNodes.set(id,nodes);
+  for(let ding=0;ding<3;ding++){
+   const at=beginnerAudio.currentTime+0.03+ding*0.8;
+   const osc=beginnerAudio.createOscillator(),gain=beginnerAudio.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime([880,1046.5,1318.5][ding],at);
+   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(0.8*beginnerAlarmVolume/100,at+0.012);gain.gain.exponentialRampToValueAtTime(0.001,at+0.65);
+   osc.connect(gain);gain.connect(beginnerAudio.destination);nodes.push(osc);
+   osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch{}if(beginnerAlarmNodes.get(id)===nodes&&osc===nodes[nodes.length-1])beginnerAlarmNodes.delete(id);};
+   osc.start(at);osc.stop(at+0.7);
+  }
+  return true;
+ }catch{stopBeginnerAlarm(id);return false;}
+}
+function removeBeginnerTimer(id){
+ stopBeginnerAlarm(id);closeBeginnerNotification(id);announcedBeginnerTimers.delete(id);
+ beginnerTimers=beginnerTimers.filter(t=>t.id!==id);
+}
+function scheduleSimmerStir(parent,now){
+ const deadline=parent.simmerStartedAt+(Math.floor((now-parent.simmerStartedAt)/SIMMER_STIR_MS)+1)*SIMMER_STIR_MS;
+ if(deadline>=parent.deadline)return;
+ const id=parent.id+'|stir';
+ if(beginnerTimers.some(t=>t.id===id))return;
+ beginnerTimers.push({id,recipeId:parent.recipeId,recipeTitle:parent.recipeTitle,title:'Stir the simmering dish',deadline,simmerTimerId:parent.id});
+}
+function startBeginnerTimer(r,task,index,seconds,option={seconds}){
+ if(!Number.isFinite(seconds)||seconds<1||seconds>86400)return;
+ armBeginnerAudio();
+ const now=Date.now(),turns=taskTimerActions(r,task,option),tray=r.id==='chicken-roast'&&turns.length;
+ const id=r.id+'|'+index+'|'+seconds,stir=simmerStirAllowed(r,task,option);
+ removeBeginnerTimer(id+'|stir');
+ const add=(id,title,duration)=>{
+  removeBeginnerTimer(id);
+  const timer={id,recipeId:r.id,recipeTitle:r.title.slice(0,100),title:title.slice(0,100),deadline:now+duration*1000};
+  beginnerTimers.push(timer);
+  return timer;
+ };
+ const main=add(id,tray?'Check the traybake — continue cooking if needed':r.id==='lamb-koftas'&&turns.length?'Check koftas are cooked through':task.title,seconds);
+ if(stir){
+  main.simmerStartedAt=now;
+  scheduleSimmerStir(main,now);
+ }
+ turns.forEach((turn,i)=>add(id+'|turn-'+i,turn.title,turn.seconds));
+ for(const t of beginnerTimers.slice(0,-128))stopBeginnerAlarm(t.id);
+ beginnerTimers=beginnerTimers.slice(-128);saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
+
+ const hint=document.getElementById('guide-timer-volume-hint');
+ if(hint){
+   hint.textContent=beginnerAlarmVolume===0
+     ? 'Timer started. Raise Alarm volume in Alarm settings and turn up your phone’s media volume.'
+     : 'Timer started. Turn up your phone’s media volume so you can hear the alarm.';
+   clearTimeout(beginnerVolumeHintTimeout);
+   beginnerVolumeHintTimeout=setTimeout(()=>{hint.textContent='';},6500);
+ }
+}
+function extendBeginnerTimer(id,minutes){
+ const t=beginnerTimers.find(t=>t.id===id);if(!t||t.simmerTimerId||![1,2,3].includes(minutes))return;
+ const now=Date.now();
+ armBeginnerAudio();stopBeginnerAlarm(id);closeBeginnerNotification(id);t.deadline=Math.max(now,t.deadline)+minutes*60000;
+ if(Number.isFinite(t.simmerStartedAt))scheduleSimmerStir(t,now);
+ delete t.alertedAt;announcedBeginnerTimers.delete(id);saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
+}
+function dismissBeginnerTimer(id){
+ const timer=beginnerTimers.find(t=>t.id===id),now=Date.now();
+ const parent=beginnerTimers.find(t=>t.id===timer?.simmerTimerId);
+ removeBeginnerTimer(id);
+ if(Number.isFinite(timer?.simmerStartedAt))removeBeginnerTimer(id+'|stir');
+ if(parent&&timer.deadline<=now)scheduleSimmerStir(parent,now);
+ if(!beginnerTimers.length)setBeginnerTimersExpanded(false);
+ saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
+}
+function timerText(t,now=Date.now()){
+ const left=Math.max(0,Math.ceil((t.deadline-now)/1000));if(!left)return t.simmerTimerId?'Time to stir':'Time to check';
+ const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
+ return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;
+}
+function nextBeginnerTimer(){
+ return [...beginnerTimers].sort((a,b)=>a.deadline-b.deadline)[0];
+}
+function renderBeginnerTimers(){
+ if(!beginnerTimers.length)return '';
+ const next=nextBeginnerTimer(),now=Date.now(),due=beginnerTimers.filter(t=>t.deadline<=now).length;
+ const soundReady=beginnerAudio&&beginnerAudio.state==='running';
+ const count=due?`${due} due · ${beginnerTimers.length} timer${beginnerTimers.length===1?'':'s'}`:`${beginnerTimers.length} timer${beginnerTimers.length===1?'':'s'}`;
+  const notifyControls=beginnerNotificationCapable()
+    ? (window.Notification.permission==='granted' ? '<small>✓ Phone notifications enabled (best effort)</small>' :
+       window.Notification.permission==='denied' ? '<small>Phone alerts blocked in browser settings</small>' :
+       '<button type="button" class="btn btn-sm" data-action="beginner-enable-notifications">Enable phone notifications</button>')
+    : '<small>Phone notifications unavailable in this browser</small>';
+ const alarmSettings=`
+   <div class="beginner-timer-heading">
+     <strong>Cooking reminders</strong>
+     <button type="button" class="btn btn-sm beginner-alarm-settings-toggle"
+       data-action="beginner-toggle-alarm-settings" aria-expanded="${beginnerAlarmSettingsExpanded}" aria-controls="beginner-alarm-settings">Alarm settings</button>
+   </div>
+   <div id="beginner-alarm-settings" ${beginnerAlarmSettingsExpanded?'':'hidden'}>
+     <div class="beginner-timer-settings">
+       <label for="beginner-alarm-volume">Alarm volume <strong id="beginner-alarm-volume-value">${beginnerAlarmVolume}%</strong></label>
+       <input type="range" id="beginner-alarm-volume" min="0" max="100" step="5" value="${beginnerAlarmVolume}" aria-label="Cooking alarm volume">
+       <button type="button" class="btn btn-sm" data-action="beginner-test-alarm">Test alarm</button>
+       <div class="beginner-phone-alerts">${notifyControls}</div>
+       <p class="beginner-timer-sound-note">${soundReady?'Three-ding alarm enabled.':'Tap Test alarm to enable and check sound.'} Use Test alarm and turn up your phone's media volume too. The three-note alarm repeats until stopped while the browser permits it. Phone notifications are optional and may be delayed or missed while the page is in the background, closed or the phone is locked; use your phone's Clock app for a dependable backup.</p>
+     </div>
+   </div>`;
+ return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${alarmSettings}${[...beginnerTimers].sort((a,b)=>a.deadline-b.deadline).map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${t.simmerTimerId?(t.deadline<=now?`<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}">Stirred</button>`:''):`${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button>`}</div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
+}
+function refreshBeginnerTimerPanels(){
+ const active=document.activeElement,action=active?.dataset?.action,timerId=active?.dataset?.timerId,minutes=active?.dataset?.minutes;
+ const details=document.getElementById('beginner-timer-details'),scrollTop=details?.scrollTop||0;
+ const rack=document.getElementById('guide-timer-rack');if(rack)rack.innerHTML=renderBeginnerTimers();
+ renderGlobalBeginnerTimers();
+ const panel=document.getElementById('beginner-timer-details');if(panel)panel.scrollTop=scrollTop;
+ if(active?.id==='beginner-alarm-volume'&&beginnerAlarmSettingsExpanded){
+  document.getElementById('beginner-alarm-volume')?.focus({preventScroll:true});
+ }else if(action&&action.startsWith('beginner-')){
+  const buttons=[...document.querySelectorAll('[data-action]')];
+  const same=buttons.find(b=>b.dataset.action===action&&b.dataset.timerId===timerId&&b.dataset.minutes===minutes);
+  (same||buttons.find(b=>b.dataset.action==='beginner-toggle-timers'))?.focus({preventScroll:true});
+ }
+}
+function tickBeginnerTimers(){
+ const now=Date.now(),due=[],newlyDue=[];
+ const endedStirs=beginnerTimers.filter(t=>t.simmerTimerId&&!beginnerTimers.some(main=>main.id===t.simmerTimerId&&main.deadline>now));
+ for(const stir of endedStirs)removeBeginnerTimer(stir.id);
+ for(const t of beginnerTimers){
+  if(t.deadline<=now&&!announcedBeginnerTimers.has(t.id)){
+   announcedBeginnerTimers.add(t.id);t.alertedAt=t.deadline;due.push(t.title);newlyDue.push(t);
+  }
+ }
+ if(newlyDue.length&&document.visibilityState==='hidden')notifyDueBeginnerTimers(newlyDue);
+ if(newlyDue.length||endedStirs.length){
+   saveBeginnerTimers();refreshBeginnerTimerPanels();
+   const a=document.getElementById('beginner-timer-announcement');
+   if(a&&due.length)a.textContent=due.join('; ');
+ }
+ const overdue=beginnerTimers.filter(t=>t.deadline<=now);
+ // A loud repeating local alarm works when browser audio is running. Background browsers can suspend this.
+ if(overdue.length && now-beginnerLastAlarmAt>=15000){
+   if(playBeginnerAlarm('__due-reminders')){
+     beginnerLastAlarmAt=now;
+     if(document.visibilityState!=='hidden'){try{navigator.vibrate?.([220,110,220]);}catch{}}
+   }
+ }else if(!overdue.length)stopDueAlarmIfAllStopped();
+ document.querySelectorAll('[data-beginner-timer]').forEach(el=>{
+  const t=beginnerTimers.find(t=>t.id===el.dataset.beginnerTimer);
+  if(t)el.textContent=timerText(t,now);
+ });
+}
+setInterval(tickBeginnerTimers,500);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){
+   // If the browser suspended audio while away, sound again for still-unacknowledged overdue reminders.
+   beginnerLastAlarmAt=0;
+   armBeginnerAudio();
+   tickBeginnerTimers();
+ }
+});
+window.addEventListener('pageshow',()=>{if(beginnerTimers.some(t=>t.deadline<=Date.now())){beginnerLastAlarmAt=0;tickBeginnerTimers();}});
+function beginnerIngredientRows(r,task,portions){
+ const keys=task.uses||[];const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
+ if(!items.length)return '';
+ const notes=task.ingredientNotes;
+ const heading=notes?'Amounts for this task':'Measured recipe amounts';
+ const explanation=notes?'Use the amount shown for this task. The lemon and garlic come from the recipe’s ingredient list.':
+   `These are recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. If this step gives a specific amount, use that amount. Only add ingredients when the step tells you to.`;
+ return `<section class="beginner-amounts" id="guide-task-amounts" tabindex="-1" aria-label="Ingredient amounts for this task"><h4>${heading}</h4><p>${explanation}</p><ul>${items.map(i=>{
+   const note=notes?.[i[0]];
+   return `<li><strong>${esc(i[1])}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,i,portions)}</span></li>`;
+ }).join('')}</ul></section>`;
+}
+function renderGlobalBeginnerTimers(){const root=document.getElementById('beginner-global-timers');if(root)root.innerHTML=guideId?'':renderBeginnerTimers();}
+// Choose technique help using the actual action, rather than a broad imported "mix" tag.
+// This avoids showing ingredient-specific advice for unrelated recipes (e.g. fish parcels).
+function relevantMixHelp(instruction){
+ const s=String(instruction||'');
+ if(/\bwhisk\b|\bbeat\b/i.test(s))return {title:'Whisk until combined',actions:[
+   'Use the bowl or jug and utensil named in the step. Whisk in steady circles, reaching the bottom and sides.',
+   'Stop when the ingredients look evenly combined. Follow the recipe if it requires a particular thickness or texture.'
+ ]};
+ if(/\bfold (?:in|through)\b(?!\s+the sides\b)|\bfold\b[^.!?]{0,70}\b(?:into|through)\b/i.test(s))return {title:'Fold the ingredients through gently',actions:[
+   'Use a large spoon or spatula to lift some of the mixture from underneath and turn it over the ingredients being added.',
+   'Repeat gently until distributed. Stop when the step says the ingredients are combined; avoid unnecessary stirring.'
+ ]};
+ if(/\b(?:toss|coat)\b/i.test(s))return {title:'Toss until evenly coated',actions:[
+   'Use a bowl or tray large enough for the food to move without spilling. Add only the quantities named in this step.',
+   'Use a spoon, spatula or clean tongs to lift and turn the pieces so the coating reaches their surfaces.',
+   'Spread the food out again if the step calls for roasting or frying in a single layer.'
+ ]};
+ if(/\b(?:mix|stir|combine)\b/i.test(s))return {title:'Mix evenly',actions:[
+   'Use the bowl, jug or pan named in the step and add the ingredients listed in the step.',
+   'Stir from the bottom and around the edges until evenly combined, then stop. Follow any specific texture or timing cue in the recipe.'
+ ]};
+ return null;
+}
+// These cues describe actions in the task, so a prepared ingredient alone never triggers a lesson.
+const TASK_TECHNIQUES = {
+ 'heat-oil': {title:'Know when the oil is ready',actions:[
+   'Add the measured oil and use the heat given in the recipe. Stay by the pan as it warms.',
+   'Look for a slight ripple on the surface of the oil before adding the next ingredients.'
+ ]},
+ 'preheat-oven': {title:'Get the oven up to temperature',actions:[
+   'Set the oven to the temperature in the step. The fan setting is usually marked with a fan symbol. If you use an oven without a fan, use the conventional setting where the recipe gives one.',
+   'Wait for the oven to indicate it has reached that setting before putting the food in.'
+ ]},
+ 'bring-to-boil': {title:'Tell when the liquid is boiling',actions:[
+   'Look for large bubbles breaking across the surface continuously. A few bubbles around the edge mean it is still heating.',
+   'If the next instruction calls for a simmer, turn the heat down until only small bubbles break the surface gently.'
+ ]},
+ 'save-pasta-water': {title:'Save the cooking water before draining',actions:[
+   'Before you tip the pasta, noodles or gnocchi into the colander, use a heatproof ladle to scoop the stated amount into a heatproof jug.',
+   'Keep the jug beside the hob. Use the reserved water only when the recipe calls for it. The starch in it helps the sauce cling.'
+ ]},
+ 'scrape-pan': {title:'Lift the browned bits from the pan',actions:[
+   'Once the liquid named in the step is in the pan, gently scrape the bottom with a wooden spoon or heatproof spatula.',
+   'Stir the loosened browned bits into the liquid. They give the sauce flavour.'
+ ]},
+ 'steam-dry': {title:'Steam-dry the drained potatoes',actions:[
+   'Let the surface moisture escape as steam after draining. Leave the potatoes uncovered and off the heat for the time stated.',
+   'If the step says to shake the pan or colander, give it a gentle shake. Move on once the surface looks drier.'
+ ]},
+ 'fluff-grains': {title:'Separate the grains with a fork',actions:[
+   'After the stated cooking or standing time, run the tines of a fork lightly through the grains.',
+   'Lift from the bottom and tease apart any clumps. Avoid pressing the grains down or stirring vigorously.'
+ ]},
+ 'rest-off-heat': {title:'Leave the food to rest',actions:[
+   'Take the food off the heat and leave it undisturbed for the time in the step before cutting or serving.',
+   'Follow the step if it says to cover the food while it rests.'
+ ]},
+ 'flour-coating': {title:'Dust the pieces with flour',actions:[
+   'Turn the pieces in the measured flour until there is a light coating on all sides.',
+   'Gently shake off loose flour before moving on. A light dusting is enough.'
+ ]},
+ 'make-well': {title:'Make a well in the dry ingredients',actions:[
+   'Use the back of a spoon to make a hollow in the middle of the flour mixture. Leave a ring of flour around it.',
+   'Add the wet ingredients to the hollow as directed. Stir from the centre, drawing in dry ingredients a little at a time.'
+ ]},
+ 'melt-over-water': {title:'Melt the chocolate over simmering water',actions:[
+   'Use a heatproof bowl that sits securely on the rim of the pan. The base of the bowl needs to stay above the water.',
+   'Keep the water at a gentle simmer. Stir with a dry spoon as the chocolate melts, keeping steam and drops of water out of the bowl.'
+ ]},
+ 'carrot-sticks': {title:'Cut the carrots into even sticks',actions:[
+   'Trim the ends and cut a thin slice off one side so the carrot sits steady on the board. Cut it lengthways into flat slices.',
+   'Lay each slice flat and cut lengthways into sticks. Aim for the thickness given in the step so they cook evenly.'
+ ]},
+ 'half-moons': {title:'Cut half-moon slices',actions:[
+   'Cut the vegetable in half lengthways. Lay each half flat-side down so it cannot roll.',
+   'Slice across each half to make semicircles of an even thickness, keeping your fingertips tucked back.'
+ ]},
+ 'spices-fragrant': {title:'Know when the spices are fragrant',actions:[
+   'Stir across the base of the pan so the spices heat evenly. You should start to smell them as they loosen and warm.',
+   'Once you can smell the spices clearly and the stated time is up, add the next ingredient as directed. Avoid letting the spice mixture scorch.'
+ ]},
+ 'roll-wrap': {title:'Fold the wrap so the filling stays inside',actions:[
+   'Keep a clear edge around the filling. Fold the left and right sides in over it.',
+   'Lift the edge nearest you over the filling and roll it away from you. Set the wrap seam-side down.'
+ ]}
+};
+const TASK_TECHNIQUE_MATCHES = [
+ ['preheat-oven', /\b(?:preheat|heat)\s+(?:the\s+)?oven\s+(?:to|as directed)/i],
+ ['bring-to-boil', /\b(?:bring\b[^.!?]{0,60}\bto (?:a|the) boil|bring to (?:a|the) boil)\b/i],
+ ['heat-oil', /(?:^|[.!?]\s*)heat\s+(?:the\s+)?(?:(?:half|some|most|one third) of (?:the )?|\d+(?:\.\d+)?\s*(?:tbsp|tsp)\s+(?:of\s+)?)?(?:(?:measured|olive|vegetable|sesame|rapeseed|sunflower)\s+)*oil\b/i],
+ ['soften', /\b(?:soften\s+(?:(?:the|finely|diced|sliced)\s+)*(?:onions?|leeks?)|(?:cook|fry)\s+(?:(?:the|finely|diced|chopped|sliced|red)\s+)*onions?\b[^.!?]{0,110}(?:soft|translucent|see-through))\b/i],
+ ['brown-mince', /\b(?:brown\s+(?:the\s+)?(?:\w+\s+){0,2}mince|break\s+(?:the\s+)?(?:\w+\s+){0,2}mince\s+(?:up|into))\b/i],
+ ['brown-pieces', /\bbrown(?:ing)?\b[^.!?]{0,76}\bbatches?\b/i],
+ ['save-pasta-water', /\b(?:save|reserve|reserving|scoop(?: out)?)\b[^.!?]{0,68}\b(?:pasta water|starchy water|starchy pasta water|cooking water)\b/i],
+ ['scrape-pan', /\b(?:deglaze|scrape (?:up |off )?(?:the )?brown(?:ed)? bits)\b/i],
+ ['steam-dry', /\bsteam[ -]dry\b/i],
+ ['reduce', /\b(?:reduce\s+(?:the\s+)?(?:sauce|liquid)|simmer\s+uncovered[^.!?]{0,65}(?:thicken(?:ed|s|ing)?|reduc(?:e|ed|es|ing))|simmer[^.!?]{0,55}until\s+(?:(?:lightly|slightly)\s+)?thickened)\b/i],
+ ['spinach', /\b(?:add|stir|fold|cook)\b[^.!?]{0,65}\bspinach\b[^.!?]{0,60}\bwilt(?:s|ed)?\b/i],
+ ['fluff-grains', /\bfluff(?:ing)?\b/i],
+ ['rest-off-heat', /\b(?:rest\s+(?:for\s+)?(?:\d+\s*(?:minutes?|seconds?)|a few minutes|off the heat)|leave\b[^.!?]{0,45}\bto rest)\b/i],
+ ['flour-coating', /\b(?:toss\b[^.!?]{0,45}\b(?:with|in)\s+(?:the\s+)?(?:plain\s+)?flour|dust\s+(?:the\s+)?(?:meat|beef|chicken|pieces)\b[^.!?]{0,24}\bflour)\b/i],
+ ['milk-sauce', /\b(?:gradually\s+(?:whisk|pour|stir|add)(?:\s+in)?|add)\s+(?:(?:the|measured|remaining)\s+)*(?:milk|stock|ale and stock)\b[^.!?]{0,55}\b(?:gradually|whisking|until smooth)|\bgradually\s+(?:whisk|pour|stir|add)(?:\s+in)?\s+(?:(?:the|measured|remaining)\s+)*(?:milk|stock|ale and stock)\b/i],
+ ['make-well', /\bmake a (?:hollow|well)\b/i],
+ ['melt-over-water', /\bmelt\b[^.!?]{0,60}\bchocolate\b[^.!?]{0,70}\b(?:over|above)\b[^.!?]{0,45}\bwater\b/i],
+ ['carrot-sticks', /\b(?:julienne\b[^.!?]{0,24}\bcarrots?|carrots?\b[^.!?]{0,45}\bbatons)\b/i],
+ ['half-moons', /\b(?:courgettes?|onions?|leeks?|aubergines?)\b[^.!?]{0,45}\bhalf-moons?\b/i],
+ ['spices-fragrant', /\b(?:stir|cook|fry)\b[^.!?]{0,68}\buntil fragrant\b/i],
+ ['seal-pastry', /\b(?:lay|cover)\b[^.!?]{0,50}\bpastry\b[^.!?]{0,40}\bseal\b/i],
+ ['roll-wrap', /\bfold in the sides\b[^.!?]{0,30}\broll\b/i],
+ ['line-tin', /\bline\s+[^.!?]{0,37}\b(?:tin|trays?|sheet)\b\s+with\s+(?:baking (?:paper|parchment)|parchment|paper cases)\b/i]
+];
+function zestHelp(fruit) {
+ const colour = fruit==='lime'?'green':'yellow';
+ return {title:'How to zest the '+fruit,actions:[
+   'Wash and dry the whole '+fruit+'. Hold a fine grater steady over a bowl, with your fingertips clear of the teeth.',
+   'Use light strokes to take off only the '+colour+' outer skin. When a patch turns white, stop grating there and turn to a fresh patch. The white layer is the bitter pith.',
+   'Tap the grated skin into the bowl. If the step needs juice too, cut and squeeze the '+fruit+' after zesting.'
+ ]};
+}
+function taskTechniqueHelp(t,illustrationKeys) {
+ const preparationSkills = ['dice','slice-onion','garlic','pepper','potato-prep','grate','rice'];
+ // Some imported tags reflect ingredients present. Show the lesson only when its action is performed.
+ const tagged = t.skills.filter(key=>{
+   if(preparationSkills.includes(key))return illustrationKeys.includes(key)
+     || (key==='pepper'&&illustrationKeys.some(value=>value.startsWith('pepper-')));
+   if(key==='canned-beans')return /\b(?:drain|rinse)\b/i.test(t.instructions)&&!/\bdried\b/i.test(t.instructions);
+   if(key==='whisk')return /\b(?:beat|whisk)\b/i.test(t.instructions);
+   if(key==='brown-mince')return !/^stir peas into the mince\b/i.test(t.instructions);
+   if(key==='milk-sauce')return /\b(?:whisk|gradually|a splash at a time|stir until smooth)\b/i.test(t.instructions);
+   return true;
+ });
+ const matched = TASK_TECHNIQUE_MATCHES.filter(([,pattern])=>pattern.test(t.instructions)).map(([key])=>key);
+ const text=t.instructions;
+ const keys = new Set([...tagged,...matched]);
+ if(keys.has('brown-mince')||keys.has('mushrooms')||/\bbrown (?:the )?aubergines?\b/i.test(text))keys.delete('brown-pieces');
+ if(!/\b(?:pasta|spaghetti|gnocchi|noodles?|macaroni|penne|fusilli)\b/i.test(text))keys.delete('save-pasta-water');
+ if(keys.has('slice-onion')&&/\b(?:onions?|leeks?)\b[^.!?]{0,22}\bhalf-moons?\b/i.test(text))keys.delete('half-moons');
+ if(!/\b(?:spices?|cumin|garlic|ginger|paprika|curry|purée)\b/i.test(text)
+     && !t.uses.some(id=>/cumin|garlic|ginger|paprika|curry|chilli|masala|coriander/.test(id)))keys.delete('spices-fragrant');
+ if(/\b(?:couscous|rice|dough|pastry)\b/i.test(t.instructions)
+     || /\bresting means\b/i.test(t.instructions))keys.delete('rest-off-heat');
+ if(/\bsteam-dry means\b/i.test(t.instructions))keys.delete('steam-dry');
+ if(/\b(?:separate|separating)\b[^.!?]{0,28}\b(?:grains|clumps)\b/i.test(t.instructions))keys.delete('fluff-grains');
+ if(keys.has('roll-wrap')||keys.has('flour-coating'))keys.delete('mix');
+ const authored = t.how?.length ? t.how : Array.from(keys,key=>{
+   if(key==='mix')return relevantMixHelp(t.instructions);
+   if(key==='cool')return {title:'Let the food cool for the next step',actions:[
+     'Move the food to the heatproof surface, rack or container named in this step. Use oven gloves for hot cookware.',
+     'Wait for the stated time and texture before handling or continuing. Follow the recipe storage instructions for leftovers.'
+   ]};
+   return TASK_TECHNIQUES[key]||BEGINNER_TECHNIQUES[key];
+ }).filter(Boolean);
+ const extra = t.how?.length
+   ? matched.filter(key=>keys.has(key)&&!tagged.includes(key)).map(key=>TASK_TECHNIQUES[key]||BEGINNER_TECHNIQUES[key])
+   : [];
+ const citrus = t.uses.find(id=>id==='lemon'||id==='lime');
+ if(citrus && /\bzest\b/i.test(t.instructions) && !/\b(?:pith|fresh yellow patch)\b/i.test(t.instructions))extra.push(zestHelp(citrus));
+ return [...authored,...extra];
+}
+const CHOPPING_BOARD_TIP = 'If your chopping board slips, lay a clean, damp tea towel flat underneath it. Check the board is steady before you start cutting.';
+function renderBeginnerTask(r,index,showNextTaskHint=true){
+ const t=currentBeginnerTask(r,index);if(!t)return '';
+ const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=reminderOptions(text);
+ const illustrationKeys=CookIllustrations.selectTask(t.instructions,{recipeId:r.id,taskIndex:index,skills:t.skills});
+ const instructions=taskTechniqueHelp(t,illustrationKeys);
+ const amounts=beginnerIngredientRows(r,t,guideServings);
+ const actions=text.trim().split(GUIDE_ACTION_BREAK);
+ const packetAction=packetTimerActionIndex(text,actions);
+ const actionMarkup=renderGuideActions(actions,actionIndex=>
+   renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
+   (actionIndex===packetAction?renderPacketTimer(index):''));
+ return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
+ ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
+ <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
+ <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>${CookIllustrations.render(illustrationKeys)}</div>
+ ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
+ ${t.check?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
+ ${showNextTaskHint&&t.whileCooking?`<p class="beginner-check beginner-while-cooking"><strong>While you wait</strong> ${esc(t.whileCooking)} Keep an eye on anything that’s still cooking.</p>`:''}
+ ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
+ ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
+ ${amounts}
+ <section class="beginner-equipment"><h4>Equipment for this task</h4><ul>${t.tools.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul></section>
+ ${instructions.some(i=>i.source)?`<details class="beginner-sources"><summary>Technique references</summary>${[...new Set(instructions.map(i=>i.source).filter(Boolean))].map(url=>`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Published technique ↗</a></p>`).join('')}</details>`:''}</section>`;
+}
+function ingredientPreparationHelp(r,i,portions){
+ const keys=CookIllustrations.select(prepNoteForStart(r,i),{ingredient:i[1].toLowerCase()});
+ const helpKeys=keys.map(k=>({'pepper-prep':'pepper','pepper-strips':'pepper','pepper-dice':'pepper'}[k]||k));
+ const guides=[...new Set(helpKeys)].map(k=>k==='pepper'&&keys.includes('pepper-prep')?{title:'Deseed a pepper',actions:CookIllustrations.catalog['pepper-prep'].steps}:BEGINNER_TECHNIQUES[k]).filter(Boolean);
+ return guides.length?`<details class="beginner-prep-help"><summary>How to prepare ${esc(i[1].toLowerCase())}</summary>${guides.map(g=>`<strong>${esc(g.title)}</strong><ol>${g.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol>`).join('')}</details>`:'';
+}
+
+  // Food safety and ingredient review is provisional. Never infer safe-to-eat from pantry stock.
+  const SAFETY_FSA_URL='https://www.food.gov.uk/safety-hygiene/cooking-your-food';
+  const SAFETY_ALLERGEN_URL='https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses';
+  const SAFETY_STORAGE_URL='https://www.food.gov.uk/safety-hygiene/cooking-your-food';
+  const safelist=values=>values&&values.length?values.map(v=>`<li>${esc(v)}</li>`).join(''):'<li>No specific allergens identified from the generic ingredient names. This does NOT mean allergen-free.</li>';
+  function safetyPanel(r,small=false){
+    const v=r.safety||{};
+    return `<details class="food-safety-panel"><summary>🛡️ Safety &amp; allergens <span class="safety-chip">Check before cooking</span></summary><div class="food-safety-body"><p><strong>For this recipe:</strong> ${esc(v.cooking||'Follow product cooking instructions and check the food is safely prepared.')}</p><h4>Ingredients to check</h4><ul>${safelist(v.recipeAllergens)}${safelist(v.checkLabels)}</ul><p>Check your actual ingredient and substitute labels, allergy needs and use-by dates. Stock amounts cannot confirm freshness.</p><p class="safety-sources"><a target="_blank" rel="noopener noreferrer" href="${SAFETY_FSA_URL}">Full safe-cooking guidance — UK Food Standards Agency ↗</a> · <a target="_blank" rel="noopener noreferrer" href="${SAFETY_ALLERGEN_URL}">Allergen guidance ↗</a></p></div></details>`;
+  }
+
+  const DAYS = window.COOK_DAYS;
+  // Present the current weekday first, without altering saved weekday keys.
+  const currentDay=()=>['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+  const orderedDays=()=>{const i=DAYS.indexOf(currentDay());return i<0?[...DAYS]:[...DAYS.slice(i),...DAYS.slice(0,i)]};
+  const KEY = 'cook-together-demo-v1';
+  const iconPaths = {
+    home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.6 13.5a2 2 0 0 0 2 1.5h9.8a2 2 0 0 0 2-1.5L23 6H6"/>',
+    pantry:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 11h18M9 11v10M15 11v10M7 7h2M15 7h2"/>',
+    people:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    settings:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="m19.4 15 .1.1 1.5 1.2-1.6 2.8-1.8-.7a8.3 8.3 0 0 1-2 1.2l-.3 1.9h-3.3l-.3-1.9a8.3 8.3 0 0 1-2-1.2l-1.8.7-1.6-2.8 1.5-1.2a8 8 0 0 1 0-2.3l-1.5-1.2 1.6-2.8 1.8.7a8 8 0 0 1 2-1.2l.3-1.9h3.3l.3 1.9a8 8 0 0 1 2 1.2l1.8-.7 1.6 2.8-1.5 1.2a8 8 0 0 1 0 2.3z" transform="translate(-1 -2) scale(1.05)"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
+    cash:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9h.01M18 15h.01"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+    printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 15h12v7H6z"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
+    leaf:'<path d="M20 4c-10 0-16 5-16 11a5 5 0 0 0 5 5c7 0 11-8 11-16zM5 19c3-5 7-8 12-11"/>',
+    edit:'<path d="m16 4 4 4M3 21l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L3 21z"/>',
+    trash:'<path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
+    sparkle:'<path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/>',
+    external:'<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>'
+  };
+  const ic=(n)=>`<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${iconPaths[n]||iconPaths.sparkle}</svg>`;
+  const navItems=[['home','Your kitchen','home'],['tonight','Cook tonight','sparkle'],['recipes','Find recipes','book'],['school','Cooking School','book'],['planner','Meal planner','calendar'],['shopping','Shopping list','cart'],['pantry','My pantry','pantry'],['household','Household','people'],['settings','Settings','settings']];
+  const mobileItems=['home','recipes','planner','shopping','pantry','household'];
+  const homeLayoutKey='cook-together-home-layout';
+  let previewHome=true;
+  try{previewHome=localStorage.getItem(homeLayoutKey)!=='classic'}catch{}
+  const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pounds=n=>'£'+Number(n||0).toFixed(2);
+  const recipeDuration=r=>r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min';
+  const recipePrice=(r,n=r.servings)=>r.cost>0?'~'+pounds(r.cost*n/r.servings)+'*':'Not priced';
+  const planPrice=()=>plannedEntries().some(p=>!(recipeById(p.id)?.cost>0))?'Not fully priced':pounds(plannedCost());
+  const recipeHref = id => {
+    const [slug, ...options] = id.split('~');
+    return 'recipes/'+slug+'/'+(options.length?'?variant='+encodeURIComponent(options.join('~')):'');
+  };
+  const pageHref = id => new URL('#'+id,document.baseURI).href;
+  const recipeById=id=>RECIPES.find(r=>r.id===id)||chickenCuts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
+  // A pantry quantity is always stored in the recipe's matching unit.
+  // Unknown legacy yes/no choices are kept for review rather than assumed to cover a recipe.
+  const PANTRY_UNITS=['g','kg','ml','litre','tbsp','tsp','cloves','whole','heads','large','tins','pack','bunch','slices','cups','handful','pinch'];
+  const pantryKey=(id,unit)=>id+'::'+unit;
+  function savedPantryMeasure(key,qty){
+    const [id,unit]=key.split('::');
+    const gramsPerOnion=onionWeights.get(id);
+    return gramsPerOnion&&isWeight(unit)
+      ? {key:pantryKey(id,'whole'),unit:'whole',qty:inGrams(qty,unit)/gramsPerOnion}
+      : {key,unit,qty};
+  }
+  function normalUnit(unit,qty){
+    const n=Number(qty)||0;
+    if(unit==='tin')return {unit:'tins',qty:n};
+    if(unit==='litre'||unit==='litres')return {unit:'ml',qty:n*1000};
+    if(unit==='kg')return {unit:'g',qty:n*1000};
+    if(unit==='tsp')return {unit:'tbsp',qty:n/3};
+    return {unit,qty:n};
+  }
+  function recipeStockMeasure(recipe,ingredient,portions){
+    const {unit,qty}=recipeItemMeasure(recipe,ingredient,portions);
+    return normalUnit(unit,qty);
+  }
+  // Ingredient rows may set a sixth value of true for an optional ingredient.
+  function ingredientCatalogue(){
+    const map=new Map();
+    for(const r of [...RECIPES,...(window.COOK_LEGACY_RECIPES||[])])for(const ingredient of r.ingredients){
+      const [id,name,,,aisle,optional]=ingredient;
+      const {unit}=recipeStockMeasure(r,ingredient,r.servings),key=pantryKey(id,unit);
+      if(!map.has(key))map.set(key,{key,id,name:optional?name.replace(/ \(optional\)$/, ''):name,unit,aisle});
+    }
+    return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  const CATALOGUE=ingredientCatalogue();
+  const catalogByKey=key=>CATALOGUE.find(c=>c.key===key);
+  const defaultState=()=>({version:1,budget:85,servings:4,plan:{},favorites:[],pantry:[],inventory:{},checked:{},purchased:[],manual:[],members:['You'],name:'Our kitchen',retailer:'tesco',feedback:{},votes:{},cooked:{},cookAlong:{},standaloneCooked:{},votePerson:'You',appliances:null,useApplianceFilter:true});
+  function cleanInventory(raw){
+    const result=Object.create(null);
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return result;
+    for(const [key,entry] of Object.entries(raw).slice(0,300)){
+      if(!/^[a-z0-9-]{1,75}::[a-z]{1,12}$/.test(key)||!entry||typeof entry!=='object')continue;
+      const qty=Number(entry.qty),unit=String(entry.unit||'');
+      if(!Number.isFinite(qty)||qty<=0||qty>100000||!PANTRY_UNITS.includes(unit)||!key.endsWith('::'+unit))continue;
+      const measure=savedPantryMeasure(key,qty);
+      const item=catalogByKey(measure.key);
+      const total=(result[measure.key]?.qty||0)+measure.qty;
+      result[measure.key]={id:String(item?.id||entry.id||key.split('::')[0]).slice(0,75),name:String(entry.name||item?.name||'Food').slice(0,70),qty:Math.round(total*100)/100,unit:measure.unit,aisle:String(entry.aisle||'Other').slice(0,35)};
+    }
+    return result;
+  }
+  // Purchased groceries are tracked separately from pantry stock until the household puts them away.
+  // Quantities are captured at tick time so changing portions doesn't change what was purchased.
+  function cleanPurchases(value){
+    if(!Array.isArray(value))return [];
+    const seen=new Set(),result=new Map();
+    for(const x of value.slice(0,300)){
+      if(!x||typeof x!=='object')continue;
+      const key=String(x.key||''),qty=Number(x.qty);
+      if(seen.has(key)||!Number.isFinite(qty)||qty<=0||qty>100000)continue;
+      const measure=savedPantryMeasure(key,qty),item=catalogByKey(measure.key);
+      if(!item)continue;
+      const total=(result.get(measure.key)?.qty||0)+measure.qty;
+      result.set(measure.key,{...item,qty:Math.round(total*100)/100});seen.add(key);
+    }
+    return [...result.values()];
+  }
+  function cleanVotes(v){
+    const res={};if(!v||typeof v!=='object'||Array.isArray(v))return res;
+    for(const [id,people] of Object.entries(v).slice(0,80)){
+      if(!recipeById(id)||!people||typeof people!=='object'||Array.isArray(people))continue;
+      res[id]={};for(const [person,liked] of Object.entries(people).slice(0,15))if(typeof person==='string'&&person.length<=40&&liked===true)res[id][person]=true;
+    }return res;
+  }
+  function cleanCookAlong(raw){
+    const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+    for(const [key,val] of Object.entries(raw).slice(0,80)){
+      if(!/^(recipe|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\|[a-z0-9~-]{1,70}$/.test(key)||!val||typeof val!=='object')continue;
+      const id=key.split('|')[1],r=recipeById(id);if(!r)continue;
+      out[key]={instructionsVersion:29,updatedInstructions:val.instructionsVersion!==29,step:val.instructionsVersion===29?Math.min(guideTaskCount(r)+2,Math.max(0,Math.floor(Number(val.step)||0))):0,portions:Math.min(12,Math.max(1,Math.floor(Number(val.portions)||r.servings))),checked:Array.isArray(val.checked)?val.checked.filter(i=>Number.isInteger(i)&&i>=0&&i<r.ingredients.length).slice(0,100):[],prepVisitedV22:!!val.prepVisitedV22,sauceEnabled:!!val.sauceEnabled,sauceTimelineVersion:Number(val.sauceTimelineVersion)===1?1:0,sessionId:/^[0-9]{13}-[a-z0-9]{4,10}$/.test(String(val.sessionId||''))?val.sessionId:null};
+    }return out;
+  }
+  function cleanCooked(v,plan){
+    const res={};if(!v||typeof v!=='object'||Array.isArray(v))return res;
+    for(const day of DAYS){
+      const row=v[day],planned=plan?.[day];
+      if(!row||!planned||row.id!==planned.id||Number(row.servings)!==Number(planned.servings))continue;
+      const entry={id:row.id,servings:Number(row.servings),when:String(row.when||'').slice(0,35)};
+      // Old cooked markers have no itemised stock record; never re-deduct them on upgrade.
+      if(Array.isArray(row.used)){
+        const recipe=recipeById(row.id);
+        const allowed=new Set([...recipe.ingredients.map(i=>pantryKey(i[0],recipeStockMeasure(recipe,i,recipe.servings).unit)),...(planned.sauceEnabled?sauceItemsForPlan(planned).map(x=>x.key):[])]);
+        const seen=new Set(),used=[];
+        for(const part of row.used.slice(0,80)){
+          if(typeof part?.key!=='string')continue;
+          const qty=Number(part.qty),deducted=Number(part.deducted);
+          if(!Number.isFinite(qty)||qty<0||qty>100000||!Number.isFinite(deducted)||deducted<0||deducted>100000)continue;
+          const measure=savedPantryMeasure(part.key,qty);
+          if(!allowed.has(measure.key)||seen.has(measure.key))continue;
+          used.push({key:measure.key,qty:Math.round(measure.qty*100)/100,deducted:Math.round(savedPantryMeasure(part.key,deducted).qty*100)/100});seen.add(measure.key);
+        }
+        if(used.length===allowed.size){
+          entry.used=used;
+          entry.extras=[];
+          if(Array.isArray(row.extras))for(const part of row.extras.slice(0,80)){
+            if(typeof part?.sourceKey!=='string'||typeof part.key!=='string'|| !/^[a-z0-9-]{1,75}::[a-z]{1,12}$/.test(part.key))continue;
+            const qty=Number(part.qty),deducted=Number(part.deducted),unit=part.key.split('::')[1];
+            const sourceKey=savedPantryMeasure(part.sourceKey,0).key;
+            if(!allowed.has(sourceKey)||!PANTRY_UNITS.includes(unit)||!Number.isFinite(qty)||qty<0||qty>100000||!Number.isFinite(deducted)||deducted<0||deducted>100000)continue;
+            const measure=savedPantryMeasure(part.key,qty);
+            entry.extras.push({sourceKey,key:measure.key,name:String(part.name||'Substitute').slice(0,70),unit:measure.unit,aisle:String(part.aisle||'Other').slice(0,35),qty:Math.round(measure.qty*100)/100,deducted:Math.round(savedPantryMeasure(part.key,deducted).qty*100)/100});
+          }
+        }
+      }
+      res[day]=entry;
+    }
+    return res;
+  }
+  function cleanStandaloneCooked(raw){
+    const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+    for(const [session,entry] of Object.entries(raw).slice(-120)){
+      if(!/^[0-9]{13}-[a-z0-9]{4,10}$/.test(session)||!recipeById(entry?.id))continue;
+      const dayPlan={Monday:{id:entry.id,servings:Number(entry.servings)}};
+      const record=cleanCooked({Monday:entry},dayPlan).Monday;
+      if(record?.used)out[session]=record;
+    }
+    return out;
+  }
+  const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||s.version!==1)return defaultState();return {...defaultState(),...s,appliances:cleanAppliances(s.appliances),useApplianceFilter:s.useApplianceFilter!==false,plan:s.plan&&typeof s.plan==='object'?s.plan:{},favorites:Array.isArray(s.favorites)?s.favorites:[],pantry:Array.isArray(s.pantry)?s.pantry:[],inventory:cleanInventory(s.inventory),purchased:cleanPurchases(s.purchased),manual:Array.isArray(s.manual)?s.manual:[],members:Array.isArray(s.members)?s.members:[],checked:s.checked&&typeof s.checked==='object'?s.checked:{},feedback:s.feedback&&typeof s.feedback==='object'?s.feedback:{},votes:cleanVotes(s.votes),cooked:cleanCooked(s.cooked,s.plan),cookAlong:cleanCookAlong(s.cookAlong),standaloneCooked:cleanStandaloneCooked(s.standaloneCooked),votePerson:String(s.votePerson||'You').slice(0,40)}}catch{return defaultState()}};
+  let state=load(),page='home',filter='All',search='',pendingDay=null,visibleRecipeId=null,toastTimer=null;
+  let nutritionSort='';
+  let recipePreviewKey=null, recipePreviewPortions=null;
+  let recipePage=null,guideClosing=false,guideOpener=null,guideAfterClose=null;
+  let guideId=null,guideDay=null,guideServings=4,guideShowIngredients=false;
+  let cookReviewDay=null,cookReviewSource='planner',cookReviewItems=[],cookReviewRecipeId=null,cookReviewSession=null,cookReviewPrior=null;
+  let pickerDay=null,pickerFilter='All',pickerQuery='',pickerServings=4,pickerPreviousFocus=null,pickerClosing=null;
+  let pickerNutritionSort='';
+  let pantryShowAll=false,pantryShowCovered=false,pantryShowLegacy=false,pantrySearch='',pantryReturnFocus=null,boughtShowAll=false,tonightFilter='all';
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{toast('Browser storage is unavailable. Changes may not be saved.')}};
+  const plannedEntries=()=>DAYS.map(d=>({day:d,...(state.plan[d]||{})})).filter(p=>recipeById(p.id));
+  const plannedCost=()=>plannedEntries().reduce((a,p)=>a+recipeById(p.id).cost*p.servings/recipeById(p.id).servings,0);
+  // Optional sauce extras are calculated from each planned meal and its portions.
+  function sauceItemsForPlan(p){
+    const sauce=sauceFor(recipeById(p?.id));
+    if(!sauce)return [];
+    return sauce.ingredients.map(([label,qty,unit])=>{
+      const name=label.replace(/\s*\(extra\)\s*$/i,'').trim();
+      const measure=normalUnit(unit,qty*(Number(p.servings)||4)/4);
+      const match=CATALOGUE.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.unit===measure.unit);
+      const id=match?.id||'sauce-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,58);
+      const aisle=match?.aisle||(/yog(h)?urt|custard|butter|cheese/i.test(name)?'Dairy':/onion|garlic|lemon|lime|tomato/i.test(name)?'Fresh produce':'Cupboard');
+      return {id,key:pantryKey(id,measure.unit),name:match?.name||name,qty:measure.qty,unit:measure.unit,aisle};
+    });
+  }
+  function shopIngredients(){
+    const items=new Map();
+    const add=item=>{const existing=items.get(item.key);if(existing)existing.qty+=item.qty;else items.set(item.key,{...item})};
+    plannedEntries().filter(p=>!state.cooked?.[p.day]).forEach(p=>{
+      const r=recipeById(p.id);
+      r.ingredients.forEach(ingredient=>{
+        const [id,name,,,aisle,optional]=ingredient;
+        if(optional)return;
+        const measure=recipeStockMeasure(r,ingredient,p.servings);
+        add({id,key:pantryKey(id,measure.unit),name,qty:measure.qty,unit:measure.unit,aisle});
+      });
+      if(p.sauceEnabled&&sauceFor(r))sauceItemsForPlan(p).forEach(add);
+    });
+    return [...items.values()].sort((a,b)=>a.aisle.localeCompare(b.aisle)||a.name.localeCompare(b.name));
+  }
+  const stockAmount=key=>Number(state.inventory?.[key]?.qty)||0;
+  function needsForPlan(){return shopIngredients().map(i=>{
+    const have=stockAmount(i.key);return {...i,have,missing:Math.max(0,Math.round((i.qty-have)*100)/100),covered:Math.min(have,i.qty)};
+  });}
+  const stocked=()=>needsForPlan().filter(i=>i.missing<.001);
+  const partialStock=()=>needsForPlan().filter(i=>i.have>0&&i.missing>.001);
+  const required=()=>needsForPlan().filter(i=>i.missing>.001).map(i=>({...i,qty:i.missing}));
+  const purchasedQty=key=>Number(state.purchased.find(p=>p.key===key)?.qty)||0;
+  const toBuyIngredients=()=>required().map(i=>{
+    const outstanding=Math.max(0,Math.round((i.qty-purchasedQty(i.key))*100)/100);
+    const qty=i.unit==='whole'&&onionWeights.has(i.id)?Math.ceil(outstanding):outstanding;
+    return {...i,qty};
+  }).filter(i=>i.qty>.001);
+  const shoppingTotal=()=>toBuyIngredients().length+state.manual.filter(m=>!m.checked).length;
+  const shoppingDone=()=>state.purchased.length+state.manual.filter(m=>m.checked).length;
+  function migrateOldShoppingTicks(){
+    const old=state.checked||{};
+    const checkedKeys=new Set(Object.keys(old).filter(key=>old[key]).map(key=>savedPantryMeasure(key,0).key));
+    const list=required();let changed=false;
+    for(const i of list){
+      if(checkedKeys.has(i.key)&&!state.purchased.some(p=>p.key===i.key)){
+        state.purchased.push({key:i.key,id:i.id,name:i.name,qty:i.qty,unit:i.unit,aisle:i.aisle});changed=true;
+      }
+    }
+    if(Object.keys(old).length){state.checked={};changed=true}
+    if(changed)save();
+  }
+  migrateOldShoppingTicks();
+  const legacyUnconfirmed=()=>[...new Set(state.pantry)].filter(id=>!Object.keys(state.inventory||{}).some(k=>k.startsWith(id+'::'))).map(id=>CATALOGUE.find(c=>c.id===id)).filter(Boolean);
+  function pageHead(eye,title,sub,action=''){return `<div class="page-head"><div><div class="eyebrow">${esc(eye)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>${action}</div>`}
+  const btn=(text,action,extra='',cls='btn')=>`<button type="button" class="${cls}" data-action="${action}" ${extra}>${text}</button>`;
+  const isKitchenTested = recipe => Boolean(recipe.reviewStatus?.startsWith('Kitchen-tested'));
+  function kitchenTestFor(recipe){
+    if(isKitchenTested(recipe))return recipe;
+    const breastMethod=chickenCuts?.resolve(recipe.id+'~breast');
+    return breastMethod&&isKitchenTested(breastMethod)?breastMethod:null;
+  }
+  function recipeCard(r,nutritionLabel=''){const fav=state.favorites.includes(r.id);const tested=kitchenTestFor(r);return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open"><div class="recipe-picture theme-${r.theme}"><span class="food" role="img" aria-label="${esc(r.title)}">${r.emoji}</span><button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${r.id}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button></div><div class="recipe-content"><a class="recipe-open" href="${esc(recipeHref(r.id))}" data-action="recipe" data-id="${r.id}"><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p></a><div class="recipe-tags"><span class="pill category-pill">${esc(r.mealType||r.category||'Recipe')}</span>${r.tags.slice(0,1).map(t=>`<span class="pill ${t==='Budget'?'peach':''}">${esc(t)}</span>`).join('')}${tested?`<span class="pill kitchen-tested-pill">Kitchen-tested${tested.id!==r.id?' (breast)':''}</span>`:''}</div><div class="recipe-meta"><span>⏱ ${recipeDuration(r)} · ${r.servings} portions</span><strong>${recipePrice(r)}</strong></div>${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}<p class="recipe-flavour">${esc(r.flavour||'')}</p></div></article>`}
+  function renderNav(){
+    document.getElementById('desktop-nav').innerHTML=navItems.map(([id,label,icon])=>`<button type="button" class="nav-button ${page===id?'active':''}" data-page="${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}${esc(label)}</button>`).join('');
+    const visibleMobileItems=page==='home'&&previewHome?['home','school','settings']:mobileItems;
+    document.getElementById('mobile-nav').innerHTML=navItems.filter(i=>visibleMobileItems.includes(i[0])).map(([id,label,icon])=>`<button type="button" class="${page===id?'active':''}" data-page="${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}<span>${esc(label==='Your kitchen'?'Home':label==='Find recipes'?'Recipes':label==='Meal planner'?'Plan':label==='Shopping list'?'Shop':label==='My pantry'?'Pantry':label)}</span></button>`).join('');
+    document.getElementById('breadcrumb').textContent=(navItems.find(n=>n[0]===page)||navItems[0])[1];
+  }
+  const votedCount=id=>Object.values(state.votes?.[id]||{}).filter(Boolean).length;
+  const liked=id=>!!state.votes?.[id]?.[state.votePerson||'You'];
+  function recipeStock(r,portions=state.servings){
+    const details=r.ingredients.filter(i=>!i[5]).map(ingredient=>{
+      const [id,name,,,aisle]=ingredient;
+      const norm=recipeStockMeasure(r,ingredient,portions),key=pantryKey(id,norm.unit),have=stockAmount(key),missing=Math.max(0,Math.round((norm.qty-have)*100)/100);
+      return {key,id,name,aisle,unit:norm.unit,need:norm.qty,have,missing};
+    });
+    const missing=details.filter(i=>i.missing>.001);
+    // A transparent, rough allocation of the existing DEMO recipe estimate across ingredients.
+    // Weighted by ingredient type; NOT a supermarket quote or checkout price.
+    const weight=(i)=>/lamb|beef|chicken|salmon|cod|pork|sausage|halloumi|cheese|mince|fillet/i.test(i.name)?4:/rice|pasta|gnocchi|potato|beans|chickpeas|lentil/i.test(i.name)?2:1;
+    const allWeight=details.reduce((a,i)=>a+weight(i),0)||1;
+    const missingWeight=missing.reduce((a,i)=>a+weight(i)*Math.min(1,i.missing/i.need),0);
+    const roughGap=r.cost*portions/r.servings*missingWeight/allWeight;
+    const faves=state.favorites.includes(r.id)?1:0,positive=state.feedback?.[r.id]?.verdict==='yes'?1:0;
+    const score=(missing.length===0?100:missing.length<=2?60:0)+(faves*11)+(positive*14)+(votedCount(r.id)*12)-Math.min(50,r.time/4);
+    return {recipe:r,details,missing,roughGap,score,ready:missing.length===0,near:missing.length>0&&missing.length<=2};
+  }
+  function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>recipeStock(r)).sort((a,b)=>b.score-a.score||a.recipe.time-b.recipe.time)}
+  function suggestionCard(info,compact=false){
+    const r=info.recipe,ms=info.missing,people=votedCount(r.id),positive=state.feedback?.[r.id]?.verdict==='yes';
+    const status=info.ready?'Ready to cook':info.near?`${ms.length} item${ms.length===1?'':'s'} missing`:`${ms.length} items missing`;
+    const missingText=ms.length?ms.slice(0,3).map(i=>i.name+(i.have>0?' (short '+ingredientAmount(i.missing,i.unit)+')':'')).join(' · '):'Your recorded stock covers this recipe';
+    return `<article class="suggest-card ${info.ready?'suggest-ready':''}" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open">
+      <div class="suggest-top"><div class="suggest-art theme-${r.theme}" aria-hidden="true">${r.emoji}</div><div class="suggest-meta"><span class="suggest-status ${info.ready?'status-ready':info.near?'status-near':''}">${esc(status)}</span><h3>${esc(r.title)}</h3><div class="suggest-sub">⏱ ${recipeDuration(r)} · ${state.servings} portions · ${esc(r.category)}</div></div></div>
+      <p class="suggest-missing">${esc(missingText)}</p><button type="button" class="stock-check-link" data-action="stock-check" data-id="${esc(r.id)}">Check ingredient quantities →</button>
+      ${!info.ready&&r.cost>0?`<p class="suggest-price">~${pounds(info.roughGap)} indicative missing-ingredient share <span>· not a store price</span></p>`:''}
+      <div class="suggest-bottom"><div class="suggest-vote"><button type="button" data-action="vote" data-id="${esc(r.id)}" class="vote-btn ${liked(r.id)?'vote-liked':''}" aria-pressed="${liked(r.id)}" aria-label="${liked(r.id)?'Remove vote for':'Vote for'} ${esc(r.title)}">${liked(r.id)?'♥':'♡'} ${liked(r.id)?'Your pick':'I’d eat this'}</button><span>${people} family pick${people===1?'':'s'}${positive?' · Cook again ✓':''}</span></div><button class="btn btn-primary btn-sm" data-action="recipe" data-id="${esc(r.id)}">Recipe & plan →</button></div>
+    </article>`;
+  }
+  function renderTonight(){
+    const options=suggestedRecipes(),ready=options.filter(o=>o.ready),near=options.filter(o=>o.near),someStock=Object.values(state.inventory||{}).some(i=>i.qty>0);
+    const relevant=options.filter(o=>tonightFilter==='all'||(tonightFilter==='ready'&&o.ready)||(tonightFilter==='near'&&o.near)||(tonightFilter==='family'&&(votedCount(o.recipe.id)>0||state.feedback?.[o.recipe.id]?.verdict==='yes'||state.favorites.includes(o.recipe.id))));
+    return `${pageHead('FROM CUPBOARD TO DINNER','What can we cook tonight?','Real ingredient checks against the quantities you have recorded.',btn(ic('plus')+' Update pantry','go-pantry','','btn'))}
+     <section class="tonight-hero"><div><span class="eyebrow">YOUR KITCHEN, YOUR CHOICES</span><h2>Make something good with what you've got.</h2><p>See what is ready, what needs a quick top-up and what your family wants to cook again.</p></div><div class="tonight-hero-art" aria-hidden="true">🍲</div></section>
+     <p class="tonight-pantry-note">These suggestions are based on the quantities saved in your pantry. Keep them up to date so the meal count reflects what you have.</p>
+     <div class="tonight-stats"><div><strong>${ready.length}</strong><span>Ready with stock</span></div><div><strong>${near.length}</strong><span>Nearly there</span></div><div><strong>${options.filter(o=>votedCount(o.recipe.id)>0).length}</strong><span>Family picks</span></div></div>
+     ${!someStock?`<div class="notice" role="status"><strong>Let's add what's in the kitchen first.</strong> No stock quantities are recorded yet, so no recipe can be confirmed as ready. ${btn('Add pantry food →','go-pantry','','btn btn-sm')}</div>`:''}
+     <section class="suggest-controls"><div><strong>Find a dinner</strong><p>Based on ${state.servings} portions. Change your default in Settings.</p></div><label class="suggest-person">Who's choosing? <select id="vote-person" aria-label="Household member voting">${state.members.map(m=>`<option value="${esc(m)}" ${state.votePerson===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label></section>
+     ${renderApplianceFilter()}
+     <div class="suggest-filters" role="group" aria-label="Filter dinner ideas">${[['all','All ideas'],['ready','Ready now'],['near','1–2 missing'],['family','Family picks']].map(([id,label])=>`<button data-action="tonight-filter" data-filter="${id}" class="filter-btn ${tonightFilter===id?'active':''}" aria-pressed="${tonightFilter===id}">${label}</button>`).join('')}</div>
+     <div class="suggest-grid">${relevant.length?relevant.map(i=>suggestionCard(i)).join(''):`<div class="surface suggestion-empty"><h3>Nothing here yet</h3><p>${tonightFilter==='ready'?'Your pantry doesn’t currently cover every ingredient for any recipe. Try Nearly there, or update your pantry amounts.':tonightFilter==='family'?'Try tapping “I’d eat this” on recipes you like.':'Try another filter or update your pantry.'}</p>${btn('All dinner ideas','tonight-all','','btn btn-primary')}</div>`}</div>
+     <div class="notice" style="margin-top:18px"><strong>Important:</strong> Check ingredient freshness, allergens and use-by dates before cooking. Missing-ingredient £ figures are a rough share of the demo recipe estimate—not verified supermarket prices. No automatic supermarket basket checkout or cross-device voting is connected yet.</div>`;
+  }
+  function openStockCheck(id){
+    const r=recipeById(id);if(!r)return;
+    const info=recipeStock(r),have=info.details.length-info.missing.length;
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="stock-check-backdrop"><section class="pantry-edit-modal stock-check-modal" role="dialog" aria-modal="true" aria-labelledby="stock-title">
+      <div class="flex-between" style="gap:12px"><div><div class="eyebrow">QUICK PANTRY CHECK</div><h2 id="stock-title">${esc(r.title)}</h2></div><button class="icon-btn" type="button" data-action="stock-close" aria-label="Close stock check">×</button></div>
+      <p>Check what you really have. Mark enough only when you've confirmed the quantity in your kitchen.</p>
+      <div class="pantry-insight">${have} of ${info.details.length} ingredients covered for ${state.servings} portions.</div>
+      <div class="stock-check-items">${info.details.map(i=>`<div class="stock-check-row"><div><strong>${esc(i.name)}</strong><small>Need ${ingredientAmount(i.need,i.unit)} · At home ${ingredientAmount(i.have,i.unit)}</small><small class="${i.missing>.001?'stock-warning':'stock-good'}">${i.missing>.001?'Still short '+ingredientAmount(i.missing,i.unit):'✓ Enough'}</small></div><div class="stock-check-actions"><button type="button" class="pantry-tap" data-action="stock-edit" data-key="${esc(i.key)}">Edit</button>${i.missing>.001?`<button type="button" class="pantry-tap pantry-tap-strong" data-action="stock-enough" data-key="${esc(i.key)}" data-id="${esc(r.id)}">I have it</button>`:''}</div></div>`).join('')}</div>
+      <div class="pantry-edit-footer">${btn('Back to dinner ideas','stock-close','','btn')}${btn('View recipe & plan →','stock-recipe',`data-id="${esc(r.id)}"`,'btn btn-primary')}</div>
+      <p class="footer-note" style="margin:12px 0 0">Changes update Pantry and the shopping list. Always check ingredient condition and safety yourself.</p>
+     </section></div>`;
+    document.querySelector('[data-action="stock-close"]')?.focus();
+  }
+  // A completed guide never changes stock without a separate, editable review.
+  function cookPlannedDay(day,source='planner'){
+    openCookReview(day,source);
+    return false; // stock changes only through the explicit review form
+  }
+  function newCookSessionId(){return Date.now()+'-'+Math.random().toString(36).slice(2,8);}
+  function getGuideCookSession(){
+    const progress=guideProgress();
+    if(!progress.sessionId){progress.sessionId=newCookSessionId();save();}
+    return progress.sessionId;
+  }
+  function cookRecord(){
+    return cookReviewDay?state.cooked?.[cookReviewDay]:state.standaloneCooked?.[cookReviewSession];
+  }
+  function cookReviewRecipe(){return recipeById(cookReviewRecipeId);}
+  function reviewAllOldRecords(){
+    return [...(cookReviewPrior?.used||[]),...(cookReviewPrior?.extras||[])];
+  }
+  function previousDeducted(key){return Math.round(reviewAllOldRecords().filter(x=>x.key===key).reduce((sum,x)=>sum+(Number(x.deducted)||0),0)*100)/100;}
+  function resolveReplacement(name,unit){
+    const exact=String(name||'').trim().toLocaleLowerCase('en-GB');
+    if(!exact)return null;
+    const found=[...Object.values(state.inventory||{}),...CATALOGUE].find(x=>x.name.toLocaleLowerCase('en-GB')===exact&&x.unit===unit);
+    if(found)return {id:found.id,key:found.key||pantryKey(found.id,unit),name:found.name,unit,aisle:found.aisle||'Other'};
+    const slug=exact.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'item';
+    const id='custom-'+slug;return {id,key:pantryKey(id,unit),name:String(name).trim().slice(0,70),unit,aisle:'Other'};
+  }
+  function openCookReview(day,source='planner',id=null){
+    const plan=day?state.plan[day]:null;
+    const recipe=recipeById(plan?.id||id||guideId);
+    if(!recipe)return;
+    const session=day?null:(source==='guide'?getGuideCookSession():newCookSessionId());
+    const prior=day?state.cooked?.[day]:state.standaloneCooked?.[session];
+    const portions=plan?.servings||(source==='guide'?guideServings:state.servings);
+    cookReviewDay=day;cookReviewSource=source;cookReviewRecipeId=recipe.id;cookReviewSession=session;cookReviewPrior=prior||null;
+    const prev=new Map((prior?.used||[]).map(i=>[i.key,i]));
+    const priorExtras=new Map((prior?.extras||[]).map(i=>[i.sourceKey,i]));
+    cookReviewItems=recipe.ingredients.map(ingredient=>{
+      const [ingredientId,name,,,aisle,optional]=ingredient;
+      const normal=recipeStockMeasure(recipe,ingredient,portions),key=pantryKey(ingredientId,normal.unit),previous=prev.get(key),extra=priorExtras.get(key);
+      return {id:ingredientId,key,name,unit:normal.unit,aisle,recipeQty:Math.round(normal.qty*100)/100,
+        used:previous?previous.qty:optional?0:Math.round(normal.qty*100)/100,
+        substitute:extra?{name:extra.name,unit:extra.unit,qty:extra.qty}:null};
+    });
+    if(day&&plan?.sauceEnabled){
+      for(const extra of sauceItemsForPlan(plan)){
+        const existing=cookReviewItems.find(x=>x.key===extra.key);
+        const previous=prev.get(extra.key),replaced=priorExtras.get(extra.key);
+        if(existing){
+          existing.recipeQty=Math.round((existing.recipeQty+extra.qty)*100)/100;
+          if(!previous)existing.used=existing.recipeQty;
+        }else cookReviewItems.push({...extra,recipeQty:Math.round(extra.qty*100)/100,
+          used:previous?previous.qty:Math.round(extra.qty*100)/100,
+          substitute:replaced?{name:replaced.name,unit:replaced.unit,qty:replaced.qty}:null});
+      }
+    }
+    if(!window.history.state?.cookTogetherCookReview){
+      window.history.pushState({...window.history.state,cookTogetherCookReview:{day,source,id:recipe.id}},'');
+    }
+    renderCookReview();
+  }
+  function cookReviewEffectiveStock(item){return Math.round((stockAmount(item.key)+previousDeducted(item.key))*100)/100;}
+  function gatherCookReviewUsage(){
+    const usage=[];
+    for(const item of cookReviewItems){
+      usage.push({sourceKey:item.key,key:item.key,id:item.id,name:item.name,unit:item.unit,aisle:item.aisle,qty:item.used,isExtra:false});
+      if(item.substitute){
+        const match=resolveReplacement(item.substitute.name,item.substitute.unit);
+        if(!match)return null;
+        usage.push({...match,sourceKey:item.key,qty:item.substitute.qty,isExtra:true});
+      }
+    }
+    return usage;
+  }
+  function cookReviewTotals(){
+    const totals=new Map();
+    for(const row of (gatherCookReviewUsage()||[]))totals.set(row.key,(totals.get(row.key)||0)+row.qty);
+    return totals;
+  }
+  function renderCookReview(){
+    const recipe=cookReviewRecipe();if(!recipe)return;
+    const portions=cookReviewDay?state.plan[cookReviewDay]?.servings:guideServings;
+    const completed=!!cookReviewPrior,legacy=completed&&!Array.isArray(cookReviewPrior.used);
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay cook-review-overlay" id="cook-review-backdrop"><section class="cook-review-shell" role="dialog" aria-modal="true" aria-labelledby="cook-review-title">
+      <header class="cook-review-head"><div class="cook-review-headline"><div><div class="eyebrow">${completed?'CORRECT COOKING RECORD':'FINISH COOKING'} · ${esc(cookReviewDay||'Recipe')}</div><h2 id="cook-review-title">What did you actually use?</h2><p>${esc(recipe.title)} · ${portions} portions</p></div><button type="button" class="icon-btn" data-action="cook-review-close" aria-label="Close ingredient review">×</button></div><div class="cook-review-intro">${legacy?'An older cooked record does not contain exact ingredient amounts. To avoid accidentally deducting twice, correct your Pantry manually.':completed?'Correct amounts or substitutions. The app will reverse the recorded deduction before calculating the correction.':'Recipe quantities are filled in. Change anything you used more of, less of or swapped. <strong>Nothing leaves Pantry until you confirm.</strong>'}</div></header>
+      <div class="cook-review-scroll">${cookReviewItems.map((item,i)=>`<div class="cook-review-item" data-review-index="${i}"><div class="cook-review-item-head"><strong>${esc(item.name)}</strong><small>Recipe: ${ingredientAmount(item.recipeQty,item.unit)}</small></div>
+        ${legacy?'':`<div class="cook-review-quantity"><button type="button" class="cook-adjust" data-action="cook-review-minus" data-index="${i}" aria-label="Use less ${esc(item.name)}">−</button><label class="cook-actual-label"><span>Actually used</span><div class="cook-input-wrap"><input type="number" data-cook-actual="${i}" min="0" max="100000" step="any" inputmode="decimal" value="${item.used}" aria-label="Amount of ${esc(item.name)} used"><span>${esc(item.unit)}</span></div></label><button type="button" class="cook-adjust" data-action="cook-review-plus" data-index="${i}" aria-label="Use more ${esc(item.name)}">+</button></div><div class="cook-review-shortcuts"><button type="button" data-action="cook-review-none" data-index="${i}">Didn't use</button><button type="button" data-action="cook-review-reset" data-index="${i}">Recipe amount</button></div><button type="button" class="cook-sub-trigger" data-action="cook-review-sub-toggle" data-index="${i}" aria-expanded="${!!item.substitute}">${item.substitute?'− Remove substitute':'＋ I used something else'}</button>${item.substitute?`<div class="cook-sub-panel"><p>What did you use instead of, or as well as, ${esc(item.name)}? Type a Pantry ingredient or a new food.</p><div class="cook-sub-fields"><label>Ingredient<input type="text" maxlength="70" list="cook-sub-catalogue" data-cook-sub-name="${i}" placeholder="e.g. Tofu" autocomplete="off" value="${esc(item.substitute.name)}"></label><label>Amount<input type="number" min="0" max="100000" step="any" inputmode="decimal" data-cook-sub-qty="${i}" value="${item.substitute.qty}"></label><label>Unit<select data-cook-sub-unit="${i}">${PANTRY_UNITS.map(u=>`<option value="${u}" ${u===item.substitute.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></label></div><div class="cook-sub-note" data-cook-sub-stock="${i}"></div></div>`:''}`}
+        <div class="cook-stock-result" data-cook-stock="${i}"></div></div>`).join('')}
+        <datalist id="cook-sub-catalogue">${[...new Map([...CATALOGUE,...Object.values(state.inventory||{})].map(x=>[x.name.toLocaleLowerCase('en-GB'),x.name])).values()].map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
+        <div class="cook-review-safety"><strong>Stock accuracy:</strong> Unrecorded ingredients cannot be deducted accurately. If an item was used but wasn't entered into Pantry, the amount is recorded as used but available Pantry stock stays at zero. A substitute can introduce a NEW allergen, including from sauces or spice blends. Always check the actual product labels and cross-contact warnings before cooking. Pantry stock is not proof that food is within its use-by date.</div>
+      </div>
+      <footer class="cook-review-foot"><div id="cook-review-summary" class="cook-review-summary" aria-live="polite"></div><div class="cook-review-buttons"><button type="button" class="btn" data-action="cook-review-close">${legacy?'Close':'Not yet'}</button>${legacy?'':`<button type="button" class="btn btn-primary" data-action="cook-review-save">${completed?'Save correction':'✓ Confirm ingredients & update Pantry'}</button>`}</div></footer>
+      </section></div>`;
+    updateCookReviewPreview();
+    document.getElementById('cook-review-title')?.setAttribute('tabindex','-1');
+    document.getElementById('cook-review-title')?.focus({preventScroll:true});
+  }
+  function updateCookReviewPreview(){
+    const totals=cookReviewTotals();let short=0,changed=0;
+    for(const [key,used] of totals){if(used>stockAmount(key)+previousDeducted(key)+.001)short++;}
+    cookReviewItems.forEach((item,i)=>{
+      const original=cookReviewEffectiveStock(item),used=Number(item.used),actual=Math.max(0,original-(totals.get(item.key)||0));
+      if(Math.abs(used-item.recipeQty)>.001||item.substitute)changed++;
+      const target=document.querySelector(`[data-cook-stock="${i}"]`);
+      if(target)target.innerHTML=`<span>Original in Pantry: ${ingredientAmount(original,item.unit)}</span><span class="${(totals.get(item.key)||0)>original+.001?'cook-review-warning':'cook-review-positive'}">Expected remaining: ${ingredientAmount(actual,item.unit)}</span>`;
+      const subNote=document.querySelector(`[data-cook-sub-stock="${i}"]`);
+      if(subNote&&item.substitute){const match=resolveReplacement(item.substitute.name,item.substitute.unit);
+        if(!match){subNote.textContent='Enter the replacement ingredient to see its Pantry stock.';}
+        else{const available=stockAmount(match.key)+previousDeducted(match.key),used=totals.get(match.key)||0;
+          subNote.textContent=`${ingredientAmount(available,match.unit)} recorded · ${ingredientAmount(Math.max(0,available-used),match.unit)} expected left${used>available+.001?' · check Pantry stock':''}`;
+        }
+      }
+    });
+    const summary=document.getElementById('cook-review-summary');
+    if(summary)summary.textContent=`${changed?changed+' changed · ':''}${short?short+' stock warning'+(short===1?'':'s')+' · ':''}Confirm to update Pantry once`;
+  }
+  function cookReviewChange(index,value){
+    const item=cookReviewItems[index];if(!item)return;
+    const amount=Number(value);
+    if(!Number.isFinite(amount)||amount<0||amount>100000)return;
+    item.used=Math.round(amount*100)/100;
+    const input=document.querySelector(`[data-cook-actual="${index}"]`);if(input)input.value=String(item.used);
+    updateCookReviewPreview();
+  }
+  function clearCookReview(){
+    cookReviewDay=null;cookReviewRecipeId=null;cookReviewSession=null;cookReviewPrior=null;cookReviewItems=[];
+  }
+  function closeCookReview(){
+    clearCookReview();
+    if(cookReviewSource==='guide'&&guideId){renderCookAlong();return;}
+    document.getElementById('modal-root').innerHTML='';
+  }
+  function dismissCookReview(){
+    if(window.history.state?.cookTogetherCookReview){
+      if(!guideClosing){guideClosing=true;window.history.back();}
+    }else closeCookReview();
+  }
+  function saveCookReview(){
+    if(guideClosing)return;
+    const recipe=cookReviewRecipe();if(!recipe||!cookReviewItems.length)return;
+    if(cookReviewPrior&&!Array.isArray(cookReviewPrior.used)){toast('Old cooking records must be corrected in Pantry');return;}
+    for(const input of document.querySelectorAll('[data-cook-actual]')){
+      const item=cookReviewItems[Number(input.dataset.cookActual)],n=Number(input.value);
+      if(!item||!input.value.trim()||!Number.isFinite(n)||n<0||n>100000){input.focus();toast('Check the ingredient amount');return;}
+      item.used=Math.round(n*100)/100;
+    }
+    for(const [idx,item] of cookReviewItems.entries()){
+      if(!item.substitute)continue;
+      const input=document.querySelector(`[data-cook-sub-qty="${idx}"]`);
+      if(!input||!input.value.trim()||!Number.isFinite(Number(input.value))||Number(input.value)<0||Number(input.value)>100000){input?.focus();toast('Enter a valid amount for the replacement ingredient');return;}
+      item.substitute.qty=Math.round(Number(input.value)*100)/100;
+      const match=resolveReplacement(item.substitute.name,item.substitute.unit);
+      if(!match){document.querySelector(`[data-cook-sub-name="${cookReviewItems.indexOf(item)}"]`)?.focus();toast('Enter the name of your substituted ingredient');return;}
+      if(!Number.isFinite(item.substitute.qty)||item.substitute.qty<0||item.substitute.qty>100000){toast('Check the substitute quantity');return;}
+    }
+    const rows=gatherCookReviewUsage();if(!rows)return;
+    const grouped=new Map();for(const row of rows){if(!grouped.has(row.key))grouped.set(row.key,[]);grouped.get(row.key).push(row);}
+    const old=reviewAllOldRecords();for(const part of old)if(!grouped.has(part.key))grouped.set(part.key,[]);
+    const warnings=[...grouped].filter(([key,rs])=>rs.reduce((s,r)=>s+r.qty,0)>stockAmount(key)+previousDeducted(key)+.001);
+    if(warnings.length&&!confirm(`${warnings.length} ingredient(s) have less stock recorded than you used. Their quantities will stop at zero, so the exact balance cannot be verified. Record anyway?`))return;
+    const used=[],extras=[];
+    if(!state.inventory||typeof state.inventory!=='object')state.inventory={};
+    for(const [key,entries] of grouped){
+      const available=Math.max(0,Math.round((stockAmount(key)+previousDeducted(key))*100)/100),total=entries.reduce((sum,row)=>sum+row.qty,0);
+      const removed=Math.min(available,total),next=Math.max(0,Math.round((available-removed)*100)/100);
+      const info=entries[0]||state.inventory[key]||catalogByKey(key)||old.find(x=>x.key===key);
+      if(next>.001)state.inventory[key]={id:info.id||key.split('::')[0],name:info.name||catalogByKey(key)?.name||'Ingredient',unit:info.unit||key.split('::')[1],aisle:info.aisle||'Other',qty:next};
+      else delete state.inventory[key];
+      let left=removed;
+      for(const row of entries){const take=Math.min(left,row.qty);left=Math.max(0,left-take);
+        const record={key:row.key,qty:Math.round(row.qty*100)/100,deducted:Math.round(take*100)/100};
+        if(row.isExtra)extras.push({...record,sourceKey:row.sourceKey,name:row.name,unit:row.unit,aisle:row.aisle});
+        else used.push(record);
+      }
+    }
+    // The original recipe's ingredient list remains complete even when a replacement was used.
+    used.sort((a,b)=>cookReviewItems.findIndex(x=>x.key===a.key)-cookReviewItems.findIndex(x=>x.key===b.key));
+    const portionCount=cookReviewDay?state.plan[cookReviewDay].servings:guideServings;
+    const record={id:recipe.id,servings:portionCount,when:cookReviewPrior?.when||new Date().toISOString(),used,extras};
+    if(cookReviewDay){state.cooked=state.cooked||{};state.cooked[cookReviewDay]=record;}
+    else{state.standaloneCooked=state.standaloneCooked||{};state.standaloneCooked[cookReviewSession]=record;}
+    save();dismissCookReview();
+    render();toast('Ingredients confirmed · Pantry and shopping list updated');
+  }
+
+  // v0.14.0: Source-linked Cooking School; editorial lessons, NOT a food-safety certification.
+  const COOKING_SCHOOL_LESSONS = [{"id":"before-you-cook","category":"Getting started","icon":"🧺","title":"Get everything ready","duration":"3-minute read","intro":"Prepare ingredients and equipment before turning on the hob.","steps":["Read the whole recipe and check you have the ingredients, pans and utensils it needs.","Measure ingredients and prepare vegetables before you start the cooking steps.","Clear the work surface and keep a bowl nearby for peelings and packaging."],"result":"Ingredients and equipment are ready so you can follow the method without hunting for items.","source":"Good Food · Batch cooking for beginners","url":"https://www.bbcgoodfood.com/howto/guide/batch-cooking-beginners"},{"id":"knife-basics","category":"Getting started","icon":"🔪","title":"Use a knife and board safely","duration":"3-minute read","intro":"Learn the basic setup before chopping.","steps":["Place your chopping board on a flat work surface. "+CHOPPING_BOARD_TIP,"Use a suitable sharp knife and keep the hand holding the ingredient away from the blade.","Cut slowly and deliberately. Keep the blade pointed down when you put it down."],"result":"The board stays steady and you can work with control rather than speed.","source":"Cardiff University · Knife safety","url":"https://www.cardiff.ac.uk/cufoods/article/knife-safety"},{"id":"chop-onions","category":"Getting started","icon":"🧅","title":"Chop an onion","duration":"3-minute read","intro":"Make even pieces for sauces, soups and stews.","steps":["Remove the stem end, halve the onion from top to root and peel the skin.","Place each half cut-side down. Make controlled cuts towards the root without cutting through it.","Cut across to make pieces of a similar size; discard the root."],"result":"The onion pieces are fairly even in size, helping them cook at a similar rate.","source":"Good Food · How to chop an onion","url":"https://www.bbcgoodfood.com/howto/guide/how-cut-onion"},{"id":"pasta","category":"Cooking techniques","icon":"🍝","title":"Cook pasta without guesswork","duration":"3-minute read","intro":"Understand boiling, testing and mixing with sauce.","steps":["Boil water in a roomy saucepan. Follow the pasta packet for recommended time and salt if desired.","Stir after adding the pasta so the pieces separate. Test a piece near the recommended time, letting it cool before tasting.","Drain when it has the texture you want. Reserve a little cooking water if you need to loosen the sauce."],"result":"The pasta is tender but not mushy; it can still have a slight bite if you prefer it al dente.","source":"Good Food · How to cook pasta","url":"https://www.bbcgoodfood.com/howto/guide/how-cook-pasta"},{"id":"white-sauce","category":"Cooking techniques","icon":"🥛","title":"Make a simple white sauce","duration":"4-minute read","intro":"Learn the roux method used in pasta bakes and pies.","steps":["Melt butter over gentle heat, then stir in an equal weight of plain flour to form a paste.","Cook the paste gently for about two minutes, stirring, without scorching it.","Whisk in warm milk a little at a time. Keep stirring and gently cook until the sauce thickens."],"result":"A smooth, spoon-coating sauce with no pockets of dry flour.","source":"Good Food · How to make a roux","url":"https://www.bbcgoodfood.com/howto/guide/how-make-roux"},{"id":"rice","category":"Cooking techniques","icon":"🍚","title":"Cook basmati rice","duration":"3-minute read","intro":"A simple absorption method for long-grain rice.","steps":["Rinse basmati rice in a sieve until the water is much clearer, then drain.","Follow the packet water ratio or a tested recipe for the kind of rice you are cooking. Bring to the boil, cover and turn down to a gentle simmer.","Keep the lid on for the recommended time, check a grain is tender, then fluff with a fork."],"result":"The grains are cooked through and the water has been absorbed; other rice varieties need different ratios or times.","source":"Good Food · How to cook rice","url":"https://www.bbcgoodfood.com/howto/guide/how-make-sticky-rice"},{"id":"raw-food","category":"Food safety","icon":"🧼","title":"Avoid cross-contamination","duration":"3-minute read","intro":"Separate raw meat from ready-to-eat food.","steps":["Wash your hands with soap and warm water before cooking and after handling raw meat, fish or poultry.","Use separate boards and utensils for raw meat and ready-to-eat food, or clean them thoroughly between tasks.","Do not wash raw poultry, meat or fish: splashes can spread harmful bacteria around the sink."],"result":"Raw-food juices and utensils have not touched salad, cooked food or other ready-to-eat ingredients.","source":"Food Standards Agency · Cross-contamination","url":"https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination"},{"id":"temperatures","category":"Food safety","icon":"🌡️","title":"Know when food is safely cooked","duration":"4-minute read","intro":"Cooking time alone does not prove the centre is safe.","steps":["For foods that must be cooked through, use a clean food thermometer at the thickest part or centre.","The FSA lists 75°C for 30 seconds or 70°C for 2 minutes as equivalent safe centre-temperature combinations.","Follow the correct instructions for the specific product; clean the probe between checks."],"result":"The measured centre-temperature and holding time meet appropriate safe-cooking guidance—not just an estimate from the clock.","source":"Food Standards Agency · Cooking your food","url":"https://www.food.gov.uk/safety-hygiene/cooking-your-food"},{"id":"poultry","category":"Food safety","icon":"🍗","title":"Cook chicken thoroughly","duration":"3-minute read","intro":"Chicken needs cooking all the way through.","steps":["Keep raw chicken and its packaging separate from cooked or ready-to-eat foods; do not wash it.","Follow the recipe and pack directions. Check the thickest part with a clean thermometer using FSA safe temperature-and-time guidance.","If it has not reached a safe centre temperature, continue cooking and check again."],"result":"The chicken has been verified as cooked through before it is served.","source":"Food Standards Agency · Cooking your food","url":"https://www.food.gov.uk/safety-hygiene/cooking-your-food"},{"id":"leftovers","category":"Food safety","icon":"🧊","title":"Store and reheat leftovers safely","duration":"3-minute read","intro":"Cooked food still needs safe cooling and storage.","steps":["Cool and refrigerate leftovers promptly, generally within two hours; divide large amounts into smaller portions so they cool faster.","Keep the fridge at 5°C or below. Eat leftovers within 48 hours or freeze them if suitable, following pack guidance.","Reheat leftovers only once until steaming hot throughout. For rice, chill ideally within one hour, keep refrigerated for no more than 24 hours and reheat only once."],"result":"Leftovers are labelled, chilled and reheated according to food-safety guidance.","source":"Food Standards Agency · Chilling and cooking","url":"https://www.food.gov.uk/safety-hygiene/chilling"},{"id":"date-labels","category":"Food safety","icon":"📅","title":"Use-by vs best-before","duration":"2-minute read","intro":"These labels mean different things.","steps":["Treat a use-by date as a food-safety limit. Do not eat food after its use-by date, even if it looks or smells fine.","Best-before dates mainly refer to food quality; follow the storage instructions and inspect the food appropriately.","Follow the product’s instructions for storage, opening, freezing and defrosting."],"result":"You decide whether food can be used based on the right date label—not smell alone.","source":"Food Standards Agency · Understanding food labelling","url":"https://www.gov.uk/understanding-food-labelling"},{"id":"allergens","category":"Food safety","icon":"🏷️","title":"Check allergens when changing ingredients","duration":"3-minute read","intro":"A substitute can change a dish’s allergen profile.","steps":["Check the actual label of every packaged ingredient, including sauces, stock cubes, spice blends and garnishes.","When substituting, check the replacement’s ingredient and allergen label again—even if the original recipe was suitable.","Avoid allergen cross-contact by cleaning surfaces and equipment. If a label is unclear for someone with an allergy, do not guess."],"result":"You have checked the real products and preparation process for the specific person eating the meal.","source":"Food Standards Agency · Allergen guidance","url":"https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses"},{"id": "choosing-oils", "category": "Cooking techniques", "icon": "🫒", "title": "Which cooking oil should I use?", "duration": "4-minute read", "intro": "Learn what makes everyday oils useful for frying, roasting and dressings.", "steps": ["For everyday frying and roasting, refined rapeseed or refined olive oil are practical options; use moderate amounts and follow the oil's packaging instructions.", "For dressings, drizzling and gentle cooking, extra-virgin olive oil adds flavour. Different oils and refinements tolerate heat differently; avoid letting any oil smoke.", "Measure the amount requested by the recipe rather than pouring directly from the bottle. Never leave a hot pan of oil unattended.", "From a nutrition perspective, NHS guidance favours unsaturated oils such as olive, rapeseed and sunflower over fats high in saturated fat; all fats are energy-dense, so use modest amounts."], "result": "You can choose an oil for a cooking method and know when to lower the heat.", "source": "British Heart Foundation · Using oils in cooking", "url": "https://www.bhf.org.uk/informationsupport/heart-matters-magazine/nutrition/ask-the-expert/oils-in-cooking"}];
+  const SCHOOL_ILLUSTRATIONS={
+    'chop-onions':['dice'],
+    'pasta':['pasta','drain'],'rice':['rice'],'white-sauce':['roux','milk-sauce'],
+    'temperatures':['probe'],'poultry':['probe']
+  };
+  const potatoCutKeys=['potato-wedges','potato-sticks','potato-prep'];
+  const schoolTechniqueGroups={
+    'Knife & prep skills':[...potatoCutKeys,"slice-onion","onion-wedges","spring-onion","grate","garlic","garlic-chop","pepper-prep","pepper-strips","pepper-dice","carrot-slice","mushroom-slice","chicken-cube","beef-strips","broccoli-florets","carrot-batons","carrot-dice","ginger-grate","herbs-chop","leeks-prep","potato-slices","aubergine-cube","butternut-squash","cauliflower-florets","chicken-strips","chicken-slice-cooked","courgette-half-moons","halloumi-slice","tofu-cube","tomato-dice","tomato-slice","apple-slice","avocado-prep","banana-slice","celery-prep","cherry-tomatoes-halved","chicken-shred-cooked","courgette-dice","cucumber-dice","cucumber-ribbons","leafy-greens-shred","apple-dice","cucumber-quarter","tomato-wedges","dice-mushrooms","peel-carrot","cube-paneer-or-feta"],
+    'Hob & timings':['potato-boil','noodles','mash','soften','brown-mince','brown-pieces','mushrooms','spinach','roast'],
+    'Sauces & oils':['simmer','reduce'],
+    'Baking & mixing':['whisk','fold','knead','line-baking-tin','rub-butter-into-flour','cream-butter-sugar'],
+    'Food preparation':['boiled-egg-peel','beans-drain-rinse']
+  };
+  for(const [category,keys] of Object.entries(schoolTechniqueGroups))for(const key of keys){
+    const info=CookIllustrations.catalog[key],technique=BEGINNER_TECHNIQUES[key]||BEGINNER_TECHNIQUES[{'garlic-chop':'garlic','pepper-prep':'pepper','pepper-strips':'pepper','pepper-dice':'pepper'}[key]];
+    const id='action-'+key;
+    COOKING_SCHOOL_LESSONS.push({id,category,icon:'👩‍🍳',title:info.title,duration:'2-minute read',intro:info.steps.join(' · '),steps:CookIllustrations.imageSrc(key)?info.steps:(technique?.actions||info.steps),result:info.note,source:technique?.source?'Published technique reference':category==='Knife & prep skills'?'BDA · Peeling and chopping':'',url:technique?.source||(category==='Knife & prep skills'?'https://www.bda.uk.com/food-health/cooking-at-home/top-tips/correct-peeling-and-chopping-techniques.html':'')});
+    SCHOOL_ILLUSTRATIONS[id]=[key];
+  }
+  let schoolFilter='All', schoolSearch='';
+  // v0.16: groups reflect what a learner is trying to do. Published lesson texts and source URLs remain unchanged.
+  const SCHOOL_GROUPS=[
+    {name:'Getting started',icon:'🧺',description:'Get organised before turning on the hob.',ids:['before-you-cook']},
+    {name:'Knife & prep skills',icon:'🔪',description:'Prepare vegetables and use basic tools safely.',ids:['knife-basics','chop-onions']},
+    {name:'Hob & timings',icon:'🍝',description:'Understand pasta, rice and cooking times.',ids:['pasta','rice']},
+    {name:'Baking & mixing',icon:'🥣',description:'Whisk, fold, knead and prepare baking tins.',ids:[]},
+    {name:'Food preparation',icon:'🥚',description:'Simple food handling and preparation techniques.',ids:[]},
+    {name:'Sauces & oils',icon:'🫒',description:'Make a sauce and choose oils for cooking.',ids:['white-sauce','choosing-oils']},
+    {name:'Food safety & storage',icon:'🛡️',description:'Cook, store and handle food safely.',ids:['raw-food','temperatures','poultry','leftovers','date-labels','allergens']}
+  ];
+  const SCHOOL_FILTERS=['All',...SCHOOL_GROUPS.map(g=>g.name)];
+  function schoolCategory(l){return SCHOOL_GROUPS.find(g=>g.ids.includes(l.id))?.name||l.category||'Getting started';}
+  function matchedSchoolLessons(){
+    const q=schoolSearch.trim().toLocaleLowerCase('en-GB');
+    return COOKING_SCHOOL_LESSONS.filter(l=>(schoolFilter==='All'||schoolCategory(l)===schoolFilter)&&(!q||[l.title,l.intro,schoolCategory(l),l.steps.join(' ')].join(' ').toLocaleLowerCase('en-GB').includes(q)));
+  }
+  function schoolLessonCard(l){return `<details class="school-lesson" id="lesson-${esc(l.id)}"><summary><span class="school-icon" aria-hidden="true">${l.icon}</span><span class="school-summary-main"><small>${esc(schoolCategory(l))} · ${esc(l.duration)}</small><strong>${esc(l.title)}</strong><span>${esc(l.intro)}</span></span><span class="school-chevron" aria-hidden="true">⌄</span></summary><div class="school-lesson-body">${CookIllustrations.render(SCHOOL_ILLUSTRATIONS[l.id]||[])}<h3>Try it step by step</h3><ol>${l.steps.map(v=>`<li>${esc(v)}</li>`).join('')}</ol><div class="school-outcome"><strong>What to look for</strong><p>${esc(l.result)}</p></div>${l.url?`<a class="school-source" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Read the source: ${esc(l.source)} ↗</a>`:""}</div></details>`;}
+  function schoolResults(){
+    const lessons=matchedSchoolLessons();
+    if(!lessons.length)return '<div class="empty-state"><h3>No lessons found</h3><p>Try another search or select All categories.</p></div>';
+    return SCHOOL_GROUPS.map(group=>{
+      const matching=lessons.filter(l=>schoolCategory(l)===group.name);
+      if(!matching.length)return '';
+      const potatoLessons=matching.filter(lesson=>potatoCutKeys.some(key=>lesson.id==='action-'+key));
+      const otherLessons=matching.filter(lesson=>!potatoLessons.includes(lesson));
+      const potatoSection=potatoLessons.length?`<section class="school-potato-cuts"><h3>Potato cuts</h3><p>Choose the cut your recipe calls for. Each technique starts with a whole potato.</p><div class="school-lessons">${potatoLessons.map(schoolLessonCard).join('')}</div></section>`:'';
+      return `<section class="school-group" aria-label="${esc(group.name)}"><div class="school-group-heading"><span class="school-group-icon" aria-hidden="true">${group.icon}</span><div><h2>${esc(group.name)}</h2><p>${esc(group.description)}</p></div><span class="school-group-count">${matching.length} ${matching.length===1?'lesson':'lessons'}</span></div>${potatoSection}${otherLessons.length?`<div class="school-lessons">${otherLessons.map(schoolLessonCard).join('')}</div>`:''}</section>`;
+    }).join('');
+  }
+  function schoolCategories(){return `<div class="school-category-grid"><button class="school-category ${schoolFilter==='All'?'active':''}" type="button" data-action="school-filter" data-filter="All" aria-pressed="${schoolFilter==='All'}"><span class="school-category-icon">📚</span><strong>All skills</strong><small>${COOKING_SCHOOL_LESSONS.length} lessons</small></button>${SCHOOL_GROUPS.map(group=>{const count=COOKING_SCHOOL_LESSONS.filter(l=>schoolCategory(l)===group.name).length;return `<button type="button" class="school-category ${schoolFilter===group.name?'active':''}" data-action="school-filter" data-filter="${esc(group.name)}" aria-pressed="${schoolFilter===group.name}"><span class="school-category-icon">${group.icon}</span><strong>${esc(group.name)}</strong><small>${count} ${count===1?'lesson':'lessons'}</small></button>`}).join('')}</div>`;}
+  function renderSchool(){
+    return `${pageHead('LEARN AT YOUR OWN PACE','Cooking School','Practical skills for beginners and less-confident cooks. Every lesson includes a published source.')}
+      <div class="school-intro"><span aria-hidden="true">👩‍🍳</span><div><h2>Pick a skill to learn</h2><p>Browse by category or search for what you need. Food-safety guidance takes priority over recipe timing.</p></div></div>
+      ${schoolCategories()}
+      <div class="school-controls"><label class="search-box">${ic('search')}<input id="school-search" aria-label="Search Cooking School lessons" type="search" placeholder="Search skills or ingredients" value="${esc(schoolSearch)}"></label></div>
+      <div class="school-count" id="school-count">${matchedSchoolLessons().length} lessons · Tap one to learn</div>
+      <div id="school-results">${schoolResults()}</div>
+      <div class="school-disclaimer"><strong>Sources, not guesses.</strong> These are short summaries of published kitchen guidance. Each lesson links to its source. Cooking results vary by equipment and ingredients. Check the food packaging and any allergy advice relevant to your household. This library does not certify food as safe or replace in-person tuition.</div>`;
+  }
+  function updateSchoolResults(){
+    const el=document.getElementById('school-results');if(!el)return;
+    el.innerHTML=schoolResults();
+    const n=matchedSchoolLessons().length;
+    const c=document.getElementById('school-count');if(c)c.textContent=n+' '+(n===1?'lesson':'lessons')+' · Tap one to learn';
+  }
+  function renderHome(){
+    return previewHome?renderPreviewHome():renderClassicHome();
+  }
+  const recipePreferenceCategories=['Chicken','Lamb','Beef','Pork','Fish','Vegetarian','Vegan'];
+  const preferenceTokens=value=>String(value||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+  const personPrefs=name=>Object.hasOwn(state.foodPreferences||{},name)?state.foodPreferences[name]||{}:{};
+  let homeDiners=state.members.slice(0,1), homeDinersChosen=false, homeFeatureIndex=0, homeFeatureTimer, homeFeaturePaused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let swipeStart=null;
+  const homeRecipeOrder=new Map(RECIPES.map(r=>[r.id,Math.random()]));
+  const chosenDiners=()=>state.members.filter(name=>homeDiners.includes(name));
+  function fitsDiners(recipe){
+    const ingredients=recipe.ingredients.map(([key,name])=>(key+' '+name).toLowerCase().replaceAll('-',' '));
+    return chosenDiners().every(name=>{
+      const preferences=personPrefs(name);
+      if(['Vegetarian','Vegan'].includes(preferences.diet)&&!categoryMatch(recipe,preferences.diet))return false;
+      const words=value=>value.match(/[a-z0-9]+/g)?.map(word=>word.replace(/ies$/,'y').replace(/oes$/,'o').replace(/s$/,'')).join(' ')||'';
+      return !preferenceTokens(preferences.avoid).some(term=>{
+        const target=words(term);
+        return target&&ingredients.some(value=>(' '+words(value)+' ').includes(' '+target+' '));
+      });
+    });
+  }
+  function homeSuggestions(){
+    const score=recipe=>chosenDiners().filter(name=>Array.isArray(personPrefs(name).likes)&&personPrefs(name).likes.includes(recipe.category)).length;
+    const baseId=recipe=>recipe.cookingMethod?.base||recipe.id;
+    return recipesForKitchen(RECIPES.filter(r=>mealSection(r)==='Dinner'&&fitsDiners(r)))
+      .sort((a,b)=>score(b)-score(a)||Number(Boolean(homePhotos[b.id]))-Number(Boolean(homePhotos[a.id]))||
+        homeRecipeOrder.get(baseId(a))-homeRecipeOrder.get(baseId(b))).slice(0,10);
+  }
+  function homeSuggestionCard(recipe){
+    const photo=homePhotos[recipe.id];
+    return `<div class="home-slide">${photo?`<img class="home-preview-photo" src="assets/home/${photo}" alt="" width="465" height="260" draggable="false">`:`<div class="home-preview-photo home-preview-illustration theme-${esc(recipe.theme)}" aria-hidden="true">${esc(recipe.emoji)}</div>`}
+      <div class="home-preview-content">
+        <span class="home-preview-label">${esc(recipe.category)} · ${recipe.time} min</span>
+        <h3>${esc(recipe.title)}</h3>
+        <a class="home-preview-cta" data-action="recipe" data-id="${esc(recipe.id)}" href="${esc(recipeHref(recipe.id))}">View recipe</a>
+      </div></div>`;
+  }
+  function scheduleHomeFeature(){
+    clearTimeout(homeFeatureTimer);
+    if(!homeFeaturePaused&&!document.hidden&&document.querySelector('#home-feature[data-rotates="true"]')){
+      homeFeatureTimer=setTimeout(()=>{
+        if(document.querySelector('#home-feature .home-slide :focus, #modal-root [role="dialog"]')){
+          scheduleHomeFeature();
+          return;
+        }
+        moveHomeFeature(1);
+      },5000);
+    }
+  }
+  function moveHomeFeature(direction){
+    const recipes=homeSuggestions();
+    const card=document.getElementById('home-feature');
+    if(!card||recipes.length<2)return;
+    homeFeatureIndex=(homeFeatureIndex+direction+recipes.length)%recipes.length;
+    card.querySelector('.home-slide').outerHTML=homeSuggestionCard(recipes[homeFeatureIndex]);
+    card.querySelector('.home-slide-count').textContent=(homeFeatureIndex+1)+' of '+recipes.length;
+    scheduleHomeFeature();
+  }
+  function renderPreviewHome(){
+    const day=currentDay();
+    const planned=recipeById(state.plan[day]?.id);
+    const cooked=planned&&state.cooked?.[day];
+    const recipes=homeSuggestions();
+    homeFeatureIndex=Math.min(homeFeatureIndex,Math.max(0,recipes.length-1));
+    const shortcuts=[['Recipes','book','go-recipes'],['Meal planner','calendar','go-planner'],['Shopping list','cart','go-shopping']];
+    return `<section class="home-preview" aria-labelledby="home-preview-title">
+      <h1 id="home-preview-title">It’s Cooking Simple</h1>
+      ${planned?`<p class="home-today">${btn((cooked?'Cooked today · ':'Today’s meal · ')+esc(planned.title),cooked?'plan-open':'guide-start',`data-id="${esc(planned.id)}" data-day="${day}"`,'btn btn-plain')}</p>`:''}
+      <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
+        <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
+          ${state.members.map((name,index)=>`<label><input type="checkbox" data-home-diner="${index}" ${homeDiners.includes(name)?'checked':''}> ${esc(name)}</label>`).join('')}
+          ${btn('Edit food preferences','home-food-preferences','','btn btn-plain btn-sm')}
+        </div></details>
+      <h2 class="home-inspiration-heading" id="home-inspiration-title">Fancy some inspiration?</h2>
+      <article class="home-preview-feature" id="home-feature" aria-labelledby="home-inspiration-title" data-rotates="${recipes.length>1}">
+        ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content">No suggested dinners match your current preferences and appliances.</p>'}
+        ${recipes.length>1?`<div class="home-slide-controls">
+          ${btn('‹','home-recipe-prev','aria-label="Previous recipe"','btn btn-plain')}
+          <span class="home-slide-count">${homeFeatureIndex+1} of ${recipes.length}</span>
+          ${btn(homeFeaturePaused?'Play':'Pause','home-recipe-pause','','btn btn-plain')}
+          ${btn('›','home-recipe-next','aria-label="Next recipe"','btn btn-plain')}
+        </div>`:''}
+      </article>
+      <nav class="home-preview-shortcuts" aria-label="Kitchen shortcuts">
+        ${shortcuts.map(([title,icon,action])=>btn(`${ic(icon)}<span>${title}</span><span aria-hidden="true">›</span>`,action,'','home-preview-shortcut')).join('')}
+      </nav>
+      <div class="home-preview-secondary">
+        ${btn('My pantry','go-pantry','','btn btn-plain btn-sm')}
+        ${btn('Ideas from my pantry','go-tonight','','btn btn-plain btn-sm')}
+      </div></section>`;
+  }
+  function updateHomeDiners(names){
+    homeDiners=names.length?names:state.members.slice(0,1);
+    homeDinersChosen=true;
+    homeFeatureIndex=0;
+    render();
+    document.querySelector('.home-diners')?.setAttribute('open','');
+  }
+  function renderFoodPreferences(){
+    return `<div class="setting-block"><h3 id="food-preferences-title">Food preferences</h3>
+      <p>Save recipe preferences for each person on this device.</p>
+      ${state.members.map((name,index)=>{
+        const preferences=personPrefs(name);
+        return `<details class="food-preferences"><summary>${esc(name)}</summary>
+          <form class="food-preferences-form" data-person="${index}">
+            <label>Diet <select name="diet">${['Any','Vegetarian','Vegan'].map(diet=>`<option ${preferences.diet===diet?'selected':''}>${diet}</option>`).join('')}</select></label>
+            <fieldset><legend>Favourite recipe types</legend>${recipePreferenceCategories.map(category=>`<label><input type="checkbox" name="likes" value="${category}" ${Array.isArray(preferences.likes)&&preferences.likes.includes(category)?'checked':''}> ${category}</label>`).join('')}</fieldset>
+            <label>Ingredients to avoid <input class="text-field" name="avoid" value="${esc(preferences.avoid)}" placeholder="e.g. mushrooms, prawns" maxlength="160"></label>
+            <button class="btn btn-primary" type="submit">Save preferences</button>
+          </form></details>`;
+      }).join('')}</div>`;
+  }
+  document.addEventListener('visibilitychange',scheduleHomeFeature);
+  document.addEventListener('pointerdown',ev=>{
+    if(ev.target.closest('#home-feature .home-slide'))swipeStart=ev.clientX;
+  });
+  document.addEventListener('pointercancel',()=>{swipeStart=null;});
+  document.addEventListener('pointerup',ev=>{
+    const start=swipeStart;
+    swipeStart=null;
+    if(start===null||!ev.target.closest('#home-feature .home-slide'))return;
+    const distance=ev.clientX-start;
+    if(Math.abs(distance)>45)moveHomeFeature(distance<0?1:-1);
+  });
+  function renderClassicHome(){
+    return `<section class="beginner-home"><div class="eyebrow">IT’S COOKING SIMPLE</div><h1>What would you like to do?</h1><p>You don’t know how to cook? We’ll show you.</p><div class="beginner-home-choices"><button type="button" data-action="go-recipes" class="beginner-home-choice"><span aria-hidden="true">🍳</span><span><strong>Find a meal</strong><small>Choose a recipe and cook along.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="go-planner" class="beginner-home-choice"><span aria-hidden="true">📅</span><span><strong>Plan meals</strong><small>Choose what’s on the menu.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="home-stock" class="beginner-home-choice"><span aria-hidden="true">🛒</span><span><strong>Shopping &amp; pantry</strong><small>Check what you have and what to buy.</small></span><b aria-hidden="true">→</b></button></div><div class="beginner-home-secondary">${btn('Cooking School','go-school','','btn btn-plain btn-sm')}${btn('Ideas from my pantry','go-tonight','','btn btn-plain btn-sm')}</div></section>`;
+  }
+  const RECIPE_MEAL_TABS=['Breakfast','Lunch','Dinner'];
+  const RECIPE_PROTEIN_TABS=['Chicken','Beef','Pork','Lamb','Fish','Vegetarian','Vegan'];
+  // A starter collection based on familiar ingredients and basic cooking techniques.
+  const EASY_RECIPES=[
+    'sausage-mash-beans~air',
+    'breakfast-cheesy-beans-toast',
+    'breakfast-eggs-toast',
+    'breakfast-bacon-sandwich',
+    'lunch-cheddar-tomato-toasties',
+    'breakfast-banana-porridge',
+    'lunch-egg-cress-sandwiches',
+    'breakfast-creamy-mushroom-toast',
+    'breakfast-spinach-cheese-omelette'
+  ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
+  const RECIPE_TABS=['All','Easy',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
+    'Quick','Budget','New to test','Favourites'];
+  function recipeTabLabel(tab){return tab==='Curry'?'Curries':tab;}
+  function mealSection(r){return r.mealType||'Dinner';}
+  function categoryMatch(r,category){
+    if(category==='Vegetarian')return mealSection(r)!=='Bakery'&&(r.category==='Vegetarian'||r.category==='Vegan'||r.tags.includes('Vegan'));
+    if(category==='Vegan')return r.category==='Vegan'||r.tags.includes('Vegan');
+    return r.category===category;
+  }
+  // Ingredient handling is guidance for preparation, not a separate shopping item.
+  function preparationHint(r,i){
+    const key=i[0],name=i[1].toLowerCase();
+    if(r.prep?.[key])return r.prep[key];
+    if(key==='onion'||name.includes('onion'))return 'Peel; dice finely for sauces, or slice for roasting and stir-fries as the method describes.';
+    if(name.includes('garlic'))return 'Peel and crush or finely chop; add when the recipe says to avoid burning.';
+    if(name.includes('halloumi'))return 'Take out of the pack, pat dry with clean kitchen paper and cut into even slices or cubes as the method directs.';
+    if(name.includes('couscous'))return 'Measure into a heatproof bowl, then follow the packet for the amount of freshly boiled liquid and standing time. Fluff with a fork.';
+    if(name.includes('courgette'))return 'Wash, trim the ends, then slice into even half-moons or chunks of the size in the recipe.';
+    if(name.includes('aubergine'))return 'Wash, trim the stalk and dice into similar-sized cubes so they cook evenly.';
+    if(name.includes('cauliflower'))return 'Remove outer leaves; separate into even florets, then wash and drain.';
+    if(name.includes('tofu'))return 'Drain the tofu, pat it dry and cut into even cubes or strips as the method directs.';
+    if(name.includes('paneer'))return 'Remove from the pack and cut into similar-sized cubes; check the pack for storage instructions.';
+    if(name.includes('fresh parsley')||name.includes('fresh coriander')||name.includes('fresh mint'))return 'Rinse, dry gently, then pick the leaves and chop as the method describes.';
+    if(name.includes('pepper')&&!name.includes('paprika'))return 'Wash; remove core and seeds; slice or dice as directed.';
+    if(name.includes('carrot'))return 'Wash or peel and cut into small even pieces.';
+    if(name.includes('potato'))return 'Wash or peel, then cut to the size described in the method.';
+    if(name.includes('mushroom'))return 'Wipe clean and slice into even pieces.';
+    if(name.includes('ginger'))return 'Peel and finely grate or chop.';
+    if(name.includes('spinach'))return 'Check for grit, wash if needed and drain.';
+    if(name.includes('lime')||name.includes('lemon'))return 'Wash; zest or juice as directed in the method.';
+    if(name.includes('bean')||name.includes('chickpea'))return 'If canned and ready-cooked, drain and rinse unless the recipe states otherwise.';
+    if(name.includes('rice'))return 'Measure dry rice; follow the packet for rinsing and cooking.';
+    if(name.includes('pasta')||name.includes('noodle'))return 'Measure dry; cook according to its packet unless the method specifies a shorter time.';
+    if(name.includes('chicken'))return 'Keep refrigerated while you prepare the other ingredients; take it out when ready to cut and cook. Never wash raw chicken.';
+    if(name.includes('mince'))return 'Prepare vegetables first; take mince from the fridge when the pan is ready. Break it up as it browns and cook thoroughly.';
+    if(name.includes('tomato')&&!name.includes('purée')&&!name.includes('passata')&&!name.includes('tinned')&&!name.includes('canned'))return 'Wash and dice or halve as required by the method.';
+    if(name.includes('oil'))return 'Measure before adding to the pan; heat as directed.';
+    if(name.includes('spice')||name.includes('cumin')||name.includes('paprika')||name.includes('basil')||name.includes('oregano')||name.includes('herb'))return 'Measure into a small dish before starting.';
+    if(name.includes('stock'))return 'Prepare to the amount and strength on the stock product label.';
+    if(name.includes('cheese'))return 'Grate or dice if the cooking method calls for it.';
+    return 'Measure and check the pack; follow the recipe method for preparation.';
+  }
+  function preparedIngredient(r,i,portions){
+    const amount=recipeItemAmount(r,i,portions);
+    const perPerson=recipeItemMeasure(r,i,1);
+    const per=r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">Per person: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
+    return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}<div class="prepared-tip">Prep: ${esc(prepNoteForStart(r,i))}</div></li>`;
+  }
+  function matchesRecipeTab(recipe,tab){
+    if(tab==='All')return true;
+    if(RECIPE_MEAL_TABS.includes(tab)||tab==='Bakery')return mealSection(recipe)===tab;
+    if(RECIPE_PROTEIN_TABS.includes(tab))return categoryMatch(recipe,tab);
+    return recipe.tags.includes(tab);
+  }
+  function recipesForKitchen(recipes){
+    if(!state.useApplianceFilter||!Array.isArray(state.appliances))return recipes;
+    return recipes.map(recipe=>applianceProfile.match(recipe,state.appliances)).filter(Boolean);
+  }
+  function recipesInTab(tab){
+    if(tab==='All')return recipesForKitchen(RECIPES);
+    if(tab==='Easy')return recipesForKitchen(EASY_RECIPES).filter(recipe=>recipe.time<=30);
+    if(tab==='Quick'&&Array.isArray(state.appliances)&&state.useApplianceFilter){
+      return recipesForKitchen(RECIPES).filter(recipe=>recipe.time<=30);
+    }
+    if(tab==='Favourites'){
+      const saved=state.favorites.map(recipeById).filter(Boolean);
+      return state.useApplianceFilter&&Array.isArray(state.appliances)
+        ?saved.filter(recipe=>applianceProfile.supports(recipe,state.appliances)):saved;
+    }
+    return recipesForKitchen(RECIPES.filter(recipe=>matchesRecipeTab(recipe,tab)));
+  }
+  function renderApplianceSetup(isSettings=false){
+    const selected=Array.isArray(state.appliances)?state.appliances:[];
+    return `<section class="setting-block appliance-setup" aria-labelledby="appliance-title">
+      <h2 id="appliance-title" tabindex="-1">${isSettings?'Cooking appliances':'What can you cook with?'}</h2>
+      <p>Choose the appliances you have and we’ll show you meals you can make with them. If your cooker has an oven and a hob, tick both.</p>
+      <fieldset><legend>Appliances in your kitchen</legend>
+        <div class="appliance-choices">${applianceProfile.options.map(([key,label])=>`<label><input type="checkbox" name="appliance" value="${key}" ${selected.includes(key)?'checked':''}> ${label}</label>`).join('')}</div>
+      </fieldset>
+      <p>Leave the boxes empty to see meals you can make without cooking.</p>
+      <div class="appliance-actions">
+        ${btn('Save appliances','appliance-save','','btn btn-primary')}
+        ${isSettings?'':btn('Skip for now','appliance-skip')}
+      </div>
+      ${isSettings?'':'<p>You can change your choices in Settings at any time.</p>'}
+    </section>`;
+  }
+  function renderApplianceFilter(){
+    if(!Array.isArray(state.appliances))return '';
+    const label=state.useApplianceFilter?'Show all recipes':'Show recipes for my appliances';
+    return `<div class="appliance-filter"><span>${state.useApplianceFilter?'Showing recipes for your appliances':'Showing all recipes'}</span>${btn(label,'appliance-toggle','','btn btn-sm')}</div>`;
+  }
+  function renderRecipeTabs(){
+    return RECIPE_TABS.map(tab=>{
+      const label=recipeTabLabel(tab),number=recipesInTab(tab).length,active=filter===tab;
+      return `<button type="button" class="filter-btn ${active?'active':''}" data-action="filter" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${number} ${number===1?'recipe':'recipes'}">${esc(label)} · ${number}</button>`;
+    }).join('');
+  }
+  function recipeMatchesSearch(recipe,query){
+    if(!query)return true;
+    return [recipe.title,recipe.description,recipe.category,...recipe.tags,...recipe.ingredients.map(ingredient=>ingredient[1])]
+      .join(' ').toLocaleLowerCase('en-GB').includes(query);
+  }
+  function recipeHasIngredient(recipe,term){
+    // A search for chicken or beef should match meat, while still allowing an explicit search for its stock.
+    return recipe.ingredients.some(([key,name])=>key!==term+'-stock'&&name.toLocaleLowerCase('en-GB').includes(term));
+  }
+  function recipeIngredientTerms(query){
+    const terms=query.split(/[,+&]|\s+and\s+/).map(term=>term.trim()).filter(Boolean);
+    if(terms.length<2)return [];
+    if(terms.every(term=>RECIPES.some(recipe=>recipeHasIngredient(recipe,term))))return terms;
+    // A phrase with "and" may be a recipe name. Commas and plus signs can also mark an explicit list.
+    const exactTitle=RECIPES.some(recipe=>recipe.title.toLocaleLowerCase('en-GB')===query);
+    return /[,+]/.test(query)&&!exactTitle?terms:[];
+  }
+  function recipeResults(){
+    const query=search.trim().toLocaleLowerCase('en-GB');
+    const ingredients=recipeIngredientTerms(query);
+    const list=recipesInTab(filter).filter(recipe=>ingredients.length
+      ?ingredients.every(term=>recipeHasIngredient(recipe,term))
+      :recipeMatchesSearch(recipe,query));
+    if(!list.length)return `<div class="empty-state"><div class="big">🍽️</div><h3>No recipes found</h3><p>${ingredients.length?'Try a different ingredient combination or category.':'Try another search or filter to see more ideas.'}</p>${btn('Clear search and category','clear-filter')}</div>`;
+    if(nutritionSort)return window.CookNutrition.sortRecipes(list,nutritionSort).map(({recipe,nutritionLabel})=>recipeCard(recipe,nutritionLabel)).join('');
+    return list.map(r=>recipeCard(r)).join('');
+  }
+  function renderNutritionSort(id='recipe-nutrition-sort',selection=nutritionSort){
+    return `<div class="recipe-nutrition-sort"><label for="${id}">Sort by nutrition</label><select id="${id}" class="select-field" aria-describedby="${id}-description"><option value="">Default order</option>${Object.entries(window.CookNutrition.sortOptions).map(([key,[label]])=>`<option value="${key}" ${key===selection?'selected':''}>${label}</option>`).join('')}</select><p id="${id}-description">Estimated per serving, before optional extras.</p></div>`;
+  }
+  function renderRecipeSearch(){
+    return `<div class="recipe-search"><p class="recipe-search-hint" id="recipe-search-hint">Type in an ingredient to find meals. Try “broccoli and chicken” to find recipes that use both.</p><div class="search-box">${ic('search')}<input id="recipe-search" role="combobox" aria-label="Search recipes" aria-describedby="recipe-search-hint" aria-autocomplete="list" aria-controls="recipe-suggestions" aria-expanded="false" autocomplete="off" placeholder="Search meals or ingredients" value="${esc(search)}"></div><ul id="recipe-suggestions" class="recipe-suggestions" role="listbox" aria-label="Recipe and ingredient suggestions" hidden></ul></div>`;
+  }
+  let searchSuggestions=[], activeSuggestion=-1;
+  function updateSearchSuggestions(){
+    const input=document.getElementById('recipe-search');
+    const list=document.getElementById('recipe-suggestions');
+    if(!input||!list)return;
+    searchSuggestions=window.CookRecipeSearch.suggest(input.value,recipesInTab(filter));
+    activeSuggestion=-1;
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded',String(searchSuggestions.length>0));
+    list.hidden=!searchSuggestions.length;
+    list.innerHTML=searchSuggestions.map(({kind,label},i)=>`<li id="recipe-suggestion-${i}" role="option" aria-selected="false" data-action="search-suggestion" data-index="${i}"><span>${esc(label)}</span><small>${kind==='recipe'?'Recipe':'Ingredient'}</small></li>`).join('');
+  }
+  function closeSearchSuggestions(){
+    const list=document.getElementById('recipe-suggestions');
+    if(!list)return;
+    list.hidden=true;
+    activeSuggestion=-1;
+    const input=document.getElementById('recipe-search');
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function selectSearchSuggestion(index){
+    const item=searchSuggestions[index];
+    if(!item)return;
+    const input=document.getElementById('recipe-search');
+    closeSearchSuggestions();
+    if(item.kind==='recipe'){openRecipeDetails(item.value,input);return;}
+    search=item.value;
+    input.value=search;
+    document.getElementById('recipe-results').innerHTML=recipeResults();
+    input.focus();
+  }
+  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with step-by-step cooking methods.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Choose Easy for familiar meals you can make in about 30 minutes or less.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div>${renderApplianceFilter()}<div class="filters-row">${renderRecipeSearch()}<div class="filter-pills" role="group" aria-label="Recipe categories">${renderRecipeTabs()}</div></div>${renderNutritionSort()}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. *Prices are indicative placeholders, not live basket quotes. Check all real food labels, dietary needs and current prices.</div>`}
+  // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
+  let saucePromptDay=null;
+  function closePlanSaucePrompt(){saucePromptDay=null;document.getElementById('modal-root').innerHTML=''}
+  function setPlannedSauce(day,enabled){
+    const p=state.plan[day],r=recipeById(p?.id);
+    if(!p||!sauceFor(r)||state.cooked?.[day])return false;
+    p.sauceEnabled=!!enabled;
+    if(enabled)state.manual=state.manual.filter(m=>m.checked||!String(m.sauceKey||'').startsWith(r.id+'|'));
+    const guide=state.cookAlong?.[day+'|'+r.id];
+    if(guide)setGuideSauceFlag(r,guide,!!enabled);
+    save();return true;
+  }
+  function openPlanSaucePrompt(day){
+    const p=state.plan[day],r=recipeById(p?.id),s=sauceFor(r);
+    if(!p||!s)return;
+    saucePromptDay=day;
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="plan-sauce-backdrop"><section class="modal plan-sauce-modal" role="dialog" aria-modal="true" aria-labelledby="plan-sauce-title">
+      <div class="modal-body"><div class="eyebrow">MEAL ADDED · OPTIONAL EXTRA</div><h2 id="plan-sauce-title">Fancy a sauce with that?</h2>
+      <p><strong>${esc(r.title)}</strong> is planned for ${esc(day)}. Add ${esc(s.name)} too?</p>
+      <p>${esc(s.why)}</p><p class="optional-sauce-small">About ${s.minutes} extra minutes · ${p.servings} portions · Research-informed, not yet kitchen-tested.</p>
+      <details><summary>See sauce ingredients and steps</summary>${sauceIngredientsHtml(s,p.servings)}<ol class="optional-sauce-steps">${s.steps.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol><p class="optional-sauce-small">${esc(s.safety)}</p></details>
+      <p class="optional-sauce-status">Yes adds the sauce ingredients to your shopping list and pantry requirements. The original meal stays unchanged.</p>
+      <div class="plan-sauce-buttons"><button type="button" class="btn" data-action="plan-sauce-no">No thanks</button><button type="button" class="btn btn-primary" data-action="plan-sauce-yes">Yes, add sauce</button></div>
+      </div></section></div>`;
+    document.querySelector('[data-action="plan-sauce-yes"]')?.focus();
+  }
+  function renderPlanner(){
+    const planned=plannedEntries(),total=plannedCost();
+    return `${pageHead('YOUR WEEK, SORTED','Meal planner','Plan breakfast, lunch or dinner for the days that suit your household.',btn(ic('plus')+' Add a recipe','go-recipes','','btn btn-primary'))}
+    <div class="week-top"><div class="week-number"><small>MEALS PLANNED</small><strong>${planned.length} of 7 days</strong></div><div class="week-number"><small>ESTIMATED DINNER COST</small><strong>${planPrice()}</strong></div><div class="week-number"><small>WEEKLY DINNER TARGET</small><strong>${pounds(state.budget)}</strong></div><div style="align-self:center">${btn(ic('cart')+' Shopping list','go-shopping','','btn btn-primary')}</div></div>
+    <div class="days-grid">${orderedDays().map(day=>{
+      const p=state.plan[day],r=p&&recipeById(p.id);
+      const mealId=r?esc(r.id):'';
+      return `<article class="day-card ${r?'is-tappable':''}" ${r?`data-action="plan-open" data-id="${mealId}" data-day="${day}"`:''}>
+        <div class="day-title"><strong>${day}</strong><span>${day===currentDay()?'TODAY · ':''}${state.cooked?.[day]?'✓ COOKED':'DINNER'}</span></div>
+        ${r?`
+        <button type="button" class="plan-meal-trigger" data-action="plan-open" data-id="${mealId}" data-day="${day}" aria-label="Open ${esc(r.title)} recipe for ${day}">
+          <span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}</span>
+          <span class="plan-meal-copy"><strong>${esc(r.title)}</strong><small>${r.chickenCut?'Chicken breast · ':''}⏱ ${recipeDuration(r)} · ${recipePrice(r,p.servings)}</small><span class="plan-card-hint" style="display:block">Tap to see the full recipe</span></span>
+          <span class="plan-open-indicator" aria-hidden="true">→</span>
+        </button>
+        <div class="plan-primary-actions">
+          <button type="button" class="btn plan-cook-button" data-action="guide-start" data-id="${mealId}" data-day="${day}">🍳 Let’s Cook · Step by step →</button>
+          <button type="button" class="btn plan-recipe-button" data-action="plan-open" data-id="${mealId}" data-day="${day}">See ingredients &amp; recipe →</button>
+        </div>
+        ${sauceFor(r)?`<div class="plan-sauce-setting"><span>🍋 <strong>${p.sauceEnabled?'With sauce':'Optional sauce'}:</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
+        <div class="plan-management-row">
+          <div class="servings-control"><span>${r?.fixedBatch?'Fixed batch':'Portions'}</span><button type="button" data-action="portion-minus" data-day="${day}" aria-label="Reduce ${day} portions" ${p.servings<=1||r?.fixedBatch?'disabled':''}>−</button><strong>${p.servings}</strong><button type="button" data-action="portion-plus" data-day="${day}" aria-label="Increase ${day} portions" ${p.servings>=12||r?.fixedBatch?'disabled':''}>+</button></div>
+          <div class="day-actions">
+            ${!state.cooked?.[day]?`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · check ingredients</button>`:`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · ${Array.isArray(state.cooked[day].used)?'Adjust amounts':'View stock note'}</button>`}
+            <button type="button" class="btn btn-sm" data-action="change-day" data-day="${day}">${ic('edit')} Change</button>
+            <button type="button" class="icon-btn" data-action="remove-day" data-day="${day}" aria-label="Remove ${day} meal">${ic('trash')}</button>
+          </div>
+        </div>`:`<div class="meal-empty"><div class="plus-big">+</div><p>Your dinner slot is free</p>${btn('Choose a meal','fill-day',`data-day="${day}"`,'btn btn-sm')}</div>`}
+      </article>`;
+    }).join('')}</div>
+    <p class="footer-note" style="margin-top:17px">Tap a meal to view the recipe, or <strong>Let’s Cook</strong> for guided instructions. When finished, review how much you really used before Pantry is updated.</p>`;
+  }
+  function renderShopping(){
+    const items=toBuyIngredients(), bought=[...state.purchased].reverse(), manualToBuy=state.manual.filter(m=>!m.checked),manualBought=state.manual.filter(m=>m.checked).reverse();
+    const pending=shoppingTotal(),complete=shoppingDone(),groups=[...new Set(items.map(i=>i.aisle))].sort();
+    const all=pending+complete;
+    const buyRow=i=>`<div class="shopping-item"><input class="check-round" id="shop-${esc(i.key)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(i.key)}" aria-label="Mark ${esc(i.name)} bought"><label for="shop-${esc(i.key)}">${esc(i.name)}</label><span class="item-qty">${ingredientAmount(i.qty,i.unit)}${i.have>0?`<small style="display:block;color:#48775c;font-size:10px">${ingredientAmount(i.have,i.unit)} at home</small>`:''}</span></div>`;
+    const boughtRow=i=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(i.name)}</strong><small>${ingredientAmount(i.qty,i.unit)} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="purchased-to-pantry" data-key="${esc(i.key)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-purchase" data-key="${esc(i.key)}">Undo</button></div></div>`;
+    const boughtManualRow=m=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(m.name)}</strong><small>${esc(m.qty||'Amount to confirm')} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="manual-to-pantry" data-id="${esc(m.id)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-manual" data-id="${esc(m.id)}">Undo</button></div></div>`;
+    return `${pageHead('ALL IN ONE PLACE','Shopping list','Tick what you buy. Put it in your Pantry when you get home.',btn(ic('printer')+' Print list','print','','btn'))}
+    <div class="shopping-top"><div class="shop-metric"><strong>${pending}</strong><small>Still to buy</small></div><div class="shop-metric"><strong>${complete}</strong><small>Bought</small></div><div class="shop-metric"><strong>${stocked().length}</strong><small>Covered by pantry</small></div></div>
+    <div class="shopping-grid"><div>
+    <div class="shopping-side-actions">${btn(ic('download')+' Copy to-buy list','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div>
+    ${complete?`<section class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><div class="shop-section-kicker" style="margin:0">BOUGHT · READY TO PUT AWAY</div><h2 id="bought-heading">Your basket <span>${complete}</span></h2><p>Ticked items move here. Add them to Pantry when they're home, or undo a mistake.</p></div></div>
+      ${(boughtShowAll?[...bought.map(boughtRow),...manualBought.map(boughtManualRow)]:[...bought.map(boughtRow),...manualBought.map(boughtManualRow)].slice(0,3)).join('')}
+      ${complete>3?`<button class="bought-more" type="button" data-action="bought-toggle">${boughtShowAll?'Show fewer':'Show all '+complete+' bought items'}</button>`:''}
+      <div class="bought-section-foot"><button class="btn btn-sm" type="button" data-action="clear-checks">Put all back on list</button></div>
+    </section>`:''}
+    ${all?`<div class="progress-track" style="margin-bottom:18px"><div class="progress-fill" style="width:${(complete/all*100).toFixed(1)}%"></div></div>`:''}
+    ${pending?`<div class="shop-section-kicker">TO BUY <span>${pending} left</span></div>`:complete?`<div class="app-status shop-empty-confirm">✓ Nothing left to buy. Check the Bought section above to put purchases in your pantry.</div>`:''}
+    ${groups.map(group=>{const sub=items.filter(i=>i.aisle===group);return `<section class="shopping-group"><h3>${esc(group)} <span>${sub.length} item${sub.length===1?'':'s'}</span></h3>${sub.map(buyRow).join('')}</section>`}).join('')}
+    ${manualToBuy.length?`<section class="shopping-group"><h3>Added by you <span>${manualToBuy.length} item${manualToBuy.length===1?'':'s'}</span></h3>${manualToBuy.map(m=>`<div class="shopping-item"><input class="check-round" id="manual-${esc(m.id)}" type="checkbox" data-action="tick-manual" data-id="${esc(m.id)}"><label for="manual-${esc(m.id)}">${esc(m.name)}</label><span class="item-qty">${esc(m.qty)}</span><button class="icon-btn" data-action="delete-manual" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" style="width:27px;height:27px">${ic('trash')}</button></div>`).join('')}</section>`:''}
+    ${!all?`<div class="empty-state"><div class="big">🛒</div><h3>Your shopping list is empty</h3><p>Plan a meal to add its ingredients, or add an item yourself.</p>${btn('Plan some meals','go-planner','','btn btn-primary')}</div>`:''}
+    ${stocked().length||partialStock().length?`<div class="notice" style="margin-top:14px"><strong>Pantry taken into account:</strong> ${stocked().length} recipe ingredients fully covered${partialStock().length?` and ${partialStock().length} partly covered`:``}. Only confirmed stock amounts are deducted. ${btn('Update pantry →','go-pantry','','btn btn-sm')}</div>`:''}
+    </div><aside class="shopping-aside"><section class="retailer-card"><div class="eyebrow">READY TO SHOP?</div><h3>Choose your supermarket</h3><p>Open your chosen supermarket to do your shopping and arrange delivery there.</p><label class="field-label" for="retailer">Preferred retailer</label><select class="select-field" id="retailer"><option value="tesco" ${state.retailer==='tesco'?'selected':''}>Tesco</option><option value="sainsburys" ${state.retailer==='sainsburys'?'selected':''}>Sainsbury’s</option><option value="asda" ${state.retailer==='asda'?'selected':''}>Asda</option><option value="morrisons" ${state.retailer==='morrisons'?'selected':''}>Morrisons</option></select><button class="btn btn-primary" style="width:100%;margin-top:12px" data-action="open-retailer">Open supermarket ${ic('external')}</button><p class="hint" style="margin:11px 0 0"><strong>Demo limitation:</strong> Your basket does not transfer automatically. Copy your list and add products on the retailer's site. Orders and delivery are not processed by this app.</p></section>
+    <section class="surface"><h3>Add something extra</h3><p style="font-size:12px">Milk, snacks or anything not part of a recipe.</p><form id="add-item-form"><label class="field-label" for="extra-name">Item</label><input class="text-field" id="extra-name" name="name" required maxlength="65" placeholder="e.g. Milk"><label class="field-label" for="extra-qty" style="margin-top:10px">Quantity (optional)</label><input class="text-field" id="extra-qty" name="qty" maxlength="30" placeholder="e.g. 2 litres"><button class="btn btn-primary" style="margin-top:12px;width:100%" type="submit">${ic('plus')} Add to list</button></form></section></aside></div>`;
+  }
+  function renderPantry(){
+    const planned=needsForPlan(),missing=planned.filter(i=>i.missing>.001),covered=planned.filter(i=>i.missing<.001),inventory=Object.entries(state.inventory||{}).filter(([k,i])=>i&&i.qty>0).map(([key,item])=>({...item,key})).sort((a,b)=>a.aisle.localeCompare(b.aisle)||a.name.localeCompare(b.name));
+    const old=legacyUnconfirmed(),visible=pantryShowAll?missing:missing.slice(0,5);
+    const needRow=i=>`<div class="pantry-line ${i.have>0?'is-low':''}"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><small>For your plan: ${ingredientAmount(i.qty,i.unit)}${i.have>0?' · At home: '+ingredientAmount(i.have,i.unit):''}</small><span class="pantry-balance">Still need ${ingredientAmount(i.missing,i.unit)}</span></div><div class="pantry-line-actions"><button class="pantry-tap" type="button" data-action="pantry-edit" data-key="${esc(i.key)}">Set amount</button><button class="pantry-tap pantry-tap-strong" type="button" data-action="pantry-enough" data-key="${esc(i.key)}" aria-label="Confirm enough ${esc(i.name)} for the meal plan">Have enough</button></div></div>`;
+    const stockRows=inventory.map(i=>`<div class="pantry-line is-covered pantry-stock-row" data-search-name="${esc(i.name.toLocaleLowerCase('en-GB'))}"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><span class="pantry-stock-qty">${ingredientAmount(i.qty,i.unit)} in stock</span>${planned.some(p=>p.key===i.key)?`<small>${(planned.find(p=>p.key===i.key)?.missing||0)>0?'Your meal plan needs a little more':'Enough for this week’s meals'}</small>`:'<small>Not currently needed for the meal plan</small>'}</div><div class="pantry-line-actions"><button class="pantry-tap" data-action="pantry-edit" data-key="${esc(i.key)}">Edit</button></div></div>`).join('');
+    return `${pageHead('YOUR KITCHEN, IN BALANCE','My pantry','See what you have and what your meal plan still needs.',btn(ic('plus')+' Add food','pantry-add','','btn btn-primary'))}
+      <div class="pantry-snapshot" aria-label="Pantry overview">
+        <div class="pantry-stat"><span>In stock</span><strong>${inventory.length}</strong><small>Tracked items</small></div>
+        <div class="pantry-stat"><span>Already covered</span><strong>${covered.length}</strong><small>Recipe ingredients</small></div>
+        <div class="pantry-stat"><span>Still to buy</span><strong>${missing.length}</strong><small>Recipe ingredients</small></div>
+      </div>
+      ${old.length?`<div class="pantry-insight warning" role="status"><strong>${old.length} old pantry item${old.length===1?'':'s'} need checking.</strong> The old app didn't save amounts, so these are not deducted yet. <button class="pantry-more" style="padding:0 4px" data-action="pantry-legacy-toggle">${pantryShowLegacy?'Hide':'Review amounts'}</button>${pantryShowLegacy?`<div class="pantry-legacy-check">${old.map(i=>`<button class="pantry-tap" style="margin:0 6px 6px 0" data-action="pantry-edit" data-key="${esc(i.key)}">${esc(i.name)} · Check amount</button>`).join('')}</div>`:''}</div>`:''}
+      <section class="pantry-panel" aria-labelledby="pantry-week-title"><div class="pantry-panel-head"><div><h2 id="pantry-week-title">Needed for your meal plan</h2><p>Calculated from the dinners and portions you've chosen.</p></div><span class="pantry-count">${missing.length} to buy</span></div>
+      ${missing.length?`<div class="pantry-insight">💡 Got an ingredient already? Choose <strong>Set amount</strong> to count what you have, or <strong>Have enough</strong> if you have the full amount for this week's meals.</div>${visible.map(needRow).join('')}${missing.length>5?`<button class="pantry-more" data-action="pantry-toggle-all">${pantryShowAll?'Show fewer':'Show all '+missing.length+' needed ingredients'} ${ic('arrow')}</button>`:''}`:`<div class="pantry-empty">${planned.length?'✓ Your confirmed pantry quantities cover every ingredient in your current meal plan.':'Plan a meal to see which ingredients you’ll need.'}</div>`}
+      ${covered.length?`<div class="pantry-compact-heading"><strong>✓ ${covered.length} ingredients covered</strong><button class="pantry-more" data-action="pantry-covered">${pantryShowCovered?'Hide':'Show'} covered</button></div>${pantryShowCovered?covered.map(i=>`<div class="pantry-line is-covered"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><small>Need ${ingredientAmount(i.qty,i.unit)} · Have ${ingredientAmount(i.have,i.unit)}</small></div><button class="pantry-tap" data-action="pantry-edit" data-key="${esc(i.key)}">Edit</button></div>`).join(''):''}`:''}
+      <div style="margin-top:18px">${btn(ic('cart')+' See shopping list','go-shopping','','btn btn-primary')} ${btn('🍳 What can I cook?','go-tonight','','btn')}</div></section>
+      <section class="pantry-panel" aria-labelledby="pantry-stock-title"><div class="pantry-panel-head"><div><h2 id="pantry-stock-title">What’s in your kitchen</h2><p>Keep track of the amounts you actually have. <strong>Check use-by dates and storage separately.</strong></p></div><span class="pantry-count">${inventory.length} stocked</span></div>
+      <div class="pantry-stock-tools"><label style="width:100%"><span class="sr-only">Find pantry stock</span><input id="pantry-search" class="pantry-search" type="search" placeholder="Search your pantry" value="${esc(pantrySearch)}" aria-label="Search pantry items"></label></div>
+      <div id="pantry-stock-rows">${inventory.length?stockRows:`<div class="pantry-empty">Your pantry is ready to fill. Add what you have at home so It’s Cooking Simple can avoid unnecessary shopping.</div>`}</div>
+      <div style="margin-top:14px">${btn(ic('plus')+' Add something to the pantry','pantry-add','','btn')}</div>
+      </section><p class="footer-note">Quantities are saved only in this browser. After cooking, use “✓ Cooked” on the meal plan to deduct recorded stock once. Bought items still enter pantry only when you choose “+ Pantry” on the shopping list. Update amounts when your supplies change.</p>`;
+  }
+  function openPantryEditor(key){
+    const item=(state.inventory||{})[key]||catalogByKey(key)||needsForPlan().find(i=>i.key===key);
+    if(!item)return;
+    pantryReturnFocus=document.activeElement;
+    const existing=stockAmount(key),planned=needsForPlan().find(i=>i.key===key);
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-edit-title"><div style="display:flex;justify-content:space-between;align-items:start;gap:12px"><div><div class="eyebrow">KITCHEN STOCK</div><h2 id="pantry-edit-title">${esc(item.name)}</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close pantry editor">×</button></div><p>Enter what you have at home. Your shopping list will update automatically.</p>${planned?`<div class="pantry-detail">Your planned dinners require <strong>${ingredientAmount(planned.qty,planned.unit)}</strong>.</div>`:''}<form id="pantry-stock-form" data-key="${esc(key)}"><label class="field-label" for="pantry-quantity">Amount in stock (${esc(item.unit)})</label><input class="text-field" id="pantry-quantity" name="quantity" inputmode="decimal" type="number" min="0" max="100000" step="any" required value="${existing||0}"><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Save amount</button></div></form>${existing?`<button class="btn btn-danger btn-sm" style="margin-top:10px" data-action="pantry-remove" data-key="${esc(key)}">Remove from pantry</button>`:''}</section></div>`;
+    document.querySelector('#pantry-quantity')?.focus();document.querySelector('#pantry-quantity')?.select();
+  }
+  function openPantryAdd(manual=null){
+    // Extra purchases may have free-form amounts. Ask the user to confirm the stock amount before saving.
+    const raw=String(manual?.qty||'').trim();
+    const parsed=raw.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|litre|litres|tbsp|tsp|cloves|whole|tin|tins|pack|bunch|slices|cups|handful|pinch)?$/i);
+    const preQty=parsed?Number(parsed[1].replace(',','.')):1;
+    const preUnit=parsed?(parsed[2]||'whole').toLowerCase().replace('litres','litre').replace(/^tin$/,'tins'):'whole';
+    pantryReturnFocus=document.activeElement;
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-add-title"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">YOUR PANTRY</div><h2 id="pantry-add-title">Add food</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close">×</button></div><p>Start typing an ingredient from our recipes, or enter something else you keep at home.</p><form id="pantry-add-form" ${manual?`data-manual-id="${esc(manual.id)}"`:``}><label for="pantry-product" class="field-label">Food</label><input id="pantry-product" name="name" class="text-field" required maxlength="70" list="pantry-suggestions" autocomplete="off" placeholder="e.g. Basmati rice" value="${esc(manual?.name||'')}"><datalist id="pantry-suggestions">${CATALOGUE.map(i=>`<option value="${esc(i.name)}"></option>`).join('')}</datalist><div class="pantry-edit-grid" style="margin-top:12px"><label><span class="field-label">Amount you have</span><input id="pantry-add-quantity" name="quantity" type="number" min="0.01" max="100000" step="any" class="text-field" inputmode="decimal" value="${preQty}" required></label><label><span class="field-label">Unit</span><select id="pantry-add-unit" name="unit" class="select-field">${PANTRY_UNITS.map(u=>`<option value="${u}" ${u===preUnit?'selected':''}>${u}</option>`).join('')}</select></label></div><p id="pantry-match-hint" style="margin-top:9px;margin-bottom:0">${manual?'Confirm the amount before saving. This will move the item out of Bought.':'Tip: choose a matching recipe ingredient for automatic deductions.'}</p><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Add to pantry</button></div></form></section></div>`;
+    document.getElementById('pantry-product')?.focus();
+  }
+  function closePantryModal(){const modal=document.getElementById('pantry-backdrop');if(modal)modal.remove();pantryReturnFocus?.focus?.();pantryReturnFocus=null;}
+  function updatePantryStock(key,qty){
+    const item=(state.inventory||{})[key]||catalogByKey(key)||needsForPlan().find(i=>i.key===key);
+    if(!item)return;
+    if(!state.inventory||typeof state.inventory!=='object')state.inventory={};
+    if(qty>0)state.inventory[key]={id:item.id,name:item.name,unit:item.unit,aisle:item.aisle,qty:Math.round(qty*100)/100};
+    else delete state.inventory[key];
+    // Once the user has explicitly reviewed an old yes/no item, stop asking to verify it.
+    state.pantry=state.pantry.filter(id=>id!==item.id);
+    save();render();
+  }
+  function purchaseIngredient(key){
+    const i=toBuyIngredients().find(i=>i.key===key);
+    if(!i)return;
+    const existing=state.purchased.find(p=>p.key===key);
+    if(existing)existing.qty=Math.round((existing.qty+i.qty)*100)/100;
+    else state.purchased.push({key:i.key,id:i.id,name:i.name,qty:i.qty,unit:i.unit,aisle:i.aisle});
+    save();render();toast(i.name+' moved to Bought · tap + Pantry when home');
+  }
+  function undoPurchase(key){state.purchased=state.purchased.filter(p=>p.key!==key);save();render();toast('Back on your shopping list')}
+  function purchasedToPantry(key){
+    const p=state.purchased.find(i=>i.key===key);if(!p)return;
+    // We add exactly the amount ticked as bought, not the whole original recipe requirement.
+    const total=stockAmount(key)+p.qty;
+    updatePantryStock(key,total);
+    state.purchased=state.purchased.filter(i=>i.key!==key);
+    save();render();toast(p.name+' added to pantry');
+  }
+  function renderHousehold(){return `${pageHead('BETTER TOGETHER','Your household','The people you plan and cook with.',btn(ic('settings')+' Settings','go-settings','','btn'))}<div class="setting-block"><div class="section-heading"><h2>${esc(state.name)}</h2><span class="badge-soft">Local demo</span></div><p>You can add names here to personalise this demo. You can vote for meals under “Cook tonight” by selecting a household name. Votes are saved on this phone only. Real invitations, accounts and automatic synchronisation across phones require a future backend.</p><div class="members">${state.members.map((name,i)=>`<div class="member"><div class="member-avatar">${esc(name.trim().slice(0,1).toUpperCase()||'?')}</div><span>${esc(name)}<small>${i===0?'This device':'Demo member'}</small></span>${i>0?`<button class="icon-btn" data-action="remove-member" data-index="${i}" aria-label="Remove ${esc(name)}" style="width:28px;height:28px">${ic('trash')}</button>`:''}</div>`).join('')}</div><form id="add-member-form" style="margin-top:18px;max-width:440px"><label class="field-label" for="member-name">Add a household member (demo)</label><div class="form-row"><input class="text-field" name="name" id="member-name" maxlength="40" required placeholder="First name"> <button class="btn btn-primary" type="submit">${ic('plus')} Add</button></div></form></div><div class="setting-block"><h3>Share your meal plan</h3><p>Copy a plain-text summary and send it in your family's usual messaging app. Edits will not sync automatically between devices.</p>${btn(ic('download')+' Copy weekly plan','copy-plan','','btn btn-primary')} ${btn('♥ Family meal choices','go-tonight','','btn')}</div>${renderFoodPreferences()}`}
+  function renderSettings(){return `${pageHead('MAKE IT YOURS','Settings','Adjust the defaults that work for your home.')}${renderApplianceSetup(true)}<div class="setting-block"><h3>Homepage layout</h3><p>${previewHome?'You’re using the new homepage.':'Try a new homepage with today’s meal and three quick shortcuts.'}</p>${btn(previewHome?'Switch to classic homepage':'Switch to new homepage','toggle-home-layout','','btn btn-primary')}</div><div class="setting-block"><h3>Weekly dinner budget</h3><p>Set an indicative budget for dinners on your plan. This does not track all groceries or actual receipts.</p><div class="settings-control"><label class="field-label" for="budget">Weekly target (£)</label><input class="text-field" id="budget" inputmode="decimal" type="number" min="1" max="2000" step="1" value="${esc(state.budget)}"></div></div><div class="setting-block"><h3>Default portions</h3><p>New meals will use this number of portions unless you choose something different.</p><div class="settings-control"><label class="field-label" for="servings">Portions per meal</label><select id="servings" class="select-field">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option ${n===state.servings?'selected':''} value="${n}">${n} ${n===1?'portion':'portions'}</option>`).join('')}</select></div></div><div class="setting-block"><h3>Kitchen name</h3><div class="settings-control"><label class="field-label" for="kitchen-name">Household name</label><input class="text-field" id="kitchen-name" maxlength="48" value="${esc(state.name)}"></div></div><div class="setting-block"><h3>Export or restore demo data</h3><p>Your meal plan, shopping list, pantry and household details are saved in this browser profile. Download a backup as JSON, or restore an earlier backup. Do not store secrets or personal medical information here.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${btn(ic('download')+' Download backup','export','','btn')}<label class="btn" for="import-file">Restore backup <input id="import-file" type="file" accept="application/json,.json" style="display:none"></label></div></div><div class="setting-block"><h3>Start fresh</h3><p>This clears your saved meals, shopping list, pantry stock and household names from this browser.</p>${btn(ic('trash')+' Reset demo data','reset','','btn btn-danger')}</div><div class="notice"><strong>Privacy:</strong> No app server receives your data in this demonstration. Links to external supermarkets open their own websites with separate privacy terms.</div>`}
+  function render(){
+    if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
+    queueMicrotask(scheduleHomeFeature);const categoryScroll=document.querySelector('.filters-row .filter-pills')?.scrollLeft||0;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['home','recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryRow=document.querySelector('.filters-row .filter-pills');if(categoryRow)categoryRow.scrollLeft=categoryScroll;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
+  function navigate(next){
+    if(!navItems.some(n=>n[0]===next))next='home';
+    if(window.history.state?.cookTogetherRecipe||(next!==page&&window.history.state?.cookTogetherGuide)){
+      // Replace the detail history entry when choosing another section directly.
+      const {cookTogetherRecipe,cookTogetherGuide,cookTogetherPrep,cookTogetherCookReview,...pageState}=window.history.state;
+      closeModal();
+      window.history.replaceState(pageState,'',pageHref(next));
+    }else if(location.hash!=='#'+next)location.hash=next;
+    page=next;render();window.scrollTo({top:0,behavior:'instant'});
+    document.getElementById('app').focus({preventScroll:true});
+  }
+  function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200)}
+  // v0.10: Hand-authored technique help for every currently featured recipe step.
+  // Not a claim of kitchen testing. The guide is descriptive and does not change ingredients or stock.
+  const COOK_TECHNIQUE_HELP = {"shepherds-pie":[["Cut the potatoes into similar-sized cubes so they cook together. After draining, shake the colander, let steam escape, then mash while hot.","A knife should pass through a potato without resistance. The mash should be fluffy, not watery."],["Spread half the mince in a hot pan and leave it for a minute before stirring. Repeat with the rest; pour away excess fat only if needed.","You want brown, slightly crisp patches on the meat, not pale mince swimming in liquid."],["Dice the carrots small so they soften in time. Stir the tomato purée against the hot pan for a minute to remove its raw taste.","The onion is soft, the carrots have started to yield, and the purée looks a deeper brick red."],["Keep the pan at a gentle bubble without the lid. Drag a spoon through the filling; if watery, simmer longer, and if dry, add water a splash at a time.","The gravy clings to the meat and vegetables instead of pooling like soup."],["Make small fork ridges in the mash; they turn crisp in the oven. Put the dish on a tray in case it bubbles over, and rest briefly before serving.","The filling bubbles around the edges and the potato peaks are golden. Confirm the minced lamb is fully cooked."]],"lamb-koftas":[["Grate only the yellow lemon zest, not the bitter white pith. Mix the yoghurt, garlic and lemon, then taste and adjust with a little juice.","The sauce tastes fresh and garlicky without sharpness overwhelming the yoghurt."],["Use your hands to mix the spices evenly into the lamb without squeezing it into a paste. Dampen your hands slightly to shape eight even pieces.","The koftas hold their shape and are similar thickness so they cook evenly."],["Give each kofta room in the pan. Turn with tongs every few minutes so all sides brown without breaking.","The outside has browned all around; verify minced lamb is thoroughly cooked in the centre, using a food thermometer where possible."],["Dice the salad small enough to fit inside a folded flatbread. Warm breads briefly one at a time—do not let them turn brittle.","The vegetables stay crisp and the bread bends without cracking."],["Start with a smear of yoghurt, then lamb and salad. Fold the bottom edge up first to catch the filling.","You get warm, savoury lamb, cool yoghurt and a bright lemon finish in each bite."]],"lamb-tagine":[["Dry the lamb with kitchen paper before browning, and cook it in batches. Steam stops good browning, so leave space between pieces.","The lamb picks up a golden-brown crust and the pan has tasty browned bits on its base."],["Keep the heat moderate so the onion sweetens rather than burns. Stir spices for about a minute after the vegetables soften.","The kitchen smells aromatic and the tomato purée deepens in colour without sticking black."],["Turn the heat down as soon as the liquid bubbles. Cover and check every 20 minutes, adding a splash of water if the base looks dry.","The liquid barely trembles rather than boiling hard. The lamb begins to soften when prodded with a fork."],["Drain and rinse the chickpeas. Leave the lid off so steam can escape and the sauce can thicken around the meat.","The sauce is glossy and coats a spoon. The lamb should be tender rather than chewy; cook longer if needed."],["Measure couscous and water using the packet directions, cover without stirring, then fluff with a fork instead of packing it down.","The couscous grains separate easily and the tagine tastes both warmly spiced and lightly tangy."]],"chicken-fajitas":[["Cut chicken into similarly sized strips on a separate board. Mix with the spice oil, then wash hands, boards and knives before touching salad or cooked food.","Every strip is evenly coated, and raw chicken has stayed away from ready-to-eat ingredients."],["Cut the onion and peppers into strips roughly as thick as the chicken. Stir the lime into the yoghurt a little at a time.","The vegetables will cook evenly, and the sauce tastes cool and bright rather than sour."],["Get the pan properly hot before adding chicken. Cook in batches; moving it too often stops golden edges forming.","The chicken has browned edges and is thoroughly cooked through; use a thermometer if possible rather than relying only on colour."],["Leave the vegetables untouched for 30–60 seconds between stirs so they char. Return only fully cooked chicken to the hot vegetables.","The peppers have browned spots but still have a little bite."],["Warm tortillas briefly so they fold easily. Add lime to the finished filling, then put the sauce in each wrap.","The filling tastes smoky and lively, and the tortillas are soft rather than dry."]],"pesto-chicken":[["Stir pasta shortly after adding it to boiling water. Before draining, scoop out starchy cooking water with a mug.","Pasta is tender with slight bite, and you have cloudy pasta water ready to loosen the sauce."],["Pat the chicken dry and spread it in a single layer. Flip it once golden; keep cooking until fully done.","The outside is lightly golden and the thickest pieces are fully cooked, checked with a food thermometer where possible."],["Put tomatoes cut-side down so they blister. Add garlic only at the end, because minced garlic burns quickly.","Tomatoes soften and release juices while the garlic smells fragrant, never bitter."],["Turn off the heat before adding pesto and cream cheese; high heat can make the sauce split. Add a spoonful of pasta water at a time.","The sauce looks smooth and creamy, and spinach is wilted but still green."],["Use tongs or two spoons to toss pasta through the sauce. Add water in small splashes rather than pouring in the whole mug.","The sauce clings to each piece with a light gloss and no thick clumps."]],"chicken-roast":[["Cut potatoes into equal 2 cm chunks so they finish together. Spread them across the tray rather than piling them up.","The potatoes and carrots have room to roast, not steam."],["Turn potatoes once with a spatula. Mix the honey-mustard glaze in a separate bowl so raw chicken never contaminates the unused portion.","The potatoes start to colour and the glaze is smooth with no clumps of mustard."],["Dry chicken with kitchen paper before glazing. Lay each thigh with space around it and add onion wedges between pieces.","Chicken is spread out, not stacked; heat can circulate around the pieces."],["Roast until the chicken is thoroughly cooked; a thermometer is the most reliable check. Brush with the clean reserved glaze only near the end to prevent burning.","The chicken is safely cooked and vegetables have browned edges. The glaze is shiny, not black."],["Rest chicken briefly on a clean plate, then spoon over roasting juices. If needed, leave the vegetables in the oven to crisp a little longer.","The potatoes are crisp at the edges and the chicken is juicy when sliced."]],"beef-chilli":[["Flatten a portion of mince against the hot pan, leave briefly, then break it into smaller pieces. Work in batches to avoid steaming.","Dark brown edges develop on the beef; cook minced beef thoroughly."],["Dice onion and pepper small so they disappear into the chilli. Add dry spices and purée after they soften, then stir constantly for one minute.","The onion is translucent and the spices smell toasted without scorching."],["Rinse kidney beans under running water, then add with tomatoes. Keep bubbles small, not a violent boil.","The sauce begins to thicken and the beans stay whole rather than breaking apart."],["Follow your rice packet’s liquid and timing. If chilli is too thin, cook it without a lid while rice finishes.","Rice is tender and fluffy; a spoon drawn through the chilli leaves a trail for a moment."],["Add lime in stages and taste after each squeeze. Salt little by little because seasoning is easier to add than remove.","The chilli tastes rich, gently smoky and balanced rather than flat or too sour."]],"beef-bolognese":[["Heat the pan before adding mince. Leave it undisturbed briefly to form a crust, then break it up and finish cooking it through.","There are dark brown patches and very little liquid left in the pan."],["Cut onion and carrot finely so they soften into the sauce. Stir them gently over medium heat; add garlic last.","Vegetables are soft and slightly golden; garlic smells pleasant, not burnt."],["Push the vegetables aside and stir tomato purée directly against the hot pan, then mix in the herbs and liquids.","Tomato purée turns darker red and loses its sharp raw smell."],["Let the ragù gently bubble with the lid slightly ajar. Scrape the bottom now and then and use a splash of water if it catches.","The sauce is thick enough to sit on pasta rather than run off into the bowl."],["Taste a spaghetti strand a minute before the packet time. Save starchy water before draining so you can finish the sauce.","Spaghetti has a little bite and the saved water looks cloudy."],["Toss pasta and ragù in the warm pan, adding a spoonful of pasta water at a time to help it cling.","Every strand has an even glossy coating; cheese melts into the warm pasta."]],"beef-stew":[["Pat beef dry before dusting lightly with flour. Brown one batch at a time so the pot remains hot.","Beef has a caramel-brown crust; the base of the pot has brown bits, not black burnt bits."],["Slice onions evenly and give them time over medium heat. Stir more frequently as they turn golden to avoid scorching.","Onions become soft, sweet-smelling and deep golden."],["Add a little stock first and scrape the pot base with a wooden spoon. Those browned bits carry flavour into the sauce.","The bottom comes clean and the liquid turns a deep savoury brown."],["Keep heat low and the lid on. Check every so often; if bubbling hard, turn the heat down.","Only occasional small bubbles break the surface, and beef gradually softens."],["Cut potatoes into similar pieces and test with a fork. If beef is still chewy, continue gentle cooking rather than raising the heat.","Beef pulls apart easily and potatoes can be pierced without effort."]],"tomato-pasta":[["Use enough boiling water for pasta to move freely. Take it out just before fully tender because it will finish in the sauce.","Pasta bends easily but has a little bite; save a mug of cloudy cooking water."],["Keep the heat low and stir the onion so it becomes sweet without browning deeply. Add garlic near the end.","Onion is translucent and soft; garlic smells fragrant, not bitter."],["Fry tomato purée for one minute, then simmer passata steadily while stirring now and then.","Sauce darkens slightly and thickens so it coats the spoon."],["Reduce heat before mixing in cream cheese. Stir until smooth, then fold spinach gently until wilted.","The sauce is smooth and glossy; spinach has softened without going grey."],["Toss pasta with small spoonfuls of pasta water. Add lemon only after tasting the sauce first.","The sauce hugs every pasta shape instead of collecting in a puddle."]],"mushroom-risotto":[["Brown mushrooms in batches and avoid salting heavily at the start, which can draw out moisture. Keep the stock warm on a low heat.","Mushrooms are golden at the edges and stock stays warm without boiling away."],["Cook diced onion slowly in butter so it softens without browning. Add garlic and thyme briefly at the end.","Onion is tender and sweet; there is no burnt garlic smell."],["Coat the grains in butter until glossy. Add one ladle of stock, stir gently, and wait until mostly absorbed before adding more.","Rice looks shiny and you can briefly see the pan bottom when stirring."],["Keep adding warm stock gradually. Taste a grain near the end rather than relying only on the timer.","Rice is creamy but holds a tiny bite at its centre; it should still spread gently on a plate."],["Turn the heat off before folding in cheese and butter. Let it settle covered for two minutes, then loosen with stock if too stiff.","The risotto flows softly off a spoon rather than sitting like a solid mound."]],"halloumi-couscous":[["Cut courgette and peppers to similar sizes. Drain chickpeas thoroughly so they roast rather than steam.","Vegetables are roughly even and chickpeas feel mostly dry."],["Use two trays if everything is crowded. Stir halfway through roasting to expose fresh surfaces to the heat.","Vegetable edges brown and the chickpeas get a little crisp."],["Pour over the exact amount of boiling water shown on your couscous packet. Keep covered for the full resting time.","Couscous is fluffy with no hard centre or wet pool underneath."],["Pat halloumi slices dry and put them in a hot, dry non-stick pan. Leave until golden before flipping.","Both faces have a crisp golden crust but the centre stays soft."],["Mix lemon through couscous first, then top with vegetables and halloumi. Add yoghurt little by little if the harissa is hot.","The bowl balances tangy, spicy and salty flavours rather than tasting too fiery."]],"salmon-traybake":[["Cut potatoes into similar chunks. Keep them spaced apart and turn halfway through for even colour.","They begin to develop golden edges rather than staying pale and soft."],["Cut broccoli florets into similar-sized pieces. Coat lightly in oil and tuck them between—not under—the potatoes.","Broccoli stays bright green with a few roasted tips."],["Position salmon skin-side down if it has skin, leaving space around each fillet. Check the thickest part for safe doneness.","The fish is opaque and flakes easily at its thickest part; use a thermometer when uncertain."],["Grate only the coloured lemon zest. Crush garlic finely and whisk the ingredients until mixed.","The dressing tastes fresh with gentle mustard and no overpowering raw garlic bite."],["Check the potatoes with a knife and the fish independently; one may be ready before the other. Add dressing right before eating.","Potatoes are tender and crisp, fish safely cooked, and the dressing smells bright."]],"tuna-pasta":[["Undercook pasta slightly because it will soften more in the oven. Save cooking water before draining.","Pasta is still a little firm in the middle and will not collapse after baking."],["Cook garlic only briefly in warm oil. Add tomatoes and mustard promptly and stir while the sauce reduces.","Garlic is fragrant, and sauce thickens without burning on the base."],["Lower the heat before adding cream cheese. Drain the cans thoroughly so the sauce stays rich rather than watery.","Sauce is creamy and tuna is in small flakes throughout."],["Stir until every pasta shape is coated. Sprinkle the cheese right to the edges of the dish for a golden top.","The dish is moist, not soupy, with an even cheese layer."],["Rest the bake for a few minutes so it sets slightly. Check the centre is hot before serving.","The top is golden and bubbling, and the centre is thoroughly heated."]],"cod-parcels":[["Use baking parchment, not ordinary writing paper. Place each sheet on a tray and raise its edges like a shallow bowl.","The paper holds the ingredients without juices running onto the tray."],["Spread vegetables beside the cod, not all piled on top. Add only a little lemon juice so the parcels do not flood.","Each portion has a neat bed of vegetables and fish with a little seasoned oil."],["Fold the paper several times along each edge to seal but leave a pocket of air for steam. Check fish doneness carefully.","Steam stays inside while cooking; the thickest part of the cod becomes opaque and flakes easily."],["Measure couscous and boiling water exactly as the packet suggests; cover, wait, then fluff with a fork.","Grains are tender and separate, without a wet clump at the bottom."],["Open the far edge of each parcel first and keep your face and hands away from escaping steam.","Juices stay in the parcel so you can pour them over the couscous."]],"sausage-gnocchi":[["Cut sausages with a clean knife and give each piece space to brown in the pan. Continue cooking until fully cooked inside.","The pieces have deep browned edges and are safely cooked through."],["Dice onion finely so it softens quickly. Stir the garlic, paprika and purée constantly for the final minute.","Onion is tender, and the spice mixture smells smoky without burning."],["Simmer without the lid and stir the base so tomato sauce does not catch. Taste before adding extra salt.","Sauce coats a spoon and tastes savoury rather than watery."],["Check your gnocchi packet for whether it needs boiling first; some kinds can cook directly in sauce. Stir gently to avoid breaking them.","Gnocchi becomes tender, with no floury centre or dry sauce."],["Wilt spinach at the end, then cover briefly for cheese to melt. Serve while piping hot.","Spinach stays green and cheese forms soft melted strands."]],"pork-chops":[["Cut potatoes evenly and boil until a knife slides through. Drain well and mash while still hot.","Mash is smooth and fluffy, without watery lumps."],["Dry chops with kitchen paper so they sear. Brown both sides, then reduce the heat to finish safely; thickness changes cooking time.","Chops have a golden crust and are properly cooked inside—check with a food thermometer where possible."],["Slice apples thinly so they soften quickly in the warm pan. Do not burn the pan juices; add a tiny splash of water if needed.","Apple edges soften and brown, and the pan smells sweet rather than scorched."],["Pour stock into the warm pan and use a wooden spoon to scrape up the tasty brown bits. Simmer rather than boiling hard.","Sauce slightly thickens and clings to the spoon."],["Steam broccoli with a lid and only a little water; check with a fork. Add resting juices to the sauce just before serving.","Broccoli is vibrant and tender; sauce tastes sweet-tangy and pork is fully cooked."]],"pork-stirfry":[["Stir cornflour into the cool liquids first to prevent lumps. Taste the sauce before adding it to raw ingredients.","The sauce is smooth and pourable with no white clumps."],["Follow the noodle packet rather than guessing. Rinse briefly and loosen with a fork or tongs.","The noodles are flexible and separate without turning mushy."],["Preheat your pan until hot, add a thin layer of pork, and work in batches. Keep raw pork away from the cooked portion.","Pork browns at the edges and is fully cooked before you put it aside."],["Keep vegetables moving over a high heat. Add cooked pork back only after vegetables have started to soften.","Vegetables are bright and still slightly crisp."],["Stir the sauce just before pouring because cornflour settles. Toss until glossy, then briefly fold through noodles.","Sauce turns shiny and coats everything, with no chalky taste."]],"chickpea-curry":[["Rinse rice until water runs clearer if your packet recommends it, then follow the packet’s water ratio and timing.","Grains are tender and fluffy, rather than wet or clumped."],["Chop onion small and cook at medium heat, stirring occasionally. Be patient: softened golden onions give the curry depth.","Onion is lightly golden and sweet-smelling, not raw and sharp."],["Keep spices moving for a minute. If the pan looks dry, add a spoonful of water rather than turning up the heat.","Spices become aromatic but do not blacken or taste bitter."],["Leave the sauce uncovered so steam can escape. Stir occasionally along the base to prevent sticking.","Curry is creamy and thick enough to coat a spoon, not watery."],["Fold spinach in gradually; it shrinks fast. Taste only once the curry has finished simmering, then adjust lime and salt.","Spinach is wilted and bright, and the finished curry tastes creamy with a fresh tang."]],"lentil-bolognese":[["Chop vegetables into small even pieces so they soften into the sauce. Cook mushrooms long enough to lose their water.","Mushrooms shrink and lightly brown; onion and carrot are tender."],["Stir paprika and tomato purée against the hot pan for a minute, lowering heat if it catches.","Purée looks darker and spices smell warm, not burnt."],["Rinse lentils if canned, then simmer the sauce uncovered. Stir the bottom occasionally and add water only if it looks dry.","The sauce is thick and glossy with distinct lentils, not a thin soup."],["Salt the boiling pasta water lightly and taste a strand near the end. Save a mug of water before draining.","Pasta is tender with some bite; cloudy water can loosen your sauce."],["Toss pasta and ragù with a little reserved water. Add balsamic in small amounts and taste after each addition.","Sauce clings to the pasta and tastes savoury with a subtle tang."]],"mint-lamb-meatballs":[["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."]],"greek-lamb-traybake":[["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use a gentle simmer rather than a hard boil; add liquid a tablespoon at a time if drying out.","Sauce should bubble softly and coat a spoon; follow pack and safe-cooking guidance."],["Taste a small spoonful after the food is safely cooked; add citrus or salt gradually.","The food should be safely cooked, balanced in flavour and ready to serve without further cooking."]],"lamb-aubergine-rice":[["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."],["Leave space between pieces in the pan or on the tray so moisture can evaporate.","Look for golden colour developing, not just ingredients turning grey."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."]],"ginger-chicken-rice":[["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."]],"lemon-chicken-orzo":[["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."]],"creamy-chicken-mushroom":[["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."]],"beef-sesame-rice":[["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."]],"beef-pepper-skillet":[["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."],["Leave space between pieces in the pan or on the tray so moisture can evaporate.","Look for golden colour developing, not just ingredients turning grey."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Taste a small spoonful after the food is safely cooked; add citrus or salt gradually.","The food should be safely cooked, balanced in flavour and ready to serve without further cooking."]],"beef-sweet-potato-pie":[["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."]],"sweet-potato-enchiladas":[["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Taste a small spoonful after the food is safely cooked; add citrus or salt gradually.","The food should be safely cooked, balanced in flavour and ready to serve without further cooking."]],"paneer-pea-masala":[["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."]],"spinach-mushroom-gnocchi":[["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Leave space between pieces in the pan or on the tray so moisture can evaporate.","Look for golden colour developing, not just ingredients turning grey."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Use a gentle simmer rather than a hard boil; add liquid a tablespoon at a time if drying out.","Sauce should bubble softly and coat a spoon; follow pack and safe-cooking guidance."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."]],"paprika-cod-beans":[["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."]],"miso-salmon-rice":[["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Taste a small spoonful after the food is safely cooked; add citrus or salt gradually.","The food should be safely cooked, balanced in flavour and ready to serve without further cooking."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."]],"crunchy-fish-tacos":[["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."]],"ginger-pork-noodles":[["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."]],"pork-apple-meatballs":[["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."]],"paprika-pork-pepper-rice":[["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."],["Handle raw food on a separate clean board; wash hands and equipment, and follow pack instructions.","Check the centre is safely cooked as required for the food; appearance alone may be misleading."]],"roasted-cauliflower-lentils":[["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Use the oven setting named in the method and spread pieces in a single layer; check more than the clock.","Look for the described tender or browned texture, and verify safe cooking where needed."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."]],"lemon-chickpea-orzo":[["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."],["Use a gentle simmer rather than a hard boil; add liquid a tablespoon at a time if drying out.","Sauce should bubble softly and coat a spoon; follow pack and safe-cooking guidance."],["Taste a small spoonful after the food is safely cooked; add citrus or salt gradually.","The food should be safely cooked, balanced in flavour and ready to serve without further cooking."]],"smoky-tofu-peanut-noodles":[["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Follow the rice packaging for rinsing, water and timing; drain or fluff carefully away from hot steam.","Cooked grains should be tender with no hard centre; cool any leftover rice quickly."],["Stir spices briefly over moderate heat; lower heat if they start catching.","The smell should be fragrant, never burnt or acrid."],["Use a stable chopping board for prep and cook aromatics on moderate heat, stirring to avoid burning.","Onions soften and turn translucent or golden; garlic should smell fragrant, not bitter."],["Keep the liquid bubbling gently, not vigorously. Stir often enough to prevent sticking.","A sauce is reduced when it coats the ingredients and no longer seems watery."]]};
+  let guideShowHelp=true;
+  function stepTechniqueHelp(r,zeroBasedIndex){
+    const note=COOK_TECHNIQUE_HELP[r.id]?.[zeroBasedIndex];
+    if(!note)return {how:'Work through this instruction one action at a time. Take your time and refer to the full recipe if unsure.',look:'Check the dish carefully before proceeding, especially for safe cooking.'};
+    return {how:note[0],look:note[1]};
+  }
+  // Cook-along is a reading guide. It NEVER consumes pantry stock automatically.
+  const guideStorageKey=()=>`${guideDay||'recipe'}|${guideId}`;
+  function sauceInsertStep(r){
+    const n=guideTaskCount(r),s=sauceFor(r),after=Number.isInteger(s?.afterTask)?s.afterTask:n-1;
+    return Math.min(n+1,Math.max(1,after+1));
+  }
+  const guideHasSauce=(r,p)=>!!(p?.sauceEnabled&&sauceFor(r));
+  const guideFinalStep=(r,p)=>guideTaskCount(r)+(guideHasSauce(r,p)?2:1);
+  function guideTaskIndexForStep(r,p){
+    const step=Number(p.step),n=guideTaskCount(r),slot=sauceInsertStep(r),extra=guideHasSauce(r,p);
+    if(step<1||step>n+(extra?1:0)||(extra&&step===slot))return -1;
+    return step-1-(extra&&step>slot?1:0);
+  }
+  function setGuideSauceFlag(r,p,enabled){
+    const old=guideHasSauce(r,p),next=!!(enabled&&sauceFor(r)),slot=sauceInsertStep(r);
+    if(old!==next&&p.sauceTimelineVersion===1){
+      if(next&&p.step>=slot)p.step++;
+      else if(!next&&p.step>=slot)p.step=p.step===slot?Math.max(0,slot-1):p.step-1;
+    }
+    p.sauceEnabled=next;
+  }
+  function guideProgress(){
+    if(!state.cookAlong||typeof state.cookAlong!=='object')state.cookAlong={};
+    const key=guideStorageKey(),r=recipeById(guideId),n=guideTaskCount(r);
+    if(!state.cookAlong[key])state.cookAlong[key]={step:0,checked:[],portions:guideServings,instructionsVersion:29,sauceEnabled:!!(guideDay&&state.plan[guideDay]?.sauceEnabled),sauceTimelineVersion:1};
+    const p=state.cookAlong[key];
+    if(typeof p.sauceEnabled!=='boolean')p.sauceEnabled=false;
+    if(p.sauceTimelineVersion!==1){
+      const old=Math.max(0,Math.floor(Number(p.step)||0)),slot=sauceInsertStep(r);
+      if(guideHasSauce(r,p)){
+        if(old===n)p.step=slot;
+        else if(old===n+1)p.step=n+1;
+        else if(old===n+2)p.step=n+2;
+        else if(old>=slot&&old<n)p.step=old+1;
+      }
+      p.sauceTimelineVersion=1;save();
+    }
+    p.step=Math.min(guideFinalStep(r,p),Math.max(0,Math.floor(Number(p.step)||0)));
+    if(!Array.isArray(p.checked))p.checked=[];
+    return p;
+  }
+  function openCookAlong(id,day,restoredPortions,opener){
+    guidePrepReviewKey=null;guidePrepScrollTop=0;
+    const r=recipeById(id);if(!r)return;
+    const planned=day&&state.plan[day]?.id===id?day:null;
+    guideId=id;guideDay=planned;
+    // Recipe popup portions are used when cooking outside a planned day.
+    guideServings=r.fixedBatch?r.servings:(planned?state.plan[planned].servings:(restoredPortions??Math.max(1,Math.min(12,Number(document.getElementById('meal-portions')?.value)||state.servings))));
+    if(!window.history.state?.cookTogetherGuide){
+      guideOpener=opener;
+      window.history.pushState({...window.history.state,cookTogetherGuide:{id,day:planned,page,portions:guideServings}},'');
+    }
+    const stored=state.cookAlong?.[`${planned||'recipe'}|${id}`];
+    if(planned&&stored)setGuideSauceFlag(r,stored,!!state.plan[planned].sauceEnabled);
+    if(stored&&Number(stored.portions)!==guideServings){stored.portions=guideServings;stored.checked=[];stored.step=0;save()}if(stored&&stored.step===1&&!stored.prepVisitedV22){stored.step=0;save()}
+    guideShowIngredients=false;guideShowHelp=true;visibleRecipeId=id;
+    document.body.classList.add('guide-open');renderCookAlong();
+  }
+
+  // v0.16: Ingredients are shown again only at their relevant cooking step, not as a giant block.
+  const GUIDE_STEP_PREP = {"shepherds-pie":{"0":["potatoes"],"1":["lamb-mince"],"2":["onion","carrots"],"3":["veg-stock"],"4":["butter"]},"lamb-koftas":{"0":["garlic","lemon"],"1":["red-onion","lamb-mince"],"3":["cucumber","tomatoes"]},"lamb-tagine":{"0":["diced-lamb"],"1":["onion","carrots"],"2":["dried-apricots"],"3":["chickpeas"],"4":["couscous","lemon"]},"chicken-fajitas":{"0":["chicken"],"1":["peppers","onion","lime"],"4":["tortillas"]},"pesto-chicken":{"0":["pasta"],"1":["chicken"],"2":["cherry-tomatoes","garlic"],"3":["spinach"],"4":["lemon"]},"chicken-roast":{"0":["potatoes","carrots","red-onion"],"1":["garlic","lemon"],"2":["chicken-thighs"]},"beef-chilli":{"0":["beef-mince"],"1":["onion","peppers","garlic"],"2":["kidney-beans"],"3":["rice"],"4":["lime"]},"beef-bolognese":{"0":["beef-mince"],"1":["onion","carrots"],"2":["garlic"],"4":["spaghetti"],"5":["hard-cheese"]},"beef-stew":{"0":["diced-beef","plain-flour"],"1":["onion","garlic","carrots"],"4":["potatoes"]},"tomato-pasta":{"0":["pasta"],"1":["onion","garlic"],"3":["spinach"],"4":["lemon"]},"mushroom-risotto":{"0":["mushrooms","veg-stock"],"1":["onion","garlic"],"2":["risotto-rice"],"4":["lemon"]},"halloumi-couscous":{"0":["courgette","peppers","chickpeas"],"2":["couscous"],"3":["halloumi"],"4":["lemon","fresh-parsley"]},"salmon-traybake":{"0":["potatoes"],"1":["broccoli"],"2":["salmon"],"3":["garlic","lemon"]},"tuna-pasta":{"0":["pasta"],"1":["garlic"],"2":["tuna","sweetcorn"],"3":["cheddar"]},"cod-parcels":{"0":["cod","cherry-tomatoes","garlic"],"3":["couscous","fresh-parsley"]},"sausage-gnocchi":{"0":["sausages"],"1":["onion","garlic"],"3":["gnocchi"],"4":["spinach","cheddar"]},"pork-chops":{"0":["potatoes"],"1":["pork-chops"],"2":["apples"],"4":["broccoli"]},"pork-stirfry":{"0":["fresh-ginger","garlic"],"1":["rice-noodles"],"2":["pork-strips"],"3":["stirfry-veg"],"4":["lime"]},"chickpea-curry":{"0":["rice"],"1":["onion"],"2":["garlic","fresh-ginger"],"3":["chickpeas"],"4":["spinach","lime"]},"lentil-bolognese":{"0":["onion","carrots","mushrooms"],"1":["garlic"],"2":["lentils"],"3":["spaghetti"]},"three-bean-chilli":{"0":["onion","peppers","garlic","kidney-beans","black-beans","cannellini-beans"],"5":["rice","lime"]},"veggie-fajitas":{"0":["peppers","onion","mushrooms"],"1":["rapeseed-oil"],"2":["garlic"],"3":["black-beans"],"4":["tomatoes","fresh-coriander","lime","tortillas"]},"mint-lamb-meatballs":{"0":["red-onion","garlic","fresh-mint","lamb-mince"],"1":["olive-oil"],"2":["passata"],"3":["couscous","veg-stock","lemon"]},"greek-lamb-traybake":{"0":["potatoes","red-onion","courgette"],"1":["garlic","lemon"],"2":["lamb-leg-steak","cherry-tomatoes"],"4":["feta"]},"lamb-aubergine-rice":{"0":["aubergine","onion","garlic","rice"],"2":["lamb-mince"],"4":["lemon","plain-yoghurt"]},"ginger-chicken-rice":{"0":["chicken","rice","broccoli"],"1":["fresh-ginger","garlic","lime"],"3":["broccoli"]},"lemon-chicken-orzo":{"0":["onion","garlic","baby-spinach"],"1":["chicken-thighs"],"2":["orzo","veg-stock"],"4":["lemon","vegetarian-cheese"]},"creamy-chicken-mushroom":{"0":["potatoes","mushrooms","onion","garlic"],"1":["chicken"],"3":["dijon-mustard"],"4":["cream-cheese"]},"beef-sesame-rice":{"0":["rice","carrots","spring-onions","fresh-ginger"],"1":["beef-mince"],"3":["soy-sauce","honey"]},"beef-pepper-skillet":{"0":["rice-noodles","peppers","red-onion","garlic"],"1":["beef-strips"],"4":["lime"]},"beef-sweet-potato-pie":{"0":["sweet-potatoes"],"1":["beef-mince"],"2":["onion","carrots","garlic"],"3":["frozen-peas"],"4":["butter"]},"sweet-potato-enchiladas":{"0":["sweet-potatoes"],"1":["black-beans","red-onion","lime"],"2":["tortillas","passata"],"3":["cheddar"]},"paneer-pea-masala":{"0":["rice","onion","garlic","fresh-ginger","paneer"],"2":["chopped-tomatoes","garam-masala"],"3":["frozen-peas"]},"spinach-mushroom-gnocchi":{"0":["mushrooms","garlic","spinach","gnocchi"],"3":["spinach"],"4":["lemon","vegetarian-cheese"]},"paprika-cod-beans":{"0":["cod","butter-beans","onion","garlic"],"2":["chopped-tomatoes"],"4":["baby-spinach","lemon","fresh-parsley"]},"miso-salmon-rice":{"0":["rice","cucumber","spring-onions"],"1":["salmon","white-miso"],"3":["lime","sesame-oil"]},"crunchy-fish-tacos":{"0":["white-fish","red-cabbage","carrots"],"1":["plain-flour","eggs","breadcrumbs"],"2":["rapeseed-oil"],"3":["plain-yoghurt","tortillas"]},"ginger-pork-noodles":{"0":["rice-noodles","fresh-ginger","garlic"],"1":["pork-strips"],"2":["stirfry-veg"],"4":["sesame-seeds"]},"pork-apple-meatballs":{"0":["potatoes","apples","onion"],"1":["pork-mince","breadcrumbs"],"3":["veg-stock","dijon-mustard"]},"paprika-pork-pepper-rice":{"0":["onion","peppers","garlic","rice"],"1":["pork-strips"],"3":["chopped-tomatoes","veg-stock"],"4":["frozen-peas","lemon"]},"roasted-cauliflower-lentils":{"0":["cauliflower"],"1":["onion","garlic","fresh-ginger"],"2":["red-lentils","veg-stock"],"3":["coconut-milk"],"4":["lime"]},"lemon-chickpea-orzo":{"0":["onion","garlic","chickpeas","baby-spinach"],"2":["orzo","veg-stock"],"4":["lemon","fresh-parsley"]},"smoky-tofu-peanut-noodles":{"0":["firm-tofu","carrots","peppers"],"1":["rice-noodles","peanut-butter","soy-sauce"],"2":["firm-tofu"],"3":["garlic","fresh-ginger"]}};
+  // v0.19: Stage-specific teaching, not generic stock advice or a copied prep checklist.
+  // Explicit overrides are authored against the actual cooking steps shown to a novice.
+  const STEP_PREP_OVERRIDES = {
+    'beef-pepper-skillet': {
+      0:['rice-noodles','peppers','red-onion','fresh-ginger','garlic'],
+      1:['beef-strips'],
+      2:[],
+      3:['soy-sauce','sesame-oil'],
+      4:['lime']
+    },
+    'pesto-chicken':{
+      0:['pasta','cherry-tomatoes','garlic','spinach','pesto','cream-cheese'],
+      1:['chicken'],
+      2:[],3:[],4:['lemon']
+    }
+  };
+  const STEP_TEACHING_OVERRIDES = {
+    'beef-pepper-skillet':[
+      {how:'Start the noodles first. While the water heats or the noodles cook, prepare the peppers, onion, ginger and garlic in that order. The vegetables are already cut when the wok needs them. Keep noodle cooking time and any rinsing specific to the noodles you are using.',look:'Noodles are flexible and tender but not falling apart. Peppers and onion are thin strips; garlic and ginger are ready to add later.'},
+      {how:'Ask your butcher for the required weight shown above, or weigh loose meat on kitchen scales. Dry the strips before searing. Leave space between pieces and cook in batches so liquid evaporates and the surface browns. Use separate clean equipment for cooked meat, and check the food is cooked safely.',look:'Strips have browned surfaces and are hot and safely cooked throughout, rather than grey and steaming in pooled liquid.'},
+      {how:'Add peppers and onion first; give them their full 4–5 minutes to soften and colour. Only then add garlic and ginger for about 30 seconds. Stir continually at that point and lower heat if you see the garlic darkening.',look:'Vegetables have a few caramelised edges and a little crunch. Garlic and ginger smell fragrant, not scorched.'},
+      {how:'Keep the heat at medium while combining. Add soy sauce and sesame oil with a little water, then lift noodles from underneath using tongs until the liquid coats them. Return beef last and warm all ingredients through. Add water a spoonful at a time if sticking.',look:'The noodles are glossy and loosened, not clumped or oily; beef is thoroughly heated before serving.'},
+      {how:'Turn the hob off before adding lime. Squeeze just a little at first; toss and taste a small portion once the dish is safely cooked. Soy sauce provides saltiness, so adjust acidity before adding seasoning.',look:'The noodles are coated, peppers retain some bite and the dish tastes savoury with a fresh lime finish.'}
+    ],
+    'pesto-chicken':[
+      {how:'Start pasta first. While it boils, halve the tomatoes, crush garlic and measure the sauce ingredients on a clean board. Set the pasta timer a minute short of the packet time; save a mug of water before draining.',look:'Pasta is cooked but still slightly firm, and all the vegetables and sauce ingredients are ready for their steps.'},
+      {how:'Use the displayed weight of chicken, even if it came from a butcher without a packet. Cut pieces to similar sizes on a separate board, cook in a single layer, and turn to brown. Check the thickest piece with a clean thermometer before continuing.',look:'Golden exterior, fully cooked centre: 75°C for 30 seconds or 70°C for 2 minutes for chicken, as per FSA guidance.'},
+      {how:'Stir tomatoes in the hot pan until skins begin to split. Garlic only needs around 30 seconds at the end; reduce the heat to keep it from burning.',look:'Tomatoes release some juice and soften; garlic smells fragrant and remains pale golden, not dark brown.'},
+      {how:'Spinach wilts quickly; stir it until reduced in volume. Turn off the heat to mix pesto, cream cheese and water; high heat can make a cream-cheese sauce split.',look:'Spinach is wilted and the sauce is smooth and coats the back of a spoon.'},
+      {how:'Fold pasta into the sauce with tongs. Loosen with a little starchy cooking water until it coats everything; taste a cooked portion before deciding whether salt or lemon is needed.',look:'The sauce clings to the pasta with a silky sheen and doesn’t sit in an oily puddle.'}
+    ]
+  };
+  function clearPrepNote(recipe, ingredient, stepIndex){
+    const [key,name,qty,unit]=ingredient;
+    const method=String(recipe.steps[stepIndex]||'').toLowerCase();
+    const specific=recipe.prep?.[key];
+    if(specific)return specific;
+    const n=String(name).toLowerCase();
+    if(/beef|lamb|pork|chicken|turkey/.test(n)){
+      if(/mince/.test(n))return 'Weigh the amount using kitchen scales or ask the butcher to weigh it. Prepare other ingredients first; take mince from the fridge when ready to mix or cook. Use separate equipment and cook through.';
+      return 'Weigh the amount using kitchen scales or ask the butcher to weigh it. Take meat from the fridge near its preparation or cooking step; cut only as the recipe requires and use a separate raw-meat board.';
+    }
+    if(/pepper/.test(n)&&!(/paprika|ground|black pepper|chilli pepper/.test(n)))return 'Wash, cut around the stem, remove seeds and white ribs, then '+(/slice|strip/.test(method)?'slice into thin strips.':'cut into similar-sized pieces.');
+    if(/onion/.test(n))return 'Peel and halve the onion, then '+(/slice|strip/.test(method)?'slice into thin strips.':'dice evenly so the pieces cook at the same rate.');
+    if(/garlic/.test(n))return 'Separate the cloves, peel off the papery skin and crush with a garlic press or chop finely; only add to the hot pan when instructed.';
+    if(/ginger/.test(n))return 'Weigh the piece, scrape off the skin with a spoon and grate finely; keep ready to add with the aromatics.';
+    if(/bean|chickpea/.test(n))return 'For ready-cooked canned beans, open, drain in a colander and rinse under cold running water. Do not use uncooked dried kidney beans without proper preparation.';
+    if(/tomato/.test(n)&&!/passata|purée|canned|tinned/.test(n))return 'Wash; '+(/halve|burst/.test(method)?'slice each tomato in half.':'cut into even pieces as directed.');
+    if(/pasta|noodle/.test(n))return 'Weigh the dry quantity, follow the instructions for your type and start testing near the suggested time. Drain carefully away from hot steam.';
+    if(/oil/.test(n))return 'Measure the specified amount into a spoon or small dish so you do not pour in more by accident.';
+    if(/sauce|passata|stock|milk|cream/.test(n))return 'Measure the amount with a jug, scale or spoon as indicated. Check ingredient labels for allergens if needed.';
+    return preparationHint(recipe,ingredient).replace('Measure and check the pack; follow the recipe method for preparation.','Measure the stated quantity using kitchen scales, a jug or measuring spoons as appropriate.');
+  }
+  function matchedTechniqueHelp(recipe,index){
+    const explicit=STEP_TEACHING_OVERRIDES[recipe.id]?.[index];
+    if(explicit)return explicit;
+    const original=stepTechniqueHelp(recipe,index);
+    // Older matching tips have been hand-authored. The newly added recipes used category
+    // templates; replace those where the template is inappropriate for the actual step.
+    const method=String(recipe.steps[index]||'').toLowerCase();
+    const mismatched=/stable chopping board for prep and cook aromatics|handle raw food on a separate clean board|follow the rice packaging|use the oven setting named in the method|stir spices briefly over moderate heat/.test(original.how);
+    if(!mismatched)return original;
+    if(/cook (?:the )?(?:rice )?noodles|cook (?:the )?pasta|boil.*pasta|boil.*noodles/.test(method))return {how:'Start the water and time the pasta or noodles using the instructions for the variety you have. While it cooks, get the next vegetables or sauce ingredients ready, if the method allows.',look:'Tender noodles or pasta with a slight bite, not mushy or sticking together.'};
+    if(/(?:sear|brown|fry|stir-fry).*?(?:beef|chicken|lamb|pork|strips|mince)|(?:beef|chicken|lamb|pork).*?(?:sear|brown|fry|stir-fry)/.test(method))return {how:'Preheat the pan and cook meat in small batches for even browning. Keep raw-meat utensils separate; follow the recipe’s safe-cooking checks for the cut.',look:'Even browning without pools of moisture; meat is safely cooked for the preparation used.'};
+    if(/pepper|onion|mushroom|courgette|aubergine|vegetable|garlic|ginger/.test(method)&&/cook|stir|fry|add|saut|soften/.test(method))return {how:'Add the vegetables in the order the method gives. Let firmer vegetables soften before briefly stirring in garlic or ginger; if the pan is too hot, reduce the heat rather than adding oil.',look:'The vegetables soften or char as described, while garlic smells fragrant and never burns.'};
+    if(/simmer|bubble|reduce|thicken|stock|passata|sauce/.test(method))return {how:'Watch the pan for small gentle bubbles. Stir along the bottom to prevent sticking; if the mixture thickens too quickly, add a splash of water.',look:'The sauce reaches the thickness described and coats the ingredients without scorching.'};
+    if(/roast|oven|bake/.test(method))return {how:'Spread ingredients into an even layer in a suitable oven dish, use the stated temperature and turn when instructed. Check for tenderness and safe doneness rather than relying on the timer alone.',look:'The food has the intended browning and texture and is safely cooked where required.'};
+    if(/rice|grain|couscous|orzo/.test(method))return {how:'Measure the dry grains and liquid accurately. Keep the heat and lid position described by this recipe; check texture before serving and handle steam carefully.',look:'Grains are tender with no hard centre and excess liquid is absorbed or drained as the method requires.'};
+    if(/taste|serve|finish|lemon|lime/.test(method))return {how:'Once everything is safely cooked, taste a small portion. Use one small pinch of any salt or pepper called for, or a small squeeze of the lemon or lime named in the step. Mix and taste again before adding more.',look:'The finished dish is safely cooked, evenly coated and balanced rather than too salty or acidic.'};
+    if(/chop|slice|dice|grate|peel|trim|drain|rinse/.test(method))return {how:'Prepare the foods named in this step before turning to the hob. Follow the cut size and sequence described, using a clean stable board and washing produce.',look:'Prepared pieces are roughly the same size and arranged ready for the cooking stage.'};
+    return {how:'Follow the actions in the written order. Pause between actions to check texture, heat and quantities before moving on.',look:'The ingredients have the texture and level of cooking described in this step.'};
+  }
+  function guideStepPrep(recipe,stepIndex){
+    const stage=STEP_PREP_OVERRIDES[recipe.id];
+    const keys=stage?stage[stepIndex]||[]:GUIDE_STEP_PREP[recipe.id]?.[stepIndex]||[];
+    if(!keys.length)return '';
+    const rows=keys.map(key=>recipe.ingredients.find(i=>i[0]===key)).filter(Boolean);
+    if(!rows.length)return '';
+    const rowHTML=i=>`<div class="guide-prep-row"><div class="guide-prep-item"><strong>${esc(i[1])}</strong><span>${recipeItemAmount(recipe,i,guideServings)}</span></div><p>${esc(clearPrepNote(recipe,i,stepIndex))}</p></div>`;
+    const first=rows.slice(0,2).map(rowHTML).join('');
+    const more=rows.length>2?`<details class="guide-prep-more"><summary>See ${rows.length-2} more ingredient ${rows.length-2===1?'prep note':'prep notes'}</summary>${rows.slice(2).map(rowHTML).join('')}</details>`:'';
+    return `<details class="guide-step-prep" aria-label="Ingredient preparation for this step"><summary class="guide-prep-summary"><span aria-hidden="true">🥕</span> Ingredients for this step · ${rows.length}<span class="guide-prep-caret">⌄</span></summary><p class="guide-prep-preview">${rows.slice(0,3).map(i=>`${esc(i[1])} ${recipeItemAmount(recipe,i,guideServings)}`).join(' · ')}${rows.length>3?' · …':''}</p><div class="guide-prep-expanded"><p class="guide-prep-intro">Use these quantities for the people eating. Detailed technique help is available below if you need it.</p>${first}${more}</div></details>`;
+  }
+
+
+  // v0.20: Optional detailed technique lessons, deliberately kept separate from the main recipe.
+  // These are teaching references, not kitchen-test results for our development recipes.
+  const SKILL_LIBRARY = {
+    'onion-dice':{name:'Finely dice an onion',icon:'🧅',steps:[
+      'Place a non-slip chopping board on a level surface. Cut away the onion’s stem end, halve it from top to root and peel away the papery skin.',
+      'Place a half flat-side down. Make controlled lengthways cuts towards the root, leaving the root end intact so the layers stay together.',
+      'Cut across the strips to make small, similar-sized pieces. Stop before the root; discard it. Repeat with the other half.'
+    ],cue:'A neat pile of similarly sized pieces that will soften at a similar rate.',care:'Keep fingertips tucked back and work slowly; there is no need to chop quickly.',source:'Good Food · How to chop an onion',url:'https://www.bbcgoodfood.com/howto/guide/how-cut-onion'},
+    'onion-slice':{name:'Slice an onion into strips',icon:'🧅',steps:[
+      'Remove the pointed stem end and papery skin; halve the onion from root to top.',
+      'Put each half cut-side down so it cannot roll. Hold it securely with curled fingertips.',
+      'Slice across in even strokes to create thin half-moons; discard the hard root end.'
+    ],cue:'Even onion slices that will cook at a similar rate.',care:'Keep your knife in contact with the board as you control each cut.',source:'Good Food · Onion cutting methods',url:'https://www.bbcgoodfood.com/howto/guide/how-cut-onion'},
+    'peppers':{name:'Prepare and slice peppers',icon:'🫑',steps:[
+      'Rinse the pepper under running water and place it on a steady board.',
+      'Cut around the stem, remove the core and pale internal ribs, and shake or scrape out the seeds.',
+      'Flatten the sections skin-side down and slice into strips or dice as the recipe asks.'
+    ],cue:'Mostly even-sized slices or dice without seeds or tough stem pieces.',care:'Cut slowly on a stable board; do not wash prepared vegetables in a bowl used for raw meat.',source:'Good Food · Core kitchen skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'garlic':{name:'Peel, crush or chop garlic',icon:'🧄',steps:[
+      'Separate the number of cloves needed from the bulb and remove the loose outer skin.',
+      'Press a clove gently under the flat side of a knife with your palm well away from the cutting edge, or use a garlic press.',
+      'Peel away the remaining skin. Chop finely if asked, or press the peeled clove through the garlic press.'
+    ],cue:'Fine pieces or a soft crushed paste, with no papery skin.',care:'Garlic burns quickly in a hot pan. Add it at the stage the recipe specifies.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'ginger':{name:'Peel and grate fresh ginger',icon:'🫚',steps:[
+      'Cut or break off the amount needed and rinse off any visible dirt.',
+      'Scrape off the thin skin with the edge of a teaspoon, working away from your fingers.',
+      'Grate on the fine side of a grater over a bowl, keeping your fingertips away from the sharp surface.'
+    ],cue:'Finely grated ginger ready to stir into the dish.',care:'A small piece is easier to hold if you leave one end unpeeled while grating.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'weigh-meat':{name:'Measure and handle butcher’s meat',icon:'🥩',steps:[
+      'Check the quantity shown for the number of people eating. Ask the butcher to weigh that amount or use digital kitchen scales at home.',
+      'If weighing at home, place a clean container on the scale, set it to zero, then add the meat until the required weight appears.',
+      'Prepare the rest of the recipe first; take the meat from the fridge near its cooking step. Use separate utensils for raw meat and ready-to-eat foods; wash hands after handling.'
+    ],cue:'The correct quantity is measured, and raw-meat juices have not touched ready-to-eat ingredients.',care:'Do not wash raw meat. Check safe cooking requirements for the type and cut of meat.',source:'FSA · Avoiding cross-contamination',url:'https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination'},
+    'cook-pasta':{name:'Cook pasta or noodles',icon:'🍝',steps:[
+      'Bring enough water to a rolling boil in a suitably large saucepan. Check the cooking time for your particular pasta or noodles.',
+      'Add the measured amount carefully and stir so pieces do not stick. Start a timer for the recommended time, adjusting to the recipe if needed.',
+      'Test a piece after it has cooled enough to taste. Before draining, save cooking water if the recipe needs it; tip the pan away from your face to avoid steam.'
+    ],cue:'Tender pasta or noodles with the texture the recipe calls for, without a hard middle.',care:'Hot water and steam can scald. Do not assume every noodle type cooks for the same time.',source:'Good Food · How to cook pasta',url:'https://www.bbcgoodfood.com/howto/guide/how-cook-pasta'},
+    'rice':{name:'Cook rice confidently',icon:'🍚',steps:[
+      'Measure the uncooked rice and the water using the specific packet or recipe directions; different types need different amounts.',
+      'Bring to a boil, then reduce to the gentle heat and lid position required by the method. Avoid repeated stirring if using the absorption method.',
+      'At the recommended time, check a grain for tenderness and follow the recipe’s draining or resting directions.'
+    ],cue:'Rice is tender and has no hard, chalky centre.',care:'For leftovers, follow Food Standards Agency rice cooling and storage guidance.',source:'FSA · Chilling food',url:'https://www.food.gov.uk/safety-hygiene/chilling'},
+    'sear-meat':{name:'Brown meat in a frying pan',icon:'🍳',steps:[
+      'Prepare and measure the meat. Heat the pan as the recipe directs and add the measured oil.',
+      'Add meat in a single layer with space between pieces. Work in batches if necessary and leave briefly undisturbed to form brown patches.',
+      'Turn with clean tongs and continue as the recipe directs. Browned does not necessarily mean safely cooked inside.'
+    ],cue:'Browned surfaces rather than grey, wet, crowded pieces; a clean thermometer is needed for foods that must be fully cooked.',care:'Chicken, minced meat, pork and other foods that require thorough cooking need appropriate centre-temperature checks. Use a clean probe.',source:'FSA · Cooking your food',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'},
+    'fry-veg':{name:'Soften or stir-fry vegetables',icon:'🥕',steps:[
+      'Cut the vegetables to roughly the size given in the recipe before heating the pan.',
+      'Heat the pan and oil as instructed. Add the vegetables in the specified order and stir or turn with a heatproof spoon.',
+      'Lower the heat if the edges are burning before the centres soften. Add delicate garlic or ginger only when the method calls for them.'
+    ],cue:'Vegetables are tender, lightly coloured or still crisp as described by the recipe.',care:'Steam and spitting oil can burn. Keep the pan handle turned away from the edge.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'simmer':{name:'Recognise a gentle simmer',icon:'🥘',steps:[
+      'After adding the cooking liquid, bring it just up to the small bubbles described in the recipe.',
+      'Reduce the heat so bubbles rise gently rather than rolling violently across the surface.',
+      'Stir and check the bottom of the pan periodically. If it thickens too early, add the small amount of liquid the method allows.'
+    ],cue:'Small, gentle bubbles and a sauce that thickens gradually without catching on the bottom.',care:'Keep hands clear of rising steam; simmering is not proof that meat is safe to serve.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'make-sauce':{name:'Thicken a sauce without burning it',icon:'🥄',steps:[
+      'Follow the recipe’s heat setting and stir the sauce along the bottom of the pan with a heatproof spoon.',
+      'If the recipe says reduce, leave the pan uncovered so moisture can escape and check regularly.',
+      'If it becomes too thick, add the liquid named in the recipe a small amount at a time; if too thin, continue a gentle simmer.'
+    ],cue:'The sauce coats a spoon or clings to the food, matching the recipe’s stated texture.',care:'Avoid tasting food that still contains undercooked raw meat or poultry.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'roast':{name:'Roast safely in the oven',icon:'♨️',steps:[
+      'Set the oven to the temperature specified, checking whether the recipe means fan or conventional heat.',
+      'Spread the prepared food across an ovenproof tray in the layer directed by the recipe and use oven gloves to put it on the correct shelf.',
+      'Turn food when instructed and test for tenderness or safe internal cooking, as relevant, before removing it.'
+    ],cue:'Expected colouring and texture, plus safe cooking confirmed for ingredients that require it.',care:'Open the oven from the side to avoid escaping steam and use heatproof gloves.',source:'FSA · Cooking your food',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'},
+    'beans':{name:'Prepare canned beans',icon:'🫘',steps:[
+      'Confirm the recipe specifies ready-cooked canned beans, not uncooked dried kidney beans.',
+      'Open the can carefully, tip the contents into a sieve over the sink and let the liquid drain.',
+      'Rinse under cold running water if directed, allow to drain, and add at the stage in the recipe.'
+    ],cue:'Beans are drained and ready to heat through or use as instructed.',care:'Dried kidney beans have separate preparation requirements; never substitute them directly for canned ready-cooked beans.',source:'FSA · Food safety at home',url:'https://www.food.gov.uk/safety-hygiene'},
+    'season':{name:'Taste and adjust seasoning',icon:'🍋',steps:[
+      'Wait until the food is safely cooked before tasting. Take a small portion with a clean spoon and allow it to cool.',
+      'Start with one small pinch of salt or ground black pepper. If the recipe calls for lemon or lime, start with a small squeeze.',
+      'Stir and taste again with a clean spoon after each addition. Add more only if needed, as it’s hard to take out once mixed in.'
+    ],cue:'Flavours are balanced to your preference without overpowering the dish.',care:'If serving someone with allergies, use only ingredients and garnishes whose labels have been checked.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'couscous':{name:'Prepare fluffy couscous',icon:'🌾',steps:[
+      'Measure the dry couscous into a heatproof bowl and use the amount of freshly boiled water or stock stated on its packet or in your tested recipe.',
+      'Cover the bowl and leave it undisturbed for the resting time specified.',
+      'Carefully remove the cover away from your face. Separate the grains gently with a fork.'
+    ],cue:'Tender grains that separate rather than form a solid clump.',care:'Protect your hands from hot water and steam. Cooking directions vary by type.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'risotto':{name:'Cook risotto by adding stock gradually',icon:'🍚',steps:[
+      'Keep the measured stock hot in a separate saucepan while the risotto rice warms in the main pan as directed.',
+      'Add a ladle of hot stock and stir, letting much of that liquid absorb before the next ladle.',
+      'Keep the pan at a gentle heat and taste a grain near the recipe’s finish time. Add a little more stock if the centre is still too firm.'
+    ],cue:'Creamy rice that is tender with a slight bite, with no hard dry centre.',care:'Hot stock and steam can burn; move slowly when ladling.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'halloumi':{name:'Slice and brown halloumi',icon:'🧀',steps:[
+      'Drain liquid from the pack and blot the halloumi lightly with clean kitchen paper.',
+      'Slice the cheese evenly using a clean board. Heat a non-stick pan according to the recipe.',
+      'Cook until the underside is golden, turn carefully, and colour the other side before serving.'
+    ],cue:'Warm pieces with golden patches on both sides, not burnt black surfaces.',care:'Halloumi contains milk; check the actual product’s allergen label.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'mix-glaze':{name:'Mix a sauce or glaze safely',icon:'🥣',steps:[
+      'Measure the ingredients into a clean bowl and stir or whisk until evenly combined.',
+      'Taste only if the mixture contains no raw meat, poultry or other ingredients requiring cooking.',
+      'If a glaze will touch raw meat, keep a separate clean portion for any later brushing or serving.'
+    ],cue:'An even mixture with no separated pockets of seasoning.',care:'Never dip a used raw-meat brush back into sauce that will be served without cooking.',source:'FSA · Avoiding cross-contamination',url:'https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination'},
+    'meatballs':{name:'Shape and cook meatballs',icon:'🍖',steps:[
+      'Measure the minced meat and other ingredients, keeping raw meat separate from ready-to-eat foods.',
+      'Mix gently until combined and divide into evenly sized portions. Roll into balls with clean hands or utensils.',
+      'Brown as the method directs, then finish thoroughly cooking through. Check the centre of the largest one with a clean thermometer.'
+    ],cue:'Evenly sized meatballs that hold together and are fully cooked inside.',care:'Minced meat must be thoroughly cooked; wash hands and equipment after shaping.',source:'FSA · Cooking your food',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'},
+    'potato-mash':{name:'Boil and mash potatoes',icon:'🥔',steps:[
+      'Peel if the recipe requests it, then cut potatoes into similar-sized pieces.',
+      'Put the pieces into the cooking water and bring to a simmer. Test the largest piece with a knife or fork near the recipe’s suggested time.',
+      'Drain cautiously and let excess steam escape. Mash while warm, adding the milk or butter stated in the recipe in small amounts.'
+    ],cue:'Pieces are soft all the way through and the mash is smooth rather than watery.',care:'Drain hot water and steam away from your body.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'fish-coating':{name:'Coat fish in flour, egg and crumbs',icon:'🐟',steps:[
+      'Put flour, beaten egg and breadcrumbs into separate shallow bowls. Keep raw fish away from ready-to-eat foods.',
+      'Using one hand for dry ingredients and the other for egg, cover each fish piece lightly in flour, then egg, then breadcrumbs.',
+      'Put coated pieces onto a clean plate or baking tray and cook according to the recipe, checking the fish is safely done.'
+    ],cue:'An even crumb coating that stays attached to the fish.',care:'Raw fish and raw egg can contaminate hands and worktops. Wash and clean thoroughly after preparation.',source:'FSA · Avoiding cross-contamination',url:'https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination'},
+    'finish-fish':{name:'Check cooked fish and remove bones',icon:'🐟',steps:[
+      'Once cooked according to the recipe and appropriate safety guidance, let the fish cool slightly for handling.',
+      'Gently separate the flesh with a fork and inspect for bones, removing any you find.',
+      'Serve with clean utensils and do not return cooked fish to a plate used for raw fish.'
+    ],cue:'Fish is properly cooked for its type and no visible bones remain, though checking cannot guarantee there are none.',care:'Take extra care with children and anyone at risk of choking on fish bones.',source:'FSA · Cooking fish and seafood',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'},
+    'wraps':{name:'Warm and fill wraps',icon:'🌮',steps:[
+      'Warm the tortillas or wraps using the method and time on the packet or in the recipe.',
+      'Place the cooked filling across the centre, leaving room at the edges.',
+      'Fold the bottom over the filling and tuck in the sides, or serve open if the recipe calls for tacos.'
+    ],cue:'Soft wraps that fold without cracking and hold the filling.',care:'Ensure meat, fish and other ingredients that need thorough cooking are safe before filling.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'plate':{name:'Finish and serve the dish',icon:'🍽️',steps:[
+      'Make sure every part that needs cooking is properly cooked and use clean serving utensils.',
+      'Add the recipe’s garnishes, citrus or sauce in the order given, checking allergen labels if serving someone with allergies.',
+      'Serve promptly; refrigerate perishable leftovers within the recommended food-safety timeframe.'
+    ],cue:'A finished plate with properly cooked food and the garnish or dressing stated by the recipe.',care:'A food thermometer is preferable to judging meat doneness by time or appearance alone.',source:'FSA · Cooking your food',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'},
+    'tofu':{name:'Prepare and fry tofu',icon:'🍲',steps:[
+      'Drain the tofu. For firm tofu, gently blot the surface with kitchen paper and cut into equally sized cubes or strips.',
+      'Heat the measured oil in a non-stick pan and arrange tofu in a single layer, leaving it undisturbed briefly to develop a golden surface.',
+      'Turn the pieces carefully and continue as the recipe directs. Add sauces when instructed.'
+    ],cue:'Firm tofu with golden edges that holds its shape.',care:'Tofu contains soya, a UK-regulated allergen; check packaging and sauces.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'combine':{name:'Combine food without making it soggy',icon:'🥄',steps:[
+      'Check that individual ingredients have reached the texture the recipe asks for before combining them.',
+      'Use a large enough pan or bowl to mix without spilling. Fold or toss gently to coat rather than crushing soft ingredients.',
+      'If the sauce needs loosening, add only a small amount of the recipe’s permitted cooking liquid and check again.'
+    ],cue:'Ingredients are evenly coated and still hold their intended texture.',care:'Combine cooked and ready-to-eat ingredients using clean utensils.',source:'Good Food · Essential cooking skills',url:'https://www.bbcgoodfood.com/howto/guide/25-skills-every-cook-should-know'},
+    'food-safe':{name:'Check food is thoroughly cooked',icon:'🌡️',steps:[
+      'If this dish includes food that must be thoroughly cooked, check the thickest part or centre with a clean food thermometer.',
+      'Follow the correct safe temperature-and-time combination: FSA examples include 75°C for 30 seconds or 70°C for 2 minutes in the centre.',
+      'If it has not reached an appropriate safe temperature, cook it longer and check again; clean the thermometer before reuse.'
+    ],cue:'The food reaches an appropriate centre temperature and holding time, not just a chosen number of minutes.',care:'These combinations apply to foods that need thorough cooking; whole intact beef/lamb cuts can follow different rules.',source:'FSA · Cooking your food',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'}
+  };
+  const STEP_SKILL_OVERRIDES={
+    'beef-pepper-skillet':[
+      ['cook-pasta','peppers','onion-slice','garlic','ginger'],['weigh-meat','sear-meat'],['fry-veg','garlic','ginger'],['make-sauce'],['season']
+    ],
+    'pesto-chicken':[
+      ['cook-pasta'],['weigh-meat','sear-meat','food-safe'],['fry-veg','garlic'],['make-sauce'],['season']
+    ]
+  };
+  function skillsForStep(recipe,index){
+    const predefined=STEP_SKILL_OVERRIDES[recipe.id]?.[index];
+    if(predefined)return predefined.slice(0,4);
+    const t=String(recipe.steps[index]||'').toLowerCase();
+    const found=[];const add=k=>{if(!found.includes(k))found.push(k)};
+    // Match only an action explicitly present in this step. Do not infer techniques from the dish name.
+    if(/\b(?:dice|diced|finely chop|finely chopped|chop.*onion)\b/.test(t)&&/onion/.test(t))add('onion-dice');
+    else if(/\b(?:slice|sliced|strips|wedges)\b/.test(t)&&/onion/.test(t))add('onion-slice');
+    if(/\b(?:slice|sliced|chop|diced|dice|strips|cut|prepare)\b/.test(t)&&/pepper/.test(t))add('peppers');
+    if(/\b(?:crush|crushed|chop|chopped|mince|prepare)\b/.test(t)&&/garlic/.test(t))add('garlic');
+    if(/\b(?:grate|grated|peel|peeled|prepare)\b/.test(t)&&/ginger/.test(t))add('ginger');
+    if(/\b(?:weigh|slice|cut|dice|prepare)\b/.test(t)&&/\b(?:beef|lamb|chicken|pork|turkey|meat)\b/.test(t))add('weigh-meat');
+    if(/\b(?:boil|cook|drain|simmer)\b/.test(t)&&/\b(?:pasta|noodles|spaghetti|tagliatelle|penne|linguine)\b/.test(t))add('cook-pasta');
+    if(/\b(?:cook|simmer|boil|fluff|steam)\b/.test(t)&&/\brice\b/.test(t))add('rice');
+    if(/\b(?:sear|brown|browning|fry|stir-fry)\b/.test(t)&&/\b(?:beef|lamb|chicken|pork|turkey|mince|meat|strips|kofta)\b/.test(t))add('sear-meat');
+    if(/\b(?:stir-fry|fry|soften|cook|sauté|saute|char)\b/.test(t)&&/\b(?:pepper|onion|carrot|mushroom|courgette|vegetable|aubergine|spinach)\b/.test(t))add('fry-veg');
+    if(/\b(?:simmer|reduce|reducing|gently bubble)\b/.test(t))add('simmer');
+    if(/\b(?:thicken|reduce|sauce|gravy|ragù|ragu)\b/.test(t)&&/\b(?:stir|heat|simmer|cook|add|reduce|thicken|make)\b/.test(t))add('make-sauce');
+    if(/\b(?:oven|bake|roast)\b/.test(t))add('roast');
+    if(/\b(?:kidney beans|black beans|cannellini|chickpeas|beans)\b/.test(t)&&/\b(?:drain|rinse|add|stir)\b/.test(t))add('beans');
+    if(/\b(?:taste|season|finish with|squeeze of (?:lemon|lime))\b/.test(t))add('season');
+    if(/\b(?:chicken|pork|mince|kofta|sausage|burger)\b/.test(t)&&/\b(?:cook|fry|roast|bake|done|serve|cooked)\b/.test(t))add('food-safe');
+
+    if(/\b(?:couscous)\b/.test(t)&&/\b(?:cover|fluff|boil|prepare|pour|rest|mix|stock)\b/.test(t))add('couscous');
+    if(/\b(?:risotto rice|risotto|ladle|stock)\b/.test(t)&&/\b(?:add|stir|ladle|heat|rice|risotto)\b/.test(t)&&/\b(?:risotto|rice|ladle|stock)\b/.test(t)){
+      if(recipe.id.includes('risotto'))add('risotto');
+    }
+    if(/\bhalloumi\b/.test(t)&&/\b(?:fry|slice|brown|pat|cook|serve)\b/.test(t))add('halloumi');
+    if(/\b(?:mix|whisk|combine)\b/.test(t)&&/\b(?:glaze|dressing|yoghurt|miso|soy|sauce|mustard|honey|marinade|seasoning)\b/.test(t))add('mix-glaze');
+    if(/\b(?:meatball|meatballs|shape|roll)\b/.test(t)&&/\b(?:meat|pork|lamb|mince|meatball|meatballs)\b/.test(t))add('meatballs');
+    if(/\b(?:potatoes|potato)\b/.test(t)&&/\b(?:boil|drain|mash|soften|peel)\b/.test(t))add('potato-mash');
+    if(/\b(?:fish|cod|fillet)\b/.test(t)&&/\b(?:flour|egg|breadcrumbs|coat|crumb)\b/.test(t))add('fish-coating');
+    if(/\b(?:fish|cod|salmon|fillet)\b/.test(t)&&/\b(?:flake|bones|serve|check|open parcels)\b/.test(t))add('finish-fish');
+    if(/\b(?:tortillas|wrap|flatbread|tacos|enchiladas)\b/.test(t)&&/\b(?:warm|fill|roll|fold|serve|spoon|wrap)\b/.test(t))add('wraps');
+    if(/\btofu\b/.test(t)&&/\b(?:fry|cut|press|pat|cook|brown)\b/.test(t))add('tofu');
+    if(/\b(?:mix|toss|fold|stir|add|combine)\b/.test(t)&&/\b(?:pasta|gnocchi|rice|noodles|spinach|cheese|orzo|sauce|filling|salad)\b/.test(t))add('combine');
+    if(/\b(?:serve|plate|rest|finish)\b/.test(t))add('plate');
+
+    return found.slice(0,3);
+  }
+const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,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","alt":"Photo-style illustration of peppers cut into strips; shows the finished shape, not safe knife technique"},"onion-slice":{"src":"data:image/webp;base64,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","alt":"Photo-style illustration of sliced red onion; do not use the hand position as a knife-safety demonstration"},"cook-pasta":{"src":"data:image/webp;base64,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","alt":"Photo-style illustration of noodles in a pan; check the actual packet for timing and preparation"},"garlic":{"src":"data:image/webp;base64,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","alt":"Photo-style illustration of garlic prepared in small pieces"}};
+
+  // v0.21 – focus-first help: no auto-open tips and only one technique can be expanded.
+  // Illustrations show simplified visual outcomes, not knife grip or a food-safety test.
+  const PASSIVE_SKILLS=new Set(['plate','combine','season']);
+
+  // Additional step-specific guides for high-friction tasks found in the 43-recipe audit.
+  Object.assign(SKILL_LIBRARY,{
+    'veg-prep':{name:'Cut vegetables into even pieces',icon:'🥕',steps:[
+      'Wash the vegetables, and peel them only where the recipe requires it. Place a non-slip board on a flat surface.',
+      'Cut each vegetable in half or make a flat base first if it rolls. With the flat side on the board, cut steadily to the size written in the recipe.',
+      'Keep pieces similar-sized so they cook together. Move prepared food into a clean bowl before starting the next action.'
+    ],cue:'Pieces have a similar thickness, with a stable flat surface used for cutting.',care:'Keep your holding hand well clear of the blade and do not rush.',source:'British Dietetic Association · Peeling and chopping',url:'https://www.bda.uk.com/food-health/cooking-at-home/top-tips/correct-peeling-and-chopping-techniques.html'},
+    'glaze-safe':{name:'Keep raw-meat glaze separate',icon:'🧼',steps:[
+      'Make the glaze in a clean bowl before adding any of it to raw chicken.',
+      'Put the portion needed later in a different clean bowl and use a clean brush or spoon for it.',
+      'Any marinade, spoon or brush that touched raw chicken must not touch cooked food unless cleaned appropriately; never return a raw-meat marinade directly to cooked food.'
+    ],cue:'The reserved glaze and its utensils have never contacted raw meat.',care:'Wash hands, boards and utensils after handling raw poultry, and cook the chicken thoroughly.',source:'Food Standards Agency · Cross-contamination',url:'https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination'},
+    'cook-sausages':{name:'Cook sausages or pieces safely',icon:'🌡️',steps:[
+      'Use a wide pan over moderate heat; turn the pieces so the outer surfaces brown without burning before the middle is done.',
+      'If the outside darkens too fast, lower the heat and continue cooking. Cooking time depends on thickness and the type of sausage.',
+      'Because sausages are made from minced meat, check the centre is cooked thoroughly using a clean food thermometer and appropriate FSA temperature-and-time guidance.'
+    ],cue:'Outside is browned, but doneness is verified at the centre rather than by colour alone.',care:'Use clean utensils for cooked food and wash equipment that contacted raw sausage.',source:'Food Standards Agency · Cooking your food',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'},
+    'cook-pork':{name:'Brown and check pork chops',icon:'🌡️',steps:[
+      'Pat the pork dry using kitchen paper and place it in a hot pan without crowding.',
+      'Brown both sides as the recipe directs, then reduce heat if needed so the centre cooks without burning the outside.',
+      'Use a clean food thermometer in the thickest part away from bone to verify the centre is thoroughly cooked using the appropriate FSA time-and-temperature advice.'
+    ],cue:'Pork is browned outside and has a verified safe centre temperature and holding time.',care:'Pork requires thorough cooking and raw-meat equipment must not contact cooked food.',source:'Food Standards Agency · Cooking your food',url:'https://www.food.gov.uk/safety-hygiene/cooking-your-food'},
+    'brown-mushrooms':{name:'Brown mushrooms without steaming',icon:'🍄',steps:[
+      'Brush off visible dirt, trim tough stem ends and slice the mushrooms as the recipe states.',
+      'Heat a wide pan over medium-high heat. Add mushrooms in one layer; cook in batches if they would crowd.',
+      'Let some moisture evaporate before stirring, then keep cooking until the mushrooms soften and develop golden-brown edges.'
+    ],cue:'Most liquid has evaporated and the mushrooms have browned edges, not a watery pool.',care:'Watch the hot pan and reduce heat if the contents start to scorch.',source:'Good Food · How to cook mushrooms',url:'https://www.bbcgoodfood.com/howto/guide/how-to-cook-mushrooms'},
+    'wilt-spinach':{name:'Add spinach and make a smooth sauce',icon:'🥬',steps:[
+      'Turn the heat to low before adding soft cheese or cream cheese to a hot sauce, and stir gently until smooth.',
+      'Add spinach a handful at a time. Stir until leaves collapse in volume and are heated through.',
+      'If needed, add a little reserved pasta cooking water so the sauce coats the food without becoming stiff.'
+    ],cue:'Spinach has wilted, and the sauce coats the food smoothly.',care:'Stir gently over low heat; very high heat can make dairy sauces split or catch.',source:'Good Food · Cheesy leek and spinach pasta',url:'https://www.bbcgoodfood.com/recipes/1064/cheesy-leek-and-spinach-pasta'},
+    'spices-pan':{name:'Heat spices without burning them',icon:'🌶️',steps:[
+      'Measure the spices before starting so the pan is not left unattended while you search for a jar.',
+      'Stir the spices through the onion or tomato-puree mixture over moderate to low heat for the brief time stated in the recipe.',
+      'Keep the spices moving and add the next wet ingredient when the mixture smells aromatic; turn the heat down immediately if it begins to darken or catch.'
+    ],cue:'Spices smell fragrant and have mixed into the sauce without blackening.',care:'Spices can scorch quickly; stay at the pan and do not inhale smoke from burnt spices.',source:'Good Food · Rajasthani achari paneer',url:'https://www.bbcgoodfood.com/premium/rajasthani-achari-paneer'}
+  });
+  const FOCUS_SPECIALISED={
+    'chicken-roast':{0:['veg-prep'],2:['glaze-safe']},
+    'sausage-gnocchi':{0:['cook-sausages']},
+    'pork-chops':{1:['cook-pork'],2:['fry-veg']},
+    'tomato-pasta':{3:['wilt-spinach']},
+    'spinach-mushroom-gnocchi':{1:['brown-mushrooms']},
+    'three-bean-chilli':{2:['spices-pan']},
+    'veggie-fajitas':{1:['mix-glaze'],2:['garlic','fry-veg'],3:['beans']},
+    'ginger-pork-noodles':{2:['fry-veg','ginger','garlic']},
+    'lamb-koftas':{3:['wraps']},
+    'salmon-traybake':{0:['veg-prep']},
+    'lemon-chicken-orzo':{4:['wilt-spinach']}
+  };
+
+  function focusedSkills(recipe,index){
+    const instruction=String(recipe.steps[index]||'').toLowerCase();
+    const preferred=FOCUS_SPECIALISED[recipe.id]?.[index];
+    const matched=(preferred||skillsForStep(recipe,index)).filter(key=>{
+      if(!SKILL_LIBRARY[key]||PASSIVE_SKILLS.has(key))return false;
+      // Merely preheating an oven does not warrant an oven-roasting lesson.
+      if(key==='roast'&&!/\b(?:bake|roast|grill|put .* in(?:to)? (?:the )?oven|place .* in(?:to)? (?:the )?oven)\b/.test(instruction))return false;
+      // Meat weighing belongs to preparation, not a step that only cooks already-cut meat.
+      if(key==='weigh-meat'&&!/\b(?:weigh|slice|cut|dice|prepare|trim|portion)\b/.test(instruction))return false;
+      // Don't suggest meat safety checks for a step that only mixes raw ingredients.
+      if(key==='food-safe'&&!/\b(?:cook|fry|sear|roast|bake|simmer|done|serve|cooked|check)\b/.test(instruction))return false;
+      return true;
+    });
+    return matched.slice(0,4);
+  }
+  function stepRiskNote(recipe,index){
+    const s=String(recipe.steps[index]||'').toLowerCase();
+    if(/\b(?:raw|chicken|poultry|mince|meat|pork|beef|lamb)\b/.test(s)&&/\b(?:cook|fry|sear|brown|handle|slice|cut|roast|bake)\b/.test(s))
+      return {icon:'🧼',text:'Raw meat: keep it separate from ready-to-eat food. Check thorough cooking where required; browning alone does not show it is safe.'};
+    if(/\b(?:drain|boiling water|hot water|colander)\b/.test(s))
+      return {icon:'♨️',text:'Hot liquid or steam: move the pan carefully and keep hands away from escaping steam.'};
+    if(/\b(?:oven|grill|bake|roast)\b/.test(s))
+      return {icon:'♨️',text:'Hot oven or tray: use dry oven gloves and make space to set hot cookware down.'};
+    if(/\b(?:slice|chop|dice|cut|grate)\b/.test(s)&&/\b(?:onion|garlic|ginger|pepper|carrot|courgette)\b/.test(s))
+      return {icon:'🔪',text:'Prepare on a stable board and keep your holding hand away from the blade. There is no need to rush.'};
+    return null;
+  }
+  function focusHelpGuide(recipe,index){
+    const matches=focusedSkills(recipe,index);
+    if(!matches.length)return '';
+    const cards=matches.map(key=>{
+      const g=SKILL_LIBRARY[key],image=FOCUS_VISUALS[key];
+      const outcome=image?`<figure class="focus-visual photo-guide"><img src="${image.src}" alt="${esc(image.alt)}" loading="lazy"/><figcaption><strong>Illustrative appearance only.</strong> This is an illustrative example, not a verified technique demonstration. Follow the numbered instructions and linked source.</figcaption></figure>`:'';
+      return `<details class="focus-technique"><summary><span class="focus-tech-icon" aria-hidden="true">${g.icon}</span><span class="focus-tech-name">${esc(g.name)}</span><span class="focus-tech-arrow" aria-hidden="true">⌄</span></summary><div class="focus-tech-content">${outcome}<ol class="skill-steps">${g.steps.map(st=>`<li><span>${esc(st)}</span></li>`).join('')}</ol><div class="skill-cue"><strong>What to look for:</strong> ${esc(g.cue)}</div>${g.care?`<div class="skill-warning"><strong>Take care:</strong> ${esc(g.care)}</div>`:''}<a class="skill-source" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Source: ${esc(g.source)} ↗</a></div></details>`;
+    }).join('');
+    return `<details class="focus-help" id="focus-help"><summary><span class="focus-help-icon" aria-hidden="true">💡</span><span class="focus-help-head"><strong>Show me how</strong><small>Optional help · ${matches.length} relevant ${matches.length===1?'technique':'techniques'}</small></span><span class="focus-help-arrow" aria-hidden="true">⌄</span></summary><div class="focus-help-content"><p class="focus-help-intro">If the pan is cooking or food needs watching, turn the heat down or pause safely before reading. Open only the technique you need. Any pictures are illustrative, not checked safety demonstrations.</p>${cards}<button class="focus-help-done" type="button" data-action="focus-help-done">Got it — back to this step ↑</button></div></details>`;
+  }
+
+  function renderStepSkills(recipe,index){
+    const matches=skillsForStep(recipe,index);
+    // If no step-appropriate, verified technique is available, show the existing written instruction only.
+    if(!matches.length){
+      const sentences=String(recipe.steps[index]||'').trim().split(/(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
+      return `<section class="skill-help"><h4 class="skill-help-title">👩‍🍳 New to this? Show me how</h4><details class="skill-detail"><summary><span class="skill-icon">📋</span><span class="skill-label">Break down this recipe step</span></summary><div class="skill-body"><ol class="skill-steps">${sentences.map(text=>`<li><span>${esc(text)}</span></li>`).join('')}</ol><p class="skill-summary-note">This is a breakdown of this development recipe, not independently verified technique guidance. For foundational techniques, see Cooking School.</p></div></details></section>`;
+    }
+    return `<section class="skill-help" aria-label="Extra technique guidance for this step"><h4 class="skill-help-title">👩‍🍳 New to this? Show me how</h4><p class="skill-help-sub">Open only the technique you need. These guides give practical actions and checks, without interrupting your recipe.</p>${matches.map(key=>{
+      const g=SKILL_LIBRARY[key];if(!g)return '';
+      return `<details class="skill-detail"><summary><span class="skill-icon" aria-hidden="true">${g.icon}</span><span class="skill-label">${esc(g.name)}</span></summary><div class="skill-body"><ol class="skill-steps">${g.steps.map(st=>`<li><span>${esc(st)}</span></li>`).join('')}</ol><div class="skill-cue"><strong>✓ What to look for:</strong> ${esc(g.cue)}</div>${g.care?`<div class="skill-warning"><strong>Important:</strong> ${esc(g.care)}</div>`:''}<a class="skill-source" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Further reading: ${esc(g.source)} ↗</a></div></details>`;
+    }).join('')}</section>`;
+  }
+
+  function renderGuideActions(actions,renderControls){
+    if(actions.length===1)return `<p class="guide-step-text">${esc(actions[0])}</p>${renderControls(0)}`;
+    return `<ol class="guide-action-list">${actions.map((action,index)=>`<li>${esc(action)}${renderControls(index)}</li>`).join('')}</ol>`;
+  }
+  // Keep the first prep jobs in recipe order while preserving ingredient indices for saved checkboxes.
+  const FIRST_PREP_INGREDIENTS = {
+    'shepherds-pie': ["potatoes", "onion", "carrots", "veg-stock"],
+    'lamb-koftas': ["garlic", "lemon", "greek-yoghurt", "red-onion"],
+    'lamb-tagine': ["onion", "carrots", "veg-stock"],
+    'chicken-fajitas': ["fajita-spice", "smoked-paprika", "ground-cumin", "peppers", "onion"],
+    'pesto-chicken': ["pasta", "cherry-tomatoes", "garlic"],
+    'chicken-roast': ["potatoes", "carrots", "red-onion", "garlic"],
+    'beef-chilli': ["onion", "peppers", "garlic", "kidney-beans"],
+    'beef-bolognese': ["onion", "carrots", "garlic"],
+    'beef-stew': ["onion", "plain-flour", "beef-stock", "garlic"],
+    'tomato-pasta': ["pasta", "onion", "garlic"],
+    'mushroom-risotto': ["veg-stock", "mushrooms", "onion", "garlic", "risotto-rice"],
+    'halloumi-couscous': ["courgette", "peppers", "chickpeas", "harissa-paste"],
+    'salmon-traybake': ["potatoes", "broccoli", "garlic", "lemon"],
+    'tuna-pasta': ["pasta", "garlic", "passata"],
+    'cod-parcels': ["cherry-tomatoes", "garlic", "lemon"],
+    'sausage-gnocchi': ["onion", "garlic", "smoked-paprika", "tomato-puree"],
+    'pork-chops': ["potatoes", "broccoli", "apples"],
+    'pork-stirfry': ["fresh-ginger", "garlic", "sweet-chilli", "soy-sauce", "rice-noodles"],
+    'chickpea-curry': ["rice", "onion", "garlic", "fresh-ginger"],
+    'lentil-bolognese': ["onion", "carrots", "mushrooms", "garlic"],
+    'three-bean-chilli': ["onion", "peppers", "garlic", "kidney-beans", "black-beans", "cannellini-beans"],
+    'veggie-fajitas': ["peppers", "onion", "mushrooms", "garlic"],
+    'mint-lamb-meatballs': ["red-onion", "garlic", "fresh-mint"],
+    'greek-lamb-traybake': ["potatoes", "red-onion", "courgette", "garlic"],
+    'lamb-aubergine-rice': ["aubergine", "onion", "garlic", "rice"],
+    'ginger-chicken-rice': ["rice", "broccoli", "fresh-ginger", "garlic"],
+    'lemon-chicken-orzo': ["onion", "garlic", "baby-spinach", "veg-stock"],
+    'creamy-chicken-mushroom': ["potatoes", "mushrooms", "onion", "garlic"],
+    'beef-sesame-rice': ["rice", "carrots", "fresh-ginger", "garlic", "spring-onions"],
+    'beef-pepper-skillet': ["rice-noodles", "peppers", "red-onion", "garlic", "fresh-ginger"],
+    'beef-sweet-potato-pie': ["sweet-potatoes", "onion", "carrots", "garlic"],
+    'sweet-potato-enchiladas': ["sweet-potatoes", "smoked-paprika", "ground-cumin", "red-onion"],
+    'paneer-pea-masala': ["rice", "onion", "garlic", "fresh-ginger", "paneer"],
+    'spinach-mushroom-gnocchi': ["mushrooms", "garlic", "gnocchi"],
+    'paprika-cod-beans': ["onion", "garlic", "butter-beans"],
+    'miso-salmon-rice': ["rice", "cucumber", "spring-onions", "white-miso", "honey", "soy-sauce"],
+    'crunchy-fish-tacos': ["red-cabbage", "carrots", "plain-flour", "eggs", "breadcrumbs", "smoked-paprika"],
+    'ginger-pork-noodles': ["rice-noodles", "fresh-ginger", "garlic", "stirfry-veg"],
+    'pork-apple-meatballs': ["apples", "onion", "dried-sage", "breadcrumbs", "potatoes"],
+    'paprika-pork-pepper-rice': ["onion", "peppers", "garlic", "rice"],
+    'roasted-cauliflower-lentils': ["cauliflower", "onion", "garlic", "fresh-ginger"],
+    'lemon-chickpea-orzo': ["onion", "garlic", "chickpeas", "veg-stock"],
+    'smoky-tofu-peanut-noodles': ["firm-tofu", "carrots", "peppers", "fresh-ginger", "garlic"],
+    'breakfast-banana-porridge': ["porridge-oats", "milk", "ground-cinnamon"],
+    'breakfast-eggs-toast': ["eggs", "milk", "bread-slices"],
+    'breakfast-lemon-pancakes': ["plain-flour", "eggs", "milk"],
+    'dinner-sausage-veg-traybake': ["baby-potatoes", "peppers", "red-onion"],
+    'dinner-red-lentil-soup': ["onion", "carrots", "red-lentils", "veg-stock"],
+    'bakery-plain-scones': ["self-raising-flour", "baking-powder", "caster-sugar", "butter", "milk"],
+    'bakery-banana-muffins': ["self-raising-flour", "baking-powder", "bicarb", "caster-sugar", "butter", "banana"],
+    'bakery-soda-bread': ["plain-flour", "wholemeal-flour", "bicarb", "salt", "buttermilk"],
+    'bakery-golden-flapjack': ["butter", "golden-syrup", "brown-sugar", "porridge-oats"],
+    'lunch-chicken-pepper-wraps': ["peppers", "red-onion", "lemon", "plain-yoghurt"],
+    'lunch-cheddar-tomato-toasties': ["mature-cheddar", "tomatoes", "bread-slices"],
+    'lunch-hummus-crunch-pittas': ["carrots", "cucumber", "baby-spinach"],
+    'lunch-lemon-chickpea-couscous': ["couscous", "vegetable-stock", "chickpeas"],
+    'lunch-egg-cress-sandwiches': ["eggs", "cress"],
+    'lunch-jackets-beans-cheese': ["baking-potatoes"],
+    'breakfast-smoky-pepper-shakshuka': ["red-pepper", "red-onion", "garlic", "smoked-paprika", "ground-cumin"],
+    'lunch-ginger-chicken-noodle-soup': ["chicken-stock", "fresh-ginger", "garlic"],
+    'bakery-cheddar-chive-scones': ["self-raising-flour", "baking-powder", "mustard-powder", "butter", "mature-cheddar", "fresh-chives"],
+    'breakfast-berry-overnight-oats': ["porridge-oats", "milk", "ground-cinnamon"],
+    'breakfast-cinnamon-french-toast': ["large-eggs", "milk", "vanilla", "ground-cinnamon", "bread-slices"],
+    'breakfast-pepper-potato-hash': ["potatoes", "red-pepper", "onion"],
+    'breakfast-avocado-burritos': ["eggs", "chipotle", "spinach", "cherry-tomatoes"],
+    'breakfast-potato-spinach-frittata': ["potatoes", "spring-onions", "spinach", "cheddar"],
+    'breakfast-creamy-mushroom-toast': ["mushrooms", "garlic"],
+    'breakfast-granola-yoghurt-pots': ["porridge-oats", "pumpkin-seeds", "maple-syrup", "vegetable-oil", "vanilla"],
+    'lunch-vegetable-minestrone': ["onion", "carrots", "celery", "courgette", "garlic"],
+    'lunch-leek-potato-soup': ["leeks", "onion", "potatoes", "veg-stock"],
+    'lunch-coronation-chicken-sandwiches': ["mayonnaise", "curry-powder", "mango-chutney"],
+    'lunch-tuna-white-bean-salad': ["lemon", "cannellini-beans", "red-pepper", "carrots"],
+    'lunch-black-bean-quesadillas': ["black-beans", "cheddar", "spring-onions", "ground-cumin", "smoked-paprika"],
+    'lunch-falafel-pittas': ["onion", "garlic", "chickpeas", "fresh-parsley"],
+    'lunch-greek-salad-flatbread': ["tomatoes", "cucumber", "red-onion"],
+    'lunch-mozzarella-pesto-ciabatta': ["ciabatta", "mozzarella", "roasted-peppers", "artichokes"],
+    'lunch-carrot-coriander-soup': ["onion", "carrots", "potatoes", "veg-stock"],
+    'lunch-courgette-feta-fritters': ["courgette", "spring-onions", "feta"],
+    'lunch-beetroot-lentil-salad': ["lemon", "lentils", "cucumber", "fresh-parsley", "fresh-mint"],
+    'chicken-tikka-masala-rice': ["onion", "red-pepper", "tikka-paste"],
+    'chicken-katsu-rice': ["onion", "carrots", "garlic", "fresh-ginger", "curry-powder"],
+    'chicken-satay-cucumber-rice': ["garlic", "fresh-ginger", "lime", "peanut-butter", "soy-sauce", "honey", "curry-powder"],
+    'chicken-chorizo-jambalaya': ["onion", "red-pepper", "garlic", "chicken-stock", "long-grain-rice"],
+    'chicken-biryani-one-pan': ["onion", "cardamom", "cinnamon-stick", "turmeric", "balti-paste", "rice"],
+    'chicken-leek-puff-pie': ["leeks", "plain-flour", "chicken-stock"],
+    'turkey-bbq-meatloaf': ["onion", "garlic", "worcestershire-sauce", "tomato-puree"],
+    'chicken-parmesan-spaghetti': ["plain-flour", "eggs", "breadcrumbs"],
+    'chicken-souvlaki-pittas': ["garlic", "lemon", "olive-oil", "dried-oregano", "ground-cumin"],
+    'beef-burgers-wedges': ["potatoes", "smoked-paprika", "onion"],
+    'beef-lasagne': ["onion", "carrots", "celery", "garlic"],
+    'beef-stroganoff-rice': ["rice", "onion", "garlic", "mushrooms"],
+    'lamb-keema-peas': ["onion", "garlic", "fresh-ginger", "garam-masala", "turmeric", "ground-cumin", "chilli-powder"],
+    'lamb-lancashire-hotpot': ["onion", "carrots", "potatoes", "beef-stock"],
+    'beef-ale-puff-pie': ["onion", "carrots", "plain-flour", "beef-stock"],
+    'beef-meatballs-spaghetti': ["onion", "breadcrumbs", "eggs", "hard-cheese"],
+    'fish-pie-cheddar-mash': ["potatoes", "spring-onions", "butter", "milk"],
+    'prawn-pea-paella': ["onion", "red-pepper", "garlic", "paella-rice", "veg-stock"],
+    'pork-schnitzel-potatoes': ["breadcrumbs", "dried-sage", "eggs", "baby-potatoes"],
+    'sausage-green-lentil-stew': ["onion", "red-pepper", "garlic", "green-lentils"],
+    'tuna-pea-fishcakes': ["potatoes", "spring-onions", "tuna"],
+    'aubergine-caponata-bread': ["aubergine", "onion", "celery", "garlic"],
+    'spinach-ricotta-cannelloni': ["garlic", "chopped-tomatoes", "spinach"],
+    'squash-red-lentil-dhal': ["onion", "butternut-squash", "red-lentils", "ground-cumin", "ground-coriander", "turmeric"],
+    'lemon-butterbeans-kale': ["garlic", "kale", "butter-beans", "veg-stock"],
+    'lentil-cottage-pie': ["onion", "carrots", "potatoes", "mushrooms"],
+    'lentil-aubergine-moussaka': ["aubergine", "onion", "garlic", "green-lentils"],
+    'tofu-vegetable-fried-rice': ["firm-tofu", "carrots", "spring-onions", "garlic"],
+    'mushroom-spinach-wellingtons': ["portobello", "garlic", "spinach"],
+    'rice-chickpea-stuffed-peppers': ["red-pepper", "garlic", "passata"],
+    'sweet-potato-peanut-stew': ["onion", "sweet-potatoes", "ground-cumin", "chilli-powder", "veg-stock"],
+    'broccoli-cheddar-pasta-bake': ["pasta", "broccoli", "cheddar"],
+    'bakery-chocolate-brownies': ["dark-chocolate", "butter", "plain-flour", "cocoa"],
+    'bakery-lemon-drizzle': ["butter", "caster-sugar", "large-eggs", "lemon"],
+    'bakery-chocolate-chip-cookies': ["butter", "brown-sugar", "caster-sugar", "vanilla", "large-eggs"],
+    'bakery-rosemary-focaccia': ["bread-flour", "fast-yeast", "salt", "olive-oil"],
+    'bakery-victoria-sponge': ["butter", "caster-sugar", "eggs", "self-raising-flour", "baking-powder"],
+    'bakery-apple-crumble': ["apples", "caster-sugar", "ground-cinnamon", "plain-flour", "butter"],
+    'chicken-poondu-milagu-kuzhambu': ["onion", "garlic", "curry-leaves", "ground-black-pepper", "ground-coriander", "ground-cumin", "turmeric"],
+    'breakfast-full-english': ["mushrooms", "tomatoes", "bread-slices"],
+    'breakfast-bacon-sandwich': ["bread-slices"],
+    'breakfast-sausage-bap': ["bread-rolls"],
+    'breakfast-bacon-egg-muffin': ["english-muffins", "eggs"],
+    'breakfast-sausage-egg-muffin': ["english-muffins", "cheddar", "eggs"],
+    'breakfast-veggie-cooked': ["mushrooms", "tomatoes", "bread-slices"],
+    'breakfast-apple-overnight-oats': ["apples", "porridge-oats", "milk", "cinnamon"],
+    'breakfast-cheesy-beans-toast': ["cheddar", "bread-slices"],
+    'breakfast-spinach-cheese-omelette': ["spinach", "cheddar", "eggs"],
+    'breakfast-tofu-scramble-toast': ["firm-tofu", "smoked-paprika", "turmeric", "spinach"],
+    'breakfast-banana-peanut-toast': ["bananas", "bread-slices", "peanut-butter"],
+    'breakfast-fruit-yoghurt-bowl': ["bananas", "strawberries", "yoghurt"],
+    'breakfast-steel-cut-oats': ["steel-cut-oats", "water"],
+    'sausage-mash-beans': ["potatoes"],
+    'chicken-olive-cacciatore': ["onion", "garlic", "mushrooms", "potatoes"],
+    'chicken-adobo-rice': ["garlic", "broccoli", "soy-sauce", "cider-vinegar"],
+    'chicken-coconut-lime-soup': ["mushrooms", "fresh-ginger", "garlic", "chicken-stock", "coconut-milk"],
+    'chicken-black-bean-enchiladas': ["onion", "peppers", "garlic", "black-beans"],
+    'chicken-caesar-salad': ["lettuce", "bread", "lemon"],
+    'chicken-harissa-chickpea-stew': ["onion", "carrots", "garlic"],
+    'jerk-chicken-rice-beans': ["jerk-paste", "rice", "spring-onions"],
+    'chicken-sweetcorn-chowder': ["leeks", "potatoes", "chicken-stock"],
+    'chicken-mushroom-risotto': ["mushrooms", "onion", "garlic", "risotto-rice", "chicken-stock"],
+    'chicken-cashew-lettuce-cups': ["carrots", "spring-onions", "garlic", "fresh-ginger", "lettuce"],
+    'pork-pulled-sliders': ["onion", "smoked-paprika", "brown-sugar", "cider-vinegar"],
+    'pork-toad-hole': ["plain-flour", "eggs", "milk", "onion"],
+    'pork-peanut-noodles': ["cabbage", "garlic", "fresh-ginger", "peanut-butter", "soy-sauce"],
+    'pork-sweet-sour-pineapple': ["peppers", "onion", "pineapple", "rice"],
+    'pork-balsamic-roast': ["potatoes", "carrots", "onion"],
+    'pork-white-bean-braise': ["onion", "carrots", "garlic"],
+    'bacon-leek-creamy-spaghetti': ["leeks", "garlic", "spaghetti"],
+    'ham-potato-gratin': ["potatoes", "leeks"],
+    'pork-cabbage-rice-pan': ["cabbage", "onion", "garlic", "rice"],
+    'pork-stuffed-courgettes': ["courgette", "onion", "garlic"],
+    'beef-paprika-goulash': ["onion", "garlic", "peppers"],
+    'beef-coconut-lemongrass': ["onion", "garlic", "fresh-ginger"],
+    'beef-japanese-style-curry': ["onion", "garlic", "carrots", "potatoes"],
+    'beef-mushroom-barley-soup': ["onion", "garlic", "carrots", "celery", "mushrooms"],
+    'steak-chimichurri-couscous': ["fresh-parsley", "garlic", "couscous"],
+    'beef-baked-empanadas': ["onion", "peppers", "ground-cumin", "smoked-paprika"],
+    'beef-sloppy-joe-rolls': ["onion", "peppers"],
+    'beef-broccoli-black-bean': ["broccoli", "peppers", "garlic", "fresh-ginger", "rice"],
+    'beef-lemon-orzo-soup': ["carrots", "celery", "onion", "breadcrumbs", "eggs", "dried-oregano"],
+    'beef-picadillo-rice': ["onion", "peppers", "garlic", "rice"],
+    'slow-chicken-white-bean': ["onion", "garlic", "peppers", "cannellini-beans"],
+    'slow-chicken-honey-garlic': ["onion", "garlic", "carrots", "soy-sauce", "honey", "cider-vinegar"],
+    'slow-chicken-lemon-olive': ["onion", "garlic", "potatoes", "carrots"],
+    'slow-chicken-apricot': ["onion", "garlic", "carrots", "dried-apricots", "chickpeas"],
+    'slow-pork-pear': ["onion", "garlic", "pears", "carrots"],
+    'slow-pork-orange-cumin': ["onion", "garlic", "peppers", "orange"],
+    'slow-pork-mushroom-mustard': ["onion", "garlic", "mushrooms", "carrots"],
+    'slow-sausage-bean': ["onion", "garlic", "peppers", "cannellini-beans"],
+    'slow-beef-brisket': ["onion", "garlic", "carrots", "beef-stock"],
+    'slow-beef-stout-roots': ["onion", "garlic", "carrots", "parsnips"],
+    'slow-beef-black-bean': ["onion", "garlic", "peppers", "black-beans"],
+    'slow-beef-wine-olive': ["onion", "garlic", "carrots", "mushrooms"],
+    'slow-sweet-potato-chickpea': ["onion", "garlic", "sweet-potatoes", "chickpeas"],
+    'slow-root-lentil': ["onion", "garlic", "carrots", "parsnips", "red-lentils"],
+    'slow-smoky-three-bean': ["onion", "garlic", "peppers", "carrots", "kidney-beans", "black-beans", "cannellini-beans"],
+    'veggie-stirfry': ["noodles", "stirfry-veg", "garlic", "ginger"],
+    'jacket-potatoes': ["potatoes"],
+    'teriyaki-noodles': ["noodles", "stirfry-veg", "teriyaki"],
+    'tortilla-pizzas': ["passata", "peppers", "mozzarella", "sweetcorn"],
+  };
+  const PREP_NOTE_OVERRIDES = {
+    'breakfast-full-english': {
+      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
+      tomatoes: 'Rinse and cut in half through the middle.'
+    },
+    'breakfast-veggie-cooked': {
+      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
+      tomatoes: 'Rinse and cut in half through the middle.'
+    },
+    'breakfast-sausage-egg-muffin': {cheddar: 'Slice or grate the cheddar for the muffins.'},
+    'breakfast-apple-overnight-oats': {apples: 'Wash, quarter and remove the cores, then grate into a bowl.'},
+    'breakfast-cheesy-beans-toast': {
+      cheddar: 'Grate the cheddar onto a plate.',
+      'bread-slices': 'Set out the bread ready to toast.'
+    },
+    'breakfast-spinach-cheese-omelette': {
+      spinach: 'Wash and shake dry. Divide into one pile per omelette.',
+      cheddar: 'Grate and divide into one pile per omelette.',
+      eggs: 'Set out a bowl and fork to beat the eggs in the next stage.'
+    },
+    'breakfast-tofu-scramble-toast': {
+      'firm-tofu': 'Drain, pat dry with kitchen paper and crumble into bite-size pieces.',
+      spinach: 'Wash and drain before adding to the scramble.'
+    },
+    'breakfast-banana-peanut-toast': {
+      bananas: 'Peel the bananas and slice into rounds.',
+      'bread-slices': 'Set out the bread ready to toast.'
+    },
+    'breakfast-fruit-yoghurt-bowl': {
+      bananas: 'Peel and slice the bananas.',
+      strawberries: 'Rinse, cut away the green tops and quarter large berries.'
+    },
+    'pork-stuffed-courgettes': {
+      courgette: 'Wash the courgettes. In the next stage, you’ll halve and scoop them to make the boats.'
+    },
+    'veggie-stirfry': {
+      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.',
+      garlic: 'Peel and chop the cloves very finely.',
+      ginger: 'Scrape off the skin with a teaspoon and chop the ginger very finely.'
+    },
+    'jacket-potatoes': {
+      potatoes: 'Scrub the skins, dry the potatoes and prick them with a fork.'
+    },
+    'teriyaki-noodles': {
+      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.'
+    },
+    'tortilla-pizzas': {
+      peppers: 'Wash, remove the stalk and seeds, then thinly slice.',
+      mozzarella: 'Drain if packed in liquid, then slice or tear into small pieces.',
+      sweetcorn: 'Drain the tin and set the sweetcorn aside for topping the pizzas.'
+    }
+  };
+  function prepNoteForStart(recipe,i){
+    const baseId = recipe.id.split('~')[0];
+    const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
+    if(explicit){
+      if(/onion/.test(i[0])){
+        const onionNote=explicit.replace(/\b(?:one|two|three|four|\d+)\s+(?=(?:red |spring )?onions?\b)/gi,'the ').replace(/\bslice (?:one|two|three|four|\d+)(?=[.,]|$)/gi,'slice the amount shown');
+        if(/spring/.test(i[0]))return 'Wash the spring onions, trim the roots and any tired tops. '+onionNote;
+        if(/grate/.test(explicit))return onionNote+' Trim the dry top, halve through the root and peel first. Hold a stable grater over a bowl; stop before your fingers reach the teeth and discard the hard root and last small piece. Keep the grated onion and juices for this recipe.';
+        if(/wedges|quarters/.test(explicit))return onionNote+' Halve through the root and place each half flat-side down before cutting through the root into wedges.';
+        if(/dice|chop|mince/.test(explicit))return onionNote+' Trim the top, halve through the root and peel. Rest flat-side down; cut lengthways, stopping short of the root, then across into small even pieces. Keep fingertips tucked back and discard the hard root.';
+        if(/slice/.test(explicit))return onionNote+' Trim the top, halve through the root and peel. Rest each half flat-side down and slice across into even half-moons with fingertips tucked back. Discard the hard root.';
+      }
+      if((i[0]==='lemon'||i[0]==='lime')&&/\bzest\b/i.test(explicit)){
+        const colour=i[0]==='lime'?'green':'yellow';
+        return explicit+' Use the fine side of a grater with light strokes. When you see white, turn to a fresh '+colour+' patch. Leave the bitter white layer on the fruit.';
+      }
+      return explicit;
+    }
+    const name=String(i[1]||'').toLowerCase();
+    if(/\b(?:chicken|beef|lamb|pork|fish|salmon|cod|turkey|sausage)\b/.test(name)&&!/stock|sauce|seasoning|powder|paste/.test(name))return 'Weigh the amount shown. Take meat or fish from the fridge close to its preparation or cooking step; use separate equipment from ready-to-eat foods.';
+    if(/pasta|noodle|rice|orzo|couscous|gnocchi/.test(name))return 'Weigh the dry amount now; prepare at the cooking step using the stated recipe and packet directions.';
+    if(/stock/.test(name))return 'Measure the prepared stock amount shown. If using a cube or concentrate, dilute according to its packet before measuring; keep ready for the cooking step.';
+    if(/frozen.*peas|peas.*frozen/.test(name))return 'Measure the frozen peas and keep frozen until their cooking step; follow the packet cooking time.';
+    if(/chopped tomatoes|passata|coconut milk|sauce|vinegar|paste|purée|seasoning/.test(name))return 'Measure the amount shown into a clean container. Keep ready for the step that adds it; do not drain sauces or canned tomatoes.';
+    if(/flatbread|tortilla|wrap/.test(name))return 'Count out the amount shown; keep covered and warm at the cooking step as directed by the recipe or packet.';
+    if(/canned|tinned|beans|chickpea/.test(name))return 'If commercially canned and ready-cooked, drain and rinse before the recipe step that uses them.';
+    if(/\b(?:butter|oil|honey|mustard|stock|purée|passata|paprika|cumin|spice|herb|flour|breadcrumbs|cheese|yoghurt|cream|milk)\b/.test(name))return 'Measure the quantity shown into a clean container; follow the recipe for when it goes into the dish.';
+    return 'Measure the stated amount. Check the recipe method for when it is added; no specific cutting action is recorded for this item.';
+  }
+  function prepDisplay(recipe,portions,checked){
+    const prepNotes = recipe.ingredients.map(i=>prepNoteForStart(recipe,i));
+    const needsChoppingBoard = prepNotes.some(note=>/\b(?:chop|cut|dice|halve|quarter|slice|trim)\b/i.test(note)) ||
+      guideTasks(recipe).some(({instructions,tools}) =>
+      /\b(?:chopping|cutting|stable|non-slip) board\b/i.test(instructions) ||
+      tools.some(tool=>/\bboard\b/i.test(tool)));
+    const meatFoods=recipe.ingredients.filter(i=>i[4]==='Meat & fish');
+    const fishOnly=meatFoods.length>0&&meatFoods.every(i=>/fish|salmon|cod/i.test(i[1]));
+    const meatHelpTitle=fishOnly?'Should fish be left out to warm up before cooking?':'Should this meat be brought to room temperature before cooking?';
+    const meatHelpText=fishOnly?'No. Prepare the other ingredients first and keep fish refrigerated until the pan, sauce or tray is ready. Check for bones and cook as directed; do not leave fish out to warm to room temperature. Keep raw fish separate from ready-to-eat foods.':'No room-temperature rest is needed for the meat in this particular recipe. Prepare the other ingredients first and take meat from the fridge near its preparation or cooking step. Some whole-steak and roasting methods suggest a brief stand, but it is not a universal requirement. Do not leave raw meat out unnecessarily. Mince, poultry, pork and processed strips must be cooked as directed for their type.';
+    const ingredients = new Map(recipe.ingredients.map((ingredient,index)=>[ingredient[0],index]));
+    const firstPrep = (FIRST_PREP_INGREDIENTS[recipe.id.split('~')[0]] || [])
+      .map(key=>ingredients.get(key)).filter(index=>index!==undefined);
+    const renderItem = (i,k)=>{
+      const yes = checked.includes(k);
+      const note = prepNotes[k];
+      return `<div class="beginner-ready-item"><label class="ready-ingredient ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span class="ready-item-main"><strong>${esc(i[1])}</strong><small>${esc(scaledInstruction(note,recipe,portions))}</small></span><span class="ready-item-qty">${recipeItemAmount(recipe,i,portions)}</span></label>${CookIllustrations.render(CookIllustrations.select(note,{ingredient:i[1].toLowerCase()}))}${ingredientPreparationHelp(recipe,i,portions)}</div>`;
+    };
+    const items = recipe.ingredients.map(renderItem);
+    const otherItems = items.filter((_,index)=>!firstPrep.includes(index));
+    return `<div class="ready-guide">
+      <div class="ready-hero"><span class="ready-icon" aria-hidden="true">🥣</span><div><h3>Get ready to cook</h3><p>Amounts are for <strong>${portions} ${portions===1?'person':'people'}</strong>. Tick off each ingredient as you get it ready.</p></div></div>
+      ${needsChoppingBoard?`<div class="ready-important">${esc(CHOPPING_BOARD_TIP)}</div>`:''}
+      <div class="ready-list-header"><h4>${firstPrep.length?'Get these ready first':'Gather your ingredients'}</h4><span>${checked.length} of ${recipe.ingredients.length} checked</span></div>
+      ${firstPrep.length?`<div class="ready-ingredients">${firstPrep.map(index=>items[index]).join('')}</div>`:''}
+      ${otherItems.length?`
+        ${firstPrep.length?'<div class="ready-list-header"><h4>Other ingredients</h4></div>':''}
+        <div class="ready-ingredients">${otherItems.join('')}</div>`:''}
+      <div class="ready-checks"><strong>Your three quick checks</strong><label><input type="checkbox" class="ready-general"> <span>Read the method and check the equipment you’ll need.</span></label><label><input type="checkbox" class="ready-general"> <span>Clear a workspace and set out your utensils.</span></label><label><input type="checkbox" class="ready-general"> <span>Wash produce where necessary. Keep raw meat and fish chilled until the task that uses them.</span></label></div>
+
+      ${recipe.ingredients.some(i=>i[4]==='Meat & fish')?`<details class="ready-meat-note"><summary>${meatHelpTitle}</summary><p>${meatHelpText}</p><a href="https://www.food.gov.uk/safety-hygiene/chilling" target="_blank" rel="noopener noreferrer">FSA chilling advice ↗</a></details>`:''}
+      <div class="ready-important"><strong>Before you begin</strong><p>Check product allergens, use-by dates and storage instructions. Wash hands before cooking and after touching raw meat. Use a separate clean surface for ready-to-eat food. Do not wash raw meat or poultry.</p><a href="https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination" target="_blank" rel="noopener noreferrer">FSA hygiene guidance ↗</a></div>
+      <p class="ready-final-note">You can return here using Back from Step 1. Each cooking task shows its instructions and relevant technique help. Preparation help above opens separately.</p>
+    </div>`;
+  }
+
+  let guidePrepReviewKey=null,guidePrepScrollTop=0;
+  function isReviewingGuidePrep(){return !!guideId&&guidePrepReviewKey===guideStorageKey();}
+  function reviewGuidePrep(fromHistory=false){
+    if(!guideId||guideProgress().step<1||isReviewingGuidePrep())return;
+    if(!fromHistory&&window.history.state?.cookTogetherGuide){
+      window.history.pushState({...window.history.state,cookTogetherPrep:true},'');
+    }
+    guidePrepScrollTop=document.getElementById('guide-scroller')?.scrollTop||0;
+    guidePrepReviewKey=guideStorageKey();renderCookAlong();
+  }
+  function resumeGuideFromPrep(){
+    if(!isReviewingGuidePrep())return;
+    const scrollTop=guidePrepScrollTop;guidePrepReviewKey=null;guidePrepScrollTop=0;renderCookAlong();
+    const scroller=document.getElementById('guide-scroller');if(scroller)scroller.scrollTop=scrollTop;
+  }
+  function backFromGuidePrep(){
+    if(window.history.state?.cookTogetherPrep){
+      if(!guideClosing){guideClosing=true;window.history.back();}
+    }else resumeGuideFromPrep();
+  }
+  function renderCookAlong(){
+    renderGlobalBeginnerTimers();
+    const r=recipeById(guideId);if(!r)return;
+    const p=guideProgress(),n=guideTaskCount(r),reviewing=isReviewingGuidePrep(),hasSauce=guideHasSauce(r,p),sauceSlot=sauceInsertStep(r),lastStep=n+(hasSauce?1:0);const step=reviewing?0:p.step,sauceStage=!reviewing&&hasSauce&&step===sauceSlot,finished=!reviewing&&step===guideFinalStep(r,p),taskIndex=guideTaskIndexForStep(r,{...p,step}),currentSauce=sauceFor(r);
+    const progress=finished?100:Math.min(99,Math.round(Math.max(0,p.step-1)/lastStep*100));
+    const completed=p.checked.filter(i=>i>=0&&i<r.ingredients.length).length;
+    const checklist=`<section class="guide-ingredients" aria-labelledby="guide-ingredients-title"><h4 id="guide-ingredients-title" tabindex="-1">Ingredient quantities (${completed}/${r.ingredients.length} checked)</h4><p>Check amounts whenever needed. Tick items to keep track; Pantry stock will not change.</p><div class="guide-checklist">${r.ingredients.map((i,k)=>{const yes=p.checked.includes(k);return `<label class="guide-check ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span><b>${esc(i[1])}</b><small>${recipeItemAmount(r,i,guideServings)}</small></span></label>`}).join('')}</div></section>`;
+    const content=step===0?prepDisplay(r,guideServings,p.checked)+renderGuideSauceChoice(r,p):sauceStage?renderGuideSauceStage(r,guideServings):finished?`<div class="guide-stage-label">YOU'VE REACHED THE FINAL STEP</div><div class="guide-step-card"><span class="guide-step-icon" aria-hidden="true">🎉</span><h3>Your recipe is ready to check!</h3><p class="guide-step-text">Review your dish, check it's fully cooked and safe to serve, and enjoy it together.</p><p class="guide-step-hint">You've completed the instructions. Now review what you really used so Pantry can update accurately.</p></div><div class="guide-finish-actions"><button type="button" class="btn btn-primary" data-action="guide-mark-cooked">✓ ${(guideDay&&state.cooked?.[guideDay])||(!guideDay&&state.standaloneCooked?.[guideProgress().sessionId])?'Review or correct amounts':'Review ingredients &amp; update Pantry'}</button><button class="btn" type="button" data-action="guide-back-recipe">Leave feedback or view the full recipe</button><button type="button" class="guide-soft-button" data-action="guide-restart">Cook it again from the start</button></div>`
+      :`${renderBeginnerTask(r,taskIndex,!hasSauce||step+1!==sauceSlot)}${step===lastStep?`<div class="guide-safety-final"><strong>Before serving:</strong> ${esc(r.safety?.cooking||'Check this food is cooked through before serving.')}</div>`:''}${hasSauce&&step+1===sauceSlot?`<div class="guide-sauce-timing"><strong>🍋 Up next: ${esc(currentSauce.name)}</strong><p>${esc(currentSauce.timingCue||'Make this optional sauce now, before the next main task.')}</p></div>`:''}<div class="guide-tools"><button type="button" class="guide-soft-button" data-action="guide-toggle-ingredients" aria-expanded="${guideShowIngredients}">${guideShowIngredients?'Hide':'Show'} all ingredients &amp; amounts</button></div>${guideShowIngredients?checklist:''}`;
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay guide-overlay" id="guide-backdrop"><section class="guide-shell" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="guide-scroller" id="guide-scroller">
+        <header class="guide-header"><div class="guide-header-main"><button class="guide-back" type="button" data-action="guide-back-recipe">← Recipe</button><button class="guide-close" type="button" data-action="guide-close" aria-label="Close cooking guide">×</button></div><div class="guide-kicker">IT’S COOKING SIMPLE · GUIDED COOKING</div><h2 id="guide-title">${r.emoji} ${esc(r.title)}</h2><div class="guide-meta"><span>⏱ About ${recipeDuration(r)} total</span><span>${guideServings} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}</span>${guideDay?`<span>${esc(guideDay)}'s planned recipe</span>`:''}</div><div class="guide-track" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="guide-fill" style="width:${progress}%"></div></div><div class="guide-progress-label" aria-live="polite">${reviewing?`Reviewing prep · task ${p.step} saved`:finished?'All steps viewed':step===0?'Get ready':sauceStage?'Optional sauce · extra stage':`Task ${taskIndex+1} of ${n}`}${reviewing?` <button type="button" class="guide-prep-shortcut" data-action="guide-resume-prep">Return to task ${p.step}</button>`:step>=1&&!finished?' <button type="button" class="guide-prep-shortcut" data-action="guide-prep">Review prep</button>':''}</div></header>
+        <div class="guide-content">${p.updatedInstructions&&step===0?'<p class="beginner-update-note">This guide has been rewritten. Review Get Ready before continuing; your meal plan and cooked records are unchanged.</p>':''}${content}<details class="focus-fine-print"><summary>Recipe notes &amp; limitations</summary><p>Measure loose ingredients with kitchen scales or ask the butcher or shop to weigh them. Check allergens with the seller and follow UK food-safety guidance. These recipes remain development recipes and require physical testing.</p></details></div>
+      </div>
+      <div id="guide-timer-rack">${renderBeginnerTimers()}</div>
+      <p id="guide-timer-volume-hint" class="guide-timer-volume-hint" role="status" aria-atomic="true"></p>
+      <footer class="guide-footer">${reviewing?`<button type="button" class="btn btn-primary" style="width:100%;grid-column:1 / -1" data-action="guide-resume-prep">← Return to task ${p.step}</button>`:`<button type="button" class="btn" data-action="guide-previous" ${step===0?'disabled':''}>← Back</button>${finished?`<button type="button" class="btn btn-primary" data-action="guide-back-recipe">✓ Back to recipe</button>`:`<button type="button" class="btn btn-primary" data-action="guide-next">${step===0?'Start first task →':sauceStage?'Back to main recipe →':hasSauce&&step+1===sauceSlot?'Make optional sauce →':step===lastStep?'Finish guide →':'Next task →'}</button>`}`}</footer></section></div>`;
+    document.getElementById('guide-title')?.setAttribute('tabindex','-1');document.getElementById('guide-title')?.focus({preventScroll:true});
+  }
+  function guideMove(offset){
+    if(!guideId)return;
+    if(isReviewingGuidePrep()){backFromGuidePrep();return;}
+    const r=recipeById(guideId),p=guideProgress(),step=Math.max(0,Math.min(guideFinalStep(r,p),p.step+offset));
+    if(step===p.step)return;if(p.step===0&&step===1)p.prepVisitedV22=true;p.step=step;save();renderCookAlong();
+  }
+  function exitGuide(){
+    guidePrepReviewKey=null;guidePrepScrollTop=0;
+    const id=guideId,day=guideDay;guideId=null;guideDay=null;document.body.classList.remove('guide-open');
+    document.getElementById('modal-root').innerHTML='';
+    if(id&&recipePage)showRecipe(id,day);else closeModal();
+  }
+  function dismissGuide(toRecipe=false){
+    if(window.history.state?.cookTogetherGuide){
+      if(guideClosing)return;
+      if(toRecipe&&!recipePage){
+        const id=guideId,day=guideDay,opener=guideOpener;
+        guideAfterClose=()=>openRecipeDetails(id,opener,day);
+      }
+      guideClosing=true;
+      window.history.go(window.history.state.cookTogetherPrep?-2:-1);
+    }else exitGuide();
+  }
+  function renderRecipeNutrition(recipe, portions, day){
+    const previous=document.querySelector('.recipe-nutrition');
+    const keepOpen=previous?.open&&previous.dataset.nutritionRecipe===(recipe.breakfast?.base||recipe.id);
+    return window.CookNutrition.render(recipe,portions,sauceFor(recipe),Boolean(day&&state.plan[day]?.sauceEnabled),keepOpen);
+  }
+  function showRecipe(id,day){renderGlobalBeginnerTimers();const r=recipeById(id);if(!r)return;const tested=kitchenTestFor(r);visibleRecipeId=id;const activeDay=day&&state.plan[day]?.id===id?day:null;const previewKey=id+'|'+(activeDay||'recipe');if(previewKey!==recipePreviewKey){recipePreviewKey=previewKey;recipePreviewPortions=activeDay?state.plan[activeDay].servings:r.servings;}if(r.fixedBatch)recipePreviewPortions=r.servings;const recipePortions=recipePreviewPortions;const defaultDay=pendingDay||orderedDays().find(d=>!state.plan[d])||currentDay();const origin=recipePage?.page||'recipes';
+    const backLabel={home:'home',planner:'meal planner',tonight:'Cook tonight'}[origin]||'recipes';
+    document.getElementById('app').innerHTML=`<article class="recipe-detail" aria-labelledby="recipe-title">
+    <div class="recipe-page-links"><a class="recipe-back" href="${origin==='recipes'?'recipes/':'#'+origin}" data-action="close-modal">← Back to ${backLabel}</a><button type="button" class="btn btn-sm" data-action="copy-recipe-link" data-id="${esc(r.id)}">Copy recipe link</button></div>
+    <header class="recipe-detail-header"><div class="eyebrow">${r.tags.slice(0,2).map(esc).join(' · ')}</div><h1 id="recipe-title" tabindex="-1">${esc(r.title)}</h1><p>${esc(r.description)}</p>${homePhotos[r.id.split('~')[0]]?`<img class="recipe-detail-photo" src="assets/home/${homePhotos[r.id.split('~')[0]]}" alt="${esc(r.title)}" width="465" height="260">`:''}</header>${tested?`<p class="recipe-test-note">${esc(tested.reviewStatus)}</p>`:''}<div class="summary-strip"><span class="badge-soft">⏱ ${recipeDuration(r)}</span><label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label><span class="badge-soft">${recipePrice(r,recipePortions)} total</span><span class="badge-soft">${r.cost>0?recipePrice(r,1)+' per person':'Price check pending'}</span></div><p class="recipe-portions-note">${r.fixedBatch?(r.batchNote||'This is a fixed baking batch. Ingredient quantities are not automatically scaled down, because small fractions can make the bake unreliable.') :'Amounts below update for the number of people eating.'} ${activeDay?(state.cooked?.[activeDay]?'This dinner is already recorded as cooked.':'Changing people also updates your planned portions and shopping list.'):'Add to your weekly plan to include these amounts in shopping.'}</p>${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}<div class="recipe-cook-cta"><div><strong>🍳 Cook along, step by step</strong><p>Start with a Get Ready checklist, then cook one step at a time. Extra technique help is optional and amounts match your portions.</p></div><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>▶ ${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume':'Let’s Cook · Start'}</button></div>${renderRecipeSauceCard(r,recipePortions)}${renderRecipeNutrition(r,recipePortions,activeDay)}${safetyPanel(r)}<div class="modal-cols recipe-detail-cols"><div><h2>Ingredients</h2><p class="ingredient-note">Amounts update for people eating tonight. Preparation notes show how to get ingredients ready. Basic salt, pepper and water are not always automatically shopped; check labels and use-by dates.</p><ul class="ingredients-list prepared-list">${r.ingredients.map(i=>preparedIngredient(r,i,recipePortions)).join('')}</ul></div><div><h2>How to make it</h2><ol class="steps-list">${r.steps.map(s=>`<li>${esc(scaledInstruction(s,r,recipePortions))}</li>`).join('')}</ol></div></div><div class="recipe-quality-box"><div class="quality-eyebrow">FLAVOUR FIRST</div><h3>Why this tastes better</h3><p>${esc(r.flavour||'')}</p><h3>Make it work for your family</h3><p>${esc(r.family||'')}</p><p class="quality-warning">${isKitchenTested(r)?'':esc(r.reviewStatus || 'Kitchen test pending')+' · '}Cooking times are guides; check doneness and quantities for your equipment. Estimated prices are placeholders, not live quotes.</p>${r.reference?`<p class="quality-reference"><strong>Published method reference:</strong> <a href="${r.reference}" target="_blank" rel="noopener noreferrer">View source ↗</a>. Link for checking technique, not a copy or endorsement.</p>${(r.references||[]).slice(1).map(url=>`<p class="quality-reference"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Additional method comparison ↗</a></p>`).join('')}`:''}</div><div class="recipe-feedback"><h3>Cooked it? Would you make it again?</h3><p>Tell us what your household thought. Feedback stays on this device in this demo.</p><div class="feedback-actions"><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='yes'?'feedback-active':''}" data-action="feedback-yes" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='yes'}">👍 Yes, again</button><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='no'?'feedback-active':''}" data-action="feedback-no" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='no'}">👎 Needs work</button></div><label class="field-label" for="feedback-notes">What would you change?</label><textarea id="feedback-notes" rows="2" maxlength="500" placeholder="More sauce, less spice, family loved it…">${esc(state.feedback?.[r.id]?.notes||'')}</textarea><button type="button" class="btn btn-sm" data-action="feedback-save" data-id="${r.id}">Save my feedback</button></div><div class="modal-footer"><div class="modal-control"><div><label for="meal-day" class="field-label">Choose day</label><select class="select-field" id="meal-day">${orderedDays().map(d=>`<option ${d===defaultDay?'selected':''}>${d}</option>`).join('')}</select></div><div><label for="meal-portions" class="field-label">Portions</label><select class="select-field" id="meal-portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn btn-primary" data-action="add-meal" data-id="${r.id}">${ic('plus')} Add to my week</button></div></article>`;
+    document.title=r.title+' | It’s Cooking Simple';
+    const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
+  }
+  // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
+  function renderPickerChips(){
+    const labels={All:`All ${recipesInTab('All').length}`,Quick:'Quick',Budget:'Budget',Favourites:'♥ Saved',Family:'♥ Family picks'};
+    return RECIPE_TABS.concat('Family').map(key=>{
+      const label=labels[key]||`${recipeTabLabel(key)} · ${recipesInTab(key).length}`;
+      const active=key===pickerFilter;
+      const ariaLabel=key==='Quick'?'Quick meals (30 minutes or less)':key==='Vegetarian'?'Vegetarian and vegan meals':key==='Favourites'?'Your saved favourite meals':label;
+      return `<button type="button" class="picker-chip ${active?'is-active':''}" aria-pressed="${active}" data-action="picker-filter" data-filter="${key}" aria-label="${esc(ariaLabel)}">${esc(label)}</button>`;
+    }).join('');
+  }
+  function filteredPickerRecipes(){
+    const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
+    const recipes=pickerFilter==='Quick'?recipesForKitchen(RECIPES).filter(r=>r.time<=30):
+      pickerFilter==='Family'?recipesForKitchen(RECIPES.filter(r=>votedCount(r.id)>0||state.feedback?.[r.id]?.verdict==='yes')):
+      recipesInTab(pickerFilter);
+    return recipes.filter(r=>recipeMatchesSearch(r,q));
+  }
+  function pickerCard(r,nutritionLabel=''){
+    const planned=recipeById(state.plan[pickerDay]?.id);
+    const current=planned&&(planned.id===r.id||planned.chickenCut?.base===r.id);
+    const favourite=state.favorites.includes(r.id);
+    return `<article class="picker-card ${current?'picker-card-current':''}">
+      <div class="picker-card-row">
+        <div class="picker-art theme-${r.theme}"><span role="img" aria-label="${esc(r.title)}">${r.emoji}</span></div>
+        <div class="picker-card-content">
+          <div class="picker-card-title-row"><h3>${esc(r.title)}</h3><button type="button" class="picker-heart ${favourite?'is-favourite':''}" data-action="picker-favourite" data-id="${esc(r.id)}" aria-pressed="${favourite}" aria-label="${favourite?'Remove':'Save'} ${esc(r.title)} ${favourite?'from':'to'} favourites">${ic('heart')}</button></div>
+          <div class="picker-card-meta"><span>${ic('clock')} ${recipeDuration(r)}</span><span>${recipePrice(r,r.fixedBatch?r.servings:pickerServings)} / ${r.fixedBatch?r.servings:pickerServings} portions</span></div>
+          ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
+          <div class="picker-card-tags">${current?'<span class="picker-current-tag">On your plan</span>':[r.category,...r.tags.slice(0,1)].map(t=>`<span>${esc(t)}</span>`).join('')}${chickenCuts?.supports(r)?'<span>Choose thighs or breast</span>':''}</div>
+          <div class="picker-card-actions"><button type="button" class="picker-details-btn" data-action="picker-details" data-id="${esc(r.id)}" aria-expanded="false" aria-controls="picker-detail-${esc(r.id)}">Ingredients ${ic('arrow')}</button><button type="button" class="picker-choose-btn" data-action="picker-add" data-id="${esc(r.id)}" aria-label="${current?'Keep':'Choose'} ${esc(r.title)} for ${esc(pickerDay)} dinner">${ic(current?'check':'plus')} <span>${current?'Keep this':'Choose meal'}</span></button></div>
+        </div>
+      </div>
+      <div class="picker-card-extra" id="picker-detail-${esc(r.id)}" hidden><p>${esc(r.description)}</p><p><strong>Why it tastes good:</strong> ${esc(r.flavour||'')}</p><p><strong>Family-friendly:</strong> ${esc(r.family||'')}</p><div class="picker-ingredient-title">Ingredients for ${r.fixedBatch?r.servings:pickerServings} portions</div><p>${r.ingredients.map(i=>esc(i[1])+' ('+recipeItemAmount(r,i,r.fixedBatch?r.servings:pickerServings)+')').join(' · ')}</p><p class="picker-allergen">${r.allergens.length?'Example allergens: '+r.allergens.map(esc).join(', ')+'.':'No allergens flagged in this demo.'} Always check actual packaging and substitutions.</p></div>
+    </article>`;
+  }
+  function pickerResults(list){
+    if(!list.length)return `<div class="picker-empty"><span aria-hidden="true">🥗</span><h3>No matching meals yet</h3><p>Try a different search or choose All meals.</p><button class="picker-reset" type="button" data-action="picker-reset">Clear search and category</button></div>`;
+    if(pickerNutritionSort)return window.CookNutrition.sortRecipes(list,pickerNutritionSort).map(({recipe,nutritionLabel})=>pickerCard(recipe,nutritionLabel)).join('');
+    return list.map(recipe=>pickerCard(recipe)).join('');
+  }
+  function updatePickerResults(scrollTop=false){
+    const resultEl=document.getElementById('picker-results');
+    if(!resultEl)return;
+    const list=filteredPickerRecipes();
+    resultEl.innerHTML=pickerResults(list);
+    const counter=document.getElementById('picker-count');
+    if(counter)counter.textContent=`${list.length} ${list.length===1?'meal':'meals'} to choose from`;
+    document.querySelectorAll('[data-action="picker-filter"]').forEach(el=>{const active=el.dataset.filter===pickerFilter;el.classList.toggle('is-active',active);el.setAttribute('aria-pressed',String(active))});
+    const reset=document.getElementById('picker-clear-search');
+    if(reset)reset.hidden=!pickerQuery;
+    if(scrollTop)document.getElementById('picker-scroll')?.scrollTo({top:0});
+  }
+  function openMealPicker(day,opener){
+    if(pickerDay||!DAYS.includes(day))return;
+    window.history.pushState({...window.history.state,cookTogetherMealPicker:day},'');
+    showMealPicker(day,opener);
+  }
+  function showMealPicker(day,opener){
+    pickerDay=day;pickerQuery='';pickerFilter='All';pickerNutritionSort='';
+    pickerServings=state.plan[day]?.servings||(homeDinersChosen?chosenDiners().length:state.servings)||state.servings;
+    pickerPreviousFocus=opener;
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="picker-backdrop" id="picker-backdrop"><section class="meal-picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" aria-describedby="picker-description">
+      <div class="picker-scroll" id="picker-scroll" tabindex="-1">
+        <div class="picker-top">
+          <div class="picker-handle" aria-hidden="true"></div>
+          <div class="picker-heading-row"><div><div class="picker-kicker">YOUR WEEKLY MENU</div><h2 id="picker-title">What's for <span>${esc(day)}</span>?</h2></div><button class="picker-close" type="button" data-action="close-picker" aria-label="Close meal picker">×</button></div>
+          <p id="picker-description" class="picker-subtitle">Pick a dinner. We'll add its ingredients to your shopping list.</p>
+          ${state.appliances===null?renderApplianceSetup():`<div class="picker-toolbar"><label class="picker-search">${ic('search')}<input type="search" id="picker-search" placeholder="Search meals…" autocomplete="off" aria-label="Search recipes, ingredients or dietary tags"><button id="picker-clear-search" type="button" data-action="picker-clear-search" aria-label="Clear search" hidden>×</button></label><label class="picker-portions"><span>Portions</span><select id="picker-portions" aria-label="Number of portions">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===pickerServings?'selected':''}>${n}</option>`).join('')}</select></label></div>
+          <div id="picker-appliance-filter">${renderApplianceFilter()}</div>
+          <div class="picker-chips" role="group" aria-label="Filter meals">${renderPickerChips()}</div>
+          ${renderNutritionSort('picker-nutrition-sort',pickerNutritionSort)}
+          <div class="picker-results-heading"><strong id="picker-count" aria-live="polite"></strong><span>Swipe categories ↔</span></div>`}
+        </div>
+        ${state.appliances===null?'':'<div class="picker-results" id="picker-results"></div>'}
+      </div>
+      <div class="picker-foot"><span>${ic('check')} Your plan is saved on this device</span><button type="button" class="picker-foot-close" data-action="close-picker">Back to my week</button></div>
+    </section></div>`;
+    document.body.classList.add('picker-open');
+    updatePickerResults();
+    document.getElementById('picker-title')?.setAttribute('tabindex','-1');
+    document.getElementById('picker-title')?.focus({preventScroll:true});
+  }
+  function closeMealPicker(restoreFocus=true){
+    if(!pickerDay)return;
+    pickerDay=null;pendingDay=null;document.getElementById('modal-root').innerHTML='';document.body.classList.remove('picker-open');
+    if(restoreFocus&&pickerPreviousFocus?.isConnected)pickerPreviousFocus.focus({preventScroll:true});
+    pickerPreviousFocus=null;
+  }
+  function dismissMealPicker(afterClose=null){
+    if(!pickerDay||pickerClosing)return;
+    pickerClosing={afterClose};
+    window.history.back();
+  }
+  function closeModal(){
+    queueMicrotask(scheduleHomeFeature);
+    guidePrepReviewKey=null;guidePrepScrollTop=0;guideId=null;guideDay=null;
+    guideOpener=null;guideAfterClose=null;
+    recipePage=null;visibleRecipeId=null;clearCookReview();
+    document.body.classList.remove('guide-open');
+    document.getElementById('modal-root').innerHTML='';
+    renderGlobalBeginnerTimers();
+  }
+  function openRecipeDetails(id,opener,day=null){
+    if(!recipeById(id))return;
+    const entry={id,day,page,scrollTop:window.scrollY,categoryScroll:document.querySelector('.filter-pills')?.scrollLeft||0};
+    window.history.pushState({...window.history.state,cookTogetherRecipe:entry},'',recipeHref(id));
+    recipePage={...entry,opener};
+    document.getElementById('modal-root').innerHTML='';
+    showRecipe(id,day);
+    window.scrollTo({top:0,behavior:'instant'});
+    document.getElementById('recipe-title')?.focus({preventScroll:true});
+  }
+  function dismissRecipeDetails(afterClose=null){
+    if(recipePage&&window.history.state?.cookTogetherRecipe){
+      if(recipePage.direct){
+        navigate(recipePage.page);
+        afterClose?.();
+      }else if(!recipePage.closing){
+        recipePage.closing=true;
+        recipePage.afterClose=afterClose;
+        window.history.back();
+      }
+      return;
+    }
+    closeModal();
+    if(page==='planner')render();
+    afterClose?.();
+  }
+  function syncRecipeHistory(){
+    const {cookTogetherRecipe:entry,cookTogetherGuide:guide,cookTogetherPrep:prep}=window.history.state||{};
+    const currentPage=entry?.page || location.hash.slice(1) || 'home';
+    guideClosing=false;
+    if(entry&&recipeById(entry.id)){
+      if(!recipePage||recipePage.id!==entry.id){
+        page=currentPage;
+        recipePage={...entry};
+        renderNav();
+        showRecipe(entry.id,entry.day);
+      }
+      if(!guide&&guideId)exitGuide();
+    }else if(recipePage){
+      const previous=recipePage;
+      closeModal();
+      page=currentPage;
+      render();
+      if(currentPage===previous.page){
+        if(previous.afterClose){previous.afterClose();return;}
+        const row=document.querySelector('.filter-pills');if(row)row.scrollLeft=previous.categoryScroll||0;
+        const card=Array.from(document.querySelectorAll('.recipe-open,.plan-meal-trigger,.home-preview-cta')).find(el=>el.dataset.id===previous.id);
+        const searchField=document.getElementById('recipe-search');
+        const target=previous.opener?.isConnected?previous.opener:
+          (previous.opener?.id==='recipe-search'?searchField:card)||searchField||document.getElementById('app');
+        target?.focus({preventScroll:true});
+        window.scrollTo({top:previous.scrollTop,behavior:'instant'});
+      }
+    }
+    if(guide&&guide.page===currentPage&&recipeById(guide.id)){
+      if(page!==currentPage){page=currentPage;render();}
+      if(!guideId)openCookAlong(guide.id,guide.day,guide.portions);
+      if(prep)reviewGuidePrep(true);else resumeGuideFromPrep();
+    }else if(guideId){
+      const opener=guideOpener,afterClose=guideAfterClose;
+      closeModal();
+      if(afterClose)afterClose();else opener?.focus({preventScroll:true});
+    }
+  }
+  function syncModalHistory(){
+    const review=window.history.state?.cookTogetherCookReview;
+    if(!review&&cookReviewRecipeId)closeCookReview();
+    const onPlanner=location.hash==='#planner';
+    const day=onPlanner?window.history.state?.cookTogetherMealPicker:null;
+    if(pickerDay&&pickerDay!==day){
+      const afterClose=pickerClosing?.afterClose;
+      pickerClosing=null;
+      closeMealPicker(onPlanner&&!afterClose);
+      if(onPlanner)afterClose?.();
+    }
+    syncRecipeHistory();
+    if(!pickerDay&&DAYS.includes(day)){
+      if(page!=='planner'){page='planner';render();}
+      const opener=document.querySelector(`[data-action="fill-day"][data-day="${day}"],[data-action="change-day"][data-day="${day}"]`);
+      showMealPicker(day,opener);
+    }
+    if(review&&!cookReviewRecipeId)openCookReview(review.day,review.source,review.id);
+  }
+  function toggleFav(id){const ix=state.favorites.indexOf(id);if(ix>=0)state.favorites.splice(ix,1);else state.favorites.push(id);save();render();toast(ix>=0?'Removed from favourites':'Saved to favourites')}
+  function shoppingText(){const list=['It’s Cooking Simple — Still to buy',''];const items=toBuyIngredients();for(const aisle of [...new Set(items.map(x=>x.aisle))].sort()){list.push(aisle+':');items.filter(x=>x.aisle===aisle).forEach(i=>list.push('[ ] '+i.name+' — '+ingredientAmount(i.qty,i.unit)));list.push('')}const extras=state.manual.filter(m=>!m.checked);if(extras.length){list.push('Extras:');extras.forEach(m=>list.push('[ ] '+m.name+(m.qty?' — '+m.qty:'')));}if(!items.length&&!extras.length)list.push('Nothing left to buy.');list.push('','Review product amounts, dietary suitability and prices on the retailer website.');return list.join('\n')}
+  function planText(){return ['It’s Cooking Simple — Our weekly dinners','',...DAYS.map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return d+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated dinner total: '+planPrice(),'Indicative budget: '+pounds(state.budget),'Demo prices only.'].join('\n')}
+  async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
+  function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup downloaded')}
+  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=out.pantry.filter(x=>typeof x==='string');out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(DAYS.filter(d=>out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';return out}
+  const retailerLinks={tesco:'https://www.tesco.com/groceries/',sainsburys:'https://www.sainsburys.co.uk/gol-ui/groceries',asda:'https://groceries.asda.com/',morrisons:'https://groceries.morrisons.com/'};
+  document.addEventListener('toggle',(ev)=>{const current=ev.target;if(current.matches?.('details.focus-technique')&&current.open){current.closest('.focus-help')?.querySelectorAll('details.focus-technique[open]').forEach(other=>{if(other!==current)other.open=false})}},true);
+  document.addEventListener('input',(ev)=>{
+    if(ev.target?.id==='beginner-alarm-volume'){
+      beginnerAlarmVolume=Math.min(100,Math.max(0,Number(ev.target.value)||0));
+      try{localStorage.setItem(BEGINNER_VOLUME_KEY,String(beginnerAlarmVolume));}catch{}
+      const value=document.getElementById('beginner-alarm-volume-value');
+      if(value)value.textContent=beginnerAlarmVolume+'%';
+    }
+  });
+  document.addEventListener('click',(ev)=>{
+    if(!ev.target.closest('.recipe-search'))closeSearchSuggestions();
+    const pb=ev.target.closest('[data-page]');if(pb){if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();navigate(pb.dataset.page);return}
+    if(ev.target.id==='guide-backdrop'){dismissGuide(true);return}
+    if(ev.target.id==='modal-backdrop'){dismissRecipeDetails();return}
+    if(ev.target.id==='plan-sauce-backdrop'){closePlanSaucePrompt();return}
+    if(ev.target.id==='picker-backdrop'){dismissMealPicker();return}
+    if(ev.target.id==='pantry-backdrop'){closePantryModal();return}
+    if(ev.target.id==='stock-check-backdrop'){document.getElementById('modal-root').innerHTML='';return}
+    if(ev.target.id==='cook-review-backdrop'){dismissCookReview();return}
+    const el=ev.target.closest('[data-action]');if(!el)return;
+    const act=el.dataset.action,id=el.dataset.id,day=el.dataset.day;
+    if(act==='search-suggestion'){selectSearchSuggestion(Number(el.dataset.index));return;}
+    if(act==='appliance-save'||act==='appliance-skip'){
+      if(act==='appliance-save'){
+        const setup=el.closest('.appliance-setup');
+        if(!setup)return;
+        const selected=Array.from(setup.querySelectorAll('input[name="appliance"]:checked'),input=>input.value);
+        state.appliances=cleanAppliances(selected);
+      }else state.appliances='all';
+      state.useApplianceFilter=true;
+      homeFeatureIndex=0;
+      save();
+      if(pickerDay)showMealPicker(pickerDay,pickerPreviousFocus);
+      else{render();document.getElementById(page==='settings'?'appliance-title':'app')?.focus({preventScroll:true});}
+      if(act==='appliance-save')toast('Appliances saved');
+      return;
+    }
+    if(act==='appliance-toggle'){
+      state.useApplianceFilter=!state.useApplianceFilter;
+      homeFeatureIndex=0;
+      save();
+      if(pickerDay){
+        const controls=document.getElementById('picker-appliance-filter');
+        const chips=document.querySelector('.picker-chips');
+        if(controls)controls.innerHTML=renderApplianceFilter();
+        if(chips)chips.innerHTML=renderPickerChips();
+        updatePickerResults();
+      }else render();
+      document.querySelector('[data-action="appliance-toggle"]')?.focus({preventScroll:true});
+      return;
+    }
+    if(act==='home-recipe-prev'||act==='home-recipe-next'){moveHomeFeature(act.endsWith('prev')?-1:1);return}
+    if(act==='home-recipe-pause'){homeFeaturePaused=!homeFeaturePaused;el.textContent=homeFeaturePaused?'Play':'Pause';scheduleHomeFeature();return}
+    if(act==='home-diners-me'||act==='home-diners-all'){updateHomeDiners(act.endsWith('all')?state.members:state.members.slice(0,1));return}
+    if(act==='home-food-preferences'){navigate('household');document.getElementById('food-preferences-title')?.scrollIntoView();return}
+    if(act==='toggle-home-layout'){
+      previewHome=!previewHome;
+      let saved=true;
+      try{
+        localStorage.setItem(homeLayoutKey,previewHome?'preview':'classic');
+      }catch{saved=false}
+      navigate('home');
+      if(!saved)toast('Browser storage is unavailable. Your homepage choice is temporary.');
+      return;
+    }
+    if(act.startsWith('go-')){closeModal();navigate(({ 'go-planner':'planner','go-recipes':'recipes','go-shopping':'shopping','go-settings':'settings','go-pantry':'pantry','go-tonight':'tonight','go-school':'school' })[act]||'home');return}
+    if(act==='home-stock'){document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="stock-choice-title"><button type="button" class="modal-x" data-action="close-modal" aria-label="Close">×</button><div class="modal-body"><h2 id="stock-choice-title">Shopping &amp; pantry</h2><div class="beginner-home-choices">${btn('🛒 Shopping list','go-shopping','','btn btn-primary')}${btn('🥕 My pantry','go-pantry','','btn')}</div></div></section></div>`;document.querySelector('.modal-x')?.focus();return}
+    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=reminderOptions(scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds);if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
+    if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}startBeginnerTimer(r,task,index,minutes*60);return}
+    if(act==='beginner-toggle-timers'){setBeginnerTimersExpanded(!beginnerTimersExpanded);refreshBeginnerTimerPanels();return}
+    if(act==='beginner-toggle-alarm-settings'){beginnerAlarmSettingsExpanded=!beginnerAlarmSettingsExpanded;refreshBeginnerTimerPanels();return}
+    if(act==='beginner-stop-timer'){dismissBeginnerTimer(el.dataset.timerId);return}
+    if(act==='beginner-extend-timer'){extendBeginnerTimer(el.dataset.timerId,Number(el.dataset.minutes));return}
+    if(act==='beginner-enable-notifications'){enableBeginnerNotifications();return}
+    if(act==='beginner-test-alarm'){armBeginnerAudio();if(beginnerAudio){Promise.resolve(beginnerAudio.state==='running'?null:beginnerAudio.resume()).then(()=>{playBeginnerAlarm('test-alarm');refreshBeginnerTimerPanels();}).catch(()=>toast('Sound is blocked. Check your browser sound settings.'));}else toast('Sound is unavailable in this browser');return}
+    if(act==='guide-start'){openCookAlong(id,day,undefined,el);return}
+    if(act==='guide-close'||act==='guide-back-recipe'){dismissGuide(true);return}
+    if(act==='guide-prep'){reviewGuidePrep();return}
+    if(act==='guide-resume-prep'){backFromGuidePrep();return}
+
+    if(act==='guide-sauce-toggle'){
+      if(!guideId)return;const p=guideProgress();if(!sauceFor(recipeById(guideId)))return;
+      const r=recipeById(guideId),enabled=!p.sauceEnabled;setGuideSauceFlag(r,p,enabled);if(guideDay&&state.plan[guideDay]?.id===guideId)setPlannedSauce(guideDay,enabled);else save();renderCookAlong();return;
+    }
+    if(act==='sauce-add-shopping'){
+      const r=recipeById(id),s=sauceFor(r);if(!s)return;
+      const displayed=Number(document.getElementById('recipe-view-portions')?.value);
+      const portions=Math.max(1,Math.min(12,Number.isFinite(displayed)&&displayed>0?displayed:Number(el.dataset.portions)||r.servings));
+      let added=0,updated=0;
+      s.ingredients.forEach((i,index)=>{
+        const key=r.id+'|'+i[0],qty=ingredientAmount(i[1]*portions/4,i[2]);
+        const existing=state.manual.find(m=>m.sauceKey===key);
+        if(existing){if(!existing.checked){existing.qty=qty;updated++;}}
+        else {state.manual.push({id:'m-sauce-'+Date.now()+'-'+index,name:i[0].slice(0,65),qty,checked:false,sauceKey:key});added++;}
+      });
+      save();toast(added?added+' sauce extras added to Shopping':updated?'Sauce extras already listed; quantities checked':'Sauce extras already on your shopping list');return;
+    }
+    if(act==='guide-next'){guideMove(1);return}
+    if(act==='guide-previous'){guideMove(-1);return}
+    if(act==='focus-help-done'){const root=ev.target.closest('.guide-scroller');const help=ev.target.closest('.focus-help');if(help)help.open=false;root?.querySelector('#guide-current-instruction')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+    if(act==='guide-toggle-help'){guideShowHelp=!guideShowHelp;renderCookAlong();return}
+    if(act==='guide-jump-amounts'){
+      if(!guideId||isReviewingGuidePrep())return;
+      let target=document.getElementById('guide-task-amounts');
+      if(!target){guideShowIngredients=true;renderCookAlong();target=document.getElementById('guide-ingredients-title');}
+      if(target){target.focus({preventScroll:true});target.scrollIntoView({behavior:'auto',block:'start'});}return;
+    }
+    if(act==='guide-toggle-ingredients'){guideShowIngredients=!guideShowIngredients;renderCookAlong();return}
+    if(act==='guide-restart'){if(!confirm('Start this cooking guide again from the beginning?'))return;const p=guideProgress();if(!guideDay&&p.sessionId&&state.standaloneCooked?.[p.sessionId])p.sessionId=newCookSessionId();p.step=0;p.checked=[];save();renderCookAlong();return}
+    if(act==='guide-mark-cooked'){
+      if(guideDay&&state.plan[guideDay]?.id===guideId){openCookReview(guideDay,'guide');return;}
+      const candidates=state.standaloneCooked?.[getGuideCookSession()]?[]:plannedEntries().filter(p=>p.id===guideId&&p.servings===guideServings&&!state.cooked?.[p.day]);
+      if(candidates.length===1&&confirm(`This meal is on your ${candidates[0].day} plan. Record it as that dinner? Choose Cancel to record an extra meal instead.`)){
+        openCookReview(candidates[0].day,'guide');return;
+      }
+      openCookReview(null,'guide',guideId);return;
+    }
+    if(act==='cook-review-close'){dismissCookReview();return}
+    if(act==='cook-review-save'){saveCookReview();return}
+    if(act==='cook-review-sub-toggle'){
+      const index=Number(el.dataset.index),item=cookReviewItems[index];if(!item)return;
+      if(item.substitute)item.substitute=null;
+      else{item.substitute={name:'',unit:item.unit,qty:item.recipeQty};item.used=0;}
+      renderCookReview();return;
+    }
+    if(act==='cook-review-plus'||act==='cook-review-minus'||act==='cook-review-none'||act==='cook-review-reset'){
+      const index=Number(el.dataset.index),item=cookReviewItems[index];if(!item)return;
+      const fractionalOnion=item.unit==='whole'&&onionWeights.has(item.id);
+      const increment=['g','ml'].includes(item.unit)?25:fractionalOnion||['tbsp','tsp','tins'].includes(item.unit)?.25:1;
+      const next=act==='cook-review-none'?0:act==='cook-review-reset'?item.recipeQty:Math.max(0,item.used+(act==='cook-review-plus'?increment:-increment));
+      cookReviewChange(index,next);return;
+    }
+    if(act==='tonight-filter'){tonightFilter=el.dataset.filter;render();return}
+    if(act==='tonight-all'){tonightFilter='all';render();return}
+    if(act==='vote'){
+      if(!recipeById(id))return;
+      const person=state.members.includes(state.votePerson)?state.votePerson:state.members[0];
+      state.votes=state.votes||{};state.votes[id]=state.votes[id]||{};
+      if(state.votes[id][person])delete state.votes[id][person];else state.votes[id][person]=true;
+      save();render();toast('Saved '+person+'’s meal choice on this device');return;
+    }
+    if(act==='stock-check'){openStockCheck(id);return}
+    if(act==='stock-close'){document.getElementById('modal-root').innerHTML='';return}
+    if(act==='stock-recipe'){openRecipeDetails(id,el);return}
+    if(act==='stock-edit'){openPantryEditor(el.dataset.key);return}
+    if(act==='stock-enough'){const info=recipeStock(recipeById(id));const ing=info.details.find(i=>i.key===el.dataset.key);if(ing){updatePantryStock(ing.key,Math.max(ing.need,ing.have));openStockCheck(id);toast('Stock amount confirmed')}return}
+    if(act==='cook-day'){openCookReview(day,'planner');return}
+    if(act==='feedback-yes'||act==='feedback-no'||act==='feedback-save'){
+      if(!recipeById(id))return;
+      const previous=state.feedback[id]||{};
+      const verdict=act==='feedback-yes'?'yes':act==='feedback-no'?'no':(previous.verdict||null);
+      const notes=String(document.getElementById('feedback-notes')?.value||'').slice(0,500);
+      state.feedback[id]={verdict,notes,updated:new Date().toISOString()};save();
+      document.querySelectorAll('.feedback-btn').forEach(b=>{const active=b.dataset.action==='feedback-'+verdict;b.classList.toggle('feedback-active',active);b.setAttribute('aria-pressed',String(active));});
+      toast('Your recipe feedback saved on this device');return;
+    }
+    if(act==='favorite'){toggleFav(id);return}
+    if(act==='plan-open'){openRecipeDetails(id,el.querySelector('.plan-meal-trigger')||el,day);return}
+    if(act==='recipe'){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openRecipeDetails(id,el);return}
+    if(act==='close-modal'){ev.preventDefault();dismissRecipeDetails();return}
+    if(act==='close-picker'){dismissMealPicker();return}
+    if(act==='picker-filter'){pickerFilter=el.dataset.filter;updatePickerResults(true);return}
+    if(act==='picker-clear-search'){pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus()}updatePickerResults(true);return}
+    if(act==='picker-reset'){pickerFilter='All';pickerQuery='';const field=document.getElementById('picker-search');if(field)field.value='';updatePickerResults(true);return}
+    if(act==='picker-favourite'){const ix=state.favorites.indexOf(id);if(ix===-1)state.favorites.push(id);else state.favorites.splice(ix,1);save();updatePickerResults();return}
+    if(act==='picker-details'){const extra=document.getElementById('picker-detail-'+id);if(!extra)return;extra.hidden=!extra.hidden;el.setAttribute('aria-expanded',String(!extra.hidden));el.innerHTML=(extra.hidden?'Ingredients':'Hide ingredients')+' '+ic('arrow');return}
+    if(act==='picker-add'){
+      const recipe=recipeById(id),day=pickerDay,servings=pickerServings;
+      if(!day||!recipe)return;
+      dismissMealPicker(()=>{
+        if(recipe.breakfast||chickenCuts?.supports(recipe)){
+          const planned=recipeById(state.plan[day]?.id);
+          const selectedId=planned?.chickenCut?.base===id?planned.id:id;
+          pendingDay=day;
+          recipePreviewKey=selectedId+'|recipe';
+          recipePreviewPortions=servings;
+          openRecipeDetails(selectedId);
+          return;
+        }
+        const previous=state.plan[day],same=previous?.id===id;
+        state.plan[day]={id,servings:recipe.fixedBatch?recipe.servings:servings,sauceEnabled:same&&!!previous.sauceEnabled};
+        delete state.cooked[day];
+        save();
+        navigate('planner');
+        if(sauceFor(recipe)&&!same)openPlanSaucePrompt(day);
+        else toast('Added '+recipe.title+' to '+day);
+      });
+      return;
+    }
+    if(act==='school-filter'){schoolFilter=el.dataset.filter;render();return}
+    if(act==='filter'){filter=el.dataset.filter;render();return}
+    if(act==='clear-filter'){filter='All';search='';nutritionSort='';render();return}
+    if(act==='fill-day'||act==='change-day'){openMealPicker(day,el);return}
+    if(act==='add-meal'){
+      if(recipePage?.closing)return;
+      const day=document.getElementById('meal-day').value,recipe=recipeById(id);
+      if(!DAYS.includes(day)||!recipe)return;
+      const portions=recipe.fixedBatch?recipe.servings:Number(document.getElementById('meal-portions').value);
+      const previous=state.plan[day],same=previous?.id===id;
+      state.plan[day]={id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled};
+      delete state.cooked[day];pendingDay=null;save();
+      const showPlan=()=>{
+        navigate('planner');
+        if(sauceFor(recipe)&&!same)openPlanSaucePrompt(day);
+        else toast('Added to '+day+' dinner');
+      };
+      if(page==='planner')dismissRecipeDetails(showPlan);else showPlan();
+      return;
+    }
+    if(act==='plan-sauce-no'){closePlanSaucePrompt();toast('Meal planned without extra sauce');return}
+    if(act==='plan-sauce-yes'){const d=saucePromptDay;if(d&&setPlannedSauce(d,true)){closePlanSaucePrompt();render();toast('Sauce included in shopping list')}return}
+    if(act==='plan-sauce-toggle'){const p=state.plan[day];if(p&&setPlannedSauce(day,!p.sauceEnabled)){render();toast(p.sauceEnabled?'Sauce included in shopping list':'Sauce removed from shopping list')}return}
+    if(act==='remove-day'){delete state.plan[day];delete state.cooked[day];save();render();toast(day+' meal removed');return}
+    if(act==='portion-minus'||act==='portion-plus'){const p=state.plan[day];if(p){if(state.cooked?.[day]){toast('This meal is marked cooked; change it to plan another dinner.');return}if(recipeById(p.id)?.fixedBatch){toast('This recipe is a fixed batch. Choose the recipe again to make another batch.');return}p.servings=Math.max(1,Math.min(12,p.servings+(act==='portion-plus'?1:-1)));save();render()}return}
+    if(act==='pantry-add'){openPantryAdd();return}
+    if(act==='purchased-to-pantry'){purchasedToPantry(el.dataset.key);return}
+    if(act==='undo-purchase'){undoPurchase(el.dataset.key);return}
+    if(act==='manual-to-pantry'){const m=state.manual.find(x=>x.id===id&&x.checked);if(m)openPantryAdd(m);return}
+    if(act==='bought-toggle'){boughtShowAll=!boughtShowAll;render();return}
+    if(act==='undo-manual'){const m=state.manual.find(x=>x.id===id);if(m){m.checked=false;save();render();toast('Back on your shopping list')}return}
+    if(act==='pantry-edit'){openPantryEditor(el.dataset.key);return}
+    if(act==='pantry-close'){closePantryModal();return}
+    if(act==='pantry-enough'){const i=needsForPlan().find(x=>x.key===el.dataset.key);if(i){updatePantryStock(i.key,Math.max(i.qty,i.have));toast('Confirmed: '+i.name+' covered')}return}
+    if(act==='pantry-remove'){updatePantryStock(el.dataset.key,0);closePantryModal();toast('Removed from pantry');return}
+    if(act==='pantry-legacy-toggle'){pantryShowLegacy=!pantryShowLegacy;render();return}
+    if(act==='pantry-toggle-all'){pantryShowAll=!pantryShowAll;render();return}
+    if(act==='pantry-covered'){pantryShowCovered=!pantryShowCovered;render();return}
+    if(act==='delete-manual'){state.manual=state.manual.filter(x=>x.id!==id);save();render();return}
+    if(act==='remove-member'){const i=Number(el.dataset.index);if(i>0&&i<state.members.length){const removed=state.members.splice(i,1)[0];if(personPrefs(removed)===state.foodPreferences?.[removed])delete state.foodPreferences[removed];homeDiners=chosenDiners().length?chosenDiners():state.members.slice(0,1);for(const votes of Object.values(state.votes||{}))delete votes[removed];if(state.votePerson===removed)state.votePerson=state.members[0]||'You';save();render()}return}
+    if(act==='copy-recipe-link'&&recipeById(id)){copy(new URL(recipeHref(id),document.baseURI).href);return;}
+    if(act==='copy-shopping'){copy(shoppingText());return}
+    if(act==='copy-plan'){copy(planText());return}
+    if(act==='clear-checks'){if(!confirm('Put all items marked Bought back on your shopping list? Nothing already in Pantry will be changed.'))return;state.purchased=[];state.checked={};state.manual.forEach(m=>m.checked=false);save();render();toast('Bought items returned to shopping list');return}
+    if(act==='print'){window.print();return}
+    if(act==='export'){backup();return}
+    if(act==='open-retailer'){window.open(retailerLinks[state.retailer]||retailerLinks.tesco,'_blank','noopener,noreferrer');return}
+    if(act==='reset'){if(confirm('Reset It’s Cooking Simple demo? All saved changes in this browser will be lost.')){state=defaultState();pendingDay=null;filter='All';search='';save();navigate('home');toast('Demo reset')}return}
+  });
+  document.addEventListener('input',e=>{
+    if(e.target.id==='school-search'){schoolSearch=e.target.value;updateSchoolResults();return;}
+    if(e.target.matches('[data-cook-actual]')){
+      const index=Number(e.target.dataset.cookActual),item=cookReviewItems[index];
+      if(item&&e.target.value.trim()&&Number.isFinite(Number(e.target.value))&&Number(e.target.value)>=0){item.used=Math.round(Number(e.target.value)*100)/100;updateCookReviewPreview()}
+      return;
+    }
+    if(e.target.matches('[data-cook-sub-name],[data-cook-sub-qty]')){
+      const idx=Number(e.target.dataset.cookSubName??e.target.dataset.cookSubQty),item=cookReviewItems[idx];
+      if(!item?.substitute)return;
+      if(e.target.matches('[data-cook-sub-name]')){
+        item.substitute.name=e.target.value.slice(0,70);
+        const available=[...Object.values(state.inventory||{}),...CATALOGUE].find(c=>c.name.toLocaleLowerCase('en-GB')===item.substitute.name.trim().toLocaleLowerCase('en-GB'));
+        if(available&&available.unit!==item.substitute.unit){item.substitute.unit=available.unit;const sel=document.querySelector(`[data-cook-sub-unit="${idx}"]`);if(sel)sel.value=available.unit;}
+      }else if(e.target.value.trim()&&Number.isFinite(Number(e.target.value))&&Number(e.target.value)>=0){item.substitute.qty=Math.round(Number(e.target.value)*100)/100;}
+      updateCookReviewPreview();return;
+    }
+    if(e.target.id==='pantry-search'){
+      pantrySearch=e.target.value.toLocaleLowerCase('en-GB');
+      document.querySelectorAll('.pantry-stock-row').forEach(row=>{row.hidden=!row.dataset.searchName.includes(pantrySearch)});
+      return;
+    }
+    if(e.target.id==='pantry-product'){
+      const matches=CATALOGUE.filter(i=>i.name.toLocaleLowerCase('en-GB')===e.target.value.trim().toLocaleLowerCase('en-GB'));
+      const selection=document.getElementById('pantry-add-unit'),hint=document.getElementById('pantry-match-hint');
+      if(matches.length){selection.value=matches[0].unit;hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned dinners.'}
+      else if(hint){hint.textContent='Custom item — only exact recipe ingredient matches can be subtracted from meal plans.'}
+      return;
+    }
+    if(e.target.id==='picker-search'){pickerQuery=e.target.value;updatePickerResults(true);return}
+    if(e.target.id==='recipe-search'){
+      search=e.target.value;
+      document.getElementById('recipe-results').innerHTML=recipeResults();
+      updateSearchSuggestions();
+    }
+  });
+  document.addEventListener('change',async(e)=>{
+    const el=e.target;
+    if(el.id==='recipe-nutrition-sort'&&(el.value===''||Object.hasOwn(window.CookNutrition.sortOptions,el.value))){
+      nutritionSort=el.value;
+      document.getElementById('recipe-results').innerHTML=recipeResults();
+      return;
+    }
+    if(el.id==='picker-nutrition-sort'&&(el.value===''||Object.hasOwn(window.CookNutrition.sortOptions,el.value))){
+      pickerNutritionSort=el.value;
+      updatePickerResults(true);
+      return;
+    }
+    const {breakfastChoice,cookingMethod,recipeSide,chickenCut}=el.dataset;
+    if((breakfastChoice||cookingMethod||recipeSide||chickenCut)&&visibleRecipeId){
+      const r=recipeById(visibleRecipeId);
+      const next=chickenCut?chickenCuts?.change(r,el.value):
+        breakfastChoice?window.CookBreakfast?.changed(r,breakfastChoice,el.value):
+        recipeSide?window.CookMethods?.change(r,r.cookingMethod.selected,el.value):window.CookMethods?.change(r,el.value);
+      const currentValue=chickenCut?(r.chickenCut?.selected||'thighs'):
+        breakfastChoice?r.breakfast[breakfastChoice]:r.cookingMethod[recipeSide?'side':'selected'];
+      if(!next){toast(breakfastChoice?'Keep at least one filling in your sandwich.':'Choose an available option.');el.value=String(currentValue);return;}
+      const day=recipePreviewKey?.split('|')[1],planned=day&&day!=='recipe'&&state.plan[day]?.id===visibleRecipeId;
+      if(planned&&state.cooked?.[day]){toast('This meal is already recorded as cooked. Add it again to change your choices.');el.value=String(currentValue);return;}
+      if(planned){state.plan[day].id=next.id;save();}
+      if(recipePage){
+        recipePage.id=next.id;
+        const entry=window.history.state?.cookTogetherRecipe;
+        if(entry)window.history.replaceState({...window.history.state,cookTogetherRecipe:{...entry,id:next.id}},'',recipeHref(next.id));
+      }
+      const scroll=window.scrollY;
+      recipePreviewKey=next.id+'|'+(planned?day:'recipe');
+      showRecipe(next.id,planned?day:null);
+      window.scrollTo?.({top:scroll,behavior:'instant'});
+      const changedField=chickenCut?'[data-chicken-cut]':breakfastChoice?'[data-breakfast-choice="'+breakfastChoice+'"]':
+        recipeSide?'[data-recipe-side]':'[data-cooking-method]';
+      document.querySelector(changedField)?.focus({preventScroll:true});return;
+    }
+    if(el.matches('[data-cook-sub-unit]')){
+      const idx=Number(el.dataset.cookSubUnit),item=cookReviewItems[idx];if(item?.substitute){item.substitute.unit=el.value;updateCookReviewPreview()}return;
+    }
+    if(el.dataset.action==='guide-check'){const i=Number(el.dataset.index);const r=recipeById(guideId);if(!r||!Number.isInteger(i)||i<0||i>=r.ingredients.length)return;const p=guideProgress();if(el.checked&&!p.checked.includes(i))p.checked.push(i);if(!el.checked)p.checked=p.checked.filter(x=>x!==i);save();el.closest('.guide-check')?.classList.toggle('is-done',el.checked);el.closest('.ready-ingredient')?.classList.toggle('is-done',el.checked);const readyCount=document.querySelector('.ready-list-header span');if(readyCount)readyCount.textContent=`${p.checked.length} of ${r.ingredients.length} checked`;const h=document.querySelector('#guide-ingredients-title');if(h)h.textContent=`Your ingredients (${p.checked.length}/${r.ingredients.length} gathered)`;return}
+    if(el.id==='recipe-view-portions'&&visibleRecipeId){
+      const r=recipeById(visibleRecipeId);
+      const n=r?.fixedBatch?r.servings:Math.max(1,Math.min(12,Number(el.value)||4));
+      const day=recipePreviewKey?.split('|')[1];
+      recipePreviewPortions=n;
+      if(day&&day!=='recipe'&&state.plan[day]?.id===visibleRecipeId&&!state.cooked?.[day]){
+        state.plan[day].servings=n;save();
+      }
+      const scroll=window.scrollY;
+      showRecipe(visibleRecipeId,day!=='recipe'?day:null);
+      window.scrollTo?.({top:scroll,behavior:'instant'});
+      document.getElementById('recipe-view-portions')?.focus({preventScroll:true});
+      return;
+    }
+    if(el.hasAttribute('data-home-diner')){
+      const name=state.members[Number(el.dataset.homeDiner)];
+      updateHomeDiners(el.checked?[...homeDiners,name]:homeDiners.filter(x=>x!==name));
+      document.querySelector('[data-home-diner="'+el.dataset.homeDiner+'"]')?.focus();
+      return;
+    }
+    if(el.id==='picker-portions'){pickerServings=Math.max(1,Math.min(12,Number(el.value)||4));updatePickerResults();return}
+    if(el.dataset.action==='tick-ingredient'){if(el.checked)purchaseIngredient(el.dataset.key);return}
+    if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){m.checked=el.checked;save();render();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
+    if(el.id==='vote-person'){state.votePerson=state.members.includes(el.value)?el.value:state.members[0];save();render();return}
+    if(el.id==='retailer'){state.retailer=el.value;save();return}
+    if(el.id==='budget'){const val=Number(el.value);if(!Number.isFinite(val)||val<1||val>2000){toast('Enter a budget between £1 and £2,000');render();return}state.budget=Math.round(val);save();render();toast('Budget updated');return}
+    if(el.id==='servings'){state.servings=Number(el.value);save();toast('Default portions updated');return}
+    if(el.id==='kitchen-name'){const name=el.value.trim();if(name){state.name=name.slice(0,48);save();render();toast('Kitchen name updated')}else{render()}return}
+    if(el.id==='import-file'&&el.files[0]){try{if(el.files[0].size>1024*1024)throw Error('Backup is too large');const raw=JSON.parse(await el.files[0].text());if(!confirm('Restore backup? This replaces the demo data currently saved in this browser.'))return;state=validateImport(raw);migrateOldShoppingTicks();save();navigate('home');toast('Backup restored')}catch(err){toast('Could not restore: please select a valid It’s Cooking Simple backup.')}return}
+  });
+  document.addEventListener('submit',(e)=>{
+    if(e.target.matches('.food-preferences-form')){
+      e.preventDefault();
+      const name=state.members[Number(e.target.dataset.person)];
+      if(!name)return;
+      const form=new FormData(e.target);
+      state.foodPreferences={...state.foodPreferences,[name]:{diet:form.get('diet'),likes:form.getAll('likes'),avoid:form.get('avoid').trim()}};
+      homeFeatureIndex=0;save();toast('Food preferences saved');return;
+    }
+    if(e.target.id==='pantry-stock-form'){
+      e.preventDefault();const n=Number(new FormData(e.target).get('quantity'));if(!Number.isFinite(n)||n<0||n>100000){toast('Enter a valid quantity');return}
+      updatePantryStock(e.target.dataset.key,n);closePantryModal();toast('Pantry quantity saved');return;
+    }
+    if(e.target.id==='pantry-add-form'){
+      e.preventDefault();const data=new FormData(e.target),name=String(data.get('name')||'').trim(),qty=Number(data.get('quantity')),requestedUnit=String(data.get('unit')||'whole');
+      if(!name||!Number.isFinite(qty)||qty<=0||qty>100000||!PANTRY_UNITS.includes(requestedUnit)){toast('Check the food and amount');return}
+      const matches=CATALOGUE.filter(x=>x.name.toLocaleLowerCase('en-GB')===name.toLocaleLowerCase('en-GB'));
+      const measure=savedPantryMeasure(pantryKey(matches[0]?.id,requestedUnit),qty);
+      const norm=normalUnit(measure.unit,measure.qty);
+      let match=matches.find(x=>x.unit===norm.unit);
+      if(matches.length&&!match){toast('Select the recipe unit: '+matches.map(x=>x.unit).join(' or '));return}
+      if(!match){const id='custom-'+name.toLocaleLowerCase('en-GB').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'custom-item';const key=pantryKey(id,requestedUnit);match={key,id,name:name.slice(0,70),unit:requestedUnit,aisle:'Other'};}
+      const total=stockAmount(match.key)+(match.unit===norm.unit?norm.qty:qty);
+      if(!state.inventory)state.inventory={};
+      state.inventory[match.key]={id:match.id,name:match.name,unit:match.unit,aisle:match.aisle,qty:Math.round(total*100)/100};
+      state.pantry=state.pantry.filter(id=>id!==match.id);
+      if(e.target.dataset.manualId)state.manual=state.manual.filter(m=>m.id!==e.target.dataset.manualId);
+      save();closePantryModal();render();toast('Added to pantry');return;
+    }
+
+    if(e.target.id==='add-item-form'){e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')||'').trim(),qty=String(form.get('qty')||'').trim();if(!name)return;state.manual.push({id:'m-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:name.slice(0,65),qty:qty.slice(0,30),checked:false});save();render();toast('Extra item added')}
+    if(e.target.id==='add-member-form'){e.preventDefault();const name=String(new FormData(e.target).get('name')||'').trim();if(!name)return;if(state.members.some(member=>member.toLowerCase()===name.toLowerCase())){toast('Use a different name or nickname');return}if(state.members.length>=12){toast('Maximum 12 demo members');return}state.members.push(name.slice(0,40));save();render();toast('Demo member added')}
+  });
+  window.addEventListener('keydown',e=>{
+    if(document.getElementById('illustration-dialog')?.open)return; // Native dialog owns Escape and focus while enlarged.
+    if(e.target.id==='recipe-search'){
+      const list=document.getElementById('recipe-suggestions');
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        if(list.hidden)updateSearchSuggestions();
+        if(!searchSuggestions.length)return;
+        e.preventDefault();
+        const last=searchSuggestions.length-1;
+        activeSuggestion=e.key==='ArrowDown'?(activeSuggestion>=last?0:activeSuggestion+1):(activeSuggestion<=0?last:activeSuggestion-1);
+        for(const [index,option] of Array.from(list.children).entries())option.setAttribute('aria-selected',String(index===activeSuggestion));
+        e.target.setAttribute('aria-activedescendant','recipe-suggestion-'+activeSuggestion);
+        return;
+      }
+      if(e.key==='Enter'&&!list.hidden&&activeSuggestion>=0){e.preventDefault();selectSearchSuggestion(activeSuggestion);return;}
+      if(e.key==='Escape'&&!list.hidden){e.preventDefault();closeSearchSuggestions();return;}
+      if(e.key==='Tab')closeSearchSuggestions();
+    }
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches('.recipe-card[data-action=recipe],.suggest-card[data-action=recipe],.compact-day[data-action=recipe]')){e.preventDefault();openRecipeDetails(e.target.dataset.id,e.target);return;}
+
+    if(e.key==='Escape'&&beginnerAlarmSettingsExpanded){beginnerAlarmSettingsExpanded=false;refreshBeginnerTimerPanels();document.querySelector('[data-action=beginner-toggle-alarm-settings]')?.focus({preventScroll:true});e.preventDefault();return}
+    if(e.key==='Escape'&&beginnerTimersExpanded){setBeginnerTimersExpanded(false);refreshBeginnerTimerPanels();document.querySelector('[data-action=beginner-toggle-timers]')?.focus({preventScroll:true});e.preventDefault();return}
+    if(e.key==='Escape'&&cookReviewRecipeId){dismissCookReview();e.preventDefault();return}
+    if(e.key==='Escape'&&guideId){if(isReviewingGuidePrep())backFromGuidePrep();else dismissGuide(true);e.preventDefault();return}
+    if(e.key==='Escape'){if(document.getElementById('stock-check-backdrop')){document.getElementById('modal-root').innerHTML='';e.preventDefault()}else if(document.getElementById('pantry-backdrop')){closePantryModal();e.preventDefault()}else if(pickerDay){dismissMealPicker();e.preventDefault()}else if(visibleRecipeId){dismissRecipeDetails();e.preventDefault()}return}
+    if(e.key==='Tab'&&guideId){
+      const dialog=document.querySelector('.guide-shell');if(!dialog)return;
+      const focusables=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled])')].filter(el=>el.getClientRects().length);
+      if(!focusables.length)return;
+      const first=focusables[0],last=focusables.at(-1);
+      if(e.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){e.preventDefault();first.focus()}
+      return;
+    }
+    if(e.key==='Tab'&&pickerDay){
+      const dialog=document.querySelector('.meal-picker');if(!dialog)return;
+      const focusables=[...dialog.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),select:not([disabled])')].filter(el=>el.getClientRects().length);
+      if(!focusables.length)return;
+      const first=focusables[0],last=focusables.at(-1);
+      if(e.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){e.preventDefault();first.focus()}
+    }
+  });
+  window.addEventListener('popstate',syncModalHistory);
+  window.addEventListener('hashchange',()=>{const id=location.hash.replace('#','');if(id!==page&&navItems.some(n=>n[0]===id)){page=id;render()}});
+  const initial=location.hash.slice(1);
+  const base=document.querySelector('base');
+  if(base)base.href=base.href; // Keep assets and links rooted on same-document recipe navigation.
+  page=navItems.some(n=>n[0]===initial)?initial:(document.body.dataset.appPage||'home');
+  const recipeSlug=document.body.dataset.recipeId;
+  if(recipeSlug&&!window.history.state?.cookTogetherRecipe){
+    const variant=new URLSearchParams(location.search).get('variant');
+    const candidate=variant?recipeSlug+'~'+variant:recipeSlug;
+    const id=recipeById(candidate)?candidate:recipeSlug;
+    window.history.replaceState({...window.history.state,cookTogetherRecipe:{id,day:null,page:'recipes',direct:true}},'');
+  }
+  if(!window.history.state?.cookTogetherRecipe)render();else renderNav();
+  syncModalHistory();
+  // Optional user-initiated notification service worker is registered only after permission.
+})();

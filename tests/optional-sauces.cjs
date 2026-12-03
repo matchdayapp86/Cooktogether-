@@ -5,6 +5,8 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+const catalogue=fs.readFileSync(path.join(root,'recipe-catalogue.js'),'utf8');
 const script=fs.readFileSync(path.join(root,'sauce-options.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'sauce-options.css'),'utf8');
 const sandbox={window:{}};
@@ -15,7 +17,7 @@ assert.deepEqual(Object.keys(sauces).sort(),ids.sort());
 assert.match(html,/<script src="sauce-options\.js\?v=[^"]+"><\/script>/);
 assert.match(html,/<link rel="stylesheet" href="sauce-options\.css\?v=[^"]+">/);
 for(const marker of ['renderGuideSauceChoice','renderGuideSauceStage','renderRecipeSauceCard','guide-sauce-toggle','sauce-add-shopping','sauceEnabled']){
-  assert.ok(html.includes(marker),'Missing UI integration: '+marker);
+  assert.ok(app.includes(marker),'Missing UI integration: '+marker);
 }
 for(const [id,s] of Object.entries(sauces)){
   assert.ok(s.name&&s.steps.length>=3&&s.ingredients.length>=1,'Incomplete sauce: '+id);
@@ -26,17 +28,18 @@ for(const [id,s] of Object.entries(sauces)){
   }
 }
 
-const recipeStart=html.indexOf('window.COOK_RECIPES = ')+ 'window.COOK_RECIPES = '.length;
-const recipeEnd=html.indexOf(';'+String.fromCharCode(10)+'window.COOK_LEGACY_RECIPES',recipeStart);
+const recipeStart=catalogue.indexOf('window.COOK_RECIPES = ')+ 'window.COOK_RECIPES = '.length;
+const recipeEnd=catalogue.indexOf(';'+String.fromCharCode(10)+'window.COOK_LEGACY_RECIPES',recipeStart);
 assert(recipeStart>0&&recipeEnd>recipeStart,'Cannot audit primary recipes');
-const recipes=JSON.parse(html.slice(recipeStart,recipeEnd));
+const recipes=JSON.parse(catalogue.slice(recipeStart,recipeEnd));
 assert.equal(recipes.length,118,'Recipe inventory changed; refresh the audit');
 assert(ids.every(id=>recipes.some(r=>r.id===id)),'Optional sauce assigned to missing recipe');
 assert(!Object.keys(sauces).some(id=>['salmon-traybake','fish-pie-cheddar-mash','pork-chops','lamb-koftas','pesto-chicken','chicken-fajitas','chicken-tikka-masala-rice','lentil-cottage-pie','chicken-poondu-milagu-kuzhambu'].includes(id)),'Existing sauce duplicated');
 assert(Object.keys(sauces).length===14,'Expected 14 optional sauces');
 assert.match(sauces['chicken-roast'].steps.join(' '),/raw chicken/i,'Raw chicken marinade protection missing');
-assert.match(html,/"id": "chicken-roast"[\s\S]{0,8500}?"time": 55/,'Original traybake cooking time changed');
+assert.match(catalogue,/"id": "chicken-roast"[\s\S]{0,8500}?"time": 55/,'Original traybake cooking time changed');
 assert.ok(css.includes('.optional-sauce-card'));
-const inlineScripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(x=>x.trim());
-inlineScripts.forEach((text,i)=>new vm.Script(text,{filename:'index-inline-'+i+'.js'}));
-console.log('Optional sauce data, safe pairing, base timing, UI wiring and inline JavaScript syntax: PASS ('+ids.length+' additions).');
+for(const match of html.matchAll(/<script src="([^"?]+)(?:\?[^"]+)?"><\/script>/g)){
+  new vm.Script(fs.readFileSync(path.join(root,match[1]),'utf8'),{filename:match[1]});
+}
+console.log('Optional sauce data, safe pairing, base timing, UI wiring and JavaScript syntax: PASS ('+ids.length+' additions).');

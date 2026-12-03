@@ -65,3 +65,9 @@ task renderer, portion scaling, reorder resilience, and prepared-ingredient guar
 Open **Nutrition estimates** on a recipe to see the values for one serving, the selected batch and each ingredient. An optional sauce has its own comparison. Amounts come from the recipe and may use representative edible weights or drained pack sizes. An unavailable nutrient is displayed as a dash and is never counted as zero in totals.
 
 The reference for each ingredient appears in the app and in `nutrition-data.js`. This uses the [UK Composition of Foods Integrated Dataset (CoFID), 2021](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid) (Public Health England, Crown copyright), [USDA Standard Reference Release 28](https://fdc.nal.usda.gov/download-datasets/) and representative product labels. These are ingredient-based estimates. Actual brands, edible weights, unmeasured seasoning and cooking losses can change the result. Run `node tests/nutrition.cjs` after adding recipes, ingredient units or sauces.
+
+## Recipe pages
+
+Run `node scripts/build-recipe-pages.cjs` after editing the recipe catalogue or the app's HTML shell. Commit the generated `recipes/` pages and sitemap with the source change. Use `node scripts/build-recipe-pages.cjs --check` to verify that the published files match the catalogue.
+
+Public recipes have a stable address, ingredients and instructions in the initial HTML, and a canonical URL. Recipe markup is generated for the dishes with their own images. Saved-only recipes are available at their existing catalogue IDs and excluded from the sitemap.

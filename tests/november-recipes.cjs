@@ -39,16 +39,16 @@ const testedCards = [...a.browse('All').matchAll(/<article[^>]*data-id="([^"]+)"
   .map(([, id]) => id);
 assert.deepEqual(testedCards.sort(), kitchenTestedIds.sort());
 a.show('lamb-keema-peas');
-assert.match(elements['modal-root'].innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*Optional extra chilli/);
+assert.match(elements.app.innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*Optional extra chilli/);
 a.show('slow-chicken-apricot');
-assert.match(elements['modal-root'].innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*couscous[^<]*mash and wedges are pending/);
+assert.match(elements.app.innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*couscous[^<]*mash and wedges are pending/);
 assert.match(a.browse('All','souvlaki'), /Kitchen-tested \(breast\)/);
 a.show('chicken-souvlaki-pittas');
-assert.match(elements['modal-root'].innerHTML, /Kitchen test pending for the chicken thigh method/);
+assert.match(elements.app.innerHTML, /Kitchen test pending for the chicken thigh method/);
 a.show('chicken-souvlaki-pittas~breast');
-assert.match(elements['modal-root'].innerHTML, /Kitchen-tested with chicken breast[^<]*18 minutes/);
+assert.match(elements.app.innerHTML, /Kitchen-tested with chicken breast[^<]*18 minutes/);
 a.show('chicken-roast~breast');
-assert.doesNotMatch(elements['modal-root'].innerHTML, /class="recipe-test-note"/);
+assert.doesNotMatch(elements.app.innerHTML, /class="recipe-test-note"/);
 const cardIds=markup=>Array.from(markup.matchAll(/<article[^>]*data-id="([^"]+)"/g),match=>match[1]);
 const broccoliRecipes=a.recipes.filter(r=>r.ingredients.some(i=>/broccoli/i.test(i[1])));
 assert(broccoliRecipes.some(r=>!/broccoli/i.test([r.title,r.description,...r.tags].join(' '))));
@@ -208,14 +208,14 @@ async function verifyChickenCuts(){
  const state=a.getState();
  state.plan={Monday:{id:'chicken-roast',servings:3,sauceEnabled:true}};state.cooked={};
  a.show('chicken-roast','Monday');
- assert.match(elements['modal-root'].innerHTML,/value="thighs" selected/);
+ assert.match(elements.app.innerHTML,/value="thighs" selected/);
  await listeners.change({target:{dataset:{chickenCut:'true'},value:'breast'}});
  assert.equal(state.plan.Monday.id,tray.id);
  assert.equal(state.plan.Monday.servings,3);
  assert.equal(state.plan.Monday.sauceEnabled,true);
  assert.equal(a.shop().find(i=>i.id==='chicken-breast').qty,525);
  assert(!a.shop().some(i=>i.id==='chicken-thighs'));
- assert.match(elements['modal-root'].innerHTML,/value="breast" selected/);
+ assert.match(elements.app.innerHTML,/value="breast" selected/);
  assert.match(a.renderPlanner(),/Chicken breast ·/);
  assert.equal(a.validate(state).plan.Monday.id,tray.id);
  await listeners.change({target:{dataset:{chickenCut:'true'},value:'thighs'}});
@@ -225,7 +225,7 @@ async function verifyChickenCuts(){
  a.show('chicken-roast');
  await listeners.change({target:{dataset:{chickenCut:'true'},value:'breast'}});
  assert.equal(state.plan.Monday.id,'chicken-roast');
- assert.match(elements['modal-root'].innerHTML,/guide-start" data-id="chicken-roast~breast"/);
+ assert.match(elements.app.innerHTML,/guide-start" data-id="chicken-roast~breast"/);
  console.log('PASS: all 13 chicken breast methods, portion scaling, nutrition, appliance filters, Cook Along, backup and planned chicken swaps.');
 }
 verifyChickenCuts().catch(error=>{console.error(error);process.exitCode=1;});

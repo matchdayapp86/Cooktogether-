@@ -4,9 +4,8 @@ const noop=()=>{};const element={innerHTML:'',style:{},classList:{add:noop,remov
 const s={console,window:{addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})},document:{addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null,getElementById:()=>element,body:element,createElement:()=>element},localStorage:{getItem:()=>null,setItem:noop},setInterval:noop,setTimeout:noop,clearInterval:noop,clearTimeout:noop, navigator:{},location:{},URL,Date};s.window.window=s.window;vm.createContext(s);
 for(const n of ['assets/techniques/catalog.js','assets/techniques/catalog-extra.js','illustration-ui.js','illustration-action-matching.js','illustration-task-matching.js'])vm.runInContext(fs.readFileSync(n,'utf8'),s);
 s.CookIllustrations=s.window.CookIllustrations;
-const html=fs.readFileSync('index.html','utf8');
-for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
- vm.runInContext(m[1].replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,setPortions:n=>guideServings=n,options:reminderOptions,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,extend:extendBeginnerTimer,tick:tickBeginnerTimers}; return; const initial=location.hash.slice(1);`),s);
+for(const file of ['recipe-catalogue.js','recipe-page-data.js','app.js']) {
+ vm.runInContext(fs.readFileSync(file,'utf8').replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,setPortions:n=>guideServings=n,options:reminderOptions,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,extend:extendBeginnerTimer,tick:tickBeginnerTimers}; return; const initial=location.hash.slice(1);`),s);
 }
 
 const assert=require('node:assert/strict'),api=s.window.testApi;
@@ -18,8 +17,8 @@ assert(api.render(recipe,3).includes('<strong>Potatoes</strong>'),'roasting vege
 assert(recipe.beginnerTasks[6].instructions.includes('honey-mustard glaze remaining in the ORIGINAL mixing bowl'),'ambiguous chicken coating instructions');
 assert(recipe.beginnerTasks[5].instructions.includes('separate clean bowl'),'reserved finishing glaze not explained');
 assert(recipe.beginnerTasks[9].instructions.includes('last 5 minutes'),'finishing stage missing or vague');
-assert(html.includes('id="beginner-alarm-volume"'),'alarm volume slider missing');
-assert(html.includes('beginner-enable-notifications'),'opt-in notification control missing');
+assert(fs.readFileSync('app.js','utf8').includes('id="beginner-alarm-volume"'),'alarm volume slider missing');
+assert(fs.readFileSync('app.js','utf8').includes('beginner-enable-notifications'),'opt-in notification control missing');
 
 for(const index of [3,8]){
  const task=api.tasks(recipe)[index];

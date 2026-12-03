@@ -30,10 +30,10 @@ for(const id of ['breakfast-bacon-sandwich','breakfast-bacon-sandwich~0~2~0~oven
  assert.match(r.steps.at(-1),/cooked bacon evenly over half the slices/);
  for(let n=0;n<r.beginnerTasks.length;n++)assert.doesNotMatch(a.render(r,n),irrelevant);
  a.show(id);
- const instructions=elements['modal-root'].innerHTML.match(/<ol class="steps-list">([\s\S]*?)<\/ol>/)[1];
+ const instructions=elements.app.innerHTML.match(/<ol class="steps-list">([\s\S]*?)<\/ol>/)[1];
  assert.doesNotMatch(instructions,irrelevant);
- assert.match(elements['modal-root'].innerHTML,/<option value="air"[^>]*>Air fryer<\/option>/);
- assert.match(elements['modal-root'].innerHTML,/<option value="bacon-oven"[^>]*>Oven<\/option>/);
+ assert.match(elements.app.innerHTML,/<option value="air"[^>]*>Air fryer<\/option>/);
+ assert.match(elements.app.innerHTML,/<option value="bacon-oven"[^>]*>Oven<\/option>/);
 }
 const ovenButty=b.changed(a.resolve('breakfast-bacon-sandwich'),'method','bacon-oven');
 assert.equal(ovenButty.id,'breakfast-bacon-sandwich~0~2~0~bacon-oven');
@@ -55,7 +55,7 @@ for(const r of [ovenButty,ovenMuffin,ovenEnglish]){
  assert.match(guide,/Turn the bacon at 5 minutes/);
  assert.match(guide,/Turn the bacon at 6 minutes/);
  a.show(r.id);
- assert.match(elements['modal-root'].innerHTML,/<ol class="steps-list">.*thinner rashers for about 10–15 minutes.*thicker rashers for about 12–20 minutes/);
+ assert.match(elements.app.innerHTML,/<ol class="steps-list">.*thinner rashers for about 10–15 minutes.*thicker rashers for about 12–20 minutes/);
 }
 assert.match(a.render(ovenEnglish,1),/Start timer · 15 minutes<\/button>/);
 const hobEnglish=b.changed(a.resolve('breakfast-full-english'),'method','hob');
@@ -86,7 +86,7 @@ assert.equal(shop.find(i=>i.id==='back-bacon').qty,2);
 assert.equal(shop.find(i=>i.id==='eggs').qty,8);
 a.getState().favorites=[first];assert(a.favourites().includes(first));
 const backup=a.validate({...a.defaults(),version:1,plan:a.getState().plan});assert.equal(backup.plan.Monday.id,first);assert.equal(backup.plan.Tuesday.id,second);
-a.show(first,'Monday');assert(elements['modal-root'].innerHTML.includes('For 2 people: 6 sausages, 2 bacon rashers, 4 eggs'));
+a.show(first,'Monday');assert(elements.app.innerHTML.includes('For 2 people: 6 sausages, 2 bacon rashers, 4 eggs'));
 // Real change handler must change only this plan entry and preserve the servings.
 listeners.change({target:{dataset:{breakfastChoice:'bacon'},value:'0'}});
 assert.equal(a.getState().plan.Monday.id,'breakfast-full-english~3~0~2~air');assert.equal(a.getState().plan.Monday.servings,2);assert.equal(a.getState().plan.Tuesday.id,second);
@@ -123,8 +123,8 @@ for(const [method,needed] of [['oven','Oven'],['air','Air fryer'],['hob','Non-st
  assert(variant.beginnerTasks[index].tools.includes(needed));
  assert.match(a.render(variant,index),/keep the sausage timer running/);
  a.show(variant.id);
- assert.match(elements['modal-root'].innerHTML,/The mash and baked beans cook on the hob/);
- assert(elements['modal-root'].innerHTML.includes(`<option value="${method}" selected>`));
+ assert.match(elements.app.innerHTML,/The mash and baked beans cook on the hob/);
+ assert(elements.app.innerHTML.includes(`<option value="${method}" selected>`));
 }
 a.getState().plan={Monday:{id:dinner.id,servings:3}};a.getState().cooked={};
 a.show(dinner.id,'Monday');
