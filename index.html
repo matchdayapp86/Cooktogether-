@@ -36420,9 +36420,6 @@ function renderBeginnerTask(r,index,showNextTaskHint=true){
  const illustrationKeys=CookIllustrations.selectTask(t.instructions,{recipeId:r.id,taskIndex:index,skills:t.skills});
  const instructions=taskTechniqueHelp(t,illustrationKeys);
  const amounts=beginnerIngredientRows(r,t,guideServings);
- const cutting=/\b(?:chop|cut|dice|halve|quarter|slice|trim)\b/i.test(text);
- const usesBoard=/\b(?:stable|non-slip) (?:chopping |cutting )?board\b/i.test(text) ||
-   (cutting && t.tools.some(tool=>/\bboard\b/i.test(tool)));
  const actions=text.trim().split(GUIDE_ACTION_BREAK);
  const packetAction=packetTimerActionIndex(text,actions);
  const actionMarkup=renderGuideActions(actions,actionIndex=>
@@ -36431,7 +36428,7 @@ function renderBeginnerTask(r,index,showNextTaskHint=true){
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
- <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${usesBoard?`<p class="beginner-turn-help">${esc(CHOPPING_BOARD_TIP)}</p>`: ''}${actionMarkup}</div>${CookIllustrations.render(illustrationKeys)}</div>
+ <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>${CookIllustrations.render(illustrationKeys)}</div>
  ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
  ${t.check?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
  ${showNextTaskHint&&t.whileCooking?`<p class="beginner-check beginner-while-cooking"><strong>While you wait</strong> ${esc(t.whileCooking)} Keep an eye on anything that’s still cooking.</p>`:''}
@@ -38217,6 +38214,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     return 'Measure the stated amount. Check the recipe method for when it is added; no specific cutting action is recorded for this item.';
   }
   function prepDisplay(recipe,portions,checked){
+    const prepNotes = recipe.ingredients.map(i=>prepNoteForStart(recipe,i));
+    const needsChoppingBoard = prepNotes.some(note=>/\b(?:chop|cut|dice|halve|quarter|slice|trim)\b/i.test(note)) ||
+      guideTasks(recipe).some(({instructions,tools}) =>
+      /\b(?:chopping|cutting|stable|non-slip) board\b/i.test(instructions) ||
+      tools.some(tool=>/\bboard\b/i.test(tool)));
     const meatFoods=recipe.ingredients.filter(i=>i[4]==='Meat & fish');
     const fishOnly=meatFoods.length>0&&meatFoods.every(i=>/fish|salmon|cod/i.test(i[1]));
     const meatHelpTitle=fishOnly?'Should fish be left out to warm up before cooking?':'Should this meat be brought to room temperature before cooking?';
@@ -38226,19 +38228,20 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       .map(key=>ingredients.get(key)).filter(index=>index!==undefined);
     const renderItem = (i,k)=>{
       const yes = checked.includes(k);
-      const note = prepNoteForStart(recipe,i);
+      const note = prepNotes[k];
       return `<div class="beginner-ready-item"><label class="ready-ingredient ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span class="ready-item-main"><strong>${esc(i[1])}</strong><small>${esc(scaledInstruction(note,recipe,portions))}</small></span><span class="ready-item-qty">${recipeItemAmount(recipe,i,portions)}</span></label>${CookIllustrations.render(CookIllustrations.select(note,{ingredient:i[1].toLowerCase()}))}${ingredientPreparationHelp(recipe,i,portions)}</div>`;
     };
     const items = recipe.ingredients.map(renderItem);
     const otherItems = items.filter((_,index)=>!firstPrep.includes(index));
     return `<div class="ready-guide">
       <div class="ready-hero"><span class="ready-icon" aria-hidden="true">🥣</span><div><h3>Get ready to cook</h3><p>Amounts are for <strong>${portions} ${portions===1?'person':'people'}</strong>. Tick off each ingredient as you get it ready.</p></div></div>
+      ${needsChoppingBoard?`<div class="ready-important">${esc(CHOPPING_BOARD_TIP)}</div>`:''}
       <div class="ready-list-header"><h4>${firstPrep.length?'Get these ready first':'Gather your ingredients'}</h4><span>${checked.length} of ${recipe.ingredients.length} checked</span></div>
       ${firstPrep.length?`<div class="ready-ingredients">${firstPrep.map(index=>items[index]).join('')}</div>`:''}
       ${otherItems.length?`
         ${firstPrep.length?'<div class="ready-list-header"><h4>Other ingredients</h4></div>':''}
         <div class="ready-ingredients">${otherItems.join('')}</div>`:''}
-      <div class="ready-checks"><strong>Your three quick checks</strong><label><input type="checkbox" class="ready-general"> <span>Read the method and check the equipment you’ll need.</span></label><label><input type="checkbox" class="ready-general"> <span>Clear a workspace and set out a chopping board, knife and utensils as needed. ${esc(CHOPPING_BOARD_TIP)}</span></label><label><input type="checkbox" class="ready-general"> <span>Wash produce where necessary. Keep raw meat and fish chilled until the task that uses them.</span></label></div>
+      <div class="ready-checks"><strong>Your three quick checks</strong><label><input type="checkbox" class="ready-general"> <span>Read the method and check the equipment you’ll need.</span></label><label><input type="checkbox" class="ready-general"> <span>Clear a workspace and set out your utensils.</span></label><label><input type="checkbox" class="ready-general"> <span>Wash produce where necessary. Keep raw meat and fish chilled until the task that uses them.</span></label></div>
 
       ${recipe.ingredients.some(i=>i[4]==='Meat & fish')?`<details class="ready-meat-note"><summary>${meatHelpTitle}</summary><p>${meatHelpText}</p><a href="https://www.food.gov.uk/safety-hygiene/chilling" target="_blank" rel="noopener noreferrer">FSA chilling advice ↗</a></details>`:''}
       <div class="ready-important"><strong>Before you begin</strong><p>Check product allergens, use-by dates and storage instructions. Wash hands before cooking and after touching raw meat. Use a separate clean surface for ready-to-eat food. Do not wash raw meat or poultry.</p><a href="https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination" target="_blank" rel="noopener noreferrer">FSA hygiene guidance ↗</a></div>
