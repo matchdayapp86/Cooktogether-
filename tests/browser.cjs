@@ -56,8 +56,8 @@ const hooks=`window.cookTest={
    assert(!t.html.includes('undefined'),t.recipe+' '+t.index);
    for(const key of t.keys)assert(fs.existsSync(path.join(__dirname,'../assets/techniques',key+'.svg'))||fs.existsSync(path.join(__dirname,'../assets/techniques',key+'.webp')),'Missing illustration for '+key);
  }
- const prep=await page.evaluate(()=>cookTest.recipes.flatMap(r=>r.ingredients.map(i=>({recipe:r.id,ingredient:i[1],note:cookTest.prepNoteForStart(r,i),keys:CookIllustrations.select(cookTest.prepNoteForStart(r,i),{ingredient:i[1].toLowerCase()})}))));
- const onions=prep.filter(r=>/\bonions?(?:$|[, (])/i.test(r.ingredient) && !/gravy|powder/.test(r.ingredient));
+ const prep=await page.evaluate(()=>cookTest.recipes.flatMap(r=>r.ingredients.map(i=>({recipe:r.id,ingredient:i[1],freshOnion:window.CookRecipePageData.onionWeights.has(i[0]),note:cookTest.prepNoteForStart(r,i),keys:CookIllustrations.select(cookTest.prepNoteForStart(r,i),{ingredient:i[1].toLowerCase()})}))));
+ const onions=prep.filter(r=>r.freshOnion);
  for(const row of onions){
   if (/\bgrate\b/.test(row.note)) {
    assert(!row.keys.includes('grate'),'Cheese grating picture appeared on onion prep');
