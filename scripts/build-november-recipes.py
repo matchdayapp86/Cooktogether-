@@ -230,5 +230,5 @@ for recipe in recipes:
   recipe['tags'].append('Curry')
 
 assert len(recipes)==45,len(recipes)
-Path('recipes-november.js').write_text('/* 45 original recipes with individual kitchen-test status. */\n(()=>{\n const additions='+json.dumps(recipes,ensure_ascii=False,indent=2)+';\n const existing=new Set(window.COOK_RECIPES.map(r=>r.id));\n for(const recipe of additions){if(existing.has(recipe.id))throw new Error("Duplicate recipe: "+recipe.id);window.COOK_RECIPES.push(recipe);existing.add(recipe.id);}\n})();\n')
+Path('recipes-november.js').write_text('/* 45 original recipes with individual kitchen-test status. */\n(()=>{\n const additions='+json.dumps(recipes,ensure_ascii=False,indent=2)+';\n const existing=new Set(window.COOK_RECIPES.map(r=>r.id));\n for(const recipe of additions){\n   if(existing.has(recipe.id))throw new Error("Duplicate recipe: "+recipe.id);\n   if(recipe.id===\'slow-chicken-lemon-olive\'){\n     recipe.withdrawn=true;\n     recipe.reviewStatus=\'Withdrawn after a 1/5 kitchen test with the olives and lemon omitted.\';\n     window.COOK_LEGACY_RECIPES.push(recipe);\n   }else window.COOK_RECIPES.push(recipe);\n   existing.add(recipe.id);\n }\n})();\n')
 print('Built',len(recipes),'recipes and',sum(len(r['beginnerTasks']) for r in recipes),'tasks')

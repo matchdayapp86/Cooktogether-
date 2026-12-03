@@ -85,6 +85,7 @@ function recipePage(recipe, savedOnly) {
 <header class="recipe-detail-header">
 <p class="eyebrow">${escape(recipe.mealType)} · ${escape(recipe.category)}</p>
 <h1 id="recipe-title">${escape(recipe.title)}</h1>
+${recipe.withdrawn?'<p class="notice">This recipe has been withdrawn from the catalogue.</p>':''}
 <p>${escape(recipe.description)}</p>
 ${photo?'<img class="recipe-detail-photo" src="'+escape(photo)+'" alt="'+escape(recipe.title)+'" width="465" height="260">':''}
 </header>

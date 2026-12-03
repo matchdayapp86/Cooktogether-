@@ -12,11 +12,11 @@ for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
 
 const added=a.recipes.filter(r=>r.instructionVersion===31),slow=added.filter(r=>r.cookingMethod==='Slow Cooker');
-assert.equal(added.length,45);assert.equal(slow.length,15);
+assert.equal(added.length,44);assert.equal(slow.length,14);
 for(const cat of ['Chicken','Pork','Beef'])assert.equal(added.filter(r=>r.category===cat&&!r.cookingMethod).length,10);
 assert.equal(new Set(a.recipes.map(r=>r.id)).size,a.recipes.length);
 assert.equal(new Set(a.recipes.map(r=>r.title.toLowerCase())).size,a.recipes.length);
-assert.equal(a.picker('Slow Cooker').length,17);
+assert.equal(a.picker('Slow Cooker').length,16);
 const browse=a.browse('Slow Cooker');for(const r of slow)assert(browse.includes(r.id));assert(!browse.includes('data-id="chicken-roast"'));
 const curryIds = [
   'chickpea-curry', 'paneer-pea-masala', 'roasted-cauliflower-lentils',
@@ -31,6 +31,23 @@ assert.deepEqual(Array.from(a.browse('Curry').matchAll(/<article[^>]*data-id="([
 assert(a.picker('Chicken').some(r => r.id === 'chicken-poondu-milagu-kuzhambu'));
 assert(a.picker('Vegetarian').some(r => r.id === 'paneer-pea-masala'));
 assert(a.picker('Slow Cooker').some(r => r.id === 'slow-sweet-potato-chickpea'));
+const withdrawnId='slow-chicken-lemon-olive';
+assert(!a.recipes.some(r=>r.id===withdrawnId));
+assert(!a.picker('Slow Cooker').some(r=>r.id===withdrawnId));
+assert.doesNotMatch(a.browse('All','lemon, olive and potato chicken'),new RegExp(withdrawnId));
+const priorFavourites=a.getState().favorites;
+a.getState().favorites=[withdrawnId,withdrawnId+'~breast'];
+assert.doesNotMatch(a.favourites(),new RegExp(withdrawnId));
+a.getState().favorites=priorFavourites;
+for(const id of [withdrawnId,withdrawnId+'~breast']){
+ assert(a.resolve(id)?.withdrawn);
+ assert.equal(a.validate({...a.defaults(),plan:{Sunday:{id,servings:4}}}).plan.Sunday.id,id);
+ a.show(id);
+ assert.match(elements.app.innerHTML,/has been withdrawn from the catalogue/);
+ assert.match(elements.app.innerHTML,/data-action="add-meal" [^>]*disabled/);
+}
+assert(!fs.readFileSync('sitemap.xml','utf8').includes('/'+withdrawnId+'/'));
+assert.match(fs.readFileSync('recipes/'+withdrawnId+'/index.html','utf8'),/<meta name="robots" content="noindex">/);
 const englishFavourites=a.picker('English Favourites');
 assert.equal(englishFavourites.length,80);
 for(const category of ['Chicken','Beef','Pork','Lamb']){
@@ -143,7 +160,7 @@ console.log('Nutrition references not yet available for: '+[...missingNutrition]
 
 async function verifyChickenCuts(){
  const cuts=sandbox.window.CookChickenCuts;
- const originals=a.recipes.filter(cuts.supports);
+ const originals=[...a.recipes,...sandbox.window.COOK_LEGACY_RECIPES].filter(cuts.supports);
  assert.equal(originals.length,13);
  assert.equal(cuts.change(a.resolve('chicken-fajitas'),'breast'),null);
  for(const original of originals){

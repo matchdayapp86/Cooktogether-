@@ -166,7 +166,7 @@
   }) : value;
   const originals = new Map();
   const variants = new Map();
-  for (const original of window.COOK_RECIPES) {
+  for (const original of [...window.COOK_RECIPES,...(window.COOK_LEGACY_RECIPES||[])]) {
     const data = adaptations[original.id];
     if (!data || !original.ingredients.some(item => item[0] === thighs)) continue;
     originals.set(original.id, original);
@@ -204,7 +204,8 @@
       beginnerTasks,
       steps: beginnerTasks.map(t => t.instructions),
       safety: {...original.safety, cooking: breastText(original.safety?.cooking) || checkBreast},
-      reviewStatus: data.reviewStatus ?? 'Breast method adapted from published guidance. Kitchen test pending.',
+      reviewStatus: original.withdrawn ? original.reviewStatus
+        : data.reviewStatus ?? 'Breast method adapted from published guidance. Kitchen test pending.',
       references: [...new Set([...(original.references || []), data.reference, fsa])]
     });
   }

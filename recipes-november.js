@@ -11265,5 +11265,13 @@
   }
 ];
  const existing=new Set(window.COOK_RECIPES.map(r=>r.id));
- for(const recipe of additions){if(existing.has(recipe.id))throw new Error("Duplicate recipe: "+recipe.id);window.COOK_RECIPES.push(recipe);existing.add(recipe.id);}
+ for(const recipe of additions){
+   if(existing.has(recipe.id))throw new Error("Duplicate recipe: "+recipe.id);
+   if(recipe.id==='slow-chicken-lemon-olive'){
+     recipe.withdrawn=true;
+     recipe.reviewStatus='Withdrawn after a 1/5 kitchen test with the olives and lemon omitted.';
+     window.COOK_LEGACY_RECIPES.push(recipe);
+   }else window.COOK_RECIPES.push(recipe);
+   existing.add(recipe.id);
+ }
 })();
