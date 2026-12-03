@@ -70,6 +70,39 @@ const hooks=`window.cookTest={
  console.log(`Rendered ${rendered.length} cooking tasks; checked ${prep.length} prep notes, including ${onions.length} onions.`);
  // Normal recipe/portion/guide interaction.
  await page.locator('[data-action="go-recipes"]').first().click();
+ const tab=name=>page.locator(`[data-action="filter"][data-filter="${name}"]`);
+ const recipeIds=()=>page.locator('#recipe-results .recipe-open').evaluateAll(cards=>cards.map(card=>card.dataset.id));
+ const allRecipeIds=await recipeIds();
+ const idsByTab=new Map();
+ for(const name of ['Beef','Fish','Vegetarian','Dinner']){
+   await tab(name).click();
+   idsByTab.set(name,await recipeIds());
+   assert(idsByTab.get(name).length>0);
+   await tab(name).click();
+ }
+ assert.equal(await tab('All').getAttribute('aria-pressed'),'true');
+ const selected=['Beef','Fish','Vegetarian'];
+ for(const name of selected)await tab(name).click();
+ for(const name of selected){
+   assert.equal(await tab(name).getAttribute('aria-pressed'),'true');
+   assert(await tab(name).locator('.recipe-category-check').isVisible());
+ }
+ const combined=await recipeIds();
+ assert.deepEqual(new Set(combined),new Set(selected.flatMap(name=>idsByTab.get(name))));
+ assert.equal(await tab('All').getAttribute('aria-pressed'),'false');
+ await tab('Dinner').click();
+ const overlapping=await recipeIds();
+ assert(overlapping.length<combined.length+idsByTab.get('Dinner').length);
+ assert.equal(overlapping.length,new Set(overlapping).size);
+ await tab('Dinner').click();
+ await page.locator('#recipe-results .recipe-open').first().click();
+ await page.goBack();
+ for(const name of selected)assert.equal(await tab(name).getAttribute('aria-pressed'),'true');
+ await tab('Fish').click();
+ assert.equal(await tab('Fish').getAttribute('aria-pressed'),'false');
+ assert.deepEqual(new Set(await recipeIds()),new Set([...idsByTab.get('Beef'),...idsByTab.get('Vegetarian')]));
+ await tab('All').click();
+ assert.deepEqual(await recipeIds(),allRecipeIds);
  const dinnerTab=page.locator('[data-action="filter"][data-filter="Dinner"]');
  await dinnerTab.click();
  const recipeSearch=page.locator('#recipe-search');
