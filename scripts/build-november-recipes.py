@@ -193,8 +193,9 @@ for r in recipes:
    ts[1]=task('Get the stock, olives and oregano ready','chicken-stock olives dried-oregano',
               'Set out the prepared chicken stock, pitted olives and dried oregano in the amounts shown. Put the onion, garlic, potatoes and carrots from Get Ready next to them so everything is within reach when it’s time to load the slow cooker.',
               'The prepared vegetables, stock, olives and oregano are ready to add after browning the chicken.',['Measuring jug'])
-   ts[6]['instructions']='Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Stir a little juice into the sauce and taste. Add more a little at a time if you want more lemon flavour.'
-   ts[6]['tools']=['Clean board','Knife','Small bowl','Spoon']
+   ts[6]['instructions']='Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Measure 1 teaspoon of lemon juice and stir it into the sauce in the slow cooker. Taste the sauce. If you want more lemon flavour, add ½ teaspoon of juice at a time, stirring and tasting after each addition.'
+   ts[6]['check']='The sauce has as much lemon flavour as you want.'
+   ts[6]['tools']=['Clean board','Knife','Small bowl','Measuring teaspoon','Spoon']
   if r['id']=='slow-chicken-apricot':
    r['reviewStatus']='Kitchen-tested at home with couscous on 26 November 2026. The tester found the original quantities and timings accurate. The mash and wedges are pending a kitchen test.'
    r['prep']['chicken-thighs']='Keep the boneless, skinless thighs whole and chilled until you are ready to cook.'

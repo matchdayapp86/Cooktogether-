@@ -7850,7 +7850,7 @@
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
       "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
-      "Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Stir a little juice into the sauce and taste. Add more a little at a time if you want more lemon flavour.",
+      "Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Measure 1 teaspoon of lemon juice and stir it into the sauce in the slow cooker. Taste the sauce. If you want more lemon flavour, add ½ teaspoon of juice at a time, stirring and tasting after each addition.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
     ],
@@ -7950,13 +7950,14 @@
         "uses": [
           "lemon"
         ],
-        "instructions": "Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Stir a little juice into the sauce and taste. Add more a little at a time if you want more lemon flavour.",
-        "check": "Finish ingredients are combined and the sauce has the stated consistency.",
+        "instructions": "Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Measure 1 teaspoon of lemon juice and stir it into the sauce in the slow cooker. Taste the sauce. If you want more lemon flavour, add ½ teaspoon of juice at a time, stirring and tasting after each addition.",
+        "check": "The sauce has as much lemon flavour as you want.",
         "skills": [],
         "tools": [
           "Clean board",
           "Knife",
           "Small bowl",
+          "Measuring teaspoon",
           "Spoon"
         ],
         "sourceStage": 6
