@@ -424,7 +424,7 @@ window.CookNutritionData = {
     "vegetarian-sausages": {"whole": 42.0},
     "water": {"ml": 1.0},
     "white-miso": {"tbsp": 17.0},
-    "worcestershire-sauce": {"tbsp": 17.0}
+    "worcestershire-sauce": {"tbsp": 17.0, "tsp": 5.67}
   },
   sauceKeys: {
     "american mustard": "american-mustard",

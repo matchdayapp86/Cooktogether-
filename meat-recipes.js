@@ -33,7 +33,7 @@
     'shortcrust-pastry':'Wheat, Milk (check pastry)', 'gravy-granules':'Check gravy label',
     'fish-sauce':'Fish', 'sesame-seeds':'Sesame', 'curry-paste':'Check the curry paste label for fish or crustaceans',
     'tikka-paste':'Check the tikka paste label', 'black-bean-sauce':'Soya, Wheat (check sauce)',
-    cashews:'Cashew nuts', 'hard-cheese':'Milk', 'sour-cream':'Milk'
+    cashews:'Cashew nuts', 'hard-cheese':'Milk', 'sour-cream':'Milk', 'worcestershire-sauce':'Fish (check sauce)'
   };
   const appearances = {
     Chicken:['🍗','golden'], Beef:['🥩','ember'], Pork:['🍖','coral'],
@@ -1287,4 +1287,516 @@
       task('Simmer the paprika rice','paella-rice onion red-pepper garlic sweet-paprika chicken-stock turkey-breast chorizo','Soften onion and pepper in the pan for 6 minutes. Add garlic and paprika for 1 minute, then rice, stock and both meats. Simmer uncovered for 17–22 minutes, following the rice packet timing and stirring gently once at the start.','The rice has absorbed most of the stock and is nearly tender.',['Wide frying pan','Wooden spoon']),
       task('Finish with peas and check the turkey','frozen-peas turkey-breast lemon','Scatter the peas over and cook for 3–4 minutes, until the rice is tender and the peas are hot. '+probe('the largest turkey piece')+' Serve with lemon wedges.','The turkey is cooked through and the rice is tender.',['Food thermometer','Clean board','Knife'])
     ], {prep:{chorizo:'Slice the chorizo before handling the raw turkey.'}});
+
+  // English Favourites use a small set of beginner methods, with different fillings,
+  // vegetables and seasonings. Each card still has its own amounts and Cook Along.
+  const dinnerMeats = {
+    Chicken:{quick:'chicken-breast', filling:'chicken-breast', roast:'chicken-thighs', stock:'chicken-stock'},
+    Beef:{quick:'beef-steak', filling:'beef-mince', roast:'beef-steak', stock:'beef-stock'},
+    Pork:{quick:'pork-tenderloin', filling:'pork-mince', roast:'pork-chops', stock:'chicken-stock'},
+    Lamb:{quick:'lamb-leg-steak', filling:'lamb-mince', roast:'lamb-leg-steak', stock:'beef-stock'}
+  };
+  const englishVegetables = {
+    peas:{row:['frozen-peas',240], name:'peas', prep:'Keep frozen until you cook them.', time:3},
+    carrots:{row:['carrots',280,'g'], name:'carrots', prep:'Peel and cut into thin rounds.', time:8},
+    cabbage:{row:['cabbage',260], name:'cabbage', prep:'Cut out the tough core and slice thinly.', time:4},
+    broccoli:{row:['broccoli',280,'g'], name:'broccoli', prep:'Cut into small florets.', time:4},
+    leeks:{row:['leeks',240], name:'leeks', prep:'Trim, halve lengthways, rinse away grit and thinly slice.', time:5},
+    spinach:{row:['baby-spinach',120], name:'spinach', prep:'Check the pack for washing instructions and drain.', time:2},
+    mushrooms:{row:['mushrooms',230], name:'mushrooms', prep:'Wipe clean and cut into slices.', time:5},
+    sweetcorn:{row:['sweetcorn',1,'tin'], name:'sweetcorn', prep:'Drain in a sieve.', time:3}
+  };
+  const englishSeasonings = {
+    sage:{row:['dried-sage',1], name:'dried sage'},
+    thyme:{row:['dried-thyme',1], name:'dried thyme'},
+    rosemary:{row:['dried-rosemary',1], name:'dried rosemary'},
+    mustard:{row:['mustard',1], name:'wholegrain mustard'},
+    worcestershire:{row:['worcestershire-sauce',1,'tsp'], name:'Worcestershire sauce'},
+    apple:{row:['apples',1], name:'diced apple', prep:'Core and cut into small cubes.'},
+    tomato:{row:['tomato-puree',1], name:'tomato purée'},
+    mint:{row:['fresh-mint',10,'g'], name:'chopped mint'},
+    parsley:{row:['fresh-parsley',15,'g'], name:'chopped parsley'},
+    cheddar:{row:['cheddar',85], name:'grated cheddar'},
+    pepper:{row:['ground-black-pepper',0.5], name:'black pepper'},
+    lemon:{row:['lemon',1], name:'lemon juice'}
+  };
+  const plainOil = ['rapeseed-oil',1];
+  const sidePotatoes = ['potatoes',700];
+  const crustyBread = ['bread',240];
+  const brownMince = 'Cook in the oil over medium-high heat for 8–10 minutes, breaking up lumps with the back of a spoon.';
+  const frySmallPieces = 'Cook in the oil over medium-high heat for 7–9 minutes, turning the pieces often.';
+
+  function makeEnglishDinner(category, id, title, format, vegetable, seasoning, description) {
+    const meat = dinnerMeats[category];
+    const veg = englishVegetables[vegetable];
+    const flavour = englishSeasonings[seasoning];
+    const [vegKey] = veg.row;
+    const [flavourKey] = flavour.row;
+    const prep = {[vegKey]:veg.prep};
+    const first = [];
+    const rows = new Map();
+    const stages = [];
+
+    function use(...ingredients) {
+      for (const row of ingredients) rows.set(row[0],row);
+    }
+    function ready(...keys) {
+      first.push(...keys);
+    }
+    function step(heading, keys, instructions, check, tools) {
+      stages.push(task(heading,[...new Set(keys.filter(Boolean))].join(' '),instructions,check,tools));
+    }
+
+    const flavourText = seasoning === 'lemon'
+      ? 'Stir in 1 tsp of squeezed lemon juice, then taste before adding more.'
+      : 'Stir in the measured '+flavour.name+'.';
+    const flavourNote = {
+      sage:'Sage gives the meal a familiar stuffing-like flavour.',
+      thyme:'Thyme brings out the savoury flavour of the meat and vegetables.',
+      rosemary:'Rosemary gives the dish a roast dinner flavour.',
+      mustard:'Wholegrain mustard gives the dish a gentle, tangy finish.',
+      worcestershire:'Worcestershire sauce brings a savoury tang to the filling.',
+      apple:'Small pieces of apple soften and sweeten the dish as it cooks.',
+      tomato:'A spoonful of tomato purée gives the dish a fuller savoury flavour.',
+      mint:'A little fresh mint gives the meal a brighter finish.',
+      parsley:'A little chopped parsley freshens the finished dish.',
+      cheddar:'Cheddar adds a savoury finish as it melts.',
+      pepper:'A little black pepper brings warmth without chilli heat.',
+      lemon:'A little lemon juice balances the richness of the meat.'
+    }[seasoning];
+
+    let time;
+    let appliances=['hob'];
+
+    function startVegetables() {
+      if (vegKey!=='frozen-peas') ready(vegKey);
+      if (flavour.prep || ['mint','parsley','cheddar'].includes(seasoning)) ready(flavourKey);
+      if (flavour.prep) prep[flavourKey]=flavour.prep;
+    }
+    function startFilling({liquid=0, flour=0, amount=500, ovenTemperature}={}) {
+      const key=meat.filling;
+      const oil=rows.get('rapeseed-oil')||plainOil;
+      use([key,amount],['onion',1],oil,flavour.row,veg.row);
+      if(liquid)use([meat.stock,liquid]);
+      if(flour&&!rows.has('plain-flour'))use(['plain-flour',flour,'g']);
+      ready('onion');
+      startVegetables();
+      if(vegKey==='carrots')prep.carrots='Peel and cut into small 1 cm cubes.';
+      const minced=key.endsWith('-mince');
+      const cut=minced?'':rawBoard+' Cut the chicken into even 1 cm pieces. '+cleanBoard+' ';
+      const vegCue=' Stir in the prepared '+veg.name+' and cook for '+(vegKey==='carrots'?6:veg.time)+' minutes.';
+      const flourCue=format==='yorkshire'?'the reserved 15g of flour':'the measured flour';
+      const sauceCue=liquid?(flour?' Sprinkle '+flourCue+' over the filling and stir for 1 minute. Gradually stir in the stock.':' Pour in the stock.')+' Simmer for 5 minutes.':'';
+      const centre=minced?'a mound of the mince, keeping the probe off the pan':'the largest piece of chicken';
+      const season=seasoning==='apple'?' Stir in the apple for the final 4 minutes.':'';
+      const finish=seasoning==='apple'||(format==='mashPie'&&seasoning==='cheddar')?'':' '+flavourText;
+      const preheat=ovenTemperature?'Heat the oven to '+ovenTemperature+'°C fan. ':'';
+      const flavourInFilling=!(format==='mashPie'&&seasoning==='cheddar');
+      step('Cook the filling',[key,'onion','rapeseed-oil',vegKey,flavourInFilling?flavourKey:null,liquid?meat.stock:null,flour?'plain-flour':null],
+        preheat+cut+'Heat '+(oil[1]>1?'half the measured oil':'the measured oil')+' in a deep frying pan over medium heat. Soften the onion for 5 minutes. Add the meat. '+
+          (minced?brownMince:frySmallPieces)+vegCue+sauceCue+season+' '+probe(centre)+finish,
+        'The meat is cooked through and the vegetables are tender.',
+        ['Deep frying pan','Wooden spoon','Food thermometer',...(minced?[]:['Separate board','Knife']),...(ovenTemperature?['Oven']:[])]);
+    }
+    function mash() {
+      use(sidePotatoes,['butter',25],['milk',80]);
+      ready('potatoes');
+      step('Make the mash',['potatoes','milk','butter'],
+        'Cover the prepared potato chunks with water. Bring to the boil, then simmer for 12–15 minutes until a fork slides in easily. Drain and mash with the butter and milk. Start the next task while the potatoes simmer.',
+        'The potatoes are soft and mash without hard lumps.',['Saucepan','Colander','Masher']);
+    }
+    function crispPotatoes() {
+      use(sidePotatoes,['rapeseed-oil',2]);
+      ready('potatoes');
+      prep.potatoes='Scrub and cut into even 2 cm chunks.';
+      step('Roast the potato chunks',['potatoes','rapeseed-oil'],
+        'Heat the oven to 200°C fan. Toss the prepared potatoes with half the oil on a baking tray. Roast for 35–40 minutes, turning halfway. Start the filling while the potatoes roast.',
+        'The potatoes are golden and soft in the middle.',['Oven','Baking tray','Spatula']);
+    }
+    function fryQuickMeat(thin=false) {
+      const key=meat.quick;
+      use([key,550],plainOil);
+      const size=thin?'strips about 1 cm thick':'even 2 cm pieces';
+      step('Fry the meat',[key,'rapeseed-oil'],
+        rawBoard+' Cut the meat into '+size+'. '+cleanBoard+' Heat the oil in a wide frying pan over medium-high heat. '+
+          (thin?'Fry for 6–8 minutes, turning often.':'Fry for 8–10 minutes, turning often.')+
+          ' '+probe('the thickest piece')+' Lift onto a clean plate.',
+        'The meat is browned and cooked through.',['Separate board','Knife','Frying pan','Tongs','Food thermometer','Clean plate']);
+    }
+    function addVegetableToPan() {
+      return vegKey==='frozen-peas' || vegKey==='baby-spinach' || vegKey==='sweetcorn'
+        ? 'Stir the '+veg.name+' into the sauce and cook for '+veg.time+' minutes.'
+        : 'Cook the '+veg.name+' in the pan over medium heat for '+veg.time+' minutes, stirring often.';
+    }
+
+    switch (format) {
+      case 'roast': {
+        time=50; appliances=['oven'];
+        const key=meat.roast;
+        const quickSteak=category==='Beef'||category==='Lamb';
+        const meatTime=quickSteak?'12–16 minutes':'24–30 minutes';
+        use(sidePotatoes,['rapeseed-oil',2],veg.row,flavour.row,[key,key==='pork-chops'?4:600]);
+        ready('potatoes'); startVegetables();
+        prep.potatoes='Scrub and cut into even 2 cm pieces.';
+        step('Start the roast potatoes',['potatoes','rapeseed-oil'],
+          'Heat the oven to 200°C fan. Toss the potatoes with half the oil and give them a 15-minute head start on a baking tray.',
+          'The potatoes are spaced out so the edges can brown.',['Oven','Baking tray']);
+        const vegTime=vegKey==='carrots'?'20 minutes':vegKey==='leeks'||vegKey==='mushrooms'?'12–15 minutes':'10–12 minutes';
+        step('Roast the meat and vegetables',[key,vegKey,flavourKey,'rapeseed-oil'],
+          'Turn the potatoes after their head start. Keep them in the oven for 35–40 minutes in total. '+
+          (quickSteak?'Give the potatoes another 8 minutes before putting in the meat. ':'')+
+          'Put the meat on a separate lined tray and rub with most of the remaining oil. '+
+          (['thyme','rosemary','sage','pepper'].includes(seasoning)?'Sprinkle the '+flavour.name+' over the meat. ':'')+
+          'Wash your hands and put the meat in to roast. Allow about '+meatTime+' depending on thickness. '+
+          'Toss the '+veg.name+' with the last of the oil and add to the potato tray when the potatoes have about '+vegTime+' left. '+
+          probe(key==='pork-chops'?'the thickest chop':'the thickest piece of meat')+
+          ' Check the potatoes are tender. '+(['thyme','rosemary','sage','pepper'].includes(seasoning)?'':flavourText),
+          'The potatoes are tender, the vegetables are roasted and the meat is cooked through.',['Oven','Baking tray','Tongs','Food thermometer']);
+        break;
+      }
+      case 'gravy':
+      case 'cream': {
+        time=40;
+        mash(); fryQuickMeat();
+        use(veg.row,flavour.row,[meat.stock,200],['plain-flour',15,'g'],['onion',1]);
+        ready('onion');
+        if(format==='cream')use(['creme-fraiche',130]);
+        startVegetables();
+        step(format==='cream'?'Make the creamy sauce':'Make the pan gravy',
+          ['onion',vegKey,flavourKey,meat.stock,'plain-flour',format==='cream'?'creme-fraiche':null],
+          'Lower the heat to medium. Stir the diced onion in the pan for 5 minutes until soft. '+(vegKey==='frozen-peas'||vegKey==='baby-spinach'||vegKey==='sweetcorn'?'':addVegetableToPan()+' ')+
+          'Stir the flour into the pan for 1 minute, then pour in the stock a little at a time and stir until smooth. Simmer for 5 minutes. '+
+          (vegKey==='frozen-peas'||vegKey==='baby-spinach'||vegKey==='sweetcorn'?addVegetableToPan()+' ':'')+
+          (format==='cream'?'Turn the heat to low and stir in the crème fraîche. ':'')+flavourText+
+          ' Return the cooked meat to the pan and heat through. Serve over the mash.',
+          'The sauce coats a spoon and the meat is hot.', ['Frying pan','Wooden spoon','Measuring jug']);
+        break;
+      }
+      case 'pastryPie': {
+        time=55; appliances=['hob','oven'];
+        startFilling({liquid:200,flour:20,ovenTemperature:200});
+        use(['puff-pastry',320],['eggs',1]);
+        step('Top the pie and bake',['puff-pastry','eggs'],
+          'Spoon the thick filling into a shallow baking dish. Lay the pastry over it, cut a small slit in the middle and brush with beaten egg. Discard unused egg wash and wash the brush. Bake for 20–25 minutes until the pastry is golden and the filling is hot throughout.',
+          'The pastry is crisp and the filling is steaming hot in the middle.',['Oven','Shallow baking dish','Pastry brush','Knife']);
+        break;
+      }
+      case 'mashPie': {
+        time=55; appliances=['hob','oven'];
+        mash(); startFilling({liquid:220,flour:20,ovenTemperature:200});
+        step('Top with mash and bake',['potatoes',seasoning==='cheddar'?'cheddar':null],
+          'Put the filling into a baking dish and spread the mash on top. Draw lines in the mash with a fork. '+
+          (seasoning==='cheddar'?'Scatter the grated cheddar over the top. ':'')+
+          'Bake for 18–22 minutes until the top is starting to brown and the filling is steaming hot.',
+          'The mash has golden ridges and the filling bubbles at the edges.',['Oven','Baking dish','Fork']);
+        break;
+      }
+      case 'pasties': {
+        time=55; appliances=['hob','oven'];
+        startFilling({amount:380,ovenTemperature:190});
+        use(['shortcrust-pastry',400],['eggs',1]);
+        step('Fill and bake the pasties',['shortcrust-pastry','eggs'],
+          'Spread the filling on a shallow plate to cool for 5 minutes. Cut the pastry into one rectangle per person. Add a scoop of filling with a clear edge, brush the edge with beaten egg, fold over and crimp with a fork. Cut a small slit on top and brush with egg. Discard unused egg wash. Bake on a lined tray for 22–25 minutes until golden and hot in the centre. Keep any extra filling hot and serve alongside.',
+          'The pastry is cooked underneath and the middle is steaming hot.',['Oven','Shallow plate','Baking tray','Knife','Fork','Pastry brush']);
+        break;
+      }
+      case 'rolls': {
+        time=35;
+        fryQuickMeat(true); use(veg.row,flavour.row,['bread-rolls',4]); startVegetables();
+        step('Soften the vegetables and fill the rolls',[vegKey,flavourKey,'bread-rolls'],
+          addVegetableToPan().replace('into the sauce','into the pan')+' '+(seasoning==='apple'?'Add the diced apple and cook for 4 minutes.':flavourText)+
+          ' Return the meat to the pan and toss for 1 minute. Split the rolls on a clean board and fill them with the hot meat and vegetables.',
+          'The meat and vegetables are hot and the rolls hold the filling.',['Frying pan','Spatula','Clean board','Bread knife']);
+        break;
+      }
+      case 'patties': {
+        time=40;
+        mash(); use([meat.filling,500],['breadcrumbs',45],['eggs',1],plainOil,veg.row,flavour.row); startVegetables();
+        const chicken=category==='Chicken';
+        step('Shape and fry the patties',[meat.filling,'breadcrumbs','eggs','rapeseed-oil',flavourKey],
+          (chicken?rawBoard+' Chop the chicken into pea-sized pieces. ':'')+
+          'Mix the meat, breadcrumbs, beaten egg and '+flavour.name+'. Press into two flat patties per person, about 1.5 cm thick. '+
+          (chicken?cleanBoard:rawMince)+' Fry in the oil over medium heat for 5–7 minutes on each side, in batches if needed. '+
+          probe('the thickest patty, inserting the probe from the side'),
+          'The patties hold together, are browned and cooked through.',['Mixing bowl','Frying pan','Spatula','Food thermometer',...(chicken?['Separate board','Knife']:[])]);
+        step('Cook the side and serve',[vegKey],
+          'Put the '+veg.name+' into a saucepan with a little water. Simmer for '+veg.time+' minutes, then drain. Serve with the hot patties and mash.',
+          'The vegetables are tender and the patties stay hot.',['Saucepan','Colander']);
+        break;
+      }
+      case 'hotpot': {
+        time=55; appliances=['hob','oven'];
+        use(sidePotatoes,['butter',20]); ready('potatoes');
+        prep.potatoes='Peel and cut into thin slices, about 3 mm thick.';
+        step('Part-cook the potato slices',['potatoes'],
+          'Heat the oven to 200°C fan. Put the sliced potatoes into boiling water for 5 minutes, then drain carefully. Start the filling while the potatoes cook.',
+          'The slices bend a little and still hold their shape.',['Oven','Saucepan','Colander']);
+        startFilling({liquid:200,flour:15});
+        step('Layer and bake',['potatoes','butter'],
+          'Spoon the filling into a shallow baking dish. Lay the potato slices on top so the edges overlap, and dot with butter. Bake for 20–25 minutes until the tops are golden and a knife goes through the slices easily.',
+          'The potatoes are tender and the filling is hot in the centre.',['Baking dish','Oven','Knife']);
+        break;
+      }
+      case 'savouryMince': {
+        time=35;
+        use(['baby-potatoes',650]); ready('baby-potatoes');
+        step('Boil the new potatoes',['baby-potatoes'],
+          'Cover the prepared potatoes with water. Bring to the boil then simmer for 12–15 minutes until tender. Start the filling while they cook.',
+          'A fork goes into the centre easily.',['Saucepan','Colander']);
+        startFilling({liquid:200,flour:15});
+        step('Spoon the filling over the potatoes',['baby-potatoes'],
+          'Drain the potatoes and divide them onto plates. Spoon the hot filling and gravy over the top.',
+          'Both parts of the meal are hot.',['Colander','Serving spoon']);
+        break;
+      }
+      case 'jackets': {
+        time=55; appliances=['hob','oven'];
+        use(['baking-potatoes',4],['rapeseed-oil',2]); ready('baking-potatoes');
+        prep['baking-potatoes']='Wash and dry the potatoes, then halve them lengthways.';
+        step('Bake the potato halves',['baking-potatoes','rapeseed-oil'],
+          'Heat the oven to 210°C fan. Rub the cut sides with half the oil and put them cut-side down on a lined tray. Bake for 35–45 minutes, until a knife slides into the thickest half. Start the filling while they roast.',
+          'The cut sides are golden and the potato is soft inside.',['Oven','Baking tray','Knife']);
+        startFilling({liquid:140,flour:10});
+        step('Fill the potato halves',['baking-potatoes'],
+          'Use oven gloves to take out the potatoes. Turn the halves over and gently press a hollow into the flesh with a fork. Spoon the hot filling over each half.',
+          'The filling is steaming hot and sits in the hollow.',['Oven gloves','Fork','Spoon']);
+        break;
+      }
+      case 'pasta': {
+        time=45; appliances=['hob','oven'];
+        use(['pasta',300,'g','Dried penne or macaroni'],['cheddar',115]);
+        ready('cheddar');
+        step('Start the oven and pasta',['pasta'],
+          'Heat the oven to 200°C fan. Boil the pasta for 2 minutes less than the time on the pack and drain. Prepare the sauce while it cooks.',
+          'The pasta is still slightly firm.',['Oven','Saucepan','Colander']);
+        startFilling({liquid:220,flour:20});
+        // Retain the full cheese amount when cheddar is also the chosen seasoning.
+        if(seasoning==='cheddar')use(['cheddar',115]);
+        step('Bake under the cheddar',['pasta','cheddar'],
+          'Stir the pasta into the hot filling. Spoon it into a baking dish and scatter over the cheddar. Bake for 10–12 minutes until bubbling and steaming hot in the centre.',
+          'The pasta is tender and the cheddar has melted.',['Baking dish','Oven','Serving spoon']);
+        break;
+      }
+      case 'crumb': {
+        time=40;
+        const key=meat.quick;
+        use([key,550],['plain-flour',40,'g'],['eggs',2],['breadcrumbs',90],['rapeseed-oil',2],
+          ['baby-potatoes',650],veg.row,flavour.row);
+        ready('baby-potatoes');startVegetables();
+        step('Boil and drain the sides',['baby-potatoes',vegKey],
+          'Boil the new potatoes for 12–15 minutes. Cook the '+veg.name+' in a second saucepan for '+veg.time+' minutes and drain.',
+          'The potatoes and vegetables are fork-tender.',['Two saucepans','Colander']);
+        const crumbSeason=seasoning==='mustard'?'Spread the mustard thinly over the pieces before coating.':
+          seasoning==='lemon'?'Keep the lemon for serving.':'Mix the '+flavour.name+' into the breadcrumbs.';
+        step('Coat and fry the thin cutlets',[key,'plain-flour','eggs','breadcrumbs',flavourKey,'rapeseed-oil'],
+          rawBoard+' Slice the meat into thin pieces, about 1 cm thick. '+crumbSeason+' Dip in flour, beaten egg, then crumbs. Discard any leftover coating. '+cleanBoard+
+          ' Fry in a wide pan in the oil over medium heat for about 4–6 minutes per side, in batches if needed. '+probe('the thickest cutlet, inserting the probe from the side')+
+          (seasoning==='lemon'?' Cut the lemon into wedges and serve alongside.':''),
+          'The crumb is golden and the meat is cooked through.',['Separate board','Knife','Three shallow dishes','Frying pan','Food thermometer']);
+        break;
+      }
+      case 'hash': {
+        time=40;
+        use(sidePotatoes,veg.row,flavour.row,['eggs',4],['rapeseed-oil',2]);
+        ready('potatoes');startVegetables();prep.potatoes='Scrub and cut into even 2 cm cubes.';
+        step('Parboil the potatoes',['potatoes'],
+          'Put the cubes into boiling water for 7–9 minutes. Drain well and leave them in the colander to steam dry while you start the filling.',
+          'The outside of the potatoes is soft, and the cubes still hold their shape.',['Saucepan','Colander']);
+        startFilling();
+        step('Crisp the hash and set the eggs',['potatoes','eggs','rapeseed-oil'],
+          'Move the cooked filling to a clean plate. Heat the remaining oil in the same wide pan and fry the potato cubes for 6 minutes, turning to brown a few sides. Stir the filling back in. Make one shallow gap per person and crack in the eggs. Cover and cook on low for 7–10 minutes, until the whites and yolks are set.',
+          'The eggs are set and the potatoes are golden.',['Wide frying pan with lid','Spatula','Clean plate']);
+        break;
+      }
+      case 'yorkshire': {
+        time=45; appliances=['hob','oven'];
+        use(['plain-flour',120,'g'],['eggs',2],['milk',190],['rapeseed-oil',2]);
+        step('Bake a tray Yorkshire pudding',['plain-flour','eggs','milk','rapeseed-oil'],
+          'Heat the oven to 210°C fan. Put 105g of the flour into a bowl and reserve 15g for the gravy. Whisk the eggs into the flour in the bowl, then add milk gradually until smooth. Put half the oil in a small metal roasting tin and heat it in the oven for 5 minutes. Wear oven gloves and move the tin to a stable heatproof surface. Carefully pour in the batter and return it to the oven. Bake for 18–22 minutes until puffed and set. Start the filling while it bakes.',
+          'The Yorkshire pudding is golden at the edges and set in the middle.',['Oven','Metal roasting tin','Whisk','Bowl','Oven gloves']);
+        startFilling({liquid:180,flour:15});
+        step('Fill and serve the Yorkshire pudding',['eggs'],
+          'Use oven gloves to lift the tin out. Cut the pudding into one piece per person and spoon the hot filling and gravy over it.',
+          'The pudding is cooked and the filling is hot.',['Oven gloves','Knife','Serving spoon']);
+        break;
+      }
+      case 'stew':
+      case 'soup': {
+        time=format==='soup'?35:45;
+        const key=meat.quick, soup=format==='soup';
+        use([key,500],['onion',1],plainOil,veg.row,flavour.row,[meat.stock,soup?900:520],['potatoes',soup?260:570]);
+        if(soup)use(crustyBread);else use(['plain-flour',20,'g']);
+        ready('onion','potatoes');startVegetables();
+        prep.potatoes='Peel and cut into even 1.5 cm cubes.';
+        step('Start the broth',['onion','potatoes','rapeseed-oil',meat.stock,soup?null:'plain-flour'],
+          'Heat the oil in a large saucepan over medium heat. Soften the onion for 5 minutes. '+
+          (soup?'':'Stir in the flour for 1 minute. ')+
+          'Gradually stir in the stock. Add the potatoes and simmer gently for 8 minutes.',
+          'The stock is bubbling gently and the potatoes have begun to soften.',['Large saucepan','Wooden spoon']);
+        step('Add the meat and vegetables',[key,vegKey,flavourKey],
+          rawBoard+' Cut the meat into even 1.5 cm pieces. Add them to the gently simmering pan. '+cleanBoard+
+          ' Simmer for 10–14 minutes, adding the '+veg.name+' for the final '+veg.time+' minutes. '+probe('the largest piece of meat')+
+          ' '+flavourText+' Check a potato cube with a fork before serving.',
+          'The potatoes are tender and the meat is cooked through.',['Separate board','Knife','Saucepan','Food thermometer']);
+        if(soup)step('Serve with crusty bread',['bread'],
+          'Ladle the soup into bowls and slice the bread on a clean board to serve alongside.',
+          'The soup is steaming hot.',['Ladle','Clean board','Bread knife']);
+        break;
+      }
+      case 'dumplings': {
+        time=55;
+        const key=meat.quick;
+        use([key,500],['onion',1],plainOil,veg.row,flavour.row,[meat.stock,650],
+          ['self-raising-flour',150],['butter',55],['milk',80]);
+        ready('onion');startVegetables();
+        step('Start the meat and vegetable stew',[key,'onion','rapeseed-oil',vegKey,flavourKey,meat.stock],
+          rawBoard+' Cut into 1.5 cm pieces. '+cleanBoard+' Cook the onion in the oil over medium heat for 5 minutes. Add the meat and brown for 6–8 minutes. Add the stock and '+veg.name+' and simmer gently for 10 minutes. '+probe('the largest piece of meat')+
+          ' '+flavourText,'The meat is cooked through and the stew is simmering gently.',['Separate board','Knife','Large saucepan with lid','Food thermometer']);
+        step('Mix and steam the dumplings',['self-raising-flour','butter','milk'],
+          'Rub cold butter into the flour until crumbly. Stir in the milk to make a soft dough. Drop two spoonfuls per person into the simmering stew. Cover and simmer for 15–18 minutes. Split a dumpling and give it a little longer if there is still wet dough in the centre.',
+          'The dumplings are fluffy all the way through.',['Mixing bowl','Two spoons','Saucepan lid']);
+        break;
+      }
+      case 'pan': {
+        time=40;
+        use(['baby-potatoes',620],veg.row,flavour.row,['butter',20],[meat.stock,140]);
+        ready('baby-potatoes'); startVegetables();
+        step('Put the potatoes on',['baby-potatoes'],
+          'Boil the prepared new potatoes in a covered pan for 12–15 minutes, until tender. Cook the meat while they simmer.',
+          'The potatoes are soft enough to pierce with a fork.',['Saucepan','Colander']);
+        fryQuickMeat();
+        step('Make the quick pan juices',[vegKey,flavourKey,meat.stock,'butter'],
+          'Lower the heat and melt the butter in the same pan. '+(vegKey==='frozen-peas'||vegKey==='baby-spinach'||vegKey==='sweetcorn'?'':addVegetableToPan()+' ')+
+          'Pour in the stock and scrape the browned bits from the pan. Simmer for 4 minutes. '+
+          (vegKey==='frozen-peas'||vegKey==='baby-spinach'||vegKey==='sweetcorn'?addVegetableToPan()+' ':'')+
+          (seasoning==='apple'?'Stir in the apple and cook for 4 minutes until it softens a little.':flavourText)+
+          ' Return the meat to the pan to heat through. Serve with the drained potatoes.',
+          'The pan juices are lightly thickened and the meat is hot.',['Frying pan','Wooden spoon']);
+        break;
+      }
+      case 'eggBake': {
+        time=45; appliances=['hob','oven'];
+        use(['eggs',6],['milk',80],['cheddar',85],['potatoes',380]);
+        ready('potatoes','cheddar');prep.potatoes='Scrub and dice into 1.5 cm cubes.';
+        step('Parboil the potato cubes',['potatoes'],
+          'Heat the oven to 190°C fan. Boil the potato pieces for 7–9 minutes and drain. Begin the meat filling while they cook.',
+          'The cubes are just tender and retain their shape.',['Oven','Saucepan','Colander']);
+        startFilling();
+        step('Bake the eggs, meat and potatoes',['eggs','milk','cheddar','potatoes'],
+          'Put the cooked potatoes and filling into a shallow baking dish. Beat the eggs with the milk, then pour them over. Scatter with cheddar and bake for 18–23 minutes until completely set. Let it stand for 3 minutes before slicing.',
+          'The middle is firm and there is no runny egg.',['Bowl','Whisk','Baking dish','Oven']);
+        break;
+      }
+      case 'potatoTray': {
+        time=50; appliances=['hob','oven'];
+        crispPotatoes(); startFilling({liquid:100,flour:10});
+        use(['rapeseed-oil',2]);
+        step('Finish the potato tray',['potatoes'],
+          'Take out the crisp potatoes using oven gloves. Divide into bowls and spoon over the hot filling. Leave some of the crisp potatoes around the edges on each plate.',
+          'The potatoes are tender inside and the filling is steaming hot.',['Oven gloves','Serving spoon']);
+        break;
+      }
+      default: throw new Error('Unknown English dinner method '+format);
+    }
+    if(!first.length)throw new Error(id+' needs an ingredient prep checklist');
+    const firstPrep=[...new Set(first)].filter(key=>rows.has(key)).join(' ');
+    add(category,id,title,time,description,flavourNote,[...rows.values()],firstPrep,stages,
+      {appliances,prep,tags:['English Favourites']});
+  }
+
+  const englishDinnerMenus = {
+    Chicken:[
+      ['roast','rosemary-chicken-carrot-roast','Rosemary chicken with roast potatoes and carrots','carrots','rosemary','Chicken thighs, crisp potatoes and sweet carrots in a simple oven dinner.'],
+      ['gravy','chicken-onion-gravy-peas-mash','Chicken in onion gravy with mash and peas','peas','thyme','Pan-cooked chicken with soft mash, peas and a little thyme and onion gravy.'],
+      ['cream','chicken-sweetcorn-mustard-mash','Creamy chicken and sweetcorn with mash','sweetcorn','mustard','Chicken and sweetcorn in a creamy mustard sauce over buttery mash.'],
+      ['pastryPie','chicken-carrot-parsley-puff-pie','Chicken, carrot and parsley puff pastry pie','carrots','parsley','A simple chicken gravy pie with soft carrots and a golden pastry lid.'],
+      ['mashPie','chicken-cabbage-sage-mash-pie','Chicken and sage cottage-style pie','cabbage','sage','Chicken and cabbage in sage gravy under a soft potato topping.'],
+      ['pasties','chicken-sweetcorn-cheddar-pasties','Chicken, sweetcorn and cheddar pasties','sweetcorn','cheddar','Warm shortcrust parcels stuffed with chicken, sweetcorn and melted cheddar.'],
+      ['rolls','chicken-mushroom-mustard-rolls','Hot chicken and mushroom rolls','mushrooms','mustard','Browned chicken strips with soft mushrooms and wholegrain mustard in bread rolls.'],
+      ['hotpot','chicken-carrot-thyme-hotpot','Chicken and carrot hotpot','carrots','thyme','Chicken and carrots in a shallow dish under overlapping slices of golden potato.'],
+      ['savouryMince','chicken-leek-new-potatoes','Savoury chicken and leeks with new potatoes','leeks','pepper','Small pieces of chicken and softened leeks spooned over new potatoes.'],
+      ['jackets','chicken-spinach-cheddar-potato-halves','Jacket potato halves with chicken, spinach and cheddar','spinach','cheddar','Crisp-edged potato halves filled with chicken and spinach in a cheesy sauce.'],
+      ['pasta','chicken-pea-parsley-pasta-bake','Chicken, pea and parsley pasta bake','peas','parsley','A family pasta bake with chicken, peas and melted cheddar.'],
+      ['crumb','lemon-crumbed-chicken-peas-potatoes','Lemon crumbed chicken with peas and new potatoes','peas','lemon','Golden chicken cutlets, boiled new potatoes and peas, with lemon wedges.'],
+      ['hash','chicken-spinach-potato-egg-hash','Chicken, spinach and potato hash with eggs','spinach','pepper','Crisp potato cubes with diced chicken and spinach, finished with eggs on top.'],
+      ['yorkshire','chicken-carrot-yorkshire-dinner','Chicken and carrot Yorkshire pudding dinner','carrots','thyme','A tray Yorkshire pudding filled with hot chicken, carrots and thyme gravy.'],
+      ['stew','chicken-sweetcorn-potato-stew','Chicken, sweetcorn and potato stew','sweetcorn','parsley','A thick chicken and potato stew with sweetcorn, finished with fresh parsley.'],
+      ['dumplings','chicken-leek-dumpling-supper','Chicken and leek stew with spoon dumplings','leeks','thyme','A gently simmered chicken and leek stew with simple, soft dumplings.'],
+      ['pan','buttery-chicken-broccoli-new-potatoes','Buttery chicken and broccoli with new potatoes','broccoli','lemon','Pan-cooked chicken and broccoli in light lemon butter juices.'],
+      ['eggBake','chicken-leek-potato-egg-bake','Chicken, leek and potato egg bake','leeks','sage','A sliceable bake of cooked chicken, leeks, potatoes and egg under cheddar.'],
+      ['potatoTray','chicken-broccoli-mustard-potato-tray','Crisp potatoes with chicken, broccoli and mustard gravy','broccoli','mustard','Crisp potato chunks with a hot chicken and broccoli topping.'],
+      ['soup','chicken-cabbage-potato-soup','Chicken, cabbage and potato soup','cabbage','parsley','A bowl of chicken broth with shredded cabbage, potato cubes and bread for dipping.']
+    ],
+    Beef:[
+      ['roast','peppered-beef-mushroom-mini-roast','Peppered beef steaks with roast potatoes and mushrooms','mushrooms','pepper','A quick roast dinner with rump steaks, golden potatoes and browned mushrooms.'],
+      ['gravy','beef-mushroom-worcester-gravy-mash','Beef and mushroom gravy with mash','mushrooms','worcestershire','Small pieces of rump steak in mushroom gravy with a little Worcestershire sauce.'],
+      ['cream','creamy-beef-leeks-mash','Creamy beef and leeks with mash','leeks','mustard','Seared beef and soft leeks in a creamy wholegrain mustard sauce.'],
+      ['pastryPie','mince-pea-gravy-puff-pie','Beef mince and pea puff pastry pie','peas','worcestershire','Browned beef and peas in rich gravy topped with ready-rolled pastry.'],
+      ['mashPie','beef-carrot-cheddar-cottage-pie','Cheddar cottage pie with beef and carrots','carrots','cheddar','A family beef and carrot cottage pie with gravy and a golden cheddar mash topping.'],
+      ['pasties','beef-mushroom-thyme-pasties','Beef, mushroom and thyme pasties','mushrooms','thyme','Shortcrust pasties with a savoury minced beef and mushroom filling.'],
+      ['rolls','steak-leek-cheddar-rolls','Hot steak, leek and cheddar rolls','leeks','cheddar','Sliced steak, softened leeks and melted cheddar piled into bread rolls.'],
+      ['patties','beef-parsley-rissoles-mash','Beef and parsley rissoles with mash and cabbage','cabbage','parsley','Small flat beef patties with soft mash and shredded cabbage.'],
+      ['hotpot','beef-mince-leek-hotpot','Quick beef mince and leek hotpot','leeks','thyme','A savoury beef and leek filling under a lid of sliced potatoes.'],
+      ['savouryMince','beef-mince-carrots-new-potatoes','Savoury beef mince and carrots with new potatoes','carrots','worcestershire','Everyday beef mince and carrots in gravy, spooned over boiled new potatoes.'],
+      ['jackets','beef-cabbage-potato-halves','Jacket potato halves with savoury beef and cabbage','cabbage','mustard','Golden potato halves topped with a mince and cabbage filling with mild mustard.'],
+      ['pasta','beef-sweetcorn-pasta-bake','Beef and sweetcorn pasta bake','sweetcorn','tomato','A tomato-tinged beef and sweetcorn pasta bake finished with grated cheddar.'],
+      ['hash','beef-carrot-potato-hash','Beef, carrot and potato hash with eggs','carrots','pepper','Browned mince, carrot and potato in one pan, with eggs set on top.'],
+      ['yorkshire','beef-mushroom-yorkshire-pudding-dinner','Beef and mushroom Yorkshire pudding dinner','mushrooms','thyme','A big tray Yorkshire cut into portions and topped with beef and mushroom gravy.'],
+      ['stew','beef-rump-carrot-potato-stew','Quick rump steak, carrot and potato stew','carrots','rosemary','Small pieces of rump steak and roots simmered in a rosemary stock.'],
+      ['dumplings','beef-mushroom-spoon-dumplings','Beef and mushrooms with spoon dumplings','mushrooms','pepper','Small pieces of beef and mushrooms in stock under soft, steamed dumplings.'],
+      ['pan','beef-cabbage-mustard-pan-juices','Beef and cabbage with mustard pan juices','cabbage','mustard','Beef and soft cabbage in a light mustard sauce with boiled new potatoes.'],
+      ['eggBake','beef-spinach-potato-egg-bake','Beef and spinach potato egg bake','spinach','pepper','A firm egg bake with browned mince, spinach, potatoes and cheddar.'],
+      ['potatoTray','beef-pea-thyme-crisp-potato-tray','Crisp potatoes with beef, peas and thyme gravy','peas','thyme','Crisp roast potato chunks topped with a thick, herby beef and pea gravy.'],
+      ['soup','beef-leek-potato-broth','Beef, leek and potato broth','leeks','parsley','A light beef and leek broth with small potato cubes and crusty bread.']
+    ],
+    Pork:[
+      ['roast','sage-pork-chops-roast-leeks','Sage pork chops with roast potatoes and leeks','leeks','sage','Boneless pork chops cooked in the oven with golden potatoes and soft leeks.'],
+      ['gravy','pork-carrot-mustard-gravy-mash','Pork and carrots in mustard gravy with mash','carrots','mustard','Tenderloin pieces and carrots in a pan gravy sharpened with wholegrain mustard.'],
+      ['cream','pork-cabbage-sage-cream-mash','Creamy pork, cabbage and sage with mash','cabbage','sage','Seared pieces of pork with soft cabbage in a creamy sage sauce.'],
+      ['pastryPie','pork-apple-carrot-puff-pie','Pork, apple and carrot puff pastry pie','carrots','apple','A warm pork mince and apple filling with carrots and a simple pastry lid.'],
+      ['mashPie','pork-and-leek-mash-pie','Pork and leek pie with a mash topping','leeks','thyme','Soft leeks and pork mince in thyme gravy under ridges of golden mash.'],
+      ['pasties','pork-leek-mustard-pasties','Pork, leek and mustard pasties','leeks','mustard','Shortcrust parcels with pork, soft leeks and a gentle mustard tang.'],
+      ['rolls','pork-apple-cabbage-hot-rolls','Hot pork and apple rolls with cabbage','cabbage','apple','Warm rolls filled with strips of pork, shredded cabbage and soft apple pieces.'],
+      ['patties','pork-sage-rissoles-peas-mash','Pork and sage rissoles with peas and mash','peas','sage','Flat pan-fried pork patties with sage, buttery mash and peas.'],
+      ['savouryMince','savoury-pork-mince-sweetcorn-potatoes','Savoury pork mince and sweetcorn with new potatoes','sweetcorn','worcestershire','Pork mince and sweetcorn in a quick gravy spooned over new potatoes.'],
+      ['jackets','pork-mushroom-potato-halves','Jacket potato halves with pork and mushrooms','mushrooms','thyme','Crisp potato halves filled with pork mince, mushrooms and thyme gravy.'],
+      ['pasta','pork-mince-leek-cheddar-pasta-bake','Pork mince and leek cheddar pasta bake','leeks','mustard','A simple pasta bake in leek and mustard gravy under melted cheddar.'],
+      ['crumb','pork-parsley-crumb-broccoli-potatoes','Parsley crumbed pork with broccoli and new potatoes','broccoli','parsley','Thin breaded pork pieces with a parsley crumb, soft new potatoes and broccoli.'],
+      ['hash','pork-mince-mushroom-hash-eggs','Pork and mushroom potato hash with eggs','mushrooms','pepper','Browned pork mince and mushrooms tossed with potatoes and topped with eggs.'],
+      ['yorkshire','pork-pea-yorkshire-dinner','Pork mince and pea Yorkshire pudding dinner','peas','sage','Golden tray Yorkshire pudding with hot pork mince, peas and sage gravy.'],
+      ['stew','pork-leek-potato-mustard-stew','Quick pork, leek and potato stew','leeks','mustard','Small pieces of tenderloin and potato in a thick, mild mustard broth.'],
+      ['dumplings','pork-carrot-sage-dumpling-stew','Pork, carrot and sage stew with spoon dumplings','carrots','sage','A quick pork and carrot stew topped with soft, spooned dumplings.'],
+      ['pan','pork-apple-mushroom-pan-potatoes','Pork with apple, mushrooms and new potatoes','mushrooms','apple','Tenderloin pieces and mushrooms in buttery pan juices with small pieces of soft apple.'],
+      ['eggBake','pork-pea-potato-egg-bake','Pork, pea and potato egg bake','peas','thyme','A golden, sliceable egg bake with pork, peas, potatoes and thyme.'],
+      ['potatoTray','pork-carrot-crisp-potato-tray','Crisp potatoes with pork, carrots and sage gravy','carrots','sage','Roasted potato chunks under pork mince and carrot gravy.'],
+      ['soup','pork-cabbage-potato-soup','Pork, cabbage and potato soup','cabbage','pepper','A gentle pork broth with cabbage and potato, served with crusty bread.']
+    ],
+    Lamb:[
+      ['roast','lamb-steak-rosemary-roast-carrots','Lamb steaks with rosemary roast potatoes and carrots','carrots','rosemary','A quick roast dinner with boneless leg steaks, golden potatoes and tender carrots.'],
+      ['gravy','lamb-mushroom-thyme-gravy-mash','Lamb and mushroom thyme gravy with mash','mushrooms','thyme','Sautéed lamb pieces in a thyme and mushroom pan gravy over mash.'],
+      ['cream','lamb-spinach-mustard-cream-mash','Creamy lamb and spinach with mash','spinach','mustard','Small lamb pieces with wilted spinach in a creamy mustard pan sauce.'],
+      ['pastryPie','lamb-leek-thyme-puff-pie','Lamb and leek puff pastry pie','leeks','thyme','A simple lamb mince and leek gravy pie with a flaky golden lid.'],
+      ['mashPie','lamb-shepherds-pie-cabbage-thyme','Lamb and cabbage shepherd’s pie','cabbage','thyme','A mash-topped lamb pie with shredded cabbage stirred into the savoury filling.'],
+      ['pasties','lamb-carrot-rosemary-pasties','Lamb, carrot and rosemary pasties','carrots','rosemary','Shortcrust parcels of gently herbed lamb mince and small pieces of carrot.'],
+      ['rolls','lamb-leek-mint-hot-rolls','Hot lamb, leek and mint rolls','leeks','mint','Seared pieces of lamb, soft leeks and mint in warm bread rolls.'],
+      ['patties','lamb-mint-rissoles-carrots-mash','Lamb and mint rissoles with carrots and mash','carrots','mint','Small flat lamb patties with mint, buttery mash and tender carrots.'],
+      ['hotpot','quick-lamb-peas-lancashire-style-hotpot','Quick lamb and pea Lancashire-style hotpot','peas','rosemary','A lamb mince hotpot with peas and overlapping potato slices.'],
+      ['savouryMince','lamb-mince-mushrooms-new-potatoes','Savoury lamb mince and mushrooms with new potatoes','mushrooms','pepper','Browned lamb mince and mushrooms in a quick peppery gravy with boiled potatoes.'],
+      ['jackets','lamb-mint-pea-potato-halves','Jacket potato halves with minted lamb and peas','peas','mint','Golden jacket potato halves topped with lamb mince, peas and a little fresh mint.'],
+      ['pasta','lamb-leek-cheddar-pasta-bake','Lamb and leek cheddar pasta bake','leeks','pepper','A comforting lamb and leek pasta bake with peppery stock and a melted cheddar top.'],
+      ['crumb','lamb-thyme-crumbed-cutlets-carrots','Thyme crumbed lamb with carrots and new potatoes','carrots','thyme','Thin lamb leg cutlets in a golden thyme crumb, served with tender carrots.'],
+      ['hash','lamb-cabbage-potato-hash-eggs','Lamb and cabbage potato hash with eggs','cabbage','pepper','A crisp potato and cabbage hash with lamb and eggs set in the same frying pan.'],
+      ['yorkshire','lamb-leek-yorkshire-dinner','Lamb and leek Yorkshire pudding dinner','leeks','rosemary','A tray Yorkshire pudding filled with hot lamb, leeks and rosemary gravy.'],
+      ['stew','quick-lamb-pea-potato-stew','Quick lamb, pea and potato stew','peas','mint','Small pieces of lamb leg in a potato stew with peas and a fresh mint finish.'],
+      ['dumplings','lamb-leek-spoon-dumpling-stew','Lamb and leek stew with spoon dumplings','leeks','rosemary','A quick lamb and leek stew with rosemary and soft dumplings.'],
+      ['pan','lamb-broccoli-parsley-pan-potatoes','Lamb and broccoli with parsley pan juices','broccoli','parsley','Bite-sized lamb, broccoli and new potatoes with a quick buttery parsley sauce.'],
+      ['potatoTray','lamb-spinach-crisp-potato-tray','Crisp potatoes with lamb, spinach and thyme gravy','spinach','thyme','Crisp chunks of potatoes with a hot lamb, spinach and thyme topping.'],
+      ['soup','lamb-carrot-potato-broth','Lamb, carrot and potato broth','carrots','parsley','A light, quick-cooking lamb soup with carrots, potatoes and crusty bread.']
+    ]
+  };
+  for(const [category,menu] of Object.entries(englishDinnerMenus)){
+    for(const [format,id,title,vegetable,seasoning,description] of menu){
+      makeEnglishDinner(category,id,title,format,vegetable,seasoning,description);
+    }
+  }
 })();

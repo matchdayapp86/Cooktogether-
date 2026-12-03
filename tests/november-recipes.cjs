@@ -31,6 +31,13 @@ assert.deepEqual(Array.from(a.browse('Curry').matchAll(/<article[^>]*data-id="([
 assert(a.picker('Chicken').some(r => r.id === 'chicken-poondu-milagu-kuzhambu'));
 assert(a.picker('Vegetarian').some(r => r.id === 'paneer-pea-masala'));
 assert(a.picker('Slow Cooker').some(r => r.id === 'slow-sweet-potato-chickpea'));
+const englishFavourites=a.picker('English Favourites');
+assert.equal(englishFavourites.length,80);
+for(const category of ['Chicken','Beef','Pork','Lamb']){
+ assert.equal(englishFavourites.filter(recipe=>recipe.category===category).length,20);
+}
+assert(englishFavourites.every(recipe=>recipe.time<60&&recipe.firstPrep.length&&recipe.reviewStatus==='Kitchen test pending'));
+assert.equal([...a.browse('English Favourites').matchAll(/<article[^>]*data-id="([^"]+)"/g)].length,80);
 const kitchenTestedIds = [
   'chicken-roast', 'beef-stew', 'sausage-gnocchi', 'lentil-bolognese', 'three-bean-chilli',
   'ginger-chicken-rice', 'pork-apple-meatballs', 'beef-pepper-skillet', 'chicken-katsu-rice',
@@ -57,11 +64,13 @@ assert(broccoliRecipes.some(r=>!/broccoli/i.test([r.title,r.description,...r.tag
 assert.deepEqual(cardIds(a.browse('All',' BROCCOLI ')),Array.from(broccoliRecipes,r=>r.id));
 assert.deepEqual(cardIds(a.browse('Chicken','broccoli')),Array.from(broccoliRecipes.filter(r=>r.category==='Chicken'),r=>r.id));
 assert(cardIds(a.browse('All','chicken katsu')).includes('chicken-katsu-rice'));
-const broccoliChicken=['ginger-chicken-rice','chicken-adobo-rice','chicken-lemon-caper-piccata','orange-soy-chicken-noodles'];
+const broccoliChicken=['ginger-chicken-rice','chicken-adobo-rice','chicken-lemon-caper-piccata','orange-soy-chicken-noodles',
+ 'buttery-chicken-broccoli-new-potatoes','chicken-broccoli-mustard-potato-tray'];
 for(const query of ['broccoli and chicken','broccoli, chicken',' CHICKEN + BROCCOLI ','broccoli & chicken']){
  assert.deepEqual(cardIds(a.browse('All',query)),broccoliChicken);
 }
-assert.deepEqual(cardIds(a.browse('All','broccoli and chicken stock')),['pork-chops','chicken-lemon-caper-piccata']);
+assert.deepEqual(cardIds(a.browse('All','broccoli and chicken stock')),['pork-chops','chicken-lemon-caper-piccata',
+ 'buttery-chicken-broccoli-new-potatoes','chicken-broccoli-mustard-potato-tray']);
 assert.deepEqual(cardIds(a.browse('All','broccoli, chicken, soy sauce')),['ginger-chicken-rice','chicken-adobo-rice','orange-soy-chicken-noodles']);
 assert.deepEqual(cardIds(a.browse('Beef','broccoli and chicken')),[]);
 assert.deepEqual(cardIds(a.browse('All','broccoli, chocolate')),[]);
