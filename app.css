@@ -611,3 +611,9 @@ body.picker-open{overflow:hidden}
 .recipe-detail-cols h2{font-size:1.2rem}
 .recipe-index-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px;list-style:none;padding:0}
 .recipe-index-list a{display:block;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}
+
+.sunday-choices{margin:1.25rem 0 0;padding:.75rem 1rem 1rem;border:1px solid #dbe6df;border-radius:14px;min-inline-size:0}
+.sunday-choices legend{padding:0 .25rem;font-weight:700;color:#16483d}
+.sunday-choices p{margin:0 0 .75rem}
+.sunday-choices label:has(input:checked){background:#e8f3ec;border-color:#b9d5c4}
+.sunday-choices + .recipe-cook-cta{margin-top:.75rem}

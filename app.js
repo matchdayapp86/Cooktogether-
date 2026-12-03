@@ -7,6 +7,7 @@
   const recipeQuantity = window.cookRecipeQuantity;
   const applianceProfile = window.CookAppliances;
   const chickenCuts = window.CookChickenCuts;
+  const sundayRoasts = window.CookSunday;
   const cleanAppliances = value => applianceProfile?.normalise(value) ?? null;
 
   // Research-informed sauce add-ons never alter base ingredients, timed cooking tasks, or recipe status.
@@ -418,12 +419,15 @@ function beginnerIngredientRows(r,task,portions){
  const keys=task.uses||[];const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
  if(!items.length)return '';
  const notes=task.ingredientNotes;
- const heading=notes?'Amounts for this task':'Measured recipe amounts';
+ const amounts=task.ingredientAmounts;
+ const heading=notes||amounts?'Amounts for this task':'Measured recipe amounts';
  const explanation=notes?'Use the amount shown for this task. The lemon and garlic come from the recipe’s ingredient list.':
+   amounts?'Use the amounts shown here for this task.':
    `These are recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. If this step gives a specific amount, use that amount. Only add ingredients when the step tells you to.`;
  return `<section class="beginner-amounts" id="guide-task-amounts" tabindex="-1" aria-label="Ingredient amounts for this task"><h4>${heading}</h4><p>${explanation}</p><ul>${items.map(i=>{
    const note=notes?.[i[0]];
-   return `<li><strong>${esc(i[1])}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,i,portions)}</span></li>`;
+   const measured=Object.hasOwn(amounts||{},i[0])?[i[0],i[1],amounts[i[0]],i[3]]:i;
+   return `<li><strong>${esc(i[1])}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,measured,portions)}</span></li>`;
  }).join('')}</ul></section>`;
 }
 function renderGlobalBeginnerTimers(){const root=document.getElementById('beginner-global-timers');if(root)root.innerHTML=guideId?'':renderBeginnerTimers();}
@@ -672,7 +676,7 @@ function ingredientPreparationHelp(r,i,portions){
     return 'recipes/'+slug+'/'+(options.length?'?variant='+encodeURIComponent(options.join('~')):'');
   };
   const pageHref = id => new URL('#'+id,document.baseURI).href;
-  const recipeById=id=>RECIPES.find(r=>r.id===id)||chickenCuts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
+  const recipeById=id=>RECIPES.find(r=>r.id===id)||chickenCuts?.resolve(id)||sundayRoasts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
   // A pantry quantity is always stored in the recipe's matching unit.
   // Unknown legacy yes/no choices are kept for review rather than assumed to cover a recipe.
   const PANTRY_UNITS=['g','kg','ml','litre','tbsp','tsp','cloves','whole','heads','large','tins','pack','bunch','slices','cups','handful','pinch'];
@@ -699,7 +703,7 @@ function ingredientPreparationHelp(r,i,portions){
   // Ingredient rows may set a sixth value of true for an optional ingredient.
   function ingredientCatalogue(){
     const map=new Map();
-    for(const r of [...RECIPES,...(window.COOK_LEGACY_RECIPES||[])])for(const ingredient of r.ingredients){
+    for(const r of [...RECIPES,...(sundayRoasts?.allTrimmings||[]),...(window.COOK_LEGACY_RECIPES||[])])for(const ingredient of r.ingredients){
       const [id,name,,,aisle,optional]=ingredient;
       const {unit}=recipeStockMeasure(r,ingredient,r.servings),key=pantryKey(id,unit);
       if(!map.has(key))map.set(key,{key,id,name:optional?name.replace(/ \(optional\)$/, ''):name,unit,aisle});
@@ -1338,7 +1342,7 @@ function ingredientPreparationHelp(r,i,portions){
     'breakfast-creamy-mushroom-toast',
     'breakfast-spinach-cheese-omelette'
   ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
-  const RECIPE_TABS=['All','Easy','English Favourites',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
+  const RECIPE_TABS=['All','Easy','English Favourites','Sunday Roasts',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
     'Quick','Budget','New to test','Favourites'];
   function recipeTabLabel(tab){return tab==='Curry'?'Curries':tab;}
   function mealSection(r){return r.mealType||'Dinner';}
@@ -1385,7 +1389,7 @@ function ingredientPreparationHelp(r,i,portions){
     const amount=recipeItemAmount(r,i,portions);
     const perPerson=recipeItemMeasure(r,i,1);
     const per=r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">Per person: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
-    return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}<div class="prepared-tip">Prep: ${esc(prepNoteForStart(r,i))}</div></li>`;
+    return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
   }
   function matchesRecipeTab(recipe,tab){
     if(tab==='All')return true;
@@ -2529,7 +2533,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const backLabel={home:'home',planner:'meal planner',tonight:'Cook tonight'}[origin]||'recipes';
     document.getElementById('app').innerHTML=`<article class="recipe-detail" aria-labelledby="recipe-title">
     <div class="recipe-page-links"><a class="recipe-back" href="${origin==='recipes'?'recipes/':'#'+origin}" data-action="close-modal">← Back to ${backLabel}</a><button type="button" class="btn btn-sm" data-action="copy-recipe-link" data-id="${esc(r.id)}">Copy recipe link</button></div>
-    <header class="recipe-detail-header"><div class="eyebrow">${r.tags.slice(0,2).map(esc).join(' · ')}</div><h1 id="recipe-title" tabindex="-1">${esc(r.title)}</h1><p>${esc(r.description)}</p>${homePhotos[r.id.split('~')[0]]?`<img class="recipe-detail-photo" src="assets/home/${homePhotos[r.id.split('~')[0]]}" alt="${esc(r.title)}" width="465" height="260">`:''}</header>${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}${tested?`<p class="recipe-test-note">${esc(tested.reviewStatus)}</p>`:''}<div class="summary-strip"><span class="badge-soft">⏱ ${recipeDuration(r)}</span><label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label><span class="badge-soft">${recipePrice(r,recipePortions)} total</span><span class="badge-soft">${r.cost>0?recipePrice(r,1)+' per person':'Price check pending'}</span></div><p class="recipe-portions-note">${r.fixedBatch?(r.batchNote||'This is a fixed baking batch. Ingredient quantities are not automatically scaled down, because small fractions can make the bake unreliable.') :'Amounts below update for the number of people eating.'} ${activeDay?(state.cooked?.[activeDay]?'This dinner is already recorded as cooked.':'Changing people also updates your planned portions and shopping list.'):'Add to your weekly plan to include these amounts in shopping.'}</p>${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}<div class="recipe-cook-cta"><div><strong>🍳 Cook along, step by step</strong><p>Start with a Get Ready checklist, then cook one step at a time. Extra technique help is optional and amounts match your portions.</p></div><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>▶ ${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume':'Let’s Cook · Start'}</button></div>${renderRecipeSauceCard(r,recipePortions)}${renderRecipeNutrition(r,recipePortions,activeDay)}${safetyPanel(r)}<div class="modal-cols recipe-detail-cols"><div><h2>Ingredients</h2><p class="ingredient-note">Amounts update for people eating tonight. Preparation notes show how to get ingredients ready. Basic salt, pepper and water are not always automatically shopped; check labels and use-by dates.</p><ul class="ingredients-list prepared-list">${r.ingredients.map(i=>preparedIngredient(r,i,recipePortions)).join('')}</ul></div><div><h2>How to make it</h2><ol class="steps-list">${r.steps.map(s=>`<li>${esc(scaledInstruction(s,r,recipePortions))}</li>`).join('')}</ol></div></div><div class="recipe-quality-box"><div class="quality-eyebrow">FLAVOUR FIRST</div><h3>Why this tastes better</h3><p>${esc(r.flavour||'')}</p>${r.family?`<h3>Make it work for your family</h3><p>${esc(r.family)}</p>`:''}<p class="quality-warning">${isKitchenTested(r)?'':esc(r.reviewStatus || 'Kitchen test pending')+' · '}Cooking times are guides; check doneness and quantities for your equipment. Estimated prices are placeholders, not live quotes.</p>${r.reference?`<p class="quality-reference"><strong>Published method reference:</strong> <a href="${r.reference}" target="_blank" rel="noopener noreferrer">View source ↗</a>. Link for checking technique, not a copy or endorsement.</p>${(r.references||[]).slice(1).map(url=>`<p class="quality-reference"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Additional method comparison ↗</a></p>`).join('')}`:''}</div><div class="recipe-feedback"><h3>Cooked it? Would you make it again?</h3><p>Tell us what your household thought. Feedback stays on this device in this demo.</p><div class="feedback-actions"><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='yes'?'feedback-active':''}" data-action="feedback-yes" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='yes'}">👍 Yes, again</button><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='no'?'feedback-active':''}" data-action="feedback-no" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='no'}">👎 Needs work</button></div><label class="field-label" for="feedback-notes">What would you change?</label><textarea id="feedback-notes" rows="2" maxlength="500" placeholder="More sauce, less spice, family loved it…">${esc(state.feedback?.[r.id]?.notes||'')}</textarea><button type="button" class="btn btn-sm" data-action="feedback-save" data-id="${r.id}">Save my feedback</button></div><div class="modal-footer"><div class="modal-control"><div><label for="meal-day" class="field-label">Choose day</label><select class="select-field" id="meal-day">${orderedDays().map(d=>`<option ${d===defaultDay?'selected':''}>${d}</option>`).join('')}</select></div><div><label for="meal-portions" class="field-label">Portions</label><select class="select-field" id="meal-portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn btn-primary" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></div></article>`;
+    <header class="recipe-detail-header"><div class="eyebrow">${r.tags.slice(0,2).map(esc).join(' · ')}</div><h1 id="recipe-title" tabindex="-1">${esc(r.title)}</h1><p>${esc(r.description)}</p>${homePhotos[r.id.split('~')[0]]?`<img class="recipe-detail-photo" src="assets/home/${homePhotos[r.id.split('~')[0]]}" alt="${esc(r.title)}" width="465" height="260">`:''}</header>${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}${tested?`<p class="recipe-test-note">${esc(tested.reviewStatus)}</p>`:''}<div class="summary-strip"><span class="badge-soft">⏱ ${recipeDuration(r)}</span><label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label><span class="badge-soft">${recipePrice(r,recipePortions)} total</span><span class="badge-soft">${r.cost>0?recipePrice(r,1)+' per person':'Price check pending'}</span></div><p class="recipe-portions-note">${r.fixedBatch?(r.batchNote||'This is a fixed baking batch. Ingredient quantities are not automatically scaled down, because small fractions can make the bake unreliable.') :'Amounts below update for the number of people eating.'} ${activeDay?(state.cooked?.[activeDay]?'This dinner is already recorded as cooked.':'Changing people also updates your planned portions and shopping list.'):'Add to your weekly plan to include these amounts in shopping.'}</p>${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}<div class="recipe-cook-cta">${r.sundayRoast?'':'<div><strong>🍳 Cook along, step by step</strong><p>Start with a Get Ready checklist, then cook one step at a time. Extra technique help is optional and amounts match your portions.</p></div>'}<button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>▶ ${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume':r.sundayRoast?'Continue to Get Ready':'Let’s Cook · Start'}</button>${r.sundayRoast&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(pendingDay)}</button>`:''}</div>${renderRecipeSauceCard(r,recipePortions)}${renderRecipeNutrition(r,recipePortions,activeDay)}${safetyPanel(r)}<div class="modal-cols recipe-detail-cols"><div><h2>Ingredients</h2><p class="ingredient-note">Amounts update for people eating tonight. Preparation notes show how to get ingredients ready. Basic salt, pepper and water are not always automatically shopped; check labels and use-by dates.</p><ul class="ingredients-list prepared-list">${r.ingredients.map(i=>preparedIngredient(r,i,recipePortions)).join('')}</ul></div><div><h2>How to make it</h2><ol class="steps-list">${r.steps.map(s=>`<li>${esc(scaledInstruction(s,r,recipePortions))}</li>`).join('')}</ol></div></div><div class="recipe-quality-box"><div class="quality-eyebrow">FLAVOUR FIRST</div><h3>Why this tastes better</h3><p>${esc(r.flavour||'')}</p>${r.family?`<h3>Make it work for your family</h3><p>${esc(r.family)}</p>`:''}<p class="quality-warning">${isKitchenTested(r)?'':esc(r.reviewStatus || 'Kitchen test pending')+' · '}Cooking times are guides; check doneness and quantities for your equipment. Estimated prices are placeholders, not live quotes.</p>${r.reference?`<p class="quality-reference"><strong>Published method reference:</strong> <a href="${r.reference}" target="_blank" rel="noopener noreferrer">View source ↗</a>. Link for checking technique, not a copy or endorsement.</p>${(r.references||[]).slice(1).map(url=>`<p class="quality-reference"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Additional method comparison ↗</a></p>`).join('')}`:''}</div><div class="recipe-feedback"><h3>Cooked it? Would you make it again?</h3><p>Tell us what your household thought. Feedback stays on this device in this demo.</p><div class="feedback-actions"><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='yes'?'feedback-active':''}" data-action="feedback-yes" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='yes'}">👍 Yes, again</button><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='no'?'feedback-active':''}" data-action="feedback-no" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='no'}">👎 Needs work</button></div><label class="field-label" for="feedback-notes">What would you change?</label><textarea id="feedback-notes" rows="2" maxlength="500" placeholder="More sauce, less spice, family loved it…">${esc(state.feedback?.[r.id]?.notes||'')}</textarea><button type="button" class="btn btn-sm" data-action="feedback-save" data-id="${r.id}">Save my feedback</button></div><div class="modal-footer"><div class="modal-control"><div><label for="meal-day" class="field-label">Choose day</label><select class="select-field" id="meal-day">${orderedDays().map(d=>`<option ${d===defaultDay?'selected':''}>${d}</option>`).join('')}</select></div><div><label for="meal-portions" class="field-label">Portions</label><select class="select-field" id="meal-portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn btn-primary" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></div></article>`;
     document.title=r.title+' | It’s Cooking Simple';
     const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
   }
@@ -2552,7 +2556,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   }
   function pickerCard(r,nutritionLabel=''){
     const planned=recipeById(state.plan[pickerDay]?.id);
-    const current=planned&&(planned.id===r.id||planned.chickenCut?.base===r.id);
+    const current=planned&&(planned.id===r.id||planned.chickenCut?.base===r.id||planned.sundayRoast?.base===r.id);
     const favourite=state.favorites.includes(r.id);
     return `<article class="picker-card ${current?'picker-card-current':''}">
       <div class="picker-card-row">
@@ -2896,9 +2900,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const recipe=recipeById(id),day=pickerDay,servings=pickerServings;
       if(!day||!recipe)return;
       dismissMealPicker(()=>{
-        if(recipe.breakfast||chickenCuts?.supports(recipe)){
+        if(recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)){
           const planned=recipeById(state.plan[day]?.id);
-          const selectedId=planned?.chickenCut?.base===id?planned.id:id;
+          const selectedId=planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id?planned.id:id;
           pendingDay=day;
           recipePreviewKey=selectedId+'|recipe';
           recipePreviewPortions=servings;
@@ -2921,7 +2925,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='fill-day'||act==='change-day'){openMealPicker(day,el);return}
     if(act==='add-meal'){
       if(recipePage?.closing)return;
-      const day=document.getElementById('meal-day').value,recipe=recipeById(id);
+      const day=el.dataset.day||document.getElementById('meal-day').value,recipe=recipeById(id);
       if(!DAYS.includes(day)||!recipe||recipe.withdrawn)return;
       const portions=recipe.fixedBatch?recipe.servings:Number(document.getElementById('meal-portions').value);
       const previous=state.plan[day],same=previous?.id===id;
@@ -3012,17 +3016,18 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       updatePickerResults(true);
       return;
     }
-    const {breakfastChoice,cookingMethod,recipeSide,chickenCut}=el.dataset;
-    if((breakfastChoice||cookingMethod||recipeSide||chickenCut)&&visibleRecipeId){
+    const {breakfastChoice,cookingMethod,recipeSide,chickenCut,sundayChoice}=el.dataset;
+    if((breakfastChoice||cookingMethod||recipeSide||chickenCut||sundayChoice)&&visibleRecipeId){
       const r=recipeById(visibleRecipeId);
-      const next=chickenCut?chickenCuts?.change(r,el.value):
+      const next=sundayChoice?sundayRoasts.changed(r,sundayChoice,el.checked):
+        chickenCut?chickenCuts?.change(r,el.value):
         breakfastChoice?window.CookBreakfast?.changed(r,breakfastChoice,el.value):
         recipeSide?window.CookMethods?.change(r,r.cookingMethod.selected,el.value):window.CookMethods?.change(r,el.value);
-      const currentValue=chickenCut?(r.chickenCut?.selected||'thighs'):
+      const currentValue=sundayChoice?!el.checked:chickenCut?(r.chickenCut?.selected||'thighs'):
         breakfastChoice?r.breakfast[breakfastChoice]:r.cookingMethod[recipeSide?'side':'selected'];
-      if(!next){toast(breakfastChoice?'Keep at least one filling in your sandwich.':'Choose an available option.');el.value=String(currentValue);return;}
+      if(!next){toast(breakfastChoice?'Keep at least one filling in your sandwich.':'Choose an available option.');if(sundayChoice)el.checked=currentValue;else el.value=String(currentValue);return;}
       const day=recipePreviewKey?.split('|')[1],planned=day&&day!=='recipe'&&state.plan[day]?.id===visibleRecipeId;
-      if(planned&&state.cooked?.[day]){toast('This meal is already recorded as cooked. Add it again to change your choices.');el.value=String(currentValue);return;}
+      if(planned&&state.cooked?.[day]){toast('This meal is already recorded as cooked. Add it again to change your choices.');if(sundayChoice)el.checked=currentValue;else el.value=String(currentValue);return;}
       if(planned){state.plan[day].id=next.id;save();}
       if(recipePage){
         recipePage.id=next.id;
@@ -3033,7 +3038,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       recipePreviewKey=next.id+'|'+(planned?day:'recipe');
       showRecipe(next.id,planned?day:null);
       window.scrollTo?.({top:scroll,behavior:'instant'});
-      const changedField=chickenCut?'[data-chicken-cut]':breakfastChoice?'[data-breakfast-choice="'+breakfastChoice+'"]':
+      const changedField=sundayChoice?'[data-sunday-choice="'+sundayChoice+'"]':chickenCut?'[data-chicken-cut]':breakfastChoice?'[data-breakfast-choice="'+breakfastChoice+'"]':
         recipeSide?'[data-recipe-side]':'[data-cooking-method]';
       document.querySelector(changedField)?.focus({preventScroll:true});return;
     }

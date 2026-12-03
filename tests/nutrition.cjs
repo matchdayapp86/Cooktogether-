@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const context = vm.createContext({window: {}});
 vm.runInContext(read('recipe-catalogue.js'), context);
-for (const file of ['breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'meat-recipes.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
+for (const file of ['breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'meat-recipes.js', 'sunday-roasts.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
   vm.runInContext(read(file), context, {filename: file});
 }
 
@@ -83,3 +83,36 @@ for (const [key, [, index, direction]] of Object.entries(CookNutrition.sortOptio
   }
 }
 console.log('Nutrition checked for ' + recipes.length + ' current recipes, ' + legacyRecipes.length + ' saved-only recipes and ' + Object.keys(sauces).length + ' optional sauces.');
+
+const {CookSunday} = context.window;
+for (const full of CookSunday.allTrimmings) {
+  const {base, mask: allBits} = full.sundayRoast;
+  const defaultRoast = CookSunday.resolve(base);
+  assert.equal(defaultRoast.id, base);
+  assert.equal(full.ingredients.find(i => i[0] === 'potatoes')[2], 1250);
+  for (let mask = 0; mask <= allBits; mask++) {
+    const variant = CookSunday.resolve(base + '~' + mask.toString(36));
+    assert.equal(variant.sundayRoast.mask, mask);
+    assert.equal(CookSunday.resolve(variant.id).sundayRoast.mask, mask);
+    const keys = variant.ingredients.map(i => i[0]);
+    assert.equal(new Set(keys).size, keys.length);
+    const used = new Set(variant.beginnerTasks.flatMap(task => task.uses));
+    assert.deepEqual([...used].sort(), [...keys].sort());
+    const nutrition = calculate(variant, 3);
+    assert(nutrition.batch[0] > 0);
+    assert(nutrition.ingredients.every(line => line.entry && line.amount > 0));
+  }
+  assert.equal(CookSunday.resolve(base + '~' + (allBits + 1).toString(36)), null);
+  const onlyMeat = CookSunday.resolve(base + '~0');
+  assert.equal(onlyMeat.beginnerTasks.length, 4);
+  const gravy = CookSunday.changed(onlyMeat, 'gravy', true);
+  assert(gravy.ingredients.some(([id]) => id === 'gravy-granules'));
+  assert.equal(CookSunday.changed(gravy, 'gravy', false).id, onlyMeat.id);
+}
+
+const sundayChicken = CookSunday.resolve('sunday-roast-chicken');
+const dinnerForOne = calculate(sundayChicken, 1);
+assert.equal(dinnerForOne.ingredients.find(line => line.name.startsWith('Whole chicken')).amount, 140);
+assert.equal(context.window.cookRecipeQuantity(sundayChicken, 'whole-roast-chicken', 1, 1), 1);
+assert.equal(context.window.cookRecipeQuantity(sundayChicken, 'whole-roast-chicken', 1, 5), 2);
+console.log('Checked all Sunday roast combinations, nutrition, task ingredient coverage and whole chicken scaling.');

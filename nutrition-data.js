@@ -9,6 +9,12 @@
  */
 window.CookNutritionData = {
   foods: {
+    "beef-roasting-joint": ["https://www.tesco.com/shop/en-GB/products/274559173", "Tesco beef roasting joint, raw", [215, 895, 20.4, 0, 14.8, 5.9, 0, 0, 0.1]],
+    "cauliflower-cheese": ["https://www.tesco.com/shop/en-GB/products/264754452", "Tesco cauliflower cheese, cooked values adjusted for frozen weight", [56, 231, 2.55, 3.62, 3.05, 1.65, 2.72, 1.73, 0.31]],
+    "pigs-in-blankets": ["https://www.tesco.com/shop/en-GB/products/294070529", "Tesco pigs in blankets, cooked", [325, 1350, 18.1, 4.7, 25.8, 9.9, 1.4, 1.1, 2.58]],
+    "sage-onion-stuffing": ["https://www.tesco.com/shop/en-GB/products/254881385", "Tesco sage and onion stuffing, prepared values converted to dry mix", [450, 1900, 12.06, 86.47, 4.41, 1.76, 4.71, 7.65, 3.82]],
+    "whole-roast-chicken": ["https://www.tesco.com/shop/en-GB/products/313166048", "Tesco whole chicken, cooked meat and skin, estimated edible weight", [183, 764, 23.6, 0, 9.8, 2.6, 0, 0, 0.14]],
+    "yorkshire-puddings": ["https://www.tesco.com/shop/en-GB/products/307749762", "Tesco frozen Yorkshire puddings, oven heated", [259, 1093, 9.9, 41.2, 5.4, 0.7, 2.2, 3.1, 0.58]],
     "ale": ["UK:17-208", "Beer, bitter, best, premium", [33.0, 139.0, 0.3, 2.2, 0, 0, 2.2, 0, 0.02], "ml"],
     "american-mustard": ["US:02046", "Prepared yellow mustard", [60.0, 251.04, 3.74, 1.83, 3.34, 0.214, 0.92, 4.0, 2.76]],
     "apples": ["UK:14-319", "Apples, eating, raw, flesh and skin", [51.0, 215.0, 0.6, 11.6, 0.5, 0.12, 11.6, 1.2, 0.0025]],
@@ -280,6 +286,9 @@ window.CookNutritionData = {
     "yoghurt": ["UK:12-184", "Yogurt, whole milk, plain", [79.0, 333.0, 5.7, 7.8, 3.0, 1.91, 7.8, 0.0, 0.2]]
   },
   units: {
+    "pigs-in-blankets": {"whole": 13.75},
+    "whole-roast-chicken": {"whole": 560},
+    "yorkshire-puddings": {"whole": 18},
     "ale": {"ml": 1.0},
     "american-mustard": {"tsp": 5.0},
     "apples": {"whole": 182.0},
