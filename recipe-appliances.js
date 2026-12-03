@@ -92,6 +92,7 @@
   }
 
   function needsFor(recipe) {
+    if (recipe.requiredAppliances) return [recipe.requiredAppliances];
     const method = recipe.cookingMethod;
     if (method?.base === 'sausage-mash-beans') {
       const appliances = ['hob'];

@@ -11,7 +11,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
 const scriptJson = value => JSON.stringify(value).replace(/</g, '\\u003c');
 const cookbook = vm.createContext({window:{}});
-for (const file of ['recipe-catalogue.js', 'breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'recipe-page-data.js']) {
+for (const file of ['recipe-catalogue.js', 'breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'meat-recipes.js', 'recipe-page-data.js']) {
   vm.runInContext(read(file), cookbook, {filename:file});
 }
 

@@ -16,13 +16,15 @@ assert.equal(added.length,45);assert.equal(slow.length,15);
 for(const cat of ['Chicken','Pork','Beef'])assert.equal(added.filter(r=>r.category===cat&&!r.cookingMethod).length,10);
 assert.equal(new Set(a.recipes.map(r=>r.id)).size,a.recipes.length);
 assert.equal(new Set(a.recipes.map(r=>r.title.toLowerCase())).size,a.recipes.length);
-assert.equal(a.picker('Slow Cooker').length,15);
+assert.equal(a.picker('Slow Cooker').length,17);
 const browse=a.browse('Slow Cooker');for(const r of slow)assert(browse.includes(r.id));assert(!browse.includes('data-id="chicken-roast"'));
 const curryIds = [
   'chickpea-curry', 'paneer-pea-masala', 'roasted-cauliflower-lentils',
   'chicken-tikka-masala-rice', 'chicken-katsu-rice', 'lamb-keema-peas',
   'squash-red-lentil-dhal', 'chicken-poondu-milagu-kuzhambu',
-  'beef-coconut-lemongrass', 'beef-japanese-style-curry', 'slow-sweet-potato-chickpea'
+  'beef-coconut-lemongrass', 'beef-japanese-style-curry', 'slow-sweet-potato-chickpea',
+  'chicken-lentil-spinach-dhal', 'lamb-rogan-josh-rice', 'mild-butter-chicken-rice',
+  'slow-beef-massaman-style', 'pork-sweet-potato-coconut-curry', 'coconut-lamb-spinach-curry', 'coconut-lime-turkey-rice'
 ];
 assert.deepEqual(Array.from(a.picker('Curry'), r => r.id), curryIds);
 assert.deepEqual(Array.from(a.browse('Curry').matchAll(/<article[^>]*data-id="([^"]+)"/g), match => match[1]), curryIds);
@@ -55,12 +57,12 @@ assert(broccoliRecipes.some(r=>!/broccoli/i.test([r.title,r.description,...r.tag
 assert.deepEqual(cardIds(a.browse('All',' BROCCOLI ')),Array.from(broccoliRecipes,r=>r.id));
 assert.deepEqual(cardIds(a.browse('Chicken','broccoli')),Array.from(broccoliRecipes.filter(r=>r.category==='Chicken'),r=>r.id));
 assert(cardIds(a.browse('All','chicken katsu')).includes('chicken-katsu-rice'));
-const broccoliChicken=['ginger-chicken-rice','chicken-adobo-rice'];
+const broccoliChicken=['ginger-chicken-rice','chicken-adobo-rice','chicken-lemon-caper-piccata','orange-soy-chicken-noodles'];
 for(const query of ['broccoli and chicken','broccoli, chicken',' CHICKEN + BROCCOLI ','broccoli & chicken']){
  assert.deepEqual(cardIds(a.browse('All',query)),broccoliChicken);
 }
-assert.deepEqual(cardIds(a.browse('All','broccoli and chicken stock')),['pork-chops']);
-assert.deepEqual(cardIds(a.browse('All','broccoli, chicken, soy sauce')),['ginger-chicken-rice','chicken-adobo-rice']);
+assert.deepEqual(cardIds(a.browse('All','broccoli and chicken stock')),['pork-chops','chicken-lemon-caper-piccata']);
+assert.deepEqual(cardIds(a.browse('All','broccoli, chicken, soy sauce')),['ginger-chicken-rice','chicken-adobo-rice','orange-soy-chicken-noodles']);
 assert.deepEqual(cardIds(a.browse('Beef','broccoli and chicken')),[]);
 assert.deepEqual(cardIds(a.browse('All','broccoli, chocolate')),[]);
 assert(cardIds(a.browse('All','Broccoli and cheddar pasta bake')).includes('broccoli-cheddar-pasta-bake'));
@@ -132,7 +134,7 @@ console.log('Nutrition references not yet available for: '+[...missingNutrition]
 
 async function verifyChickenCuts(){
  const cuts=sandbox.window.CookChickenCuts;
- const originals=a.recipes.filter(r=>r.ingredients.some(i=>i[0]==='chicken-thighs'));
+ const originals=a.recipes.filter(cuts.supports);
  assert.equal(originals.length,13);
  assert.equal(cuts.change(a.resolve('chicken-fajitas'),'breast'),null);
  for(const original of originals){
