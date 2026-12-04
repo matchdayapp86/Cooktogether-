@@ -126,18 +126,27 @@ assert.equal(a.picker('All').filter(r=>r.id.startsWith('sausage-mash')).length,0
 a.getState().appliances=['hob','air'];
 assert(a.picker('Easy').some(r=>r.id==='sausage-mash-beans~air'));
 a.getState().appliances=[];
-assert.equal(a.picker('All').length,8);
-assert.deepEqual(Array.from(a.picker('Everyday Meals'), r => r.id), ['garlic-mayo-chicken-salad-wraps']);
+assert.equal(a.picker('All').length,10);
+assert.deepEqual(Array.from(a.picker('Everyday Meals'), r => r.id), [
+  'garlic-mayo-chicken-salad-wraps', 'ham-cheddar-pickle-baguettes', 'falafel-hummus-wraps'
+]);
 a.getState().useApplianceFilter=false;
 assert.equal(a.picker('All').length,a.recipes.length);
 a.getState().appliances=null;
 a.getState().useApplianceFilter=true;
 
 const everyday = a.picker('Everyday Meals');
-assert.equal(everyday.length, 10);
-assert.equal(everyday.filter(r => r.mealType === 'Lunch').length, 2);
-assert.equal(everyday.filter(r => r.mealType === 'Dinner' && r.category === 'Vegetarian').length, 2);
+assert.equal(everyday.length, 42);
+assert.equal(everyday.filter(r => r.mealType === 'Lunch').length, 15);
+assert.equal(everyday.filter(r => r.mealType === 'Dinner' && r.category === 'Vegetarian').length, 12);
 assert.deepEqual(cardIds(a.browse('Everyday Meals')), Array.from(everyday, r => r.id));
+const mugOmelette = a.resolve('microwave-mug-omelette');
+assert.equal(equipment.match(mugOmelette, ['hob']), null);
+assert.equal(equipment.match(mugOmelette, ['microwave']).id, mugOmelette.id);
+assert.match(a.render(mugOmelette, 1), /data-seconds="45"/);
+const gnocchiTray = a.resolve('crispy-gnocchi-veg-traybake');
+assert.match(a.render(gnocchiTray, 1), /Turn halfway through at 9 minutes/);
+assert(cardIds(a.browse('Everyday Meals', 'tuna and pasta')).includes('tuna-sweetcorn-pasta-salad'));
 for (const r of everyday) {
   assert.equal(r.servings, 2);
   assert.equal(r.reviewStatus, 'Kitchen test pending');
