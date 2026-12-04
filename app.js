@@ -182,8 +182,12 @@ function packetTimerActionIndex(text,actions){
  const timing=actions.findIndex(action=>packet.test(action)&&/\b(?:times?|minutes?|standing|cook(?:s|ing)?|boil(?:s|ing)?|simmer(?:s|ing)?)\b/i.test(action));
  return timing>=0?timing:actions.findIndex(action=>packet.test(action));
 }
-function renderPacketTimer(index){
- return `<div class="beginner-packet-timer"><label for="beginner-packet-minutes">Packet cooking time (minutes)</label><input type="number" id="beginner-packet-minutes" min="0.5" max="180" step="0.5" inputmode="decimal" placeholder="Read packet"><button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-packet-timer" data-task-index="${index}">Start packet timer</button><small>Use your packet’s time, including any adjustment in this instruction.</small></div>`;
+function renderPacketTimer(index,action){
+ const rice=/\brice\b(?![\s-]+noodles?\b)/i.test(action);
+ const label=rice?'Enter rice cooking time (minutes)':'Packet cooking time (minutes)';
+ const button=rice?'Start rice timer':'Start packet timer';
+ const help=rice?'Use the time on your rice packet, with any adjustment shown in this step.':'Use your packet’s time, including any adjustment in this instruction.';
+ return `<div class="beginner-packet-timer"><label for="beginner-packet-minutes">${label}</label><input type="number" id="beginner-packet-minutes" min="0.5" max="180" step="0.5" inputmode="decimal" aria-describedby="beginner-packet-help"${rice?'':' placeholder="Read packet"'}><button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-packet-timer" data-task-index="${index}">${button}</button><small id="beginner-packet-help">${help}</small></div>`;
 }
 const BEGINNER_TIMER_KEY='cookTogetherBeginnerReminders29';
 let beginnerTimers=[];
@@ -636,7 +640,7 @@ function renderBeginnerTask(r,index,showNextTaskHint=true){
  const packetAction=packetTimerActionIndex(text,actions);
  const actionMarkup=renderGuideActions(actions,actionIndex=>
    renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
-   (actionIndex===packetAction?renderPacketTimer(index):''));
+   (actionIndex===packetAction?renderPacketTimer(index,actions[actionIndex]):''));
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
