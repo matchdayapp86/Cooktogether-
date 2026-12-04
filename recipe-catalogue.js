@@ -23617,18 +23617,19 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Mix peanut butter, soy, lime zest and juice, honey, curry powder, garlic and ginger. Reserve two thirds in a saucepan before adding raw chicken to the remaining third. Cover chicken and refrigerate for 20 minutes.",
-      "Add coconut milk to the reserved clean sauce. Heat gently for 5 minutes, stirring; loosen with water if needed. Toss cucumber with rice vinegar separately.",
+      "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
+      "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
+      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Toss the cucumber with rice vinegar separately.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
       "Check the thickest strips with a clean probe for 75°C for 30 seconds. Discard leftover raw marinade; never add it to the serving sauce.",
       "Serve chicken with rice, warm satay sauce and cucumber."
     ],
     "prep": {
-      "chicken-breast": "Cut into thin strips; keep separate from salad.",
+      "chicken-breast": "Keep chilled until Task 2. You will slice it on a separate board after setting the serving sauce aside.",
       "peanut-butter": "Measure the amount shown in your ingredients list.",
       "coconut-milk": "Measure the listed share of a 400ml tin; refrigerate any remainder promptly.",
       "soy-sauce": "Measure the amount shown in your ingredients list.",
-      "lime": "Wash, zest and juice.",
+      "lime": "Wash and dry. Grate the green skin first, then cut the lime in half and squeeze out the juice.",
       "honey": "Measure the amount shown in your ingredients list.",
       "curry-powder": "Measure the amount shown in your ingredients list.",
       "garlic": "Peel and crush.",
@@ -23661,8 +23662,9 @@ window.COOK_RECIPES = [
       "https://www.bbcgoodfood.com/recipes/cheeky-chicken-satay"
     ],
     "methodBeforeBeginner": [
-      "Mix peanut butter, soy, lime zest and juice, honey, curry powder, garlic and ginger. Reserve two thirds in a saucepan before adding raw chicken to the remaining third. Cover chicken and refrigerate for 20 minutes.",
-      "Add coconut milk to the reserved clean sauce. Heat gently for 5 minutes, stirring; loosen with water if needed. Toss cucumber with rice vinegar separately.",
+      "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
+      "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
+      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Toss the cucumber with rice vinegar separately.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
       "Check the thickest strips with a clean probe for 75°C for 30 seconds. Discard leftover raw marinade; never add it to the serving sauce.",
       "Serve chicken with rice, warm satay sauce and cucumber."
@@ -23670,7 +23672,7 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Mix peanut butter, soy, lime zest and juice, honey, curry…",
+        "title": "Mix the peanut satay base",
         "uses": [
           "peanut-butter",
           "lime",
@@ -23680,78 +23682,74 @@ window.COOK_RECIPES = [
           "fresh-ginger",
           "soy-sauce"
         ],
-        "skills": [
-          "mix"
-        ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "skills": [],
+        "check": "There are no lumps or streaks of plain peanut butter.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Mix peanut butter, soy, lime zest and juice, honey, curry powder, garlic and ginger."
+        "instructions": "Put the measured peanut butter in a clean mixing bowl. Stir in the soy sauce, lime juice and honey a little at a time to loosen the peanut butter. Stir in the lime zest, mild curry powder, crushed garlic and grated ginger until you have an even, thick mixture."
       },
       {
-        "title": "Reserve two thirds in a saucepan before adding raw chicken to…",
+        "title": "Set aside the sauce and coat the chicken",
         "uses": [
           "chicken-breast"
         ],
         "skills": [],
-        "check": "The serving-sauce portion is set aside before raw chicken touches any marinade.",
+        "check": "The chicken strips are lightly coated. The larger share is in the saucepan and has had no contact with the raw chicken or its tongs.",
         "tools": [
-          "Saucepan",
-          "Heatproof spoon or spatula"
+          "Clean saucepan",
+          "Second mixing bowl",
+          "Clean spoon",
+          "Separate board",
+          "Knife",
+          "Tongs"
         ],
         "sourceStage": 0,
-        "instructions": "Reserve two thirds in a saucepan before adding raw chicken to the remaining third."
+        "instructions": "Before you handle the raw chicken, divide the peanut mixture with a clean spoon. Scoop two spoonfuls into a clean saucepan for the serving sauce, then one spoonful into a second bowl for the chicken. Repeat until all the mixture is divided, using roughly the same size scoop each time. Set the saucepan and its spoon aside. Slice the chicken into strips about 2 cm thick on a separate board, then put them in the second bowl and turn them with tongs until lightly coated. Wash your hands, the board and the knife after handling the chicken. Keep anything that touches the raw chicken away from the serving sauce."
       },
       {
-        "title": "Cover chicken and refrigerate for 20 minutes",
+        "title": "Marinate the chicken for 20 minutes",
         "uses": [
           "chicken-breast"
         ],
         "skills": [
           "chill"
         ],
-        "check": "The stated chilling time and texture check are complete.",
+        "check": "The chicken has spent 20 minutes covered in the fridge.",
         "tools": [
-          "Covered container or tray",
+          "Bowl with lid or cover",
           "Fridge"
         ],
         "sourceStage": 0,
-        "instructions": "Cover chicken and refrigerate for 20 minutes."
+        "instructions": "Cover the bowl of coated chicken and refrigerate for 20 minutes. Leave the saucepan of reserved peanut mixture separate so you can use it for the serving sauce."
       },
       {
-        "title": "Add coconut milk to the reserved clean sauce",
+        "title": "Add coconut milk to the serving sauce",
         "uses": [
           "coconut-milk"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The sauce is evenly mixed, with no streaks of coconut milk.",
         "tools": [
           "Saucepan",
-          "Heatproof spoon or spatula"
+          "Clean spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Add coconut milk to the reserved clean sauce."
+        "instructions": "Pour the measured coconut milk into the clean saucepan of peanut mixture you set aside in Task 2. Stir with a clean spoon until the coconut milk and peanut mixture are evenly combined."
       },
       {
-        "title": "Heat gently for 5 minutes, stirring",
-        "uses": [
-          "coconut-milk",
-          "rice",
-          "cucumber",
-          "rice-vinegar"
-        ],
+        "title": "Warm the satay sauce",
+        "uses": [],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The sauce is warm and smooth and pours from a spoon.",
         "tools": [
           "Saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Heat gently for 5 minutes, stirring; loosen with water if needed."
+        "instructions": "Set the saucepan over low heat for 5 minutes, stirring often and scraping along the bottom to stop the sauce sticking. If it is too thick to pour, stir in a small splash of water at a time until it pours easily from the spoon."
       },
       {
         "title": "Toss cucumber with rice vinegar separately",
