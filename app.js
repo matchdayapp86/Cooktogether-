@@ -1252,6 +1252,19 @@ function ingredientPreparationHelp(r,i,portions){
   function renderHome(){
     return previewHome?renderPreviewHome():renderClassicHome();
   }
+  const HOME_INTRO='Find a recipe, cook it step by step, and turn your weekly meal plan into a shopping list.';
+  function renderHomePantry(){
+    return `<section class="setting-block" aria-labelledby="home-pantry-title">
+      <h2 id="home-pantry-title">Use what you’ve already got</h2>
+      <p>Keep My pantry up to date to see which meals you can make and what you’re missing. Your meal-plan shopping list takes those amounts into account, helping you use up what you have, buy only what you need and cut food waste at home.</p>
+      <p>Homes, food services and retailers worldwide generated an estimated <strong>1.05 billion tonnes of food waste</strong> in 2022. Households accounted for <strong>60%</strong> of that total.</p>
+      <p><a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index Report 2024</a></p>
+      <div class="home-preview-secondary">
+        ${btn('Ideas from my pantry','go-tonight','','btn btn-primary btn-sm')}
+        ${btn('My pantry','go-pantry','','btn btn-plain btn-sm')}
+      </div>
+    </section>`;
+  }
   const recipePreferenceCategories=['Chicken','Lamb','Beef','Pork','Fish','Vegetarian','Vegan'];
   const preferenceTokens=value=>String(value||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const personPrefs=name=>Object.hasOwn(state.foodPreferences||{},name)?state.foodPreferences[name]||{}:{};
@@ -1317,6 +1330,7 @@ function ingredientPreparationHelp(r,i,portions){
     const shortcuts=[['Recipes','book','go-recipes'],['Meal planner','calendar','go-planner'],['Shopping list','cart','go-shopping']];
     return `<section class="home-preview" aria-labelledby="home-preview-title">
       <h1 id="home-preview-title">It’s Cooking Simple</h1>
+      <p>${HOME_INTRO}</p>
       ${planned?`<p class="home-today">${btn((cooked?'Cooked today · ':'Today’s meal · ')+esc(planned.title),cooked?'plan-open':'guide-start',`data-id="${esc(planned.id)}" data-day="${day}"`,'btn btn-plain')}</p>`:''}
       <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
         <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
@@ -1336,10 +1350,8 @@ function ingredientPreparationHelp(r,i,portions){
       <nav class="home-preview-shortcuts" aria-label="Kitchen shortcuts">
         ${shortcuts.map(([title,icon,action])=>btn(`${ic(icon)}<span>${title}</span><span aria-hidden="true">›</span>`,action,'','home-preview-shortcut')).join('')}
       </nav>
-      <div class="home-preview-secondary">
-        ${btn('My pantry','go-pantry','','btn btn-plain btn-sm')}
-        ${btn('Ideas from my pantry','go-tonight','','btn btn-plain btn-sm')}
-      </div></section>`;
+      ${renderHomePantry()}
+    </section>`;
   }
   function updateHomeDiners(names){
     homeDiners=names.length?names:state.members.slice(0,1);
@@ -1375,7 +1387,7 @@ function ingredientPreparationHelp(r,i,portions){
     if(Math.abs(distance)>45)moveHomeFeature(distance<0?1:-1);
   });
   function renderClassicHome(){
-    return `<section class="beginner-home"><div class="eyebrow">IT’S COOKING SIMPLE</div><h1>What would you like to do?</h1><p>You don’t know how to cook? We’ll show you.</p><div class="beginner-home-choices"><button type="button" data-action="go-recipes" class="beginner-home-choice"><span aria-hidden="true">🍳</span><span><strong>Find a meal</strong><small>Choose a recipe and cook along.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="go-planner" class="beginner-home-choice"><span aria-hidden="true">📅</span><span><strong>Plan meals</strong><small>Choose what’s on the menu.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="home-stock" class="beginner-home-choice"><span aria-hidden="true">🛒</span><span><strong>Shopping &amp; pantry</strong><small>Check what you have and what to buy.</small></span><b aria-hidden="true">→</b></button></div><div class="beginner-home-secondary">${btn('Cooking School','go-school','','btn btn-plain btn-sm')}${btn('Ideas from my pantry','go-tonight','','btn btn-plain btn-sm')}</div></section>`;
+    return `<section class="beginner-home"><div class="eyebrow">IT’S COOKING SIMPLE</div><h1>What would you like to do?</h1><p>${HOME_INTRO}</p><div class="beginner-home-choices"><button type="button" data-action="go-recipes" class="beginner-home-choice"><span aria-hidden="true">🍳</span><span><strong>Find a meal</strong><small>Choose a recipe and cook along.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="go-planner" class="beginner-home-choice"><span aria-hidden="true">📅</span><span><strong>Plan meals</strong><small>Choose what’s on the menu.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="home-stock" class="beginner-home-choice"><span aria-hidden="true">🛒</span><span><strong>Shopping &amp; pantry</strong><small>Check what you have and what to buy.</small></span><b aria-hidden="true">→</b></button></div><div class="beginner-home-secondary">${btn('Cooking School','go-school','','btn btn-plain btn-sm')}</div>${renderHomePantry()}</section>`;
   }
   const RECIPE_MEAL_TABS=['Breakfast','Lunch','Dinner'];
   const RECIPE_PROTEIN_TABS=['Chicken','Beef','Pork','Lamb','Turkey','Fish','Vegetarian','Vegan'];
