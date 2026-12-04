@@ -126,11 +126,40 @@ assert.equal(a.picker('All').filter(r=>r.id.startsWith('sausage-mash')).length,0
 a.getState().appliances=['hob','air'];
 assert(a.picker('Easy').some(r=>r.id==='sausage-mash-beans~air'));
 a.getState().appliances=[];
-assert.equal(a.picker('All').length,7);
+assert.equal(a.picker('All').length,8);
+assert.deepEqual(Array.from(a.picker('Everyday Meals'), r => r.id), ['garlic-mayo-chicken-salad-wraps']);
 a.getState().useApplianceFilter=false;
 assert.equal(a.picker('All').length,a.recipes.length);
 a.getState().appliances=null;
 a.getState().useApplianceFilter=true;
+
+const everyday = a.picker('Everyday Meals');
+assert.equal(everyday.length, 10);
+assert.equal(everyday.filter(r => r.mealType === 'Lunch').length, 2);
+assert.equal(everyday.filter(r => r.mealType === 'Dinner' && r.category === 'Vegetarian').length, 2);
+assert.deepEqual(cardIds(a.browse('Everyday Meals')), Array.from(everyday, r => r.id));
+for (const r of everyday) {
+  assert.equal(r.servings, 2);
+  assert.equal(r.reviewStatus, 'Kitchen test pending');
+  assert(r.firstPrep.length > 0);
+  const ingredients = r.ingredients.map(([key]) => key).sort();
+  assert.deepEqual(Object.keys(r.prep).sort(), Array.from(ingredients));
+  assert.deepEqual([...new Set(r.beginnerTasks.flatMap(task => task.uses))].sort(), Array.from(ingredients));
+  for (const portions of [1, 2, 4]) {
+    a.setPortions(portions);
+    for (let index = 0; index < r.beginnerTasks.length; index++) {
+      const markup = a.render(r, index);
+      assert.match(markup, /Do this/);
+      assert.doesNotMatch(markup, /undefined/);
+    }
+    a.getState().plan = {Monday: {id: r.id, servings: portions}};
+    const shopping = a.shop();
+    for (const [key, , quantity, unit] of r.ingredients) {
+      const expected = (unit === 'tsp' ? quantity / 3 : quantity) * portions / 2;
+      assert.equal(shopping.find(item => item.id === key)?.qty, expected, r.id + ' / ' + key);
+    }
+  }
+}
 
 assert.match(a.renderRecipeSearch(),/Type in an ingredient[^<]*<\/p>.*aria-describedby="recipe-search-hint"/);
 

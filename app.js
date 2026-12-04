@@ -1342,7 +1342,7 @@ function ingredientPreparationHelp(r,i,portions){
     'breakfast-creamy-mushroom-toast',
     'breakfast-spinach-cheese-omelette'
   ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
-  const RECIPE_TABS=['All','Easy','English Favourites','Sunday Roasts',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
+  const RECIPE_TABS=['All','Easy','Everyday Meals','English Favourites','Sunday Roasts',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
     'Quick','Budget','New to test','Favourites'];
   function recipeTabLabel(tab){return tab==='Curry'?'Curries':tab;}
   function mealSection(r){return r.mealType||'Dinner';}

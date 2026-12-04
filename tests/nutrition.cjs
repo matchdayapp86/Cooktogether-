@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const context = vm.createContext({window: {}});
 vm.runInContext(read('recipe-catalogue.js'), context);
-for (const file of ['breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'meat-recipes.js', 'sunday-roasts.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
+for (const file of ['breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'meat-recipes.js', 'sunday-roasts.js', 'everyday-meals.js', 'sauce-options.js', 'nutrition-data.js', 'nutrition.js']) {
   vm.runInContext(read(file), context, {filename: file});
 }
 

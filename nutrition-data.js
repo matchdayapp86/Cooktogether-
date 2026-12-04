@@ -429,7 +429,7 @@ window.CookNutritionData = {
     "tuna": {"tins": 112.0},
     "turmeric": {"tsp": 3.0},
     "vanilla": {"tsp": 4.2},
-    "vegetable-oil": {"tbsp": 13.5},
+    "vegetable-oil": {"tbsp": 13.5, "tsp": 4.5},
     "vegetarian-sausages": {"whole": 42.0},
     "water": {"ml": 1.0},
     "white-miso": {"tbsp": 17.0},
