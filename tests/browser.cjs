@@ -469,7 +469,7 @@ const hooks=`window.cookTest={
  }
  // School category and search include all new lessons; same asset as task and prep.
  await page.goto(base+'/#recipes');
- await page.getByRole('button',{name:'Cooking School',exact:true}).click();
+ await page.locator('main').getByRole('button',{name:'Cooking School',exact:true}).click();
  assert.equal(new URL(page.url()).hash,'#school');
  assert(await page.getByRole('heading',{name:'Cooking School',exact:true}).isVisible());
  const lessonCount=await page.evaluate(()=>cookTest.schoolLessons.length);
