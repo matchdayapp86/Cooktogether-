@@ -131,7 +131,7 @@
     bacon: 'back-bacon', bananas: 'banana', 'balti-paste': 'curry-paste',
     chicken: 'chicken-breast', flatbreads: 'flatbread', 'frozen-peas': 'peas',
     'ground-black-pepper': 'black-pepper', 'ground-cinnamon': 'cinnamon', 'ground-cumin': 'cumin',
-    'less-salt-soy': 'soy-sauce', 'mature-cheddar': 'cheddar', sausages: 'pork-sausages',
+    'less-salt-soy': 'soy-sauce', 'mature-cheddar': 'cheddar', 'orange-juice': 'orange', sausages: 'pork-sausages',
     'spring-onion': 'spring-onions', 'sweet-paprika': 'paprika', 'tikka-paste': 'curry-paste',
     'unsalted-butter': 'butter', 'vegetable-stock': 'veg-stock', yoghurt: 'plain-yoghurt'
   };

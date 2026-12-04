@@ -137,9 +137,10 @@ assert.equal(a.picker('All').filter(r=>r.id.startsWith('sausage-mash')).length,0
 a.getState().appliances=['hob','air'];
 assert(a.picker('Easy').some(r=>r.id==='sausage-mash-beans~air'));
 a.getState().appliances=[];
-assert.equal(a.picker('All').length,10);
+assert.equal(a.picker('All').length,13);
 assert.deepEqual(Array.from(a.picker('Everyday Meals'), r => r.id), [
-  'garlic-mayo-chicken-salad-wraps', 'ham-cheddar-pickle-baguettes', 'falafel-hummus-wraps'
+  'garlic-mayo-chicken-salad-wraps', 'ham-cheddar-pickle-baguettes', 'falafel-hummus-wraps',
+  'breakfast-carrot-cinnamon-overnight-oats', 'breakfast-apple-peanut-pittas', 'lunch-lemon-chickpea-crunch-pittas'
 ]);
 a.getState().useApplianceFilter=false;
 assert.equal(a.picker('All').length,a.recipes.length);
@@ -147,8 +148,13 @@ a.getState().appliances=null;
 a.getState().useApplianceFilter=true;
 
 const everyday = a.picker('Everyday Meals');
-assert.equal(everyday.length, 42);
-assert.equal(everyday.filter(r => r.mealType === 'Lunch').length, 15);
+assert.equal(everyday.length, 62);
+assert.equal(everyday.filter(r => r.mealType === 'Lunch').length, 25);
+assert.equal(a.picker('Breakfast').length, 36);
+assert.equal(a.picker('Lunch').length, 43);
+const panToasties = a.picker('Lunch').filter(r => r.title.startsWith('Pan-fried'));
+assert.equal(panToasties.length, 5);
+assert(panToasties.every(r => equipment.supports(r, ['hob']) && !equipment.supports(r, ['toaster'])));
 assert.equal(everyday.filter(r => r.mealType === 'Dinner' && r.category === 'Vegetarian').length, 12);
 assert.deepEqual(cardIds(a.browse('Everyday Meals')), Array.from(everyday, r => r.id));
 const mugOmelette = a.resolve('microwave-mug-omelette');

@@ -752,4 +752,375 @@
       task('Bake the waffles', 'potato-waffles', 'Preheat the oven following the packet. Lay the waffles flat on a baking tray and cook for the packet time, turning if directed. Start heating the beans and sausage when the waffles are close to done.', 'The waffles are golden at the edges and steaming in the centre.', ['Oven', 'Baking tray', 'Oven gloves', 'Turner']),
       task('Warm the beans and sausage and serve', 'baked-beans cooked-pork-sausages black-pepper potato-waffles', 'Put the sliced sausage and baked beans in a small saucepan. Heat gently, stirring often, until both the beans and the centre of the sausage pieces are steaming hot. Follow the sausage packet if it needs longer. Taste and add a little pepper if you want it, then spoon over the crisp waffles.', 'The topping is steaming hot and the waffles still have a crisp edge.', ['Saucepan', 'Spoon'])
     ]);
+
+  const measureEggs = 'Keep chilled until needed. For a fractional egg, beat a whole egg in a cup, then measure out the fraction shown.';
+
+  add('breakfast-strawberry-lemon-baked-oats', 'Strawberry and lemon baked oats', 'Vegetarian', 'Breakfast', 35, ['oven'],
+    'A warm oat bake with soft strawberries and a golden top.',
+    'Lemon zest and vanilla brighten the berries. The edges turn golden while the middle stays soft.',
+    ['Egg', 'Milk', 'Oats'], [
+      ['porridge-oats', 'Porridge oats', 100, 'g', cupboard, measure],
+      ['milk', 'Semi-skimmed milk', 200, 'ml', chilled, measure],
+      ['eggs', 'Eggs', 1, 'whole', chilled, measureEggs],
+      ['strawberries', 'Strawberries', 150, 'g', produce, 'Rinse, remove the green tops and cut into quarters.'],
+      ['lemon', 'Lemon', 1, 'whole', produce, 'Wash it and grate just the yellow skin. Stop when you reach the white pith.'],
+      ['vanilla', 'Vanilla extract', 1, 'tsp', cupboard, measure],
+      ['honey', 'Honey', 1, 'tbsp', cupboard, measure],
+      ['vegetable-oil', 'Vegetable oil', 1, 'tsp', cupboard, 'Use to lightly grease the dish.']
+    ], 'porridge-oats strawberries lemon vanilla honey vegetable-oil', [
+      task('Mix the oats', 'porridge-oats milk eggs strawberries lemon vanilla honey vegetable-oil',
+        'Heat the oven to 175°C fan / 195°C conventional. Lightly grease a small oven dish. Whisk the egg, milk, vanilla and honey in a bowl. Stir in the oats, lemon zest and half the strawberries. Pour into the dish and scatter the remaining berries on top.',
+        'The oats are evenly wet and the berries are spread out.', ['Oven', 'Baking dish', 'Bowl', 'Whisk', 'Fine grater']),
+      task('Bake and rest', 'porridge-oats eggs strawberries',
+        'Bake for 25–30 minutes, until the edges are golden and the centre is set with no liquid egg when you nudge the dish. Rest for 3 minutes, then spoon into bowls. Choose a dish that keeps the mixture about 3 cm deep if you scale the portions.',
+        'A spoonful holds together and the middle is fully set.', ['Oven', 'Oven gloves', 'Spoon'])
+    ]);
+
+  add('breakfast-carrot-cinnamon-overnight-oats', 'Carrot cake overnight oats', 'Vegetarian', 'Breakfast', 10, [],
+    'Oats with grated carrot, cinnamon, raisins and yoghurt. Mix in 10 minutes, then chill overnight.',
+    'The raisins plump up overnight and add sweetness to the cinnamon and carrot.',
+    ['Milk', 'Oats'], [
+      ['porridge-oats', 'Porridge oats', 90, 'g', cupboard, measure],
+      ['carrots', 'Carrot', 90, 'g', produce, 'Scrub, trim both ends and finely grate.'],
+      ['milk', 'Semi-skimmed milk', 180, 'ml', chilled, measure],
+      ['greek-yoghurt', 'Plain Greek yoghurt', 120, 'g', chilled, measure],
+      ['raisins', 'Raisins', 30, 'g', cupboard, measure],
+      ['ground-cinnamon', 'Ground cinnamon', 1, 'tsp', cupboard, measure]
+    ], 'carrots porridge-oats raisins ground-cinnamon', [
+      task('Mix and chill overnight', 'porridge-oats carrots milk greek-yoghurt raisins ground-cinnamon',
+        'Stir the oats, carrot, milk, half the yoghurt, raisins and cinnamon together. Divide into jars or bowls, cover and refrigerate for at least 6 hours or overnight.',
+        'There are no dry pockets of oats before the jars go in the fridge.', ['Grater', 'Bowl', 'Spoon', 'Lidded jars']),
+      task('Stir and top with yoghurt', 'porridge-oats greek-yoghurt',
+        'Stir the cold oats. If they are thicker than you like, mix in a splash of cold water. Divide the remaining yoghurt between the portions and serve straight from the fridge.',
+        'The oats are soft and spoonable.', ['Spoon'])
+    ]);
+
+  add('breakfast-chocolate-orange-porridge', 'Chocolate orange porridge', 'Vegetarian', 'Breakfast', 12, ['hob'],
+    'Creamy cocoa porridge with banana and a splash of orange juice.',
+    'Orange wakes up the cocoa and ripe banana sweetens the oats as they cook.',
+    ['Milk', 'Oats'], [
+      ['porridge-oats', 'Porridge oats', 100, 'g', cupboard, measure],
+      ['milk', 'Semi-skimmed milk', 350, 'ml', chilled, measure],
+      ['orange-juice', 'Orange juice', 60, 'ml', chilled, measure],
+      ['cocoa', 'Unsweetened cocoa powder', 10, 'g', cupboard, measure],
+      ['banana', 'Banana', 1, 'whole', produce, 'Peel the banana. Mash half with a fork and slice the rest.']
+    ], 'porridge-oats cocoa banana orange-juice', [
+      task('Make the cocoa porridge', 'porridge-oats milk cocoa banana',
+        'In a saucepan, stir the cocoa into a splash of the measured cold milk to make a smooth paste. Stir in the remaining milk, the oats and the mashed banana. Bring to a gentle bubble over medium heat, then cook for 5–7 minutes, stirring frequently so the oats do not stick.',
+        'The oats are soft and the cocoa is evenly mixed in.', ['Saucepan', 'Spoon', 'Fork']),
+      task('Add the orange and serve', 'orange-juice banana',
+        'Take the pan off the heat. Stir in the orange juice a little at a time and spoon the porridge into bowls. Top with the banana slices.',
+        'The porridge still falls easily from a spoon.', ['Spoon', 'Bowls'])
+    ]);
+
+  add('breakfast-apple-peanut-pittas', 'Crunchy apple and peanut butter pittas', 'Vegetarian', 'Breakfast', 10, [],
+    'Soft ready-to-eat pittas filled with peanut butter, crisp apple and raisins.',
+    'Tart apple and a pinch of cinnamon cut through the rich peanut butter.',
+    ['Wheat', 'Peanuts'], [
+      ['pitta-breads', 'Ready-to-eat pitta breads', 2, 'whole', bakery, 'Use pittas labelled ready to eat. Carefully split each into a pocket.'],
+      ['apples', 'Eating apple', 1, 'whole', produce, 'Wash, cut into quarters, remove the core and slice thinly.'],
+      ['peanut-butter', 'Smooth peanut butter', 50, 'g', cupboard, measure],
+      ['raisins', 'Raisins', 20, 'g', cupboard, measure],
+      ['ground-cinnamon', 'Ground cinnamon', 0.5, 'tsp', cupboard, measure]
+    ], 'pitta-breads apples peanut-butter raisins ground-cinnamon', [
+      task('Fill the pittas', 'pitta-breads apples peanut-butter raisins ground-cinnamon',
+        'Open the pitta pockets and spread a thin layer of peanut butter inside each. Lay in the sliced apple, scatter in the raisins and dust lightly with cinnamon. Cut each in half to serve.',
+        'The pitta closes easily with the apple slices inside.', ['Knife', 'Board', 'Spoon'])
+    ]);
+
+  add('breakfast-apple-oat-pancakes', 'Apple and cinnamon oat pancakes', 'Vegetarian', 'Breakfast', 25, ['hob'],
+    'Small fluffy pancakes with grated apple, oats and cool yoghurt.',
+    'Grated apple keeps the centres soft, and the cinnamon smells toasty as the pancakes brown.',
+    ['Wheat', 'Oats', 'Milk', 'Egg'], [
+      ['self-raising-flour', 'Self-raising flour', 100, 'g', cupboard, measure],
+      ['porridge-oats', 'Porridge oats', 30, 'g', cupboard, measure],
+      ['ground-cinnamon', 'Ground cinnamon', 0.5, 'tsp', cupboard, measure],
+      ['apples', 'Eating apple', 1, 'whole', produce, 'Wash and grate on the large holes, turning the apple so you leave the core.'],
+      ['eggs', 'Eggs', 1, 'whole', chilled, measureEggs],
+      ['milk', 'Semi-skimmed milk', 110, 'ml', chilled, measure],
+      ['vegetable-oil', 'Vegetable oil', 2, 'tsp', cupboard, 'Use a thin film for each batch.'],
+      ['greek-yoghurt', 'Plain Greek yoghurt', 80, 'g', chilled, measure]
+    ], 'self-raising-flour porridge-oats ground-cinnamon apples vegetable-oil', [
+      task('Make a thick batter', 'self-raising-flour porridge-oats ground-cinnamon apples eggs milk',
+        'Stir together the flour, oats and cinnamon. Beat the egg and milk in a jug. Pour into the dry ingredients, add the grated apple and stir just until no dry flour remains. Leave for 5 minutes so the oats soften.',
+        'The thick batter drops from a spoon without running like milk.', ['Bowl', 'Jug', 'Fork', 'Spoon']),
+      task('Fry the pancakes in batches', 'vegetable-oil eggs apples greek-yoghurt',
+        'Heat a film of oil in a non-stick pan over medium heat. Drop in heaped tablespoons of batter, leaving a gap. Cook for 2–3 minutes until the rims look set, then slide a turner under each and flip. Cook for about 2 minutes more. Break the first one open to check the middle is fluffy and cooked through. Repeat and serve with the yoghurt.',
+        'Both sides are golden and there is no wet batter in the middle.', ['Frying pan', 'Turner', 'Tablespoon'])
+    ]);
+
+  add('breakfast-ham-cheddar-egg-wraps', 'Toasted ham, egg and cheddar breakfast wraps', 'Pork', 'Breakfast', 18, ['hob'],
+    'Toasted wraps filled with scrambled eggs, ham, spring onion and melted cheddar.',
+    'Spring onion adds bite and the dry pan gives the outside a little crunch.',
+    ['Egg', 'Milk', 'Wheat'], [
+      ['eggs', 'Eggs', 3, 'whole', chilled, measureEggs],
+      ['cooked-ham', 'Cooked ham', 70, 'g', chilled, 'Cut the slices into thin strips.'],
+      ['cheddar', 'Cheddar', 45, 'g', chilled, grateCheese],
+      ['spring-onions', 'Spring onions', 2, 'whole', produce, sliceSpringOnions],
+      ['tortillas', 'Wheat tortillas', 2, 'whole', bakery, 'Set out the tortillas ready to fill.'],
+      ['vegetable-oil', 'Vegetable oil', 1, 'tsp', cupboard, measureOil]
+    ], 'cooked-ham cheddar spring-onions tortillas vegetable-oil', [
+      task('Scramble the eggs', 'eggs spring-onions vegetable-oil',
+        'Beat the eggs in a bowl. Heat the oil over medium-low heat in a non-stick pan and stir the spring onion for 1 minute. Add the eggs. Push them gently from the edges towards the centre with a soft spatula until just set all over with no runny egg, about 2–3 minutes. Take the pan off the heat.',
+        'The eggs form soft curds and there is no liquid egg in the pan.', ['Bowl', 'Fork', 'Frying pan', 'Spatula']),
+      task('Fill, fold and toast', 'tortillas eggs cooked-ham cheddar',
+        'Share the eggs, ham and cheddar down the middles of the tortillas. Fold in the sides, then roll snugly. Put the wraps seam-side down in the dry pan over medium heat for 2 minutes. Turn and toast for 1–2 minutes more until the cheese melts. Cut in half to serve.',
+        'The wraps hold together and their outsides are lightly crisp.', ['Frying pan', 'Turner', 'Knife'])
+    ]);
+
+  add('breakfast-cheddar-sweetcorn-fritters', 'Cheddar and sweetcorn breakfast fritters', 'Vegetarian', 'Breakfast', 20, ['hob'],
+    'Golden sweetcorn fritters with spring onion and yoghurt.',
+    'Cheddar gives the edges a savoury crust and sweetcorn pops in every bite.',
+    ['Egg', 'Milk', 'Wheat'], [
+      ['sweetcorn', 'Tinned sweetcorn', 160, 'g', tins, drainCorn],
+      ['cheddar', 'Cheddar', 50, 'g', chilled, grateCheese],
+      ['spring-onions', 'Spring onions', 2, 'whole', produce, sliceSpringOnions],
+      ['eggs', 'Eggs', 1, 'whole', chilled, measureEggs],
+      ['self-raising-flour', 'Self-raising flour', 55, 'g', cupboard, measure],
+      ['milk', 'Semi-skimmed milk', 40, 'ml', chilled, measure],
+      ['vegetable-oil', 'Vegetable oil', 1, 'tbsp', cupboard, measureOil],
+      ['greek-yoghurt', 'Plain Greek yoghurt', 70, 'g', chilled, measure]
+    ], 'sweetcorn cheddar spring-onions self-raising-flour vegetable-oil', [
+      task('Mix the fritters', 'sweetcorn cheddar spring-onions eggs self-raising-flour milk',
+        'Beat the egg with the milk. Stir in the flour to make a thick batter, then fold in the drained corn, grated cheddar and sliced spring onions.',
+        'The batter coats the corn and holds together on a spoon.', ['Bowl', 'Fork', 'Spoon']),
+      task('Fry until golden', 'eggs cheddar sweetcorn vegetable-oil greek-yoghurt',
+        'Heat a thin film of oil over medium heat. Drop in spoonfuls of the batter and flatten each to about 1 cm thick. Fry for 3–4 minutes on each side in batches, until golden and set all the way through. Split the first fritter to check for wet batter. Serve with yoghurt for dipping.',
+        'The outside is crisp and the centre is set.', ['Frying pan', 'Spoon', 'Turner'])
+    ]);
+
+  add('breakfast-crispy-rosti-eggs', 'Crispy potato rösti with fried eggs', 'Vegetarian', 'Breakfast', 30, ['hob'],
+    'Thin, golden grated-potato cakes topped with fried eggs.',
+    'Squeezing water from the potato makes the edges crisp. A pinch of smoked paprika makes the eggs more savoury.',
+    ['Egg'], [
+      ['potatoes', 'Potatoes', 400, 'g', produce, 'Peel and grate on the large holes of a box grater just before cooking.'],
+      ['cornflour', 'Cornflour', 12, 'g', cupboard, measure],
+      ['vegetable-oil', 'Vegetable oil', 1, 'tbsp', cupboard, 'Save a teaspoon for frying the eggs.'],
+      ['eggs', 'Eggs', 2, 'whole', chilled, keepChilled],
+      ['smoked-paprika', 'Mild smoked paprika', 0.5, 'tsp', cupboard, measure]
+    ], 'potatoes cornflour smoked-paprika vegetable-oil', [
+      task('Shape and fry the rösti', 'potatoes cornflour vegetable-oil',
+        'Squeeze the grated potato in handfuls over the sink. Mix it with the cornflour and a small pinch of salt. Heat most of the oil in a non-stick pan over medium heat. Divide the potato into equal portions and press into rounds no thicker than 1 cm. Cook for 6–8 minutes a side, turning with a wide spatula. Work in batches if needed.',
+        'The rounds are golden on both sides and the potato in the middle is tender.', ['Box grater', 'Bowl', 'Frying pan', 'Wide turner']),
+      task('Fry and season the eggs', 'eggs vegetable-oil smoked-paprika potatoes',
+        'Transfer the rösti to plates. Add the reserved oil to the pan over medium-low heat and crack in the eggs. Cook until the whites are opaque and the yolks are firm. Cover briefly if the tops need help setting. Put one egg on each rösti and dust lightly with paprika.',
+        'The eggs are fully set and the rösti still crisp.', ['Frying pan with lid', 'Turner'])
+    ]);
+
+  add('breakfast-lemon-pea-feta-toast', 'Lemon, pea and feta toast', 'Vegetarian', 'Breakfast', 15, ['hob', 'toaster'],
+    'Toast topped with lemony smashed peas and crumbled feta.',
+    'Sweet peas and tangy feta balance the lemon, and a little black pepper gives it a kick.',
+    ['Milk', 'Wheat'], [
+      ['frozen-peas', 'Frozen peas', 200, 'g', frozen, 'Keep frozen until the water boils.'],
+      ['feta', 'Feta', 75, 'g', chilled, 'Crumble into small pieces with clean fingers.'],
+      ['lemon-juice', 'Lemon juice', 10, 'ml', produce, measure],
+      ['olive-oil', 'Olive oil', 1, 'tsp', cupboard, measure],
+      ['bread-slices', 'Sliced bread', 4, 'slices', bakery, 'Set out the bread ready for the toaster.'],
+      ['black-pepper', 'Ground black pepper', 0.25, 'tsp', cupboard, measure]
+    ], 'bread-slices feta lemon-juice olive-oil black-pepper', [
+      task('Cook and smash the peas', 'frozen-peas feta lemon-juice olive-oil black-pepper',
+        'Cook the frozen peas in boiling water following the packet. Drain well. Mash roughly in a bowl with a fork, then stir in the lemon juice, oil, pepper and half the feta.',
+        'The peas are cooked through and the mash still has texture.', ['Saucepan', 'Colander', 'Bowl', 'Fork']),
+      task('Top the toast', 'bread-slices frozen-peas feta',
+        'Toast the bread until crisp. Spread with the warm pea mash and scatter the rest of the feta over the top.',
+        'The toast is crisp enough to hold the topping.', ['Toaster', 'Spoon'])
+    ]);
+
+  add('breakfast-leek-cheddar-baked-eggs', 'Leek and cheddar baked eggs', 'Vegetarian', 'Breakfast', 30, ['hob', 'oven'],
+    'Individual baked eggs with soft buttery leeks and melted cheddar.',
+    'Slowly softening the leeks brings out their sweetness. Mature cheddar adds a sharp finish.',
+    ['Egg', 'Milk'], [
+      ['leeks', 'Leek', 160, 'g', produce, 'Trim the root and dark green tops. Split lengthways, rinse between the layers and slice thinly.'],
+      ['butter', 'Butter', 15, 'g', chilled, measure],
+      ['cheddar', 'Mature cheddar', 50, 'g', chilled, grateCheese],
+      ['eggs', 'Eggs', 2, 'whole', chilled, keepChilled],
+      ['greek-yoghurt', 'Plain Greek yoghurt', 60, 'g', chilled, measure],
+      ['black-pepper', 'Ground black pepper', 0.25, 'tsp', cupboard, measure]
+    ], 'leeks butter cheddar black-pepper', [
+      task('Soften the leeks', 'leeks butter greek-yoghurt black-pepper',
+        'Heat the oven to 170°C fan / 190°C conventional. Melt the butter in a pan over medium-low heat. Add the sliced leeks and cook gently for 7–9 minutes, stirring often. Take the pan off the heat and stir in the yoghurt and pepper.',
+        'The leeks are soft and sweet without browned edges.', ['Oven', 'Frying pan', 'Spoon']),
+      task('Bake the eggs in dishes', 'leeks cheddar eggs',
+        'Share the leeks between small ovenproof dishes, making one hollow in each. Crack an egg into each hollow and sprinkle the cheddar around it. Set the dishes on a baking tray and bake for 13–18 minutes. Check that both the whites and yolks are set before serving. The dishes stay hot, so set them on plates.',
+        'The cheese has melted and both parts of the eggs are firm.', ['Ramekins', 'Baking tray', 'Oven gloves'])
+    ]);
+
+  const toastieBread = ['bread-slices', 'Slices of bread', 4, 'slices', bakery, 'Lay out the slices in pairs.'];
+  const toastieButter = ['butter', 'Softened butter', 20, 'g', chilled, 'Use a thin layer on the outside faces of the sandwiches.'];
+  const toastInPan = uses => task('Toast in a frying pan', uses,
+    'Heat a dry frying pan over medium-low heat. Put the sandwiches in buttered-side down and cook for 3–4 minutes. Slide a turner underneath and flip carefully. Cook for 3–4 minutes on the other side. If the bread browns quickly, turn down the heat so the filling has time to warm through. Work in batches if the pan is crowded.',
+    'Both sides are golden and the cheese has melted.', ['Frying pan', 'Turner']);
+
+  add('lunch-apple-cheddar-mustard-toasties', 'Pan-fried cheddar, apple and mustard toasties', 'Vegetarian', 'Lunch', 15, ['hob'],
+    'Golden toasties with melted cheddar and thin slices of crisp apple.',
+    'A little Dijon adds warmth to the sweet apple and strong cheddar.', ['Milk', 'Wheat', 'Mustard'], [
+      toastieBread, toastieButter,
+      ['cheddar', 'Mature cheddar', 100, 'g', chilled, grateCheese],
+      ['apples', 'Eating apple', 1, 'whole', produce, 'Wash, quarter and remove the core. Slice very thinly so the layers sit flat.'],
+      ['dijon-mustard', 'Dijon mustard', 2, 'tsp', cupboard, measure]
+    ], 'bread-slices butter cheddar apples dijon-mustard', [
+      task('Layer the apple and cheese', 'bread-slices butter cheddar apples dijon-mustard',
+        'Spread the butter on one side of each bread slice, then turn the slices over. Spread a thin layer of mustard on the unbuttered side of half the slices. Add half the cheddar, a single layer of apple and the rest of the cheddar. Close the sandwiches with the buttered sides facing out.',
+        'The apple sits in a thin layer between the cheese.', ['Board', 'Butter knife', 'Grater']),
+      toastInPan('bread-slices butter cheddar apples dijon-mustard')
+    ]);
+
+  add('lunch-mozzarella-pizza-toasties', 'Pan-fried pizza toasties', 'Vegetarian', 'Lunch', 15, ['hob'],
+    'Crisp toasted sandwiches with tomato, melted mozzarella and oregano.',
+    'Tomato purée gives a concentrated pizza flavour without soaking the bread.', ['Milk', 'Wheat'], [
+      toastieBread, toastieButter,
+      ['mozzarella', 'Mozzarella', 110, 'g', chilled, drainMozzarella],
+      ['tomato-puree', 'Tomato purée', 25, 'g', cupboard, measure],
+      ['dried-oregano', 'Dried oregano', 1, 'tsp', cupboard, measure],
+      ['garlic', 'Garlic clove', 1, 'cloves', produce, 'Peel and grate finely or crush.']
+    ], 'bread-slices butter mozzarella tomato-puree dried-oregano garlic', [
+      task('Mix the pizza sauce and fill the bread', 'bread-slices butter mozzarella tomato-puree dried-oregano garlic',
+        'Stir the tomato purée, oregano and garlic with a teaspoon of water for each sandwich. Butter one side of each slice of bread. Spread a thin layer of sauce on the unbuttered side of half the slices, add the drained mozzarella and close with the buttered sides out.',
+        'The sauce is spread thinly and the mozzarella is tucked away from the edges.', ['Bowl', 'Spoon', 'Butter knife']),
+      toastInPan('bread-slices butter mozzarella tomato-puree dried-oregano garlic')
+    ]);
+
+  add('lunch-chicken-pesto-spinach-toasties', 'Pan-fried chicken, pesto and spinach toasties', 'Chicken', 'Lunch', 18, ['hob'],
+    'A toasted sandwich with cooked chicken, basil pesto, spinach and cheddar.',
+    'Pesto seasons the chicken, and cheddar melts around the spinach.', ['Milk', 'Wheat', 'Pesto may contain nuts'], [
+      toastieBread, toastieButter,
+      ['cooked-chicken', 'Ready-to-eat cooked chicken', 120, 'g', chilled, 'Keep chilled. Slice thinly so the sandwich heats evenly.'],
+      ['pesto', 'Basil pesto', 25, 'g', chilled, 'Check the label for nuts and measure.'],
+      ['baby-spinach', 'Baby spinach', 35, 'g', produce, 'Wash if needed, then pat dry so it does not soak the bread.'],
+      ['cheddar', 'Cheddar', 75, 'g', chilled, grateCheese]
+    ], 'bread-slices butter pesto baby-spinach cheddar', [
+      task('Build the toasties', 'bread-slices butter cooked-chicken pesto baby-spinach cheddar',
+        'Butter the outside of the bread and spread the pesto on the inside of half the slices. Add a little cheddar, a thin layer of cooked chicken, the spinach and the remaining cheese. Close each sandwich with the buttered faces outward.',
+        'The filling is spread thinly and reaches almost to the edges.', ['Board', 'Knife', 'Grater']),
+      task('Toast and heat the centre', 'bread-slices butter cooked-chicken pesto baby-spinach cheddar',
+        'Set a dry frying pan over medium-low heat. Toast the sandwiches for 3–4 minutes on the first side. Turn carefully and cook for 3–4 minutes more. Open one slightly and check the chicken is steaming hot through the centre. If it needs longer, turn the heat down, cover the pan and check again after a minute or two.',
+        'The bread is golden and the chicken filling is steaming hot all the way through.', ['Frying pan with lid', 'Turner'])
+    ]);
+
+  add('lunch-mushroom-thyme-cheddar-toasties', 'Pan-fried garlic mushroom and cheddar toasties', 'Vegetarian', 'Lunch', 22, ['hob'],
+    'Browned garlicky mushrooms and cheddar in crisp pan-fried bread.',
+    'Cooking the mushrooms until their liquid evaporates concentrates the flavour and keeps the toast crunchy.', ['Milk', 'Wheat'], [
+      toastieBread, toastieButter,
+      ['mushrooms', 'Mushrooms', 180, 'g', produce, 'Wipe or rinse and dry, then slice about 5 mm thick.'],
+      ['cheddar', 'Mature cheddar', 90, 'g', chilled, grateCheese],
+      ['garlic', 'Garlic clove', 1, 'cloves', produce, crushGarlic],
+      ['dried-thyme', 'Dried thyme', 0.5, 'tsp', cupboard, measure],
+      ['olive-oil', 'Olive oil', 1, 'tsp', cupboard, measureOil]
+    ], 'bread-slices butter mushrooms cheddar garlic dried-thyme olive-oil', [
+      task('Brown the mushrooms', 'mushrooms garlic dried-thyme olive-oil',
+        'Heat the oil in a wide frying pan over medium-high heat. Add the mushrooms and cook for 6–8 minutes, stirring occasionally, until their released moisture evaporates and the edges brown. Turn the heat down, stir in the garlic and thyme for 30 seconds, then tip onto a plate.',
+        'The mushrooms smell garlicky and there is no puddle in the pan.', ['Frying pan', 'Spoon', 'Plate']),
+      task('Fill the toasties', 'bread-slices butter mushrooms cheddar',
+        'Butter one side of each slice. Layer half the cheese, the mushrooms and the rest of the cheese on the unbuttered faces of half the slices. Close each sandwich with the buttered sides facing out. Take the pan off the heat and wipe out any loose mushroom pieces with kitchen paper held in tongs.',
+        'The mushrooms are held between the two layers of cheese.', ['Board', 'Butter knife', 'Kitchen paper']),
+      toastInPan('bread-slices butter mushrooms cheddar')
+    ]);
+
+  add('lunch-bacon-sweetcorn-cheddar-toasties', 'Pan-fried bacon, sweetcorn and cheddar toasties', 'Pork', 'Lunch', 22, ['hob'],
+    'Crisp toasties with browned bacon, sweetcorn and melted cheddar.',
+    'The corn adds sweetness to the smoky bacon and sharp cheddar.', ['Milk', 'Wheat'], [
+      toastieBread, toastieButter,
+      ['back-bacon', 'Smoked back bacon', 120, 'g', meat, 'Keep chilled until the pan is ready. Use a separate board and utensils for the raw bacon.'],
+      ['sweetcorn', 'Tinned sweetcorn', 80, 'g', tins, drainCorn],
+      ['cheddar', 'Cheddar', 90, 'g', chilled, grateCheese]
+    ], 'bread-slices butter sweetcorn cheddar', [
+      task('Cook the bacon', 'back-bacon',
+        'Put the bacon in a dry frying pan over medium heat. Cook for about 3–4 minutes per side, or as directed on the packet. Check that the thickest part reaches 75°C for 30 seconds with a clean food thermometer. Transfer it to a clean plate and cut into strips with clean utensils. '+rawCleanup,
+        'The bacon is cooked through and browned at the edges.', ['Frying pan', 'Tongs', 'Food thermometer', 'Clean plate']),
+      task('Fill the toasties', 'bread-slices butter back-bacon sweetcorn cheddar',
+        'Butter one side of each slice of bread. Layer the cheddar, bacon strips and well-drained sweetcorn on the unbuttered faces of half the slices. Press the fillings gently into the cheese and close with the buttered faces out. Take the pan off the heat. Spoon any excess fat into a heatproof container before toasting.',
+        'There is a single layer of filling and the sweetcorn is tucked inside.', ['Board', 'Butter knife', 'Heatproof container']),
+      toastInPan('bread-slices butter back-bacon sweetcorn cheddar')
+    ]);
+
+  add('lunch-lemon-chickpea-crunch-pittas', 'Lemon chickpea and carrot crunch pittas', 'Vegetarian', 'Lunch', 12, [],
+    'Ready-to-eat pittas with lemony smashed chickpeas, grated carrot and cucumber.',
+    'A spoonful of yoghurt softens the chickpeas and the veg adds a fresh crunch.', ['Milk', 'Wheat'], [
+      ['pitta-breads', 'Ready-to-eat pitta breads', 2, 'whole', bakery, 'Use pittas labelled ready to eat. Split them carefully.'],
+      ['chickpeas', 'Tinned chickpeas', 240, 'g', tins, 'Drain and rinse the chickpeas. The amount is the drained weight.'],
+      ['greek-yoghurt', 'Plain Greek yoghurt', 60, 'g', chilled, measure],
+      ['lemon-juice', 'Lemon juice', 15, 'ml', produce, measure],
+      ['carrots', 'Carrot', 80, 'g', produce, 'Scrub, trim and grate coarsely.'],
+      ['cucumber', 'Cucumber', 100, 'g', produce, sliceCucumber],
+      ['ground-cumin', 'Ground cumin', 0.5, 'tsp', cupboard, measure]
+    ], 'pitta-breads chickpeas lemon-juice carrots cucumber ground-cumin', [
+      task('Mash and fill the pittas', 'pitta-breads chickpeas greek-yoghurt lemon-juice carrots cucumber ground-cumin',
+        'Mash the chickpeas roughly with a fork so some stay chunky. Stir in the yoghurt, lemon juice, cumin and grated carrot. Spoon into the pitta pockets and add cucumber slices. Taste the filling and add a pinch of salt if it needs it.',
+        'The chickpea filling holds together and the cucumber still crunches.', ['Bowl', 'Fork', 'Grater', 'Spoon'])
+    ]);
+
+  add('lunch-egg-cucumber-herb-bagels', 'Egg, cucumber and lemon cream cheese bagels', 'Vegetarian', 'Lunch', 16, ['hob'],
+    'Soft bagels with sliced hard-boiled eggs, cucumber and lemony cream cheese.',
+    'Lemon and spring onion lift the creamy filling, with cucumber for crunch.', ['Egg', 'Milk', 'Wheat'], [
+      ['bagels', 'Ready-to-eat plain bagels', 2, 'whole', bakery, 'Split each bagel through the middle.'],
+      ['eggs', 'Eggs', 2, 'whole', chilled, keepChilled],
+      ['cream-cheese', 'Plain cream cheese', 80, 'g', chilled, measure],
+      ['cucumber', 'Cucumber', 100, 'g', produce, sliceCucumber],
+      ['spring-onions', 'Spring onion', 1, 'whole', produce, sliceSpringOnions],
+      ['lemon-juice', 'Lemon juice', 10, 'ml', produce, measure]
+    ], 'bagels cucumber spring-onions lemon-juice', [
+      task('Hard-boil the eggs', 'eggs',
+        'Bring enough water to cover the eggs to a gentle boil. Lower the eggs in carefully with a spoon and cook for 10 minutes. Drain and cool under cold running water. Tap the shells all over, peel and slice.',
+        'The yolks and whites are firm.', ['Saucepan', 'Spoon', 'Knife']),
+      task('Mix the spread and fill the bagels', 'bagels eggs cream-cheese cucumber spring-onions lemon-juice',
+        'Stir the sliced spring onion and lemon juice into the cream cheese. Spread it over the cut faces of the bagels. Add the cucumber and egg slices and close the bagels to serve.',
+        'The filling sits in a flat layer and the bagels are easy to hold.', ['Bowl', 'Spoon', 'Butter knife'])
+    ]);
+
+  add('lunch-peanut-crunch-noodle-salad', 'Peanut and lime crunch noodle salad', 'Vegetarian', 'Lunch', 18, ['hob'],
+    'Rice noodles tossed with raw carrot, cucumber and a quick peanut-lime dressing.',
+    'Lime and soy balance the peanut butter, and crisp veg keeps each bite fresh.', ['Peanuts', 'Soya', 'Check the soy sauce label for wheat'], [
+      ['rice-noodles', 'Dry rice noodles', 130, 'g', cupboard, measure],
+      ['carrots', 'Carrot', 100, 'g', produce, 'Scrub, trim and grate coarsely.'],
+      ['cucumber', 'Cucumber', 130, 'g', produce, 'Wash, halve lengthways and cut into thin half-moons.'],
+      ['spring-onions', 'Spring onions', 2, 'whole', produce, sliceSpringOnions],
+      ['peanut-butter', 'Smooth peanut butter', 45, 'g', cupboard, measure],
+      ['less-salt-soy', 'Reduced-salt light soy sauce', 15, 'ml', cupboard, measure],
+      ['lime-juice', 'Lime juice', 20, 'ml', produce, measure]
+    ], 'rice-noodles carrots cucumber spring-onions peanut-butter less-salt-soy lime-juice', [
+      task('Cook the noodles and mix the dressing', 'rice-noodles peanut-butter less-salt-soy lime-juice',
+        'Cook the noodles according to the packet. Rinse briefly under cold water and drain well. In a large bowl, mix the peanut butter, soy and lime juice. Add cold water a teaspoon at a time and stir until the dressing drizzles from a spoon.',
+        'The noodles are tender and the dressing is smooth enough to coat them.', ['Saucepan', 'Colander', 'Bowl', 'Spoon']),
+      task('Toss with the crunchy vegetables', 'rice-noodles carrots cucumber spring-onions peanut-butter less-salt-soy lime-juice',
+        'Add the drained noodles and the vegetables to the dressing. Lift and turn them with two forks until the strands are coated. Divide into bowls and serve straight away.',
+        'The vegetables are mixed through and the noodles have no dry clumps.', ['Bowl', 'Forks'])
+    ]);
+
+  add('lunch-tomato-pea-feta-orzo', 'One-pan tomato, pea and feta orzo', 'Vegetarian', 'Lunch', 23, ['hob'],
+    'A warm tomato orzo bowl with sweet peas and crumbled feta.',
+    'Oregano brings out the tomato and the salty feta contrasts with the sweet peas.', ['Milk', 'Wheat'], [
+      ['orzo', 'Dry orzo', 150, 'g', cupboard, measure],
+      ['passata', 'Tomato passata', 250, 'ml', tins, measure],
+      ['frozen-peas', 'Frozen peas', 130, 'g', frozen, 'Keep frozen until you add them to the pan.'],
+      ['feta', 'Feta', 70, 'g', chilled, 'Crumble into small pieces.'],
+      ['olive-oil', 'Olive oil', 1, 'tsp', cupboard, measureOil],
+      ['garlic', 'Garlic cloves', 2, 'cloves', produce, crushGarlic],
+      ['dried-oregano', 'Dried oregano', 1, 'tsp', cupboard, measure]
+    ], 'orzo passata olive-oil garlic dried-oregano', [
+      task('Simmer the tomato orzo', 'orzo passata olive-oil garlic dried-oregano',
+        'Heat the oil over medium-low heat. Stir in the garlic and oregano for 30 seconds. Add the orzo, passata and 125 ml water per portion. Bring to a gentle bubble. Simmer for about 8 minutes, stirring often along the bottom so the orzo does not stick. If the pan dries before the pasta is tender, add a splash more water.',
+        'The pasta is nearly tender and the sauce is still loose.', ['Saucepan', 'Spoon', 'Measuring jug']),
+      task('Cook the peas and finish', 'orzo frozen-peas feta',
+        'Stir in the peas and bring the pan back to a gentle bubble. Cook for the packet cooking time or until the peas are piping hot, checking that the orzo is tender too. Divide into bowls and crumble the feta over the top.',
+        'The peas are hot all the way through and the pasta is soft with a little bite.', ['Spoon', 'Bowls'])
+    ]);
+
+  add('lunch-lime-black-bean-sweetcorn-bowls', 'Black bean and sweetcorn salsa bowls', 'Vegetarian', 'Lunch', 12, ['microwave'],
+    'Warm rice topped with black beans, sweetcorn, salsa and lime yoghurt.',
+    'The beans and corn bring sweetness and texture to the tangy salsa and lime.', ['Milk', 'Check the salsa and rice pouch labels'], [
+      ['cooked-rice', 'Ready-to-heat microwave rice', 250, 'g', cupboard, pouch],
+      ['black-beans', 'Tinned black beans', 240, 'g', tins, 'Drain and rinse. The amount is the drained weight.'],
+      ['sweetcorn', 'Tinned sweetcorn', 120, 'g', tins, drainCorn],
+      ['tomato-salsa', 'Mild tomato salsa', 80, 'g', chilled, measure],
+      ['greek-yoghurt', 'Plain Greek yoghurt', 70, 'g', chilled, measure],
+      ['lime-juice', 'Lime juice', 15, 'ml', produce, measure],
+      ['spring-onions', 'Spring onions', 2, 'whole', produce, sliceSpringOnions]
+    ], 'black-beans sweetcorn tomato-salsa lime-juice spring-onions', [
+      task('Mix the topping and dressing', 'black-beans sweetcorn tomato-salsa greek-yoghurt lime-juice spring-onions',
+        'Toss the drained beans and corn with the salsa and spring onion. In a separate bowl stir the lime juice into the yoghurt.',
+        'The beans and corn are evenly coated and the yoghurt is spoonable.', ['Sieve', 'Bowls', 'Spoon']),
+      task('Heat the rice and serve', 'cooked-rice black-beans sweetcorn tomato-salsa greek-yoghurt lime-juice spring-onions',
+        cookPouch+' Divide the piping-hot rice between bowls and spoon over the bean topping and lime yoghurt. Serve straight away.',
+        'The rice is piping hot before adding the cold toppings.', ['Microwave', 'Oven gloves', 'Spoon'])
+    ]);
 })();

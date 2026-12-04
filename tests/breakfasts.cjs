@@ -10,7 +10,7 @@ for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
-assert.equal(a.recipes.filter(r=>r.mealType==='Breakfast').length,26);
+assert.equal(a.recipes.filter(r=>r.mealType==='Breakfast').length,36);
 assert.equal(new Set(a.recipes.map(r=>r.id)).size,a.recipes.length);
 const ids=['breakfast-full-english','breakfast-bacon-sandwich','breakfast-sausage-bap','breakfast-bacon-egg-muffin','breakfast-sausage-egg-muffin','breakfast-veggie-cooked'];
 for(const id of ids){
