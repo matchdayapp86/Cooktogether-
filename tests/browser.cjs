@@ -30,11 +30,6 @@ const hooks=`window.cookTest={
  const carousel=page.locator('#home-feature');
  assert(await carousel.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
  assert.equal(await page.locator('main').getByText('Cooking School',{exact:false}).count(),0);
- await mobileNav.getByRole('button',{name:'Recipes',exact:true}).click();
- await page.getByRole('button',{name:'Skip for now',exact:true}).click();
- await page.getByRole('button',{name:'Cooking School',exact:true}).click();
- assert.equal(new URL(page.url()).hash,'#school');
- assert(await page.getByRole('heading',{name:'Cooking School',exact:true}).isVisible());
  const mobileLabels=['Home','Recipes','Meal Planning','Shopping','Pantry','Settings'];
  for(const [label,route] of [['Recipes','recipes'],['Meal Planning','planner'],['Shopping','shopping'],['Pantry','pantry'],['Settings','settings'],['Home','home']]){
    const tab=mobileNav.getByRole('button',{name:label,exact:true});
@@ -473,7 +468,10 @@ const hooks=`window.cookTest={
    await page.locator('[data-action="close-modal"]').click();
  }
  // School category and search include all new lessons; same asset as task and prep.
- await page.goto(base+'/#school');
+ await mobileNav.getByRole('button',{name:'Recipes',exact:true}).click();
+ await page.getByRole('button',{name:'Cooking School',exact:true}).click();
+ assert.equal(new URL(page.url()).hash,'#school');
+ assert(await page.getByRole('heading',{name:'Cooking School',exact:true}).isVisible());
  const lessonCount=await page.evaluate(()=>cookTest.schoolLessons.length);
  assert.equal(await page.locator('.school-lesson').count(),lessonCount);
  await page.locator('#school-search').fill('spring onion');
