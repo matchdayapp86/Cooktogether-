@@ -701,10 +701,7 @@ function ingredientPreparationHelp(r,i,portions){
   };
   const ic=(n)=>`<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${iconPaths[n]||iconPaths.sparkle}</svg>`;
   const navItems=[['home','Your kitchen','home'],['tonight','Cook tonight','sparkle'],['recipes','Find recipes','book'],['school','Cooking School','book'],['planner','Meal planner','calendar'],['shopping','Shopping list','cart'],['pantry','My pantry','pantry'],['household','Household','people'],['settings','Settings','settings']];
-  const mobileItems=['home','recipes','planner','shopping','pantry','household'];
-  const homeLayoutKey='cook-together-home-layout';
-  let previewHome=true;
-  try{previewHome=localStorage.getItem(homeLayoutKey)!=='classic'}catch{}
+  const mobileLabels={home:'Home',recipes:'Recipes',planner:'Meal Planning',shopping:'Shopping',pantry:'Pantry',settings:'Settings'};
   const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pounds=n=>'£'+Number(n||0).toFixed(2);
   const recipeDuration=r=>r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min';
@@ -936,8 +933,7 @@ function ingredientPreparationHelp(r,i,portions){
   function recipeCard(r,nutritionLabel=''){const fav=state.favorites.includes(r.id);const tested=kitchenTestFor(r);return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open"><div class="recipe-picture theme-${r.theme}"><span class="food" role="img" aria-label="${esc(r.title)}">${r.emoji}</span><button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${r.id}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button></div><div class="recipe-content"><a class="recipe-open" href="${esc(recipeHref(r.id))}" data-action="recipe" data-id="${r.id}"><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p></a><div class="recipe-tags"><span class="pill category-pill">${esc(r.mealType||r.category||'Recipe')}</span>${r.tags.slice(0,1).map(t=>`<span class="pill ${t==='Budget'?'peach':''}">${esc(t)}</span>`).join('')}${tested?`<span class="pill kitchen-tested-pill">Kitchen-tested${tested.id!==r.id?' (breast)':''}</span>`:''}</div><div class="recipe-meta"><span>⏱ ${recipeDuration(r)} · ${r.servings} portions</span><strong>${recipePrice(r)}</strong></div>${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}<p class="recipe-flavour">${esc(r.flavour||'')}</p></div></article>`}
   function renderNav(){
     document.getElementById('desktop-nav').innerHTML=navItems.map(([id,label,icon])=>`<button type="button" class="nav-button ${page===id?'active':''}" data-page="${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}${esc(label)}</button>`).join('');
-    const visibleMobileItems=page==='home'&&previewHome?['home','school','settings']:mobileItems;
-    document.getElementById('mobile-nav').innerHTML=navItems.filter(i=>visibleMobileItems.includes(i[0])).map(([id,label,icon])=>`<button type="button" class="${page===id?'active':''}" data-page="${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}<span>${esc(label==='Your kitchen'?'Home':label==='Find recipes'?'Recipes':label==='Meal planner'?'Plan':label==='Shopping list'?'Shop':label==='My pantry'?'Pantry':label)}</span></button>`).join('');
+    document.getElementById('mobile-nav').innerHTML=navItems.filter(([id])=>mobileLabels[id]).map(([id,,icon])=>`<button type="button" class="${page===id?'active':''}" data-page="${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}<span>${mobileLabels[id]}</span></button>`).join('');
     document.getElementById('breadcrumb').textContent=(navItems.find(n=>n[0]===page)||navItems[0])[1];
   }
   const votedCount=id=>Object.values(state.votes?.[id]||{}).filter(Boolean).length;
@@ -1249,20 +1245,11 @@ function ingredientPreparationHelp(r,i,portions){
     const n=matchedSchoolLessons().length;
     const c=document.getElementById('school-count');if(c)c.textContent=n+' '+(n===1?'lesson':'lessons')+' · Tap one to learn';
   }
-  function renderHome(){
-    return previewHome?renderPreviewHome():renderClassicHome();
-  }
-  const HOME_INTRO='Find a recipe, cook it step by step, and turn your weekly meal plan into a shopping list.';
-  function renderHomePantry(){
-    return `<section class="setting-block" aria-labelledby="home-pantry-title">
-      <h2 id="home-pantry-title">Use what you’ve already got</h2>
-      <p>Keep My pantry up to date to see which meals you can make and what you’re missing. Your meal-plan shopping list takes those amounts into account, helping you use up what you have, buy only what you need and cut food waste at home.</p>
+  function renderHomeFoodWaste(){
+    return `<section class="setting-block home-food-waste" aria-labelledby="home-food-waste-title">
+      <h2 id="home-food-waste-title">Why food waste matters</h2>
       <p>Homes, food services and retailers worldwide generated an estimated <strong>1.05 billion tonnes of food waste</strong> in 2022. Households accounted for <strong>60%</strong> of that total.</p>
       <p><a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index Report 2024</a></p>
-      <div class="home-preview-secondary">
-        ${btn('Ideas from my pantry','go-tonight','','btn btn-primary btn-sm')}
-        ${btn('My pantry','go-pantry','','btn btn-plain btn-sm')}
-      </div>
     </section>`;
   }
   const recipePreferenceCategories=['Chicken','Lamb','Beef','Pork','Fish','Vegetarian','Vegan'];
@@ -1321,23 +1308,20 @@ function ingredientPreparationHelp(r,i,portions){
     card.querySelector('.home-slide-count').textContent=(homeFeatureIndex+1)+' of '+recipes.length;
     scheduleHomeFeature();
   }
-  function renderPreviewHome(){
-    const day=currentDay();
-    const planned=recipeById(state.plan[day]?.id);
-    const cooked=planned&&state.cooked?.[day];
+  function renderHome(){
     const recipes=homeSuggestions();
     homeFeatureIndex=Math.min(homeFeatureIndex,Math.max(0,recipes.length-1));
-    const shortcuts=[['Recipes','book','go-recipes'],['Meal planner','calendar','go-planner'],['Shopping list','cart','go-shopping']];
     return `<section class="home-preview" aria-labelledby="home-preview-title">
-      <h1 id="home-preview-title">It’s Cooking Simple</h1>
-      <p>${HOME_INTRO}</p>
-      ${planned?`<p class="home-today">${btn((cooked?'Cooked today · ':'Today’s meal · ')+esc(planned.title),cooked?'plan-open':'guide-start',`data-id="${esc(planned.id)}" data-day="${day}"`,'btn btn-plain')}</p>`:''}
+      <h1 id="home-preview-title">Welcome to It’s Cooking Simple</h1>
+      <p>Learn to cook with step-by-step recipes and make the most of the food you already have.</p>
+      <p><strong>Keep your pantry up to date.</strong> Use “What can I cook?” in Pantry to find meals that use ingredients you already have. It’s a way to use up food before it goes to waste.</p>
+      <p><strong>Plan one day or all seven.</strong> Add meals to Meal Planning to build a shopping list for the days you’ve planned. The app uses your saved pantry amounts to work out what you still need to buy.</p>
+      <h2 class="home-inspiration-heading" id="home-inspiration-title">Fancy some inspiration?</h2>
       <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
         <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
           ${state.members.map((name,index)=>`<label><input type="checkbox" data-home-diner="${index}" ${homeDiners.includes(name)?'checked':''}> ${esc(name)}</label>`).join('')}
           ${btn('Edit food preferences','home-food-preferences','','btn btn-plain btn-sm')}
         </div></details>
-      <h2 class="home-inspiration-heading" id="home-inspiration-title">Fancy some inspiration?</h2>
       <article class="home-preview-feature" id="home-feature" aria-labelledby="home-inspiration-title" data-rotates="${recipes.length>1}">
         ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content">No suggested dinners match your current preferences and appliances.</p>'}
         ${recipes.length>1?`<div class="home-slide-controls">
@@ -1347,10 +1331,7 @@ function ingredientPreparationHelp(r,i,portions){
           ${btn('›','home-recipe-next','aria-label="Next recipe"','btn btn-plain')}
         </div>`:''}
       </article>
-      <nav class="home-preview-shortcuts" aria-label="Kitchen shortcuts">
-        ${shortcuts.map(([title,icon,action])=>btn(`${ic(icon)}<span>${title}</span><span aria-hidden="true">›</span>`,action,'','home-preview-shortcut')).join('')}
-      </nav>
-      ${renderHomePantry()}
+      ${renderHomeFoodWaste()}
     </section>`;
   }
   function updateHomeDiners(names){
@@ -1386,9 +1367,6 @@ function ingredientPreparationHelp(r,i,portions){
     const distance=ev.clientX-start;
     if(Math.abs(distance)>45)moveHomeFeature(distance<0?1:-1);
   });
-  function renderClassicHome(){
-    return `<section class="beginner-home"><div class="eyebrow">IT’S COOKING SIMPLE</div><h1>What would you like to do?</h1><p>${HOME_INTRO}</p><div class="beginner-home-choices"><button type="button" data-action="go-recipes" class="beginner-home-choice"><span aria-hidden="true">🍳</span><span><strong>Find a meal</strong><small>Choose a recipe and cook along.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="go-planner" class="beginner-home-choice"><span aria-hidden="true">📅</span><span><strong>Plan meals</strong><small>Choose what’s on the menu.</small></span><b aria-hidden="true">→</b></button><button type="button" data-action="home-stock" class="beginner-home-choice"><span aria-hidden="true">🛒</span><span><strong>Shopping &amp; pantry</strong><small>Check what you have and what to buy.</small></span><b aria-hidden="true">→</b></button></div><div class="beginner-home-secondary">${btn('Cooking School','go-school','','btn btn-plain btn-sm')}</div>${renderHomePantry()}</section>`;
-  }
   const RECIPE_MEAL_TABS=['Breakfast','Lunch','Dinner'];
   const RECIPE_PROTEIN_TABS=['Chicken','Beef','Pork','Lamb','Turkey','Fish','Vegetarian','Vegan'];
   // A starter collection based on familiar ingredients and basic cooking techniques.
@@ -1806,9 +1784,6 @@ function ingredientPreparationHelp(r,i,portions){
     </details>`;
     return `${pageHead('MAKE IT YOURS','Settings','Adjust the defaults that work for your home.')}
       ${section('appliances','Cooking appliances',renderApplianceSetup(true))}
-      ${section('homepage','Homepage layout',`
-        <p>${previewHome?'You’re using the new homepage.':'Try a new homepage with today’s meal and three quick shortcuts.'}</p>
-        ${btn(previewHome?'Switch to classic homepage':'Switch to new homepage','toggle-home-layout','','btn btn-primary')}`)}
       ${section('budget','Weekly dinner budget',`
         <p>Set an indicative budget for dinners on your plan. This does not track all groceries or actual receipts.</p>
         <div class="settings-control">
@@ -1840,7 +1815,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function render(){
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
-    queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['home','recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
+    queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
   function navigate(next){
     if(!navItems.some(n=>n[0]===next))next='home';
     if(window.history.state?.cookTogetherRecipe||(next!==page&&window.history.state?.cookTogetherGuide)){
@@ -3020,18 +2995,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='home-recipe-pause'){homeFeaturePaused=!homeFeaturePaused;el.textContent=homeFeaturePaused?'Play':'Pause';scheduleHomeFeature();return}
     if(act==='home-diners-me'||act==='home-diners-all'){updateHomeDiners(act.endsWith('all')?state.members:state.members.slice(0,1));return}
     if(act==='home-food-preferences'){navigate('household');document.getElementById('food-preferences-title')?.scrollIntoView();return}
-    if(act==='toggle-home-layout'){
-      previewHome=!previewHome;
-      let saved=true;
-      try{
-        localStorage.setItem(homeLayoutKey,previewHome?'preview':'classic');
-      }catch{saved=false}
-      navigate('home');
-      if(!saved)toast('Browser storage is unavailable. Your homepage choice is temporary.');
-      return;
-    }
     if(act.startsWith('go-')){closeModal();navigate(({ 'go-planner':'planner','go-recipes':'recipes','go-shopping':'shopping','go-settings':'settings','go-pantry':'pantry','go-tonight':'tonight','go-school':'school' })[act]||'home');return}
-    if(act==='home-stock'){document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="stock-choice-title"><button type="button" class="modal-x" data-action="close-modal" aria-label="Close">×</button><div class="modal-body"><h2 id="stock-choice-title">Shopping &amp; pantry</h2><div class="beginner-home-choices">${btn('🛒 Shopping list','go-shopping','','btn btn-primary')}${btn('🥕 My pantry','go-pantry','','btn')}</div></div></section></div>`;document.querySelector('.modal-x')?.focus();return}
     if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=reminderOptions(scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds);if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
     if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}startBeginnerTimer(r,task,index,minutes*60);return}
     if(act==='beginner-toggle-timers'){setBeginnerTimersExpanded(!beginnerTimersExpanded);refreshBeginnerTimerPanels();return}

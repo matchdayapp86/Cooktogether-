@@ -54,33 +54,9 @@
   font-weight: 750;
 }
 .home-preview-cta:hover { background: #236045; }
-.home-preview-shortcuts {
-  display: grid;
-  gap: 7px;
-  margin-top: 12px;
-}
-.home-preview-shortcut {
-  display: grid;
-  grid-template-columns: 23px 1fr auto;
-  align-items: center;
-  gap: 11px;
-  min-height: 46px;
-  padding: 8px 13px;
-  border: 1px solid #d9d6c9;
-  border-radius: 12px;
-  background: #fffcf5;
-  color: inherit;
-  font-weight: 700;
-  text-align: left;
-}
-.home-preview-shortcut:hover { background: #edf2e6; }
-.home-preview-secondary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  margin-top: 4px;
-}
-.home-preview-secondary button { min-height: 44px; }
+.home-food-waste { margin-top: 20px; }
+.home-food-waste a { text-decoration: underline; }
+.home-food-waste p:last-child { margin-bottom: 0; }
 @media (max-width: 880px) {
   .main-shell:has(.home-preview) > main { padding-top: 13px; }
   .main-shell:has(.home-preview) > .topbar { height: 48px; }
@@ -90,8 +66,6 @@
   .home-preview-photo { height: clamp(100px, 20svh, 132px); }
 }
 
-.home-today { margin: 0 0 8px; }
-.home-today .btn { text-align: left; }
 .home-diners { margin-bottom: 10px; }
 .home-diners summary, .food-preferences summary {
   padding: 10px 12px;

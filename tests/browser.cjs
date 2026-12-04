@@ -24,9 +24,21 @@ const hooks=`window.cookTest={
  const page=await context.newPage(); page.setDefaultTimeout(7000); const errors=[]; const broken=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)broken.push(r.status()+' '+r.url());});
  await context.route('**/app.js?*',route=>route.fulfill({contentType:'text/javascript',body:source.replace('const initial=location.hash.slice(1);',hooks+'\nconst initial=location.hash.slice(1);')}));
+ await context.addInitScript(()=>localStorage.setItem('cook-together-home-layout','classic'));
  await page.goto(base+'/');
- assert(await page.getByRole('heading',{name:'What can you cook with?'}).isVisible());
- await page.getByRole('button',{name:'Skip for now'}).click();
+ const mobileNav=page.getByRole('navigation',{name:'Mobile navigation'});
+ const mobileLabels=['Home','Recipes','Meal Planning','Shopping','Pantry','Settings'];
+ for(const [label,route] of [['Recipes','recipes'],['Meal Planning','planner'],['Shopping','shopping'],['Pantry','pantry'],['Settings','settings'],['Home','home']]){
+   const tab=mobileNav.getByRole('button',{name:label,exact:true});
+   await tab.click();
+   assert.equal(new URL(page.url()).hash,'#'+route);
+   assert.equal(await tab.getAttribute('aria-current'),'page');
+   assert.deepEqual(await mobileNav.getByRole('button').allTextContents(),mobileLabels);
+ }
+ assert(await page.getByRole('heading',{name:'Welcome to It’s Cooking Simple'}).isVisible());
+ assert.match(await page.locator('.home-preview').innerText(),/Plan one day or all seven/);
+ assert.match(await page.locator('.home-food-waste').innerText(),/1\.05 billion tonnes of food waste/);
+ assert.equal(await page.locator('main nav, main .beginner-home-choice, main .home-today').count(),0);
  const carousel=page.locator('#home-feature');
  const counter=carousel.locator('.home-slide-count');
  const startingTitle=await carousel.locator('h3').innerText();
@@ -46,10 +58,6 @@ const hooks=`window.cookTest={
  await page.mouse.move(imageBox.x+imageBox.width*.25,imageBox.y+imageBox.height*.5,{steps:5});
  await page.mouse.up();
  assert.match(await counter.innerText(),/^3 of /);
- await page.locator('.mobile-nav').getByRole('button',{name:'Settings'}).click();
- await page.getByRole('button',{name:'Switch to classic homepage'}).click();
- await page.reload();
- assert.equal(await page.locator('.beginner-home-choice').count(),3);
  const rendered=await page.evaluate(()=>cookTest.renderAll());
  assert(rendered.length>1000);
  for(const t of rendered){
@@ -69,7 +77,9 @@ const hooks=`window.cookTest={
  fs.writeFileSync(path.join(artifacts,'illustration-audit.json'),JSON.stringify({tasks:rendered.map(({html,...t})=>t),prep},null,2));
  console.log(`Rendered ${rendered.length} cooking tasks; checked ${prep.length} prep notes, including ${onions.length} onions.`);
  // Normal recipe/portion/guide interaction.
- await page.locator('[data-action="go-recipes"]').first().click();
+ await mobileNav.getByRole('button',{name:'Recipes',exact:true}).click();
+ assert(await page.getByRole('heading',{name:'What can you cook with?'}).isVisible());
+ await page.getByRole('button',{name:'Skip for now'}).click();
  const tab=name=>page.locator(`[data-action="filter"][data-filter="${name}"]`);
  const recipeIds=()=>page.locator('#recipe-results .recipe-open').evaluateAll(cards=>cards.map(card=>card.dataset.id));
  const allRecipeIds=await recipeIds();
@@ -468,10 +478,12 @@ const hooks=`window.cookTest={
  await picker.getByRole('button',{name:'Back to my week'}).click();
  await cookPage.locator('.mobile-nav').getByRole('button',{name:'Home',exact:true}).click();
  await cookPage.locator('.mobile-nav').getByRole('button',{name:'Settings'}).click();
+ await cookPage.locator('#settings-appliances summary').click();
  assert(await cookPage.getByRole('checkbox',{name:'Air fryer',exact:true}).isChecked());
  await cookPage.getByRole('checkbox',{name:'Hob',exact:true}).check();
  await cookPage.getByRole('button',{name:'Save appliances'}).click();
  await cookPage.reload();
+ await cookPage.locator('#settings-appliances summary').click();
  assert(await cookPage.getByRole('checkbox',{name:'Hob',exact:true}).isChecked());
  await cookPage.goto(base+'/#recipes');
  await cookPage.locator('#recipe-search').fill('sausages, potatoes');
