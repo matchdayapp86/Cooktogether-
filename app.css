@@ -546,6 +546,8 @@ body.picker-open{overflow:hidden}
 
 /* v0.22: Preparation first; visual guidance only where it adds genuine instructional value */
 .ready-guide{display:grid;gap:15px;padding:4px 0 10px}
+.ready-equipment ul{columns:11rem;column-gap:24px}
+.ready-equipment li{break-inside:avoid;margin-bottom:3px}
 .ready-hero{display:flex;gap:13px;align-items:flex-start;padding:18px;background:#eaf3ec;border:1px solid #cfe0d2;border-radius:20px}
 .ready-icon{font-size:32px}
 .ready-hero h3{color:#164d3e;font-size:27px;line-height:1.15;margin:0 0 8px}.ready-hero p{font-size:14px;line-height:1.55;margin:0;color:#405b51}

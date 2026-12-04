@@ -2512,10 +2512,69 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(/\b(?:butter|oil|honey|mustard|stock|purée|passata|paprika|cumin|spice|herb|flour|breadcrumbs|cheese|yoghurt|cream|milk)\b/.test(name))return 'Measure the quantity shown into a clean container; follow the recipe for when it goes into the dish.';
     return 'Measure the stated amount. Check the recipe method for when it is added; no specific cutting action is recorded for this item.';
   }
+  const PREP_TOOL_NAMES = new Map([
+    ['board', 'Chopping board'],
+    ['non-slip board', 'Chopping board'],
+    ['clean board', 'Clean chopping board'],
+    ['separate board', 'Separate chopping board for raw meat or fish'],
+    ['sharp knife', 'Knife'],
+    ['turner', 'Spatula (turner)'],
+    ['dry oven gloves', 'Oven gloves'],
+    ['dry oven gloves for hot cookware', 'Oven gloves'],
+    ['dry oven gloves if hot', 'Oven gloves'],
+    ['saucepan with lid', 'Saucepan and lid'],
+    ['clean food thermometer', 'Food thermometer'],
+    ['potato masher', 'Masher'],
+    ['heat-safe colander', 'Colander'],
+    ['clean tasting spoon', 'Clean spoon'],
+    ['clean serving spoon', 'Serving spoon'],
+    ['clean tongs', 'Tongs (clean before handling cooked food)']
+  ]);
+  const PREP_TOOL_PLACEHOLDERS = /^(?:cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
+  function renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard){
+    const equipment = new Map();
+    const add = value => {
+      const key = value.trim().toLowerCase();
+      if(!key||PREP_TOOL_PLACEHOLDERS.test(key))return;
+      const name = PREP_TOOL_NAMES.get(key)||value.trim();
+      const nameKey = name.toLowerCase();
+      if(!equipment.has(nameKey))equipment.set(nameKey,name);
+    };
+    if(needsChoppingBoard){
+      add('Chopping board');
+      add('Knife');
+    }
+    if(recipe.ingredients.some(([, , , unit])=>unit==='g'||unit==='kg'))add('Kitchen scales');
+    if(recipe.ingredients.some(([, , , unit])=>unit==='tsp'||unit==='tbsp'))add('Measuring spoons');
+    if(recipe.ingredients.some(([, , , unit])=>unit==='ml'||unit==='l'))add('Measuring jug');
+    if(prepNotes.some(note=>/\b(?:grate|grater|grating)\b/i.test(note)))add('Grater');
+
+    for(const task of tasks){
+      for(const tool of task.tools){
+        if(/^non-slip board and knife$/i.test(tool)){
+          add('Chopping board');
+          add('Knife');
+          continue;
+        }
+        if(/^clean food thermometer$/i.test(tool)&&/^\s*(?:heat|preheat) (?:the )?oven\b/i.test(task.instructions)
+           && !/\b(?:probe|thermometer)\b/i.test(task.instructions))continue;
+        add(tool);
+      }
+    }
+    if(equipment.has('saucepan and lid'))equipment.delete('saucepan');
+    if(equipment.has('tongs (clean before handling cooked food)'))equipment.delete('tongs');
+    if(equipment.has('kitchen scales')&&equipment.has('measuring jug'))equipment.delete('kitchen scales or measuring jug');
+    if(!equipment.size)return '';
+    return `<section class="beginner-equipment ready-equipment" aria-labelledby="prep-equipment-title">
+      <h4 id="prep-equipment-title">Equipment to get out</h4>
+      <ul>${[...equipment.values()].map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul>
+    </section>`;
+  }
   function prepDisplay(recipe,portions,checked){
     const prepNotes = recipe.ingredients.map(i=>prepNoteForStart(recipe,i));
+    const tasks = guideTasks(recipe);
     const needsChoppingBoard = prepNotes.some(note=>/\b(?:chop|cut|dice|halve|quarter|slice|trim)\b/i.test(note)) ||
-      guideTasks(recipe).some(({instructions,tools}) =>
+      tasks.some(({instructions,tools}) =>
       /\b(?:chopping|cutting|stable|non-slip) board\b/i.test(instructions) ||
       tools.some(tool=>/\bboard\b/i.test(tool)));
     const meatFoods=recipe.ingredients.filter(i=>i[4]==='Meat & fish');
@@ -2534,6 +2593,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const otherItems = items.filter((_,index)=>!firstPrep.includes(index));
     return `<div class="ready-guide">
       <div class="ready-hero"><span class="ready-icon" aria-hidden="true">🥣</span><div><h3>Get ready to cook</h3><p>Amounts are for <strong>${portions} ${portions===1?'person':'people'}</strong>. Tick off each ingredient as you get it ready.</p></div></div>
+      ${renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard)}
       ${needsChoppingBoard?`<div class="ready-important">${esc(CHOPPING_BOARD_TIP)}</div>`:''}
       <div class="ready-list-header"><h4>${firstPrep.length?'Get these ready first':'Gather your ingredients'}</h4><span>${checked.length} of ${recipe.ingredients.length} checked</span></div>
       ${firstPrep.length?`<div class="ready-ingredients">${firstPrep.map(index=>items[index]).join('')}</div>`:''}

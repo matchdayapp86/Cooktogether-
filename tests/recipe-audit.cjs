@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -62,7 +62,30 @@ for(const r of a.recipes){
  }
  for(const id of ids)assert(used.has(id),r.id+' ingredient missing from every task: '+id);
 }
+function prepEquipment(recipe) {
+ const markup=a.prep(recipe,recipe.servings,[]);
+ const match=markup.match(/<section[^>]*aria-labelledby="prep-equipment-title">([\s\S]*?)<\/section>/);
+ assert(match,recipe.id+' has no equipment on Get Ready');
+ assert(match.index<markup.indexOf('ready-list-header'),recipe.id+' equipment follows ingredients');
+ const items=Array.from(match[1].matchAll(/<li>([^<]+)<\/li>/g),entry=>entry[1]);
+ assert(items.length>0,recipe.id+' has an empty equipment list');
+ assert.equal(new Set(items.map(item=>item.toLowerCase())).size,items.length,recipe.id+' repeats equipment');
+ return items;
+}
+for(const recipe of a.recipes)prepEquipment(recipe);
+const ovenTools=prepEquipment(a.resolve('sausage-mash-beans'));
+const airFryerTools=prepEquipment(a.resolve('sausage-mash-beans~air'));
+assert(ovenTools.includes('Rimmed baking tray'));
+assert(airFryerTools.includes('Air fryer'));
+assert(!airFryerTools.includes('Rimmed baking tray'));
+const bakingTools=prepEquipment(a.resolve('bakery-banana-muffins'));
+assert(!bakingTools.includes('Food thermometer'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
+const satayTools=prepEquipment(satay);
+for(const item of ['Mixing bowl','Second mixing bowl','Heatproof spoon or spatula','Grater','Separate chopping board for raw meat or fish']){
+ assert(satayTools.includes(item),item+' missing from satay prep');
+}
+
 assert.deepEqual(Array.from(a.tasks(satay)[5].uses),['cucumber','rice-vinegar']);
 assert.match(a.render(satay,5),/Put the thinly sliced cucumber into a clean bowl away from the raw chicken/);
 assert.match(a.render(satay,7),/data-seconds="480"/);
