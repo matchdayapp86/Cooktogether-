@@ -35,3 +35,158 @@
   window.CookRecipePageData = {count, onionWeights, isWeight, inGrams, recipeItemMeasure,
     ingredientAmount, recipeItemAmount, formatRecipeItemAmount, homePhotos};
 })();
+
+/* Estimated ingredient costs from typical UK grocery pack prices.
+ * Baseline checked December 2026 against Tesco's non-loyalty listings.
+ * Other products use rounded shelf-price assumptions for equivalent packs.
+ * https://www.tesco.com/shop/en-GB/landing/groceries
+ * https://www.tesco.com/shop/en-GB/search?query=tesco+chicken+breast+fillets
+ * https://www.tesco.com/shop/en-GB/search?query=mature+cheddar
+ */
+(() => {
+  'use strict';
+
+  // Pounds per kilogram of the listed ingredient, using drained weight where specified.
+  const byWeight = {
+    'american-mustard': 4.5, artichokes: 15, aubergine: 3.5, avocado: 5,
+    'back-bacon': 7.5, banana: 1.1, 'bbq-sauce': 4.8, 'baby-potatoes': 1.73, 'baby-spinach': 7,
+    'baked-beans': 0.38 / 0.42, 'baking-powder': 6, 'bay-leaves': 210,
+    'beef-brisket': 12, 'beef-mince': 10.4, 'beef-roasting-joint': 14, 'beef-steak': 19,
+    'beef-strips': 15, berries: 8, bicarb: 6, 'black-bean-sauce': 4.8, 'black-beans': 2.5, 'black-pepper': 35,
+    bread: 1.75, 'bread-flour': 1.25, breadcrumbs: 5, 'breaded-fish-fillets': 8,
+    broccoli: 2.3, 'brown-sugar': 2, butter: 7.8, 'butternut-squash': 1.7, cabbage: 1.25,
+    'cajun-spice': 45, 'cannellini-beans': 2.5, cannelloni: 5.6, capers: 14,
+    caraway: 75, cardamom: 105, carrots: 0.7, cashews: 11, 'caster-sugar': 1.85,
+    cauliflower: 1.95, 'cauliflower-cheese': 4.6, celery: 1.85, cheddar: 2.95 / 0.4, 'cherry-tomatoes': 4.4,
+    'chicken-breast': 4.95 / 0.65, 'chicken-goujons': 7.75, 'chicken-thighs': 7.1,
+    chickpeas: 0.55 / 0.24, 'chilli-flakes': 38, 'chilli-powder': 26, chipotle: 19,
+    'chocolate-chips': 15, 'chopped-tomatoes': 0.47 / 0.4, chorizo: 12,
+    'cinnamon-stick': 80, cinnamon: 26, cocoa: 15, cod: 18,
+    'cooked-beetroot': 2.8, 'cooked-chicken': 15, 'cooked-ham': 10,
+    'cooked-pork-sausages': 7, 'cooked-quinoa': 7, 'cooked-rice': 3.2, 'corned-beef': 10.5,
+    cornflour: 6, 'cottage-cheese': 5, courgette: 3, couscous: 2.2, 'cream-cheese': 6,
+    'creme-fraiche': 4.7, cress: 25, cucumber: 2.7, cumin: 28, 'curry-leaves': 90,
+    'curry-paste': 9, 'curry-powder': 24, 'dark-chocolate': 12, 'diced-beef': 13, 'diced-lamb': 17,
+    'dijon-mustard': 7, 'dried-apricots': 8.25, 'dried-basil': 57, 'dried-dill': 76,
+    'dried-oregano': 67, 'dried-rosemary': 48, 'dried-sage': 77, 'dried-thyme': 58,
+    edamame: 6, 'egg-noodles': 3.2, 'fajita-spice': 22, falafel: 8, 'fast-yeast': 24,
+    feta: 10, 'firm-tofu': 5.7, 'fish-pie-mix': 13, 'fresh-chives': 45,
+    'fresh-coriander': 28, 'fresh-ginger': 5.5, 'fresh-mint': 32, 'fresh-parsley': 28,
+    'garam-masala': 34, gherkins: 5.5, gnocchi: 3, 'golden-syrup': 3.4, 'gravy-granules': 6.5,
+    'greek-yoghurt': 3.6, 'green-lentils': 3.4, 'ground-coriander': 33,
+    halloumi: 10, 'hard-cheese': 17, 'harissa-paste': 16, honey: 1.19 / 0.34,
+    hummus: 5.5, 'icing-sugar': 2.2, 'italian-herbs': 63, jam: 3.3, 'jerk-paste': 13,
+    kale: 4.6, ketchup: 2.1, 'kidney-beans': 0.55 / 0.24, 'lamb-leg-steak': 19,
+    'lamb-mince': 13.75, 'lemongrass-paste': 15, 'lasagne-sheets': 3.1, leeks: 2.55, lettuce: 2.8,
+    'long-grain-rice': 1.25, 'mango-chutney': 5.2, mascarpone: 8.5, mayonnaise: 2.5,
+    mozzarella: 7, mushrooms: 1.29 / 0.4, 'mustard-powder': 50, mustard: 4.5,
+    noodles: 3.4, nutmeg: 42, olives: 9, onion: 1.1, orzo: 3.8, 'oven-chips': 2.5,
+    'paella-rice': 4.5, paneer: 11.5, paprika: 25, parmesan: 19, parsnips: 2,
+    passata: 0.60 / 0.5, pasta: 1.5, 'peanut-butter': 4.45, peanuts: 6.4,
+    'pearl-barley': 2.5, pears: 2.2, peas: 1.8, pepperoni: 13, peppers: 3.7, pesto: 8,
+    pineapple: 3, 'plain-flour': 0.8, 'plain-yoghurt': 2.6, 'pork-chops': 7,
+    'pork-mince': 6.6, 'pork-sausages': 5.5, 'pork-shoulder': 5.5, 'pork-strips': 8,
+    'pork-tenderloin': 9, 'porridge-oats': 1.35, portobello: 8, 'potato-waffles': 3,
+    potatoes: 1.85 / 2, 'puff-pastry': 4.5, 'pumpkin-seeds': 11, raisins: 5,
+    'ras-el-hanout': 62, 'raw-prawns': 14, 'red-cabbage': 1.5, 'red-lentils': 3,
+    'rice-noodles': 5.5, rice: 1.8, ricotta: 6, 'risotto-rice': 3.6,
+    'roasted-peppers': 9, 'sage-onion-stuffing': 0.39 / 0.17, 'salad-leaves': 12, salmon: 5.15 / 0.26,
+    salt: 0.85, 'sandwich-pickle': 5, 'self-raising-flour': 0.8, 'sesame-seeds': 24,
+    'shortcrust-pastry': 4.4, 'smoked-paprika': 1 / 0.048, 'sour-cream': 5.2, spaghetti: 1.4,
+    spinach: 6.5, 'spring-onions': 6.5, 'steel-cut-oats': 4.5, stilton: 14,
+    'stirfry-veg': 3.5, strawberries: 7.5, 'sweet-potatoes': 1.75,
+    sweetcorn: 0.65 / 0.285, tahini: 10, 'tamarind-paste': 15, 'tinned-chilli': 4.5,
+    'tomato-puree': 0.59 / 0.2, 'tomato-salsa': 5, 'tomato-soup': 2,
+    'tortilla-chips': 5, tuna: 0.85 / 0.112, 'turkey-breast': 10, 'turkey-mince': 8,
+    turmeric: 27, 'vegetarian-cheese': 8, 'vegetarian-sausages': 8, 'white-fish': 13,
+    'white-miso': 19, 'wholemeal-flour': 1.13, 'wok-noodles': 4.2
+  };
+
+  // Pounds per litre, or per prepared litre for stock made with stock cubes.
+  const byVolume = {
+    ale: 3.6, 'balsamic-vinegar': 6.4, 'beef-stock': 0.19, buttermilk: 3.8,
+    'chicken-stock': 0.19, 'cider-vinegar': 4.2, 'coconut-milk': 2.5, custard: 2.6,
+    'double-cream': 5.8, 'fish-sauce': 13, 'lemon-juice': 4.5, 'lime-juice': 5.5,
+    'maple-syrup': 21, milk: 1.30 / 1.13, 'olive-oil': 7.8, orange: 1.65,
+    'rapeseed-oil': 3.6, 'red-wine': 7.6, 'red-wine-vinegar': 5.6, 'rice-vinegar': 7.2,
+    'sesame-oil': 16, 'soy-sauce': 6.8, stout: 3.5, 'sunflower-oil': 2,
+    'sweet-chilli': 5.8, teriyaki: 9.5, vanilla: 78, 'veg-stock': 0.19,
+    'vegetable-oil': 1.85, water: 0, 'worcestershire-sauce': 9
+  };
+
+  // Pounds per commonly sold item, serving-sized piece or tin.
+  const byItem = {
+    apples: 0.30, avocado: 0.85, 'back-bacon': 2.25 / 8, bagels: 1.50 / 5,
+    'baked-beans-tins': 0.38, 'baking-potatoes': 0.30, banana: 0.19,
+    'bread-rolls': 1.15 / 6, 'bread-slices': 1.40 / 20, 'burger-buns': 1.10 / 4,
+    'butter-beans': 0.60, ciabatta: 0.48, 'coconut-milk': 1, 'cooked-rice': 0.80,
+    eggs: 2.95 / 12, 'english-muffins': 1.25 / 4, flatbread: 0.40,
+    frankfurters: 0.25, garlic: 0.045, 'hot-dog-rolls': 1.25 / 6, 'instant-ramen': 0.50,
+    'large-eggs': 3.35 / 12, lemon: 0.30, lentils: 0.65, lime: 0.28, pears: 0.37,
+    'pigs-in-blankets': 0.33, 'pitta-breads': 0.95 / 6, 'red-onion': 0.28, 'red-pepper': 0.60, tomatoes: 0.21,
+    tortillas: 1.20 / 8, 'whole-roast-chicken': 5.60, 'yorkshire-puddings': 1.35 / 12
+  };
+
+  const aliases = {
+    bacon: 'back-bacon', bananas: 'banana', 'balti-paste': 'curry-paste',
+    chicken: 'chicken-breast', flatbreads: 'flatbread', 'frozen-peas': 'peas',
+    'ground-black-pepper': 'black-pepper', 'ground-cinnamon': 'cinnamon', 'ground-cumin': 'cumin',
+    'less-salt-soy': 'soy-sauce', 'mature-cheddar': 'cheddar', sausages: 'pork-sausages',
+    'spring-onion': 'spring-onions', 'sweet-paprika': 'paprika', 'tikka-paste': 'curry-paste',
+    'unsalted-butter': 'butter', 'vegetable-stock': 'veg-stock', yoghurt: 'plain-yoghurt'
+  };
+
+  const weightOverrides = {onion: {whole: 180}};
+
+  function ingredientCost(id, name, quantity, unit) {
+    const key = aliases[id] || id;
+    if (key === 'eggs' && /\blarge\b/i.test(name)) return byItem['large-eggs'] * quantity;
+    if (key === 'sweetcorn' && /frozen/i.test(name) && unit === 'g') return 1.95 * quantity / 1000;
+    if (key === 'rice' && /long.grain/i.test(name)) return byWeight['long-grain-rice'] * quantity / 1000;
+    const each = byItem[key];
+    if (each !== undefined && ['whole', 'slices', 'cloves', 'tin', 'tins'].includes(unit)) return each * quantity;
+    const litres = {ml: 0.001, litre: 1, tsp: 0.005, tbsp: 0.015};
+    if (Object.hasOwn(byVolume, key) && Object.hasOwn(litres, unit)) {
+      return byVolume[key] * litres[unit] * quantity;
+    }
+    const units = window.CookNutritionData?.units;
+    const grams = {g: 1, kg: 1000}[unit] ?? weightOverrides[key]?.[unit] ?? units?.[id]?.[unit] ?? units?.[key]?.[unit];
+    return Object.hasOwn(byWeight, key) && Number.isFinite(grams) ? byWeight[key] * grams * quantity / 1000 : null;
+  }
+
+  function sumCosts(items) {
+    let total = 0;
+    for (const [id, name, quantity, unit] of items) {
+      const price = ingredientCost(id, name, quantity, unit);
+      if (price === null) return null;
+      total += price;
+    }
+    return total;
+  }
+
+  function ingredientTotal(recipe, portions) {
+    return sumCosts(recipe.ingredients.filter(item => item[2] > 0 && !item[5])
+      .map(([id, name, amount, unit]) => [id, name, window.cookRecipeQuantity(recipe, id, amount, portions), unit]));
+  }
+
+  function recipeCost(recipe, portions, sauce) {
+    if (!recipe || recipe.withdrawn) return null;
+    const count = recipe.fixedBatch ? recipe.servings : portions;
+    let base = recipe.cost > 0 ? recipe.cost * count / recipe.servings : ingredientTotal(recipe, count);
+    if (recipe.cost > 0 && recipe.cookingMethod?.base && recipe.id !== recipe.cookingMethod.base) {
+      const original = window.COOK_RECIPES.find(item => item.id === recipe.cookingMethod.base);
+      const originalCost = original ? ingredientTotal(original, count) : null;
+      const variantCost = ingredientTotal(recipe, count);
+      if (originalCost !== null && variantCost !== null) base += variantCost - originalCost;
+    }
+    if (base === null || !sauce) return base;
+    const keys = window.CookNutritionData?.sauceKeys;
+    const extras = sumCosts(sauce.ingredients.map(([name, amount, unit]) => [
+      keys?.[name.replace(/ \((?:extra|vegetarian)\)$/i, '').toLowerCase()],
+      name, amount * count / 4, unit
+    ]));
+    return extras === null ? null : base + extras;
+  }
+
+  window.CookRecipeCosts = {recipeCost};
+})();

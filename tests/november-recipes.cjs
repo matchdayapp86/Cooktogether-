@@ -148,6 +148,29 @@ const gnocchiTray = a.resolve('crispy-gnocchi-veg-traybake');
 assert.match(a.render(gnocchiTray, 1), /Turn halfway through at 9 minutes/);
 assert(cardIds(a.browse('Everyday Meals', 'tuna and pasta')).includes('tuna-sweetcorn-pasta-salad'));
 
+const {recipeCost} = sandbox.window.CookRecipeCosts;
+for (const recipe of a.recipes) {
+  for (const portions of [1, recipe.servings, 12]) {
+    assert(recipeCost(recipe, portions) > 0, 'Missing estimate for ' + recipe.id);
+    const sauce = a.sauceFor(recipe);
+    if (sauce) assert(recipeCost(recipe, portions, sauce) > recipeCost(recipe, portions), recipe.id);
+  }
+}
+for (const variant of sandbox.window.CookSunday.allTrimmings) {
+  assert(recipeCost(variant, 4) > 0, 'Missing roast estimate for ' + variant.id);
+}
+assert.equal(recipeCost(a.resolve('three-bean-chilli'), 4), 9.4);
+assert.equal(recipeCost(a.resolve('bakery-banana-muffins'), 12), recipeCost(a.resolve('bakery-banana-muffins'), 1));
+const paprikaChicken = a.resolve('paprika-chicken-chips-beans');
+assert.equal(recipeCost(paprikaChicken, 2).toFixed(2), '3.08');
+assert.equal(recipeCost(paprikaChicken, 4), recipeCost(paprikaChicken, 2) * 2);
+a.getState().plan = {Sunday: {id: paprikaChicken.id, servings: 3}};
+assert.match(a.renderPlanner(), /ESTIMATED MEAL COST<\/small><strong>£4\.61/);
+a.show(paprikaChicken.id, 'Sunday');
+assert.match(elements.app.innerHTML, /Estimated cost £4\.61 total/);
+assert.match(elements.app.innerHTML, /£1\.54 per person/);
+a.getState().plan = {};
+
 const methods = sandbox.window.CookMethods;
 const jacketRecipes = a.recipes.filter(r => methods.jacketChoices(r).length);
 assert.equal(jacketRecipes.length, 9);
@@ -158,6 +181,7 @@ for (const base of jacketRecipes) {
   assert.equal(methods.change(slow, methods.selectedMethod(base)).id, base.id);
   assert.equal(a.resolve(base.id+'~slow-oven~extra'), undefined);
   assert(slow.time >= 120 && quick.time < slow.time);
+  assert(recipeCost(slow, 4) > 0 && recipeCost(quick, 4) > 0);
   assert.match(slow.beginnerTasks[0].instructions, /170°C fan.*105–120 minutes/);
   assert.doesNotMatch(slow.steps.join(' '), /microwave/i);
   assert.match(quick.beginnerTasks[0].instructions, /800 W/);
