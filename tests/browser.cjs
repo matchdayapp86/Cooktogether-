@@ -29,7 +29,10 @@ const hooks=`window.cookTest={
  const mobileNav=page.getByRole('navigation',{name:'Mobile navigation'});
  const carousel=page.locator('#home-feature');
  assert(await carousel.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
- await page.getByRole('button',{name:'Explore Cooking School'}).click();
+ assert.equal(await page.locator('main').getByText('Cooking School',{exact:false}).count(),0);
+ await mobileNav.getByRole('button',{name:'Recipes',exact:true}).click();
+ await page.getByRole('button',{name:'Cooking School',exact:true}).click();
+ assert.equal(new URL(page.url()).hash,'#school');
  assert(await page.getByRole('heading',{name:'Cooking School',exact:true}).isVisible());
  const mobileLabels=['Home','Recipes','Meal Planning','Shopping','Pantry','Settings'];
  for(const [label,route] of [['Recipes','recipes'],['Meal Planning','planner'],['Shopping','shopping'],['Pantry','pantry'],['Settings','settings'],['Home','home']]){

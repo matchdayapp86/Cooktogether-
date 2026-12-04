@@ -1389,13 +1389,9 @@ function ingredientPreparationHelp(r,i,portions){
         <h2 id="home-preview-title">Welcome to It’s Cooking Simple</h2>
         <p>Discover breakfast, lunch and dinner ideas you might never have thought to try. Our step-by-step recipes show you how to cook them, even if you’re just starting out.</p>
         <div class="home-welcome-uses">
-          <section><h3>Cook with what you already have</h3><p>Keep your pantry up to date, then use “See what I can cook” in Pantry to find meals that use what you’ve got. It helps you use up ingredients before they go to waste.</p></section>
+          <section><h3>Cook with what you already have</h3><p>Keep your pantry up to date, then tap “See what I can cook” to find meals you can make now or with one or two more ingredients. It helps you use up food before it goes to waste.</p></section>
           <section><h3>Plan one day or all seven</h3><p>Add meals to Meal Planning to build a shopping list for the days you’ve planned. The app uses your saved pantry amounts to work out what you still need to buy.</p></section>
         </div>
-      </section>
-      <section class="school-home-callout" aria-labelledby="home-school-title">
-        <div><h2 id="home-school-title">Cooking School</h2><p>Learn the basics, from chopping an onion to checking whether dinner is cooked.</p></div>
-        ${btn('Explore Cooking School '+ic('arrow'),'go-school','','btn')}
       </section>
       ${renderHomeFoodWaste()}
     </div>`;
@@ -1689,7 +1685,19 @@ function ingredientPreparationHelp(r,i,portions){
     document.getElementById('recipe-results').innerHTML=recipeResults();
     input.focus();
   }
-  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with step-by-step cooking methods.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Choose Easy for familiar meals you can make in about 30 minutes or less.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div>${renderApplianceFilter()}<div class="filters-row">${renderRecipeSearch()}${renderRecipeCategories()}</div>${renderNutritionSort()}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`}
+  function renderRecipes(){
+    return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with step-by-step cooking methods.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}
+      <div class="school-recipes-link">
+        <span aria-hidden="true">🎓</span>
+        <span><strong>New to cooking?</strong><small>Learn everyday skills like chopping an onion or telling when a sauce is simmering.</small></span>
+        ${btn('Cooking School','go-school','','btn btn-primary btn-sm')}
+      </div>
+      ${renderApplianceFilter()}
+      <div class="filters-row">${renderRecipeSearch()}${renderRecipeCategories()}</div>
+      ${renderNutritionSort()}
+      <div id="recipe-results" class="recipes-grid">${recipeResults()}</div>
+      <div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`;
+  }
   // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
   let saucePromptDay=null;
   function closePlanSaucePrompt(){saucePromptDay=null;document.getElementById('modal-root').innerHTML=''}
