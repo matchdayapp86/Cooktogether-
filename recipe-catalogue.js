@@ -3384,17 +3384,17 @@ window.COOK_RECIPES = [
         "instructions": "Add passata, simmer uncovered for 10–12 minutes until richer and thicker, stirring occasionally."
       },
       {
-        "title": "Turn down heat and stir in cream cheese until smooth",
+        "title": "Stir the cream cheese into the tomato sauce",
         "uses": [
           "cream-cheese"
         ],
         "skills": [],
-        "check": "Check that smooth.",
+        "check": "The sauce is an even colour with no white lumps.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Turn down heat and stir in cream cheese until smooth."
+        "instructions": "Turn the hob down to low. Add the measured cream cheese to the tomato sauce. Stir with a heatproof spoon, pressing any lumps against the side of the pan until they melt into the sauce."
       },
       {
         "title": "Add spinach and stir until just wilted",
@@ -3589,7 +3589,7 @@ window.COOK_RECIPES = [
         "instructions": "Put the measured vegetable stock in a small saucepan beside the pan you will use for the risotto. Heat it until steaming, then keep it warm over low heat so it is ready to add a ladle at a time."
       },
       {
-        "title": "Slice mushrooms",
+        "title": "Brown the mushrooms in two batches",
         "uses": [
           "mushrooms",
           "olive-oil",
@@ -3598,18 +3598,19 @@ window.COOK_RECIPES = [
         "skills": [
           "mushrooms"
         ],
-        "check": "Check that golden.",
+        "check": "The mushroom edges are golden and the pan is free of pooled liquid.",
         "tools": [
+          "Chopping board",
+          "Knife",
           "Wide frying pan",
           "Heatproof spoon",
-          "Non-slip board and knife",
-          "Small saucepan"
+          "Plate"
         ],
         "sourceStage": 0,
-        "instructions": "Slice mushrooms; heat oil in a wide pan and brown mushrooms in two batches, about 4–5 minutes per batch, until golden. Set aside."
+        "instructions": "Wipe away any grit and cut the mushrooms into even slices. Heat the measured oil in a wide frying pan. Spread half the mushrooms in a single layer and cook for about 4–5 minutes, turning them to brown both sides. When the water they release has evaporated and the edges are golden, lift them onto a plate. Repeat with the other half."
       },
       {
-        "title": "Lower heat, add half the butter and finely diced onion, and…",
+        "title": "Soften the onion in butter",
         "uses": [
           "onion",
           "butter"
@@ -3617,13 +3618,13 @@ window.COOK_RECIPES = [
         "skills": [
           "dice"
         ],
-        "check": "Check that soft.",
+        "check": "The onion looks slightly see-through and squashes easily with the back of a spoon.",
         "tools": [
           "Frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Lower heat, add half the butter and finely diced onion, and cook for 6–7 minutes, stirring often, until soft."
+        "instructions": "Lower the heat and add half the measured butter to the pan the mushrooms came out of. Once it melts, add the diced onion and cook for 6–7 minutes. Stir often with a wooden spoon so the onion softens evenly."
       },
       {
         "title": "Add garlic and thyme for the last 30 seconds",
@@ -4484,19 +4485,19 @@ window.COOK_RECIPES = [
         "instructions": "Once you see small bubbles at the surface, lower the heat to keep them gentle. Simmer for 6–8 minutes and stir across the bottom every few minutes so the sauce does not catch."
       },
       {
-        "title": "Turn down heat and stir in cream cheese and a splash of pasta…",
+        "title": "Smooth the sauce with cream cheese",
         "uses": [
           "pasta",
           "cheddar",
           "cream-cheese"
         ],
         "skills": [],
-        "check": "Check that smooth.",
+        "check": "There are no white lumps and the sauce still coats the spoon.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Turn down heat and stir in cream cheese and a splash of pasta water until smooth."
+        "instructions": "Turn the hob down to low. Stir the measured cream cheese and a small splash of the saved pasta water into the sauce with a heatproof spoon. Press any lumps of cheese against the side of the pan and stir until they melt."
       },
       {
         "title": "Drain tuna and sweetcorn well and fold them into the sauce",
@@ -7050,7 +7051,7 @@ window.COOK_RECIPES = [
         "instructions": "Add a squeeze of lime. If the pan becomes dry, add a small splash of water rather than letting spices burn."
       },
       {
-        "title": "In a separate small saucepan, warm the drained black beans…",
+        "title": "Warm the black beans",
         "uses": [
           "black-beans",
           "rapeseed-oil"
@@ -7058,13 +7059,13 @@ window.COOK_RECIPES = [
         "skills": [
           "canned-beans"
         ],
-        "check": "Check that thoroughly hot.",
+        "check": "The beans are steaming hot throughout.",
         "tools": [
           "Sieve",
           "Can opener"
         ],
         "sourceStage": 3,
-        "instructions": "In a separate small saucepan, warm the drained black beans with the remaining oil, a small pinch of salt and a splash of water for around 5 minutes, stirring until thoroughly hot."
+        "instructions": "Put the drained black beans into a small saucepan with the remaining measured oil, a small pinch of salt and a splash of water. Heat gently for around 5 minutes and stir across the base with a spoon. Split one bean with the edge of the spoon to check it is hot in the middle."
       },
       {
         "title": "Mix the diced tomatoes, chopped coriander and the juice of…",
@@ -7387,20 +7388,21 @@ window.COOK_RECIPES = [
         "instructions": "Stir the diced onion over the lower heat for 4 minutes, stirring often so it does not stick. Once it looks softer and slightly translucent, stir in the remaining paprika and the passata."
       },
       {
-        "title": "Return meatballs, cover and simmer gently for 15–18 minutes…",
+        "title": "Simmer the meatballs in the tomato sauce",
         "uses": [
           "passata"
         ],
         "skills": [
           "simmer"
         ],
-        "check": "Check that thoroughly cooked through.",
+        "check": "The middle of the largest meatball has passed the temperature check.",
         "tools": [
-          "Saucepan or casserole",
-          "Heatproof spoon"
+          "Saucepan and lid",
+          "Heatproof spoon",
+          "Food thermometer"
         ],
         "sourceStage": 2,
-        "instructions": "Return meatballs, cover and simmer gently for 15–18 minutes until thoroughly cooked through."
+        "instructions": "Put the browned meatballs back into the tomato sauce. Cover and simmer gently for 15–18 minutes, keeping the bubbles small. Put a clean food thermometer into the centre of the largest meatball. Check that it reaches 75°C for 30 seconds. If it needs longer, replace the lid, keep simmering and check again."
       },
       {
         "title": "Put couscous in a heatproof bowl with 350ml freshly boiled…",
@@ -8024,7 +8026,7 @@ window.COOK_RECIPES = [
         "instructions": "Add remaining oil and brown the lamb mince over medium-high heat. Use the back of a wooden spoon to press large clumps against the bottom of the pan. Stir and repeat until the pieces are small and loose."
       },
       {
-        "title": "Add onion and cook 5 minutes until soft",
+        "title": "Soften the onion and add the spices",
         "uses": [
           "onion",
           "garlic",
@@ -8032,13 +8034,13 @@ window.COOK_RECIPES = [
           "smoked-paprika"
         ],
         "skills": [],
-        "check": "Check that soft.",
+        "check": "The onion is soft and you can smell the garlic and spices.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Add onion and cook for 5 minutes, stirring often, until soft; add garlic, cumin and paprika for 1 minute."
+        "instructions": "Stir the diced onion into the mince and cook for 5 minutes. Stir often, scraping the base with a wooden spoon. When the onion looks slightly see-through and no longer feels firm when pressed, stir in the crushed garlic, cumin and paprika for 1 minute."
       },
       {
         "title": "Return aubergine, add passata and simmer 10–12 minutes until…",
@@ -8350,18 +8352,18 @@ window.COOK_RECIPES = [
         "instructions": "Put the broccoli florets in a steamer basket above gently bubbling water and cover. Check a thick stalk with a fork. The fork should go in with a little resistance. Tip the broccoli and any chicken on the clean plate into the frying pan, then pour in all the ginger and soy sauce from its bowl."
       },
       {
-        "title": "Bubble 1–2 minutes until glossy",
+        "title": "Glaze the chicken and broccoli",
         "uses": [
           "honey"
         ],
         "skills": [],
-        "check": "Check that glossy.",
+        "check": "A thin, shiny layer of sauce clings to the chicken and broccoli.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Bubble 1–2 minutes until glossy; do not let the honey scorch."
+        "instructions": "Let the ginger and soy sauce bubble gently for 1–2 minutes. Keep turning the chicken and broccoli with a heatproof spoon so the sauce coats them and the honey does not stick to the base. If the bubbling becomes vigorous or the sauce starts to stick, lower the heat."
       },
       {
         "title": "Serve the ginger chicken and cool any leftover rice",
@@ -8635,19 +8637,19 @@ window.COOK_RECIPES = [
         "instructions": "Stir in spinach until wilted, then turn off the heat."
       },
       {
-        "title": "Add lemon juice, zest and cheese, stirring until glossy",
+        "title": "Stir lemon and cheese through the orzo",
         "uses": [
           "lemon",
           "vegetarian-cheese"
         ],
         "skills": [],
-        "check": "Check that glossy.",
+        "check": "The orzo has a shiny coating and there are no clumps of unmelted cheese.",
         "tools": [
           "Clean spoon",
           "Bowl or plate already in use"
         ],
         "sourceStage": 4,
-        "instructions": "Add lemon juice, zest and cheese, stirring until glossy."
+        "instructions": "With the pan off the heat, add the lemon juice, grated zest and cheese. Stir with a spoon, lifting the orzo from the bottom so the cheese melts into the sauce and the lemon is spread through."
       },
       {
         "title": "Taste before adding extra salt, as stock and cheese may…",
@@ -10059,7 +10061,7 @@ window.COOK_RECIPES = [
         "instructions": "Stir in crushed garlic and tomato purée for a minute to deepen the flavour."
       },
       {
-        "title": "Add passata and stock and simmer uncovered 10 minutes until thick",
+        "title": "Thicken the beef filling and add the peas",
         "uses": [
           "frozen-peas",
           "passata",
@@ -10069,7 +10071,7 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that thick.",
+        "check": "The filling holds its shape on a spoon and the peas are hot through.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -10077,7 +10079,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Add passata and stock and simmer uncovered 10 minutes until thick; stir in peas and heat through."
+        "instructions": "Pour in the passata and prepared stock. Keep the pan uncovered at a gentle simmer for 10 minutes, stirring across the base. When pulling a spoon through the filling leaves a line that stays visible for a moment, stir in the peas and keep cooking until they are steaming hot."
       },
       {
         "title": "Put the filling in a dish and cover with mash",
@@ -10624,7 +10626,7 @@ window.COOK_RECIPES = [
         "instructions": "Put the measured oil in a deep pan over medium heat and tilt the pan carefully to cover the bottom. Have the diced onion ready beside the hob."
       },
       {
-        "title": "Gently soften onion for 7–8 minutes until golden",
+        "title": "Soften the onion, then add ginger and garlic",
         "uses": [
           "onion",
           "garlic",
@@ -10633,13 +10635,13 @@ window.COOK_RECIPES = [
         "skills": [
           "soften"
         ],
-        "check": "Check that golden.",
+        "check": "The onion is pale gold and the garlic smells fragrant.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Gently soften onion for 7–8 minutes, stirring often, until golden; add ginger and garlic for 1 minute, stirring so they do not burn."
+        "instructions": "Add the diced onion to the oil and cook over medium heat for 7–8 minutes, stirring often with a heatproof spoon. When the onion is soft with pale golden edges, add the grated ginger and crushed garlic. Stir constantly for 1 minute so neither scorches."
       },
       {
         "title": "Stir in garam masala and cumin for 30 seconds",
@@ -10964,7 +10966,7 @@ window.COOK_RECIPES = [
         "instructions": "Add garlic and cook for 30 seconds."
       },
       {
-        "title": "Pour in stock, stir and simmer 2 minutes",
+        "title": "Stir together the stock and cream cheese",
         "uses": [
           "cream-cheese",
           "veg-stock",
@@ -10974,7 +10976,7 @@ window.COOK_RECIPES = [
           "simmer",
           "mix"
         ],
-        "check": "Check that smooth.",
+        "check": "The sauce has an even colour and is free of cheese lumps.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -10983,7 +10985,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Pour in stock, stir and simmer 2 minutes; lower the heat and mix in cream cheese until smooth."
+        "instructions": "Pour the prepared stock into the mushroom pan. Stir and leave small bubbles breaking the surface for 2 minutes. Turn the heat down to low, add the cream cheese and stir with a heatproof spoon until no white lumps remain."
       },
       {
         "title": "Wilt the spinach",
@@ -16306,19 +16308,19 @@ window.COOK_RECIPES = [
         "instructions": "Cook for roughly 8–12 minutes, turning until fully cooked: the thickest piece must reach 75°C for 30 seconds with a clean food thermometer (or a recognised equivalent). Do not rely on colour alone."
       },
       {
-        "title": "Return the cooked peppers and onion to the pan and stir for…",
+        "title": "Heat the peppers and onion with the chicken",
         "uses": [
           "peppers",
           "red-onion"
         ],
         "skills": [],
-        "check": "Check that thoroughly hot.",
+        "check": "The peppers and onion are steaming hot throughout.",
         "tools": [
           "Large frying pan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Return the cooked peppers and onion to the pan and stir for 1–2 minutes until thoroughly hot."
+        "instructions": "Tip the cooked peppers and onion from their bowl back into the pan with the chicken. Stir with a spatula for 1–2 minutes, lifting from the bottom so the vegetables heat evenly."
       },
       {
         "title": "Warm four tortillas one at a time in a clean dry pan for…",
@@ -17878,20 +17880,20 @@ window.COOK_RECIPES = [
         "instructions": "Cut the peppers into thin strips, finely dice the onion and crush the garlic."
       },
       {
-        "title": "Heat 1 tbsp oil in a large lidded frying pan over medium heat",
+        "title": "Soften the onion and peppers",
         "uses": [
           "olive-oil",
           "red-pepper",
           "red-onion"
         ],
         "skills": [],
-        "check": "Check that softened.",
+        "check": "The onion looks slightly see-through and a pepper strip bends easily.",
         "tools": [
           "Large lidded frying pan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Heat 1 tbsp oil in a large lidded frying pan over medium heat; cook onion and peppers for 8–10 minutes, stirring often, until softened."
+        "instructions": "Heat 1 tbsp oil in a large lidded frying pan over medium heat. Add the onion and peppers and cook for 8–10 minutes, stirring often with a spatula so the onion does not stick."
       },
       {
         "title": "Add garlic, smoked paprika and cumin",
@@ -19182,18 +19184,20 @@ window.COOK_RECIPES = [
         "instructions": "Cook onion and peppers over medium heat for 6–8 minutes, stirring often."
       },
       {
-        "title": "Add potatoes and paprika",
+        "title": "Fry the potatoes until golden",
         "uses": [
           "potatoes",
           "smoked-paprika"
         ],
         "skills": [],
-        "check": "Check that golden.",
+        "check": "The potatoes have golden patches and a fork slides into the centre of a large piece.",
         "tools": [
-          "Large ovenproof frying pan"
+          "Large ovenproof frying pan",
+          "Spatula",
+          "Fork"
         ],
         "sourceStage": 1,
-        "instructions": "Add potatoes and paprika; fry for 10–12 minutes, turning occasionally, until golden."
+        "instructions": "Add the drained potatoes and paprika to the pan. Spread the pieces out so the bottoms touch the hot pan, then fry for 10–12 minutes, turning them every 3 minutes with a spatula so fresh sides can brown."
       },
       {
         "title": "Make a space for each egg",
@@ -20380,7 +20384,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat oil in a large saucepan over medium-low heat."
       },
       {
-        "title": "Cook onion, carrot, celery and courgette for 10 minutes,…",
+        "title": "Soften the soup vegetables",
         "uses": [
           "onion",
           "carrots",
@@ -20388,13 +20392,13 @@ window.COOK_RECIPES = [
           "courgette"
         ],
         "skills": [],
-        "check": "Check that softened.",
+        "check": "The onion looks slightly see-through and the carrot is starting to soften at the edges.",
         "tools": [
           "Large saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Cook onion, carrot, celery and courgette for 10 minutes, stirring, until softened."
+        "instructions": "Add the onion, carrot, celery and courgette to the pan and cook for 10 minutes. Stir regularly with a heatproof spoon, sweeping it along the bottom so the vegetables do not stick."
       },
       {
         "title": "Stir in garlic and oregano for 1 minute",
@@ -20684,20 +20688,21 @@ window.COOK_RECIPES = [
         "instructions": "Bring to a simmer, cover loosely and cook for 15–20 minutes until potatoes crush easily."
       },
       {
-        "title": "Remove from the heat",
+        "title": "Blend the soup off the heat",
         "uses": [
           "potatoes"
         ],
         "skills": [
           "blend"
         ],
-        "check": "Check that smooth.",
+        "check": "There are no visible pieces of leek or potato.",
         "tools": [
           "Large saucepan",
-          "Heatproof spoon or spatula"
+          "Stick blender",
+          "Heatproof surface"
         ],
         "sourceStage": 2,
-        "instructions": "Remove from the heat. Use a stick blender in the pan to blend briefly until smooth; avoid overworking the potatoes or splashing hot soup."
+        "instructions": "Take the pan off the heat and set it on a stable, heatproof surface. Lower the head of a stick blender into the soup until the blades are covered. Blend in short bursts, stopping once the soup is smooth. Switch the blender off before lifting it out so the hot soup does not splash."
       },
       {
         "title": "Stir in milk and gently reheat until piping hot without a…",
@@ -22267,18 +22272,18 @@ window.COOK_RECIPES = [
         "instructions": "Heat oil in a large saucepan over medium heat."
       },
       {
-        "title": "Cook onion for 6–8 minutes until softened",
+        "title": "Soften the diced onion",
         "uses": [
           "onion"
         ],
         "skills": [],
-        "check": "Check that softened.",
+        "check": "The onion is slightly see-through and soft when pressed with a spoon.",
         "tools": [
           "Large saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Cook onion for 6–8 minutes, stirring often, until softened."
+        "instructions": "Add the diced onion to the pan and cook for 6–8 minutes. Stir often with a heatproof spoon so the onion softens evenly. Turn down the heat if the pieces start to brown before they soften."
       },
       {
         "title": "Stir in ground coriander for 30 seconds, then add carrots,…",
@@ -28313,7 +28318,7 @@ window.COOK_RECIPES = [
         "instructions": "Stir in flour for 1 minute, then gradually whisk in the remaining four fifths of the milk."
       },
       {
-        "title": "Simmer for 3 minutes until thick",
+        "title": "Thicken the white sauce and add the mustard",
         "uses": [
           "milk",
           "butter",
@@ -28325,14 +28330,14 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that thick.",
+        "check": "The sauce coats the spoon and has no mustard streaks.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
           "Saucepan"
         ],
         "sourceStage": 1,
-        "instructions": "Simmer for 3 minutes until thick; add mustard."
+        "instructions": "Let the white sauce bubble gently for 3 minutes, stirring across the base so it does not stick. Dip a spoon into it. When the sauce leaves a coating on the back, stir in the measured Dijon mustard until it is evenly mixed."
       },
       {
         "title": "Fill the baking dish",
@@ -31256,7 +31261,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat oven to 190°C fan."
       },
       {
-        "title": "Brush aubergine with half the oil on two lined trays",
+        "title": "Roast the aubergine slices",
         "uses": [
           "aubergine",
           "olive-oil"
@@ -31264,13 +31269,16 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that softened.",
+        "check": "The slices bend easily when lifted and a fork slides into the thickest one.",
         "tools": [
-          "Oven-safe tray or dish",
-          "Dry oven gloves"
+          "Two lined baking trays",
+          "Pastry brush",
+          "Spatula",
+          "Fork",
+          "Oven gloves"
         ],
         "sourceStage": 0,
-        "instructions": "Brush aubergine with half the oil on two lined trays; roast for 20–25 minutes, turning once, until softened."
+        "instructions": "Spread the aubergine slices in a single layer across the two lined trays. Brush them with half the measured oil. Roast for 20–25 minutes, turning the slices once with a spatula so both sides cook evenly."
       },
       {
         "title": "Meanwhile soften onion in remaining oil over medium heat for…",
@@ -31361,24 +31369,22 @@ window.COOK_RECIPES = [
         "instructions": "Lower oven to 180°C fan."
       },
       {
-        "title": "Whisk yoghurt, eggs and flour until smooth",
+        "title": "Mix the yoghurt topping",
         "uses": [
           "plain-yoghurt",
           "eggs",
           "plain-flour",
           "cheddar"
         ],
-        "skills": [
-          "whisk"
-        ],
-        "check": "Check that smooth.",
+        "skills": [],
+        "check": "There are no streaks of egg or lumps of flour.",
         "tools": [
-          "Bowl or jug",
-          "Whisk or fork",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Whisk",
+          "Spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Whisk yoghurt, eggs and flour until smooth; stir in half the cheese."
+        "instructions": "Put the measured yoghurt, eggs and flour in a mixing bowl. Whisk until the egg is blended in and there are no patches of dry flour. Stir in half the grated cheese and keep the rest for the top."
       },
       {
         "title": "Layer aubergine and lentil filling in a 2-litre baking dish",
@@ -32513,18 +32519,18 @@ window.COOK_RECIPES = [
         "instructions": "Heat oil in a large saucepan over medium heat."
       },
       {
-        "title": "Cook onion for 8 minutes until softened",
+        "title": "Soften the onion for the stew",
         "uses": [
           "onion"
         ],
         "skills": [],
-        "check": "Check that softened.",
+        "check": "The onion is slightly see-through and soft enough to crush with the back of a spoon.",
         "tools": [
           "Large saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Cook onion for 8 minutes, stirring often, until softened."
+        "instructions": "Add the diced onion to the pan and cook for 8 minutes. Sweep a heatproof spoon round the base regularly to stop the pieces sticking. Turn the heat down slightly if the onion darkens before it is soft."
       },
       {
         "title": "Stir in cumin and chilli powder for 30 seconds",
@@ -34315,7 +34321,7 @@ window.COOK_RECIPES = [
         "instructions": "Cool in tins for 10 minutes, then turn onto a rack, peel off paper and cool completely for at least 40 minutes."
       },
       {
-        "title": "Beat remaining butter with icing sugar and vanilla until smooth",
+        "title": "Beat the buttercream for the filling",
         "uses": [
           "butter",
           "icing-sugar",
@@ -34324,14 +34330,14 @@ window.COOK_RECIPES = [
         "skills": [
           "cream"
         ],
-        "check": "Check that smooth.",
+        "check": "The buttercream spreads easily with a spatula and has no dry pockets of icing sugar.",
         "tools": [
           "Deep bowl",
           "Electric whisk or wooden spoon",
           "Spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Beat remaining butter with icing sugar and vanilla until smooth."
+        "instructions": "Put the remaining softened butter in a deep bowl and beat until it spreads easily. Beat in the icing sugar a little at a time, starting slowly so the sugar stays in the bowl. Scrape down the sides, add the vanilla and beat again until the buttercream is smooth."
       },
       {
         "title": "Spread over the flat side of one sponge, spread jam on the…",
