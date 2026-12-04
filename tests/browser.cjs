@@ -27,6 +27,8 @@ const hooks=`window.cookTest={
  await context.addInitScript(()=>localStorage.setItem('cook-together-home-layout','classic'));
  await page.goto(base+'/');
  const mobileNav=page.getByRole('navigation',{name:'Mobile navigation'});
+ const carousel=page.locator('#home-feature');
+ assert(await carousel.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
  const mobileLabels=['Home','Recipes','Meal Planning','Shopping','Pantry','Settings'];
  for(const [label,route] of [['Recipes','recipes'],['Meal Planning','planner'],['Shopping','shopping'],['Pantry','pantry'],['Settings','settings'],['Home','home']]){
    const tab=mobileNav.getByRole('button',{name:label,exact:true});
@@ -39,25 +41,49 @@ const hooks=`window.cookTest={
  assert.match(await page.locator('.home-preview').innerText(),/Plan one day or all seven/);
  assert.match(await page.locator('.home-food-waste').innerText(),/1\.05 billion tonnes of food waste/);
  assert.equal(await page.locator('main nav, main .beginner-home-choice, main .home-today').count(),0);
- const carousel=page.locator('#home-feature');
+ assert(await carousel.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.home-welcome'))&Node.DOCUMENT_POSITION_FOLLOWING)));
  const counter=carousel.locator('.home-slide-count');
- const startingTitle=await carousel.locator('h3').innerText();
+ const startingTitle=await carousel.locator('h2').innerText();
  assert(await page.getByRole('heading',{name:'Fancy some inspiration?'}).isVisible());
  assert.match(await counter.innerText(),/^1 of /);
  await page.waitForFunction(()=>document.querySelector('.home-slide-count')?.textContent.startsWith('2 of '));
- assert.notEqual(await carousel.locator('h3').innerText(),startingTitle);
- assert(await carousel.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
+ assert.notEqual(await carousel.locator('h2').innerText(),startingTitle);
  await carousel.getByRole('button',{name:'Pause'}).click();
  await carousel.getByRole('button',{name:'Previous recipe'}).click();
- assert.equal(await carousel.locator('h3').innerText(),startingTitle);
+ assert.equal(await carousel.locator('h2').innerText(),startingTitle);
  await carousel.getByRole('button',{name:'Next recipe'}).click();
  assert.match(await counter.innerText(),/^2 of /);
- const imageBox=await carousel.locator('img').boundingBox();
+ const imageBox=await carousel.locator('.home-slide').boundingBox();
  await page.mouse.move(imageBox.x+imageBox.width*.75,imageBox.y+imageBox.height*.5);
  await page.mouse.down();
  await page.mouse.move(imageBox.x+imageBox.width*.25,imageBox.y+imageBox.height*.5,{steps:5});
  await page.mouse.up();
  assert.match(await counter.innerText(),/^3 of /);
+ const readCarousel=async()=>{
+   const ids=[];
+   const mealTypes=new Set();
+   for(let index=0;index<10;index++){
+     const id=await carousel.getByRole('link',{name:'View recipe'}).getAttribute('data-id');
+     ids.push(id);
+     mealTypes.add((await carousel.locator('.home-preview-label').innerText()).split(' · ')[0]);
+     await carousel.getByRole('button',{name:'Next recipe'}).click();
+   }
+   assert.equal(new Set(ids).size,10);
+   assert.deepEqual([...mealTypes].sort(),['Breakfast','Dinner','Lunch']);
+   assert.equal(await carousel.getByRole('link',{name:'View recipe'}).getAttribute('data-id'),ids[0]);
+   return ids;
+ };
+ const firstBatch=await readCarousel();
+ await mobileNav.getByRole('button',{name:'Shopping',exact:true}).click();
+ await page.goBack();
+ assert.equal(await counter.innerText(),'1 of 10');
+ const secondBatch=await readCarousel();
+ assert(secondBatch.every(id=>!firstBatch.includes(id)));
+ await page.reload();
+ assert.equal(await counter.innerText(),'1 of 10');
+ await carousel.getByRole('button',{name:'Pause'}).click();
+ const thirdBatch=await readCarousel();
+ assert(thirdBatch.every(id=>!secondBatch.includes(id)));
  const rendered=await page.evaluate(()=>cookTest.renderAll());
  assert(rendered.length>1000);
  for(const t of rendered){

@@ -1256,8 +1256,9 @@ function ingredientPreparationHelp(r,i,portions){
   const preferenceTokens=value=>String(value||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const personPrefs=name=>Object.hasOwn(state.foodPreferences||{},name)?state.foodPreferences[name]||{}:{};
   let homeDiners=state.members.slice(0,1), homeDinersChosen=false, homeFeatureIndex=0, homeFeatureTimer, homeFeaturePaused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const homeSuggestionsKey='cook-together-home-suggestions';
+  let homeFeatureRecipes=null, lastHomeRecipeIds=[];
   let swipeStart=null;
-  const homeRecipeOrder=new Map(RECIPES.map(r=>[r.id,Math.random()]));
   const chosenDiners=()=>state.members.filter(name=>homeDiners.includes(name));
   function fitsDiners(recipe){
     const ingredients=recipe.ingredients.map(([key,name])=>(key+' '+name).toLowerCase().replaceAll('-',' '));
@@ -1272,19 +1273,42 @@ function ingredientPreparationHelp(r,i,portions){
     });
   }
   function homeSuggestions(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(homeSuggestionsKey));
+      if(Array.isArray(saved))lastHomeRecipeIds=saved;
+    }catch{}
+    const previous=new Set(lastHomeRecipeIds);
     const score=recipe=>chosenDiners().filter(name=>Array.isArray(personPrefs(name).likes)&&personPrefs(name).likes.includes(recipe.category)).length;
     const baseId=recipe=>recipe.cookingMethod?.base||recipe.id;
-    return recipesForKitchen(RECIPES.filter(r=>mealSection(r)==='Dinner'&&fitsDiners(r)))
-      .sort((a,b)=>score(b)-score(a)||Number(Boolean(homePhotos[b.id]))-Number(Boolean(homePhotos[a.id]))||
-        homeRecipeOrder.get(baseId(a))-homeRecipeOrder.get(baseId(b))).slice(0,10);
+    const mealTypes=['Dinner','Breakfast','Lunch'];
+    const eligible=recipesForKitchen(RECIPES.filter(r=>mealTypes.includes(mealSection(r))&&fitsDiners(r)));
+    const order=new Map(eligible.map(recipe=>[recipe.id,Math.random()]));
+    const ranked=eligible.sort((a,b)=>score(b)-score(a)||Number(Boolean(homePhotos[b.id]))-Number(Boolean(homePhotos[a.id]))||order.get(a.id)-order.get(b.id));
+    const fresh=ranked.filter(recipe=>!previous.has(baseId(recipe)));
+    const recent=ranked.filter(recipe=>previous.has(baseId(recipe)));
+    const suggestions=[];
+    for(const batch of [fresh,recent]){
+      const groups=mealTypes.map(type=>batch.filter(recipe=>mealSection(recipe)===type));
+      const limit=Math.min(10,suggestions.length+batch.length);
+      for(let index=0;suggestions.length<limit;index++){
+        for(const group of groups){
+          if(group[index]&&suggestions.length<limit)suggestions.push(group[index]);
+        }
+      }
+    }
+    if(suggestions.length){
+      lastHomeRecipeIds=suggestions.map(baseId);
+      try{localStorage.setItem(homeSuggestionsKey,JSON.stringify(lastHomeRecipeIds))}catch{}
+    }
+    return suggestions;
   }
   function homeSuggestionCard(recipe){
     const photo=homePhotos[recipe.id];
-    return `<div class="home-slide">${photo?`<img class="home-preview-photo" src="assets/home/${photo}" alt="" width="465" height="260" draggable="false">`:`<div class="home-preview-photo home-preview-illustration theme-${esc(recipe.theme)}" aria-hidden="true">${esc(recipe.emoji)}</div>`}
+    return `<div class="home-slide${photo?' has-photo':''}">${photo?`<img class="home-preview-photo" src="assets/home/${photo}" alt="" width="465" height="260" draggable="false">`:''}
       <div class="home-preview-content">
-        <span class="home-preview-label">${esc(recipe.category)} · ${recipe.time} min</span>
-        <h3>${esc(recipe.title)}</h3>
-        <a class="home-preview-cta" data-action="recipe" data-id="${esc(recipe.id)}" href="${esc(recipeHref(recipe.id))}">View recipe</a>
+        <p class="home-preview-label">${esc(mealSection(recipe))} · ${esc(recipe.category)} · ${esc(recipeDuration(recipe))}</p>
+        <h2>${esc(recipe.title)}</h2>
+        <a class="home-preview-cta" data-action="recipe" data-id="${esc(recipe.id)}" href="${esc(recipeHref(recipe.id))}">View recipe ${ic('arrow')}</a>
       </div></div>`;
   }
   function scheduleHomeFeature(){
@@ -1300,44 +1324,55 @@ function ingredientPreparationHelp(r,i,portions){
     }
   }
   function moveHomeFeature(direction){
-    const recipes=homeSuggestions();
+    const recipes=homeFeatureRecipes;
     const card=document.getElementById('home-feature');
-    if(!card||recipes.length<2)return;
+    if(!card||!recipes||recipes.length<2)return;
     homeFeatureIndex=(homeFeatureIndex+direction+recipes.length)%recipes.length;
     card.querySelector('.home-slide').outerHTML=homeSuggestionCard(recipes[homeFeatureIndex]);
     card.querySelector('.home-slide-count').textContent=(homeFeatureIndex+1)+' of '+recipes.length;
     scheduleHomeFeature();
   }
   function renderHome(){
-    const recipes=homeSuggestions();
-    homeFeatureIndex=Math.min(homeFeatureIndex,Math.max(0,recipes.length-1));
-    return `<section class="home-preview" aria-labelledby="home-preview-title">
-      <h1 id="home-preview-title">Welcome to It’s Cooking Simple</h1>
-      <p>Learn to cook with step-by-step recipes and make the most of the food you already have.</p>
-      <p><strong>Keep your pantry up to date.</strong> Use “What can I cook?” in Pantry to find meals that use ingredients you already have. It’s a way to use up food before it goes to waste.</p>
-      <p><strong>Plan one day or all seven.</strong> Add meals to Meal Planning to build a shopping list for the days you’ve planned. The app uses your saved pantry amounts to work out what you still need to buy.</p>
-      <h2 class="home-inspiration-heading" id="home-inspiration-title">Fancy some inspiration?</h2>
-      <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
-        <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
-          ${state.members.map((name,index)=>`<label><input type="checkbox" data-home-diner="${index}" ${homeDiners.includes(name)?'checked':''}> ${esc(name)}</label>`).join('')}
-          ${btn('Edit food preferences','home-food-preferences','','btn btn-plain btn-sm')}
-        </div></details>
-      <article class="home-preview-feature" id="home-feature" aria-labelledby="home-inspiration-title" data-rotates="${recipes.length>1}">
-        ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content">No suggested dinners match your current preferences and appliances.</p>'}
-        ${recipes.length>1?`<div class="home-slide-controls">
-          ${btn('‹','home-recipe-prev','aria-label="Previous recipe"','btn btn-plain')}
-          <span class="home-slide-count">${homeFeatureIndex+1} of ${recipes.length}</span>
-          ${btn(homeFeaturePaused?'Play':'Pause','home-recipe-pause','','btn btn-plain')}
-          ${btn('›','home-recipe-next','aria-label="Next recipe"','btn btn-plain')}
-        </div>`:''}
-      </article>
+    if(!homeFeatureRecipes){
+      homeFeatureRecipes=homeSuggestions();
+      homeFeatureIndex=0;
+    }
+    const recipes=homeFeatureRecipes;
+    return `<div class="home-preview">
+      <section class="home-inspiration" aria-labelledby="home-inspiration-title">
+        <h1 id="home-inspiration-title">Fancy some inspiration?</h1>
+        <div class="home-preview-feature" id="home-feature" data-rotates="${recipes.length>1}">
+          ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content home-preview-empty">No suggested recipes match your current preferences and appliances.</p>'}
+          ${recipes.length>1?`<div class="home-slide-controls">
+            <span class="home-slide-count">${homeFeatureIndex+1} of ${recipes.length}</span>
+            <div class="home-slide-buttons">
+              ${btn('‹','home-recipe-prev','aria-label="Previous recipe"','btn btn-plain')}
+              ${btn(homeFeaturePaused?'Play':'Pause','home-recipe-pause','','btn btn-plain')}
+              ${btn('›','home-recipe-next','aria-label="Next recipe"','btn btn-plain')}
+            </div>
+          </div>`:''}
+        </div>
+        <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
+          <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
+            ${state.members.map((name,index)=>`<label><input type="checkbox" data-home-diner="${index}" ${homeDiners.includes(name)?'checked':''}> ${esc(name)}</label>`).join('')}
+            ${btn('Edit food preferences','home-food-preferences','','btn btn-plain btn-sm')}
+          </div></details>
+      </section>
+      <section class="home-welcome" aria-labelledby="home-preview-title">
+        <h2 id="home-preview-title">Welcome to It’s Cooking Simple</h2>
+        <p>Discover breakfast, lunch and dinner ideas you might never have thought to try. Our step-by-step recipes show you how to cook them, even if you’re just starting out.</p>
+        <div class="home-welcome-uses">
+          <section><h3>Cook with what you already have</h3><p>Keep your pantry up to date, then use “What can I cook?” in Pantry to find meals that use what you’ve got. It helps you use up ingredients before they go to waste.</p></section>
+          <section><h3>Plan one day or all seven</h3><p>Add meals to Meal Planning to build a shopping list for the days you’ve planned. The app uses your saved pantry amounts to work out what you still need to buy.</p></section>
+        </div>
+      </section>
       ${renderHomeFoodWaste()}
-    </section>`;
+    </div>`;
   }
   function updateHomeDiners(names){
     homeDiners=names.length?names:state.members.slice(0,1);
     homeDinersChosen=true;
-    homeFeatureIndex=0;
+    homeFeatureRecipes=null;
     render();
     document.querySelector('.home-diners')?.setAttribute('open','');
   }
@@ -1814,10 +1849,12 @@ function ingredientPreparationHelp(r,i,portions){
       ${section('privacy','Privacy','<p>No app server receives your data in this demonstration. Links to external supermarkets open their own websites with separate privacy terms.</p>')}`;
   }
   function render(){
+    if(page!=='home')homeFeatureRecipes=null;
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
     queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
   function navigate(next){
     if(!navItems.some(n=>n[0]===next))next='home';
+    if(next==='home')homeFeatureRecipes=null;
     if(window.history.state?.cookTogetherRecipe||(next!==page&&window.history.state?.cookTogetherGuide)){
       // Replace the detail history entry when choosing another section directly.
       const {cookTogetherRecipe,cookTogetherGuide,cookTogetherPrep,cookTogetherCookReview,...pageState}=window.history.state;
@@ -2968,7 +3005,6 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         state.appliances=cleanAppliances(selected);
       }else state.appliances='all';
       state.useApplianceFilter=true;
-      homeFeatureIndex=0;
       save();
       if(pickerDay)showMealPicker(pickerDay,pickerPreviousFocus);
       else{render();document.getElementById(page==='settings'?'settings-appliances-summary':'app')?.focus({preventScroll:true});}
@@ -2977,7 +3013,6 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='appliance-toggle'){
       state.useApplianceFilter=!state.useApplianceFilter;
-      homeFeatureIndex=0;
       save();
       if(pickerDay){
         const controls=document.getElementById('picker-appliance-filter');
@@ -3317,7 +3352,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(!name)return;
       const form=new FormData(e.target);
       state.foodPreferences={...state.foodPreferences,[name]:{diet:form.get('diet'),likes:form.getAll('likes'),avoid:form.get('avoid').trim()}};
-      homeFeatureIndex=0;save();toast('Food preferences saved');return;
+      save();toast('Food preferences saved');return;
     }
     if(e.target.id==='pantry-stock-form'){
       e.preventDefault();const n=Number(new FormData(e.target).get('quantity'));if(!Number.isFinite(n)||n<0||n>100000){toast('Enter a valid quantity');return}
@@ -3387,7 +3422,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
   });
   window.addEventListener('popstate',syncModalHistory);
-  window.addEventListener('hashchange',()=>{const id=location.hash.replace('#','');if(id!==page&&navItems.some(n=>n[0]===id)){page=id;render()}});
+  window.addEventListener('hashchange',()=>{const id=location.hash.slice(1)||document.body.dataset.appPage||'home';if(id!==page&&navItems.some(n=>n[0]===id)){page=id;render()}});
   const initial=location.hash.slice(1);
   const base=document.querySelector('base');
   if(base)base.href=base.href; // Keep assets and links rooted on same-document recipe navigation.
