@@ -939,10 +939,19 @@ function ingredientPreparationHelp(r,i,portions){
   const votedCount=id=>Object.values(state.votes?.[id]||{}).filter(Boolean).length;
   const liked=id=>!!state.votes?.[id]?.[state.votePerson||'You'];
   function recipeStock(r,portions=state.servings){
-    const details=r.ingredients.filter(i=>!i[5]).map(ingredient=>{
-      const [id,name,,,aisle]=ingredient;
-      const norm=recipeStockMeasure(r,ingredient,portions),key=pantryKey(id,norm.unit),have=stockAmount(key),missing=Math.max(0,Math.round((norm.qty-have)*100)/100);
-      return {key,id,name,aisle,unit:norm.unit,need:norm.qty,have,missing};
+    portions=r.fixedBatch?r.servings:portions;
+    const requiredItems=new Map();
+    for(const ingredient of r.ingredients){
+      const [id,name,,,aisle,optional]=ingredient;
+      if(optional)continue;
+      const {unit,qty}=recipeStockMeasure(r,ingredient,portions),key=pantryKey(id,unit);
+      const existing=requiredItems.get(key);
+      if(existing)existing.need+=qty;
+      else requiredItems.set(key,{key,id,name,aisle,unit,need:qty});
+    }
+    const details=Array.from(requiredItems.values(),item=>{
+      const have=stockAmount(item.key),missing=Math.max(0,Math.round((item.need-have)*100)/100);
+      return {...item,have,missing};
     });
     const missing=details.filter(i=>i.missing>.001);
     // Allocate the recipe estimate approximately by ingredient type and amount missing.
@@ -952,33 +961,51 @@ function ingredientPreparationHelp(r,i,portions){
     const roughGap=recipeCost(r,portions)*missingWeight/allWeight;
     const faves=state.favorites.includes(r.id)?1:0,positive=state.feedback?.[r.id]?.verdict==='yes'?1:0;
     const score=(missing.length===0?100:missing.length<=2?60:0)+(faves*11)+(positive*14)+(votedCount(r.id)*12)-Math.min(50,r.time/4);
-    return {recipe:r,details,missing,roughGap,score,ready:missing.length===0,near:missing.length>0&&missing.length<=2};
+    return {recipe:r,portions,details,missing,roughGap,score,ready:missing.length===0,near:missing.length>0&&missing.length<=2};
   }
   function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>recipeStock(r)).sort((a,b)=>b.score-a.score||a.recipe.time-b.recipe.time)}
-  function suggestionCard(info,compact=false){
+  function suggestionCard(info){
     const r=info.recipe,ms=info.missing,people=votedCount(r.id),positive=state.feedback?.[r.id]?.verdict==='yes';
     const status=info.ready?'Ready to cook':info.near?`${ms.length} item${ms.length===1?'':'s'} missing`:`${ms.length} items missing`;
-    const missingText=ms.length?ms.slice(0,3).map(i=>i.name+(i.have>0?' (short '+ingredientAmount(i.missing,i.unit)+')':'')).join(' · '):'Your recorded stock covers this recipe';
+    const missingText=ms.length?'Still need '+ms.slice(0,3).map(i=>ingredientAmount(i.missing,i.unit)+' '+i.name).join(' · '):'Your recorded stock covers this recipe';
     return `<article class="suggest-card ${info.ready?'suggest-ready':''}" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open">
-      <div class="suggest-top"><div class="suggest-art theme-${r.theme}" aria-hidden="true">${r.emoji}</div><div class="suggest-meta"><span class="suggest-status ${info.ready?'status-ready':info.near?'status-near':''}">${esc(status)}</span><h3>${esc(r.title)}</h3><div class="suggest-sub">⏱ ${recipeDuration(r)} · ${state.servings} portions · ${esc(r.category)}</div></div></div>
+      <div class="suggest-top"><div class="suggest-art theme-${r.theme}" aria-hidden="true">${r.emoji}</div><div class="suggest-meta"><span class="suggest-status ${info.ready?'status-ready':info.near?'status-near':''}">${esc(status)}</span><h3>${esc(r.title)}</h3><div class="suggest-sub">⏱ ${recipeDuration(r)} · ${info.portions} ${info.portions===1?'portion':'portions'} · ${esc(r.category)}</div></div></div>
       <p class="suggest-missing">${esc(missingText)}</p><button type="button" class="stock-check-link" data-action="stock-check" data-id="${esc(r.id)}">Check ingredient quantities →</button>
       ${!info.ready&&info.roughGap>0?`<p class="suggest-price">Estimated cost for missing ingredients ${pounds(info.roughGap)}</p>`:''}
       <div class="suggest-bottom"><div class="suggest-vote"><button type="button" data-action="vote" data-id="${esc(r.id)}" class="vote-btn ${liked(r.id)?'vote-liked':''}" aria-pressed="${liked(r.id)}" aria-label="${liked(r.id)?'Remove vote for':'Vote for'} ${esc(r.title)}">${liked(r.id)?'♥':'♡'} ${liked(r.id)?'Your pick':'I’d eat this'}</button><span>${people} family pick${people===1?'':'s'}${positive?' · Cook again ✓':''}</span></div><button class="btn btn-primary btn-sm" data-action="recipe" data-id="${esc(r.id)}">Recipe & plan →</button></div>
     </article>`;
   }
   function renderTonight(){
-    const options=suggestedRecipes(),ready=options.filter(o=>o.ready),near=options.filter(o=>o.near),someStock=Object.values(state.inventory||{}).some(i=>i.qty>0);
-    const relevant=options.filter(o=>tonightFilter==='all'||(tonightFilter==='ready'&&o.ready)||(tonightFilter==='near'&&o.near)||(tonightFilter==='family'&&(votedCount(o.recipe.id)>0||state.feedback?.[o.recipe.id]?.verdict==='yes'||state.favorites.includes(o.recipe.id))));
-    return `${pageHead('FROM CUPBOARD TO DINNER','What can we cook tonight?','Real ingredient checks against the quantities you have recorded.',btn(ic('plus')+' Update pantry','go-pantry','','btn'))}
-     <section class="tonight-hero"><div><span class="eyebrow">YOUR KITCHEN, YOUR CHOICES</span><h2>Make something good with what you've got.</h2><p>See what is ready, what needs a quick top-up and what your family wants to cook again.</p></div><div class="tonight-hero-art" aria-hidden="true">🍲</div></section>
-     <p class="tonight-pantry-note">These suggestions are based on the quantities saved in your pantry. Keep them up to date so the meal count reflects what you have.</p>
+    const options=suggestedRecipes(),ready=options.filter(o=>o.ready),near=options.filter(o=>o.near&&o.details.some(i=>i.have>0));
+    const someStock=Object.values(state.inventory||{}).some(i=>i.qty>0);
+    const filters=[['pantry','Ready & nearly there'],['ready','Ready now'],['near','1–2 missing'],['all','All ideas'],['family','Family picks']];
+    const matches={
+      ready,near,all:options,
+      family:options.filter(o=>votedCount(o.recipe.id)>0||state.feedback?.[o.recipe.id]?.verdict==='yes'||state.favorites.includes(o.recipe.id))
+    };
+    const grid=(items,empty)=>items.length
+      ? `<div class="suggest-grid">${items.map(info=>suggestionCard(info)).join('')}</div>`
+      : `<p class="surface">${empty}</p>`;
+    const readyEmpty='Your recorded pantry stock doesn’t cover a full recipe yet.';
+    const nearEmpty='No recipes are one or two ingredients away with your current pantry amounts.';
+    const pantryResults=someStock?`
+      <section class="pantry-meal-group" aria-labelledby="pantry-ready-title">
+        <h2 id="pantry-ready-title">Ready to cook</h2>
+        ${grid(ready,readyEmpty)}
+      </section>
+      <section class="pantry-meal-group" aria-labelledby="pantry-near-title">
+        <h2 id="pantry-near-title">One or two ingredients away</h2>
+        ${grid(near,nearEmpty)}
+      </section>`:'';
+    return `${pageHead('FROM YOUR PANTRY','What can I cook?','Find recipes that match what you’ve got at home.',btn(ic('pantry')+' Back to pantry','go-pantry','','btn'))}
+     <p class="tonight-pantry-note">These suggestions are based on the quantities saved in your pantry.</p>
      <div class="tonight-stats"><div><strong>${ready.length}</strong><span>Ready with stock</span></div><div><strong>${near.length}</strong><span>Nearly there</span></div><div><strong>${options.filter(o=>votedCount(o.recipe.id)>0).length}</strong><span>Family picks</span></div></div>
-     ${!someStock?`<div class="notice" role="status"><strong>Let's add what's in the kitchen first.</strong> No stock quantities are recorded yet, so no recipe can be confirmed as ready. ${btn('Add pantry food →','go-pantry','','btn btn-sm')}</div>`:''}
-     <section class="suggest-controls"><div><strong>Find a dinner</strong><p>Based on ${state.servings} portions. Change your default in Settings.</p></div><label class="suggest-person">Who's choosing? <select id="vote-person" aria-label="Household member voting">${state.members.map(m=>`<option value="${esc(m)}" ${state.votePerson===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label></section>
+     ${!someStock?`<div class="notice" role="status">Add ingredients and amounts to your pantry to see what you can cook. ${btn('Add pantry food','go-pantry','','btn btn-sm')}</div>`:''}
+     <section class="suggest-controls"><div><strong>Find a meal</strong><p>Uses your default of ${state.servings} ${state.servings===1?'portion':'portions'} or the recipe’s portions for a fixed batch.</p></div><label class="suggest-person">Who's choosing? <select id="vote-person" aria-label="Household member voting">${state.members.map(m=>`<option value="${esc(m)}" ${state.votePerson===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label></section>
      ${renderApplianceFilter()}
-     <div class="suggest-filters" role="group" aria-label="Filter dinner ideas">${[['all','All ideas'],['ready','Ready now'],['near','1–2 missing'],['family','Family picks']].map(([id,label])=>`<button data-action="tonight-filter" data-filter="${id}" class="filter-btn ${tonightFilter===id?'active':''}" aria-pressed="${tonightFilter===id}">${label}</button>`).join('')}</div>
-     <div class="suggest-grid">${relevant.length?relevant.map(i=>suggestionCard(i)).join(''):`<div class="surface suggestion-empty"><h3>Nothing here yet</h3><p>${tonightFilter==='ready'?'Your pantry doesn’t currently cover every ingredient for any recipe. Try Nearly there, or update your pantry amounts.':tonightFilter==='family'?'Try tapping “I’d eat this” on recipes you like.':'Try another filter or update your pantry.'}</p>${btn('All dinner ideas','tonight-all','','btn btn-primary')}</div>`}</div>
-     <div class="notice" style="margin-top:18px"><strong>Important:</strong> Check ingredient freshness, allergens and use-by dates before cooking. Missing-ingredient £ figures are a rough share of the demo recipe estimate—not verified supermarket prices. No automatic supermarket basket checkout or cross-device voting is connected yet.</div>`;
+     <div class="suggest-filters" role="group" aria-label="Filter meal ideas">${filters.map(([id,label])=>`<button data-action="tonight-filter" data-filter="${id}" class="filter-btn ${tonightFilter===id?'active':''}" aria-pressed="${tonightFilter===id}">${label}</button>`).join('')}</div>
+     ${tonightFilter==='pantry'?pantryResults:grid(matches[tonightFilter],({ready:readyEmpty,near:nearEmpty,family:'Tap “I’d eat this” on a recipe to save a family pick.'})[tonightFilter]||'No recipes match your current appliances.')}
+     <div class="notice" style="margin-top:18px"><strong>Important:</strong> Check ingredient freshness, allergens and use-by dates before cooking. Prices for missing ingredients are estimates.</div>`;
   }
   function openStockCheck(id){
     const r=recipeById(id);if(!r)return;
@@ -986,9 +1013,9 @@ function ingredientPreparationHelp(r,i,portions){
     document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="stock-check-backdrop"><section class="pantry-edit-modal stock-check-modal" role="dialog" aria-modal="true" aria-labelledby="stock-title">
       <div class="flex-between" style="gap:12px"><div><div class="eyebrow">QUICK PANTRY CHECK</div><h2 id="stock-title">${esc(r.title)}</h2></div><button class="icon-btn" type="button" data-action="stock-close" aria-label="Close stock check">×</button></div>
       <p>Check what you really have. Mark enough only when you've confirmed the quantity in your kitchen.</p>
-      <div class="pantry-insight">${have} of ${info.details.length} ingredients covered for ${state.servings} portions.</div>
+      <div class="pantry-insight">${have} of ${info.details.length} ingredients covered for ${info.portions} ${info.portions===1?'portion':'portions'}.</div>
       <div class="stock-check-items">${info.details.map(i=>`<div class="stock-check-row"><div><strong>${esc(i.name)}</strong><small>Need ${ingredientAmount(i.need,i.unit)} · At home ${ingredientAmount(i.have,i.unit)}</small><small class="${i.missing>.001?'stock-warning':'stock-good'}">${i.missing>.001?'Still short '+ingredientAmount(i.missing,i.unit):'✓ Enough'}</small></div><div class="stock-check-actions"><button type="button" class="pantry-tap" data-action="stock-edit" data-key="${esc(i.key)}">Edit</button>${i.missing>.001?`<button type="button" class="pantry-tap pantry-tap-strong" data-action="stock-enough" data-key="${esc(i.key)}" data-id="${esc(r.id)}">I have it</button>`:''}</div></div>`).join('')}</div>
-      <div class="pantry-edit-footer">${btn('Back to dinner ideas','stock-close','','btn')}${btn('View recipe & plan →','stock-recipe',`data-id="${esc(r.id)}"`,'btn btn-primary')}</div>
+      <div class="pantry-edit-footer">${btn('Back to meal ideas','stock-close','','btn')}${btn('View recipe & plan →','stock-recipe',`data-id="${esc(r.id)}"`,'btn btn-primary')}</div>
       <p class="footer-note" style="margin:12px 0 0">Changes update Pantry and the shopping list. Always check ingredient condition and safety yourself.</p>
      </section></div>`;
     document.querySelector('[data-action="stock-close"]')?.focus();
@@ -1362,9 +1389,13 @@ function ingredientPreparationHelp(r,i,portions){
         <h2 id="home-preview-title">Welcome to It’s Cooking Simple</h2>
         <p>Discover breakfast, lunch and dinner ideas you might never have thought to try. Our step-by-step recipes show you how to cook them, even if you’re just starting out.</p>
         <div class="home-welcome-uses">
-          <section><h3>Cook with what you already have</h3><p>Keep your pantry up to date, then use “What can I cook?” in Pantry to find meals that use what you’ve got. It helps you use up ingredients before they go to waste.</p></section>
+          <section><h3>Cook with what you already have</h3><p>Keep your pantry up to date, then use “See what I can cook” in Pantry to find meals that use what you’ve got. It helps you use up ingredients before they go to waste.</p></section>
           <section><h3>Plan one day or all seven</h3><p>Add meals to Meal Planning to build a shopping list for the days you’ve planned. The app uses your saved pantry amounts to work out what you still need to buy.</p></section>
         </div>
+      </section>
+      <section class="school-home-callout" aria-labelledby="home-school-title">
+        <div><h2 id="home-school-title">Cooking School</h2><p>Learn the basics, from chopping an onion to checking whether dinner is cooked.</p></div>
+        ${btn('Explore Cooking School '+ic('arrow'),'go-school','','btn')}
       </section>
       ${renderHomeFoodWaste()}
     </div>`;
@@ -1747,7 +1778,11 @@ function ingredientPreparationHelp(r,i,portions){
     const old=legacyUnconfirmed(),visible=pantryShowAll?missing:missing.slice(0,5);
     const needRow=i=>`<div class="pantry-line ${i.have>0?'is-low':''}"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><small>For your plan: ${ingredientAmount(i.qty,i.unit)}${i.have>0?' · At home: '+ingredientAmount(i.have,i.unit):''}</small><span class="pantry-balance">Still need ${ingredientAmount(i.missing,i.unit)}</span></div><div class="pantry-line-actions"><button class="pantry-tap" type="button" data-action="pantry-edit" data-key="${esc(i.key)}">Set amount</button><button class="pantry-tap pantry-tap-strong" type="button" data-action="pantry-enough" data-key="${esc(i.key)}" aria-label="Confirm enough ${esc(i.name)} for the meal plan">Have enough</button></div></div>`;
     const stockRows=inventory.map(i=>`<div class="pantry-line is-covered pantry-stock-row" data-search-name="${esc(i.name.toLocaleLowerCase('en-GB'))}"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><span class="pantry-stock-qty">${ingredientAmount(i.qty,i.unit)} in stock</span>${planned.some(p=>p.key===i.key)?`<small>${(planned.find(p=>p.key===i.key)?.missing||0)>0?'Your meal plan needs a little more':'Enough for this week’s meals'}</small>`:'<small>Not currently needed for the meal plan</small>'}</div><div class="pantry-line-actions"><button class="pantry-tap" data-action="pantry-edit" data-key="${esc(i.key)}">Edit</button></div></div>`).join('');
-    return `${pageHead('YOUR KITCHEN, IN BALANCE','My pantry','See what you have and what your meal plan still needs.',btn(ic('plus')+' Add food','pantry-add','','btn btn-primary'))}
+    const pantryActions=`<div class="pantry-heading-actions">
+      ${btn('See what I can cook '+ic('arrow'),'pantry-recipes','','btn btn-primary')}
+      ${btn(ic('plus')+' Add food','pantry-add','','btn')}
+    </div>`;
+    return `${pageHead('YOUR KITCHEN, IN BALANCE','My pantry','See what you have and what your meal plan still needs.',pantryActions)}
       <div class="pantry-snapshot" aria-label="Pantry overview">
         <div class="pantry-stat"><span>In stock</span><strong>${inventory.length}</strong><small>Tracked items</small></div>
         <div class="pantry-stat"><span>Already covered</span><strong>${covered.length}</strong><small>Recipe ingredients</small></div>
@@ -1757,7 +1792,7 @@ function ingredientPreparationHelp(r,i,portions){
       <section class="pantry-panel" aria-labelledby="pantry-week-title"><div class="pantry-panel-head"><div><h2 id="pantry-week-title">Needed for your meal plan</h2><p>Calculated from the dinners and portions you've chosen.</p></div><span class="pantry-count">${missing.length} to buy</span></div>
       ${missing.length?`<div class="pantry-insight">💡 Got an ingredient already? Choose <strong>Set amount</strong> to count what you have, or <strong>Have enough</strong> if you have the full amount for this week's meals.</div>${visible.map(needRow).join('')}${missing.length>5?`<button class="pantry-more" data-action="pantry-toggle-all">${pantryShowAll?'Show fewer':'Show all '+missing.length+' needed ingredients'} ${ic('arrow')}</button>`:''}`:`<div class="pantry-empty">${planned.length?'✓ Your confirmed pantry quantities cover every ingredient in your current meal plan.':'Plan a meal to see which ingredients you’ll need.'}</div>`}
       ${covered.length?`<div class="pantry-compact-heading"><strong>✓ ${covered.length} ingredients covered</strong><button class="pantry-more" data-action="pantry-covered">${pantryShowCovered?'Hide':'Show'} covered</button></div>${pantryShowCovered?covered.map(i=>`<div class="pantry-line is-covered"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><small>Need ${ingredientAmount(i.qty,i.unit)} · Have ${ingredientAmount(i.have,i.unit)}</small></div><button class="pantry-tap" data-action="pantry-edit" data-key="${esc(i.key)}">Edit</button></div>`).join(''):''}`:''}
-      <div style="margin-top:18px">${btn(ic('cart')+' See shopping list','go-shopping','','btn btn-primary')} ${btn('🍳 What can I cook?','go-tonight','','btn')}</div></section>
+      <div style="margin-top:18px">${btn(ic('cart')+' See shopping list','go-shopping','','btn btn-primary')}</div></section>
       <section class="pantry-panel" aria-labelledby="pantry-stock-title"><div class="pantry-panel-head"><div><h2 id="pantry-stock-title">What’s in your kitchen</h2><p>Keep track of the amounts you actually have. <strong>Check use-by dates and storage separately.</strong></p></div><span class="pantry-count">${inventory.length} stocked</span></div>
       <div class="pantry-stock-tools"><label style="width:100%"><span class="sr-only">Find pantry stock</span><input id="pantry-search" class="pantry-search" type="search" placeholder="Search your pantry" value="${esc(pantrySearch)}" aria-label="Search pantry items"></label></div>
       <div id="pantry-stock-rows">${inventory.length?stockRows:`<div class="pantry-empty">Your pantry is ready to fill. Add what you have at home so It’s Cooking Simple can avoid unnecessary shopping.</div>`}</div>
@@ -1851,7 +1886,7 @@ function ingredientPreparationHelp(r,i,portions){
   function render(){
     if(page!=='home')homeFeatureRecipes=null;
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
-    queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
+    queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&page==='recipes'?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
   function navigate(next){
     if(!navItems.some(n=>n[0]===next))next='home';
     if(next==='home')homeFeatureRecipes=null;
@@ -3097,7 +3132,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       cookReviewChange(index,next);return;
     }
     if(act==='tonight-filter'){tonightFilter=el.dataset.filter;render();return}
-    if(act==='tonight-all'){tonightFilter='all';render();return}
+    if(act==='pantry-recipes'){tonightFilter='pantry';navigate('tonight');return}
     if(act==='vote'){
       if(!recipeById(id))return;
       const person=state.members.includes(state.votePerson)?state.votePerson:state.members[0];

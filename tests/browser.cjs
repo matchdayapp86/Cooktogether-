@@ -11,7 +11,7 @@ const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 // Instrument a browser-only response to inspect exhaustive data and state, while
 // the interaction checks below still use the actual buttons and event handlers.
 const hooks=`window.cookTest={
- recipes:RECIPES,prepNoteForStart,renderBeginnerTask,categoryMatch,schoolLessons:COOKING_SCHOOL_LESSONS,
+ recipes:RECIPES,prepNoteForStart,renderBeginnerTask,categoryMatch,recipeStock,schoolLessons:COOKING_SCHOOL_LESSONS,
  estimatedRecipeCost:(recipe,portions=recipe.servings)=>recipeCost(recipe,portions),recipeById,getState:()=>state,getTimers:()=>beginnerTimers,getProgress:()=>guideProgress(),
  expireTimers:()=>{beginnerTimers.forEach(t=>t.deadline=Date.now()-1000);tickBeginnerTimers();},
  open:(id,index)=>{openCookAlong(id);guideProgress().step=index+1;save();renderCookAlong();},
@@ -29,6 +29,8 @@ const hooks=`window.cookTest={
  const mobileNav=page.getByRole('navigation',{name:'Mobile navigation'});
  const carousel=page.locator('#home-feature');
  assert(await carousel.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
+ await page.getByRole('button',{name:'Explore Cooking School'}).click();
+ assert(await page.getByRole('heading',{name:'Cooking School',exact:true}).isVisible());
  const mobileLabels=['Home','Recipes','Meal Planning','Shopping','Pantry','Settings'];
  for(const [label,route] of [['Recipes','recipes'],['Meal Planning','planner'],['Shopping','shopping'],['Pantry','pantry'],['Settings','settings'],['Home','home']]){
    const tab=mobileNav.getByRole('button',{name:label,exact:true});
@@ -487,6 +489,37 @@ const hooks=`window.cookTest={
  assert(positions[0]<positions[1] && positions[1]<positions[2],'Potato cuts must be stacked in lesson order');
  await page.goto(base+'/#tonight');
  assert.match(await page.locator('.tonight-stats').evaluate(e=>e.previousElementSibling.textContent),/saved in your pantry/);
+ await page.setViewportSize({width:390,height:844});
+ await mobileNav.getByRole('button',{name:'Pantry',exact:true}).click();
+ const pantryIdeas=page.getByRole('button',{name:'See what I can cook'});
+ assert(await pantryIdeas.evaluate(button=>Boolean(button.closest('.page-head'))));
+ const stockFixture=await page.evaluate(()=>{
+   const current=cookTest.getState();
+   const recipe=cookTest.recipeById('chicken-fajitas');
+   const items=cookTest.recipeStock(recipe).details;
+   const original=current.inventory;
+   current.inventory=Object.fromEntries(items.map(item=>[item.key,{...item,qty:item.need}]));
+   const first=recipe.ingredients.find(ingredient=>!ingredient[5]);
+   const duplicate=cookTest.recipeStock({...recipe,ingredients:[first,first]});
+   return {original,items,summed:duplicate.details.length===1&&duplicate.missing.length===1};
+ });
+ assert(stockFixture.summed);
+ for(const missing of [0,1,2,3]){
+   await page.evaluate(({items,missing})=>{
+     cookTest.getState().inventory=Object.fromEntries(items.slice(missing).map(item=>[item.key,{...item,qty:item.need}]));
+   },{items:stockFixture.items,missing});
+   await pantryIdeas.click();
+   const ready=page.getByRole('region',{name:'Ready to cook'}).locator('.suggest-card[data-id="chicken-fajitas"]');
+   const near=page.getByRole('region',{name:'One or two ingredients away'}).locator('.suggest-card[data-id="chicken-fajitas"]');
+   assert.equal(await ready.count(),missing===0?1:0);
+   assert.equal(await near.count(),missing===1||missing===2?1:0);
+   if(missing===1||missing===2){
+     assert.match(await near.locator('.suggest-status').innerText(),new RegExp('^'+missing+' items? missing$'));
+     assert((await near.locator('.suggest-missing').innerText()).includes(stockFixture.items[0].name));
+   }
+   await page.getByRole('button',{name:'Back to pantry'}).click();
+ }
+ await page.evaluate(original=>{cookTest.getState().inventory=original;},stockFixture.original);
  const vegetarian=await page.evaluate(()=>cookTest.recipes.filter(r=>cookTest.categoryMatch(r,'Vegetarian')).map(r=>r.mealType));
  assert(!vegetarian.includes('Bakery'));
  // A fresh weekly picker also asks for equipment. Save, edit and reload without disturbing plans.
