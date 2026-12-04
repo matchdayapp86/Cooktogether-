@@ -468,7 +468,7 @@ const hooks=`window.cookTest={
    await page.locator('[data-action="close-modal"]').click();
  }
  // School category and search include all new lessons; same asset as task and prep.
- await mobileNav.getByRole('button',{name:'Recipes',exact:true}).click();
+ await page.goto(base+'/#recipes');
  await page.getByRole('button',{name:'Cooking School',exact:true}).click();
  assert.equal(new URL(page.url()).hash,'#school');
  assert(await page.getByRole('heading',{name:'Cooking School',exact:true}).isVisible());
