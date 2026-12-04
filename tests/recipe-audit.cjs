@@ -82,9 +82,12 @@ const bakingTools=prepEquipment(a.resolve('bakery-banana-muffins'));
 assert(!bakingTools.includes('Food thermometer'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
 const satayTools=prepEquipment(satay);
-for(const item of ['Mixing bowl','Second mixing bowl','Heatproof spoon or spatula','Grater','Separate chopping board for raw meat or fish']){
+assert.equal(satayTools.length,9);
+for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer']){
  assert(satayTools.includes(item),item+' missing from satay prep');
 }
+assert.match(a.prep(satay,4,[]),/Wash the bowl you mixed the sauce in before using it for the cucumber/);
+assert(!prepEquipment(a.resolve('pesto-chicken')).some(item=>['Fridge','Clean spoon','Clean chopping board'].includes(item)));
 
 assert.deepEqual(Array.from(a.tasks(satay)[5].uses),['cucumber','rice-vinegar']);
 assert.match(a.render(satay,5),/Put the thinly sliced cucumber into a clean bowl away from the raw chicken/);

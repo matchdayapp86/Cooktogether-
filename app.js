@@ -2524,9 +2524,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   const PREP_TOOL_NAMES = new Map([
     ['board', 'Chopping board'],
     ['non-slip board', 'Chopping board'],
-    ['clean board', 'Clean chopping board'],
+    ['clean board', 'Chopping board'],
+    ['clean chopping board', 'Chopping board'],
     ['separate board', 'Separate chopping board for raw meat or fish'],
     ['sharp knife', 'Knife'],
+    ['clean knife', 'Knife'],
+    ['clean bowl', 'Bowl'],
+    ['clean mixing bowl', 'Mixing bowl'],
+    ['clean plate', 'Plate'],
     ['turner', 'Spatula (turner)'],
     ['dry oven gloves', 'Oven gloves'],
     ['dry oven gloves for hot cookware', 'Oven gloves'],
@@ -2535,12 +2540,39 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ['clean food thermometer', 'Food thermometer'],
     ['potato masher', 'Masher'],
     ['heat-safe colander', 'Colander'],
-    ['clean tasting spoon', 'Clean spoon'],
+    ['clean spoon', 'Spoon'],
+    ['clean tasting spoon', 'Spoon'],
     ['clean serving spoon', 'Serving spoon'],
+    ['clean spoon or spatula', 'Spoon or spatula'],
     ['clean tongs', 'Tongs (clean before handling cooked food)']
   ]);
-  const PREP_TOOL_PLACEHOLDERS = /^(?:cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
+  const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
+  const PREP_EQUIPMENT_OVERRIDES = {
+    'chicken-satay-cucumber-rice': {
+      tools: [
+        '2 bowls (one with a cover for the chicken)',
+        '2 saucepans (one with a lid for the rice, one for the satay sauce)',
+        'Frying pan',
+        'Knife and 2 chopping boards (one for raw chicken)',
+        'Kitchen scales, measuring spoons and jug',
+        'Grater',
+        'Heatproof spoon or spatula, fork and tongs',
+        'Clean plate for the cooked chicken',
+        'Food thermometer'
+      ],
+      note: 'Wash the bowl you mixed the sauce in before using it for the cucumber. Keep the covered chicken bowl separate. Wash the knife and tongs thoroughly after they touch raw chicken, before using them for cooked or ready-to-eat food.'
+    }
+  };
+  function prepEquipmentSection(tools,note=''){
+    return `<section class="beginner-equipment ready-equipment" aria-labelledby="prep-equipment-title">
+      <h4 id="prep-equipment-title">Equipment for this recipe</h4>
+      <ul>${tools.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul>
+      ${note?`<p>${esc(note)}</p>`:''}
+    </section>`;
+  }
   function renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard){
+    const override=PREP_EQUIPMENT_OVERRIDES[recipe.id];
+    if(override)return prepEquipmentSection(override.tools,override.note);
     const equipment = new Map();
     const add = value => {
       const key = value.trim().toLowerCase();
@@ -2573,11 +2605,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(equipment.has('saucepan and lid'))equipment.delete('saucepan');
     if(equipment.has('tongs (clean before handling cooked food)'))equipment.delete('tongs');
     if(equipment.has('kitchen scales')&&equipment.has('measuring jug'))equipment.delete('kitchen scales or measuring jug');
+    if(equipment.has('mixing bowl'))equipment.delete('bowl');
+    if(equipment.has('heatproof spoon or spatula'))equipment.delete('spoon or spatula');
     if(!equipment.size)return '';
-    return `<section class="beginner-equipment ready-equipment" aria-labelledby="prep-equipment-title">
-      <h4 id="prep-equipment-title">Equipment to get out</h4>
-      <ul>${[...equipment.values()].map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul>
-    </section>`;
+    return prepEquipmentSection([...equipment.values()]);
   }
   function prepDisplay(recipe,portions,checked){
     const prepNotes = recipe.ingredients.map(i=>prepNoteForStart(recipe,i));
