@@ -3024,7 +3024,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         breakfastChoice?window.CookBreakfast?.changed(r,breakfastChoice,el.value):
         recipeSide?window.CookMethods?.change(r,r.cookingMethod.selected,el.value):window.CookMethods?.change(r,el.value);
       const currentValue=sundayChoice?!el.checked:chickenCut?(r.chickenCut?.selected||'thighs'):
-        breakfastChoice?r.breakfast[breakfastChoice]:r.cookingMethod[recipeSide?'side':'selected'];
+        breakfastChoice?r.breakfast[breakfastChoice]:recipeSide?r.cookingMethod.side:window.CookMethods?.selectedMethod?.(r);
       if(!next){toast(breakfastChoice?'Keep at least one filling in your sandwich.':'Choose an available option.');if(sundayChoice)el.checked=currentValue;else el.value=String(currentValue);return;}
       const day=recipePreviewKey?.split('|')[1],planned=day&&day!=='recipe'&&state.plan[day]?.id===visibleRecipeId;
       if(planned&&state.cooked?.[day]){toast('This meal is already recorded as cooked. Add it again to change your choices.');if(sundayChoice)el.checked=currentValue;else el.value=String(currentValue);return;}

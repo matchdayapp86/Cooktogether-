@@ -147,6 +147,47 @@ assert.match(a.render(mugOmelette, 1), /data-seconds="45"/);
 const gnocchiTray = a.resolve('crispy-gnocchi-veg-traybake');
 assert.match(a.render(gnocchiTray, 1), /Turn halfway through at 9 minutes/);
 assert(cardIds(a.browse('Everyday Meals', 'tuna and pasta')).includes('tuna-sweetcorn-pasta-salad'));
+
+const methods = sandbox.window.CookMethods;
+const jacketRecipes = a.recipes.filter(r => methods.jacketChoices(r).length);
+assert.equal(jacketRecipes.length, 9);
+for (const base of jacketRecipes) {
+  const slow = methods.change(base, 'slow-oven');
+  const quick = methods.change(base, 'microwave');
+  assert.equal(a.resolve(slow.id).cookingMethod.selected, 'slow-oven');
+  assert.equal(methods.change(slow, methods.selectedMethod(base)).id, base.id);
+  assert.equal(a.resolve(base.id+'~slow-oven~extra'), undefined);
+  assert(slow.time >= 120 && quick.time < slow.time);
+  assert.match(slow.beginnerTasks[0].instructions, /170°C fan.*105–120 minutes/);
+  assert.doesNotMatch(slow.steps.join(' '), /microwave/i);
+  assert.match(quick.beginnerTasks[0].instructions, /800 W/);
+  assert.match(a.render(slow, 0), /data-seconds="6300"/);
+  for (const recipe of [slow, quick]) {
+    for (const item of recipe.ingredients) {
+      assert(recipe.beginnerTasks.some(stage => stage.uses.includes(item[0])), recipe.id + ' / ' + item[0]);
+    }
+    const ingredientKeys = new Set(recipe.ingredients.map(item => item[0]));
+    assert(recipe.beginnerTasks.every(stage => stage.uses.every(id => ingredientKeys.has(id))));
+  }
+}
+const tunaJacket = a.resolve('tuna-sweetcorn-microwave-jackets');
+const slowTuna = a.resolve(tunaJacket.id+'~slow-oven');
+assert.match(methods.controls(tunaJacket), /Microwave.*Slow oven/);
+assert.equal(equipment.match(tunaJacket, ['oven']).id, slowTuna.id);
+assert.equal(equipment.match(slowTuna, ['microwave']).id, tunaJacket.id);
+assert.equal(equipment.match(a.resolve('chilli-cheddar-jacket-potatoes'), ['oven']), null);
+assert.equal(equipment.match(a.resolve('chilli-cheddar-jacket-potatoes'), ['oven','hob']).id, 'chilli-cheddar-jacket-potatoes~slow-oven');
+a.getState().plan = {Sunday: {id: tunaJacket.id, servings: 3}};
+a.show(tunaJacket.id, 'Sunday');
+listeners.change({target:{dataset:{cookingMethod:'true'},value:'slow-oven'}});
+assert.equal(a.getState().plan.Sunday.id, slowTuna.id);
+assert.equal(a.getState().plan.Sunday.servings, 3);
+assert.equal(a.validate({...a.defaults(), plan:a.getState().plan}).plan.Sunday.id, slowTuna.id);
+assert.equal(a.shop().find(item => item.id === 'olive-oil')?.qty, 0.5);
+listeners.change({target:{dataset:{cookingMethod:'true'},value:'microwave'}});
+assert.equal(a.getState().plan.Sunday.id, tunaJacket.id);
+assert(!a.shop().some(item => item.id === 'olive-oil'));
+
 for (const r of everyday) {
   assert.equal(r.servings, 2);
   assert.equal(r.reviewStatus, 'Kitchen test pending');

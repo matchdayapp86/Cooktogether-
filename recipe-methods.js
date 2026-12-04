@@ -111,18 +111,157 @@
     };
   }
 
+  const jacketMethods = {
+    microwave: 'Microwave',
+    'slow-oven': 'Slow oven',
+    oven: 'Standard oven'
+  };
+  // Each entry describes the potato stage and any appliances needed for the filling.
+  const jacketRecipes = {
+    'tuna-sweetcorn-microwave-jackets': {start: 'microwave', potato: 'potatoes', filling: []},
+    'chilli-cheddar-jacket-potatoes': {start: 'microwave', filling: ['hob'], finish: 'chilli'},
+    'cottage-cheese-chive-jackets': {start: 'microwave', filling: []},
+    'lunch-jackets-beans-cheese': {start: 'oven', beforeFilling: 5, oil: 'olive-oil', filling: ['hob'], finish: 'beans'},
+    'cheeseburger-jacket-potatoes': {start: 'oven', oil: 'olive-oil', shareOil: true, filling: ['hob'], finish: 'cheeseburger'},
+    'chicken-spinach-cheddar-potato-halves': {start: 'oven', oil: 'rapeseed-oil', shareOil: true, filling: ['hob'], halves: true},
+    'beef-cabbage-potato-halves': {start: 'oven', oil: 'rapeseed-oil', shareOil: true, filling: ['hob'], halves: true},
+    'pork-mushroom-potato-halves': {start: 'oven', oil: 'rapeseed-oil', shareOil: true, filling: ['hob'], halves: true},
+    'lamb-mint-pea-potato-halves': {start: 'oven', oil: 'rapeseed-oil', shareOil: true, filling: ['hob'], halves: true}
+  };
+  const slowJacketReference = 'https://www.deliaonline.com/recipes/type-of-dish/vegetarian-recipes/jacket-potatoes';
+
+  function jacketSpec(recipe) {
+    const id = recipe?.cookingMethod?.base || recipe?.id;
+    return Object.hasOwn(jacketRecipes, id) ? jacketRecipes[id] : null;
+  }
+
+  function selectedMethod(recipe) {
+    return recipe?.cookingMethod?.selected || jacketSpec(recipe)?.start;
+  }
+
+  function jacketTime(base, method, spec) {
+    if (method === spec.start) return base.time;
+    if (method === 'slow-oven') return 130;
+    return Math.max(25, 10 * base.servings + (spec.halves || spec.finish === 'cheeseburger' ? 10 : 5));
+  }
+
+  function jacketPotatoes(base, method, spec) {
+    if (method === spec.start) return base;
+    const slow = method === 'slow-oven';
+    const potato = spec.potato || 'baking-potatoes';
+    const oil = base.ingredients.find(([key]) => key === spec.oil);
+    const extraOil = slow && !oil ? ['olive-oil', 'Olive oil', base.servings / 2, 'tsp', 'Cupboard'] : null;
+    const potatoOil = slow ? oil || extraOil : null;
+    const wash = 'Scrub and dry the potatoes. Prick the skins all over with a fork.';
+    const bake = slow
+      ? task('Slow-bake the jacket potatoes', [potato, ...(potatoOil ? [potatoOil[0]] : [])],
+        'Heat the oven to 170°C fan / 190°C conventional. '+wash+
+        (potatoOil ? (spec.shareOil ? ' Rub half the measured oil over the skins.' : ' Rub the measured oil lightly over the skins.') : '')+
+        ' Space the whole potatoes apart on a baking tray and bake uncovered for 105–120 minutes. Check the biggest one with a small knife at 105 minutes. It should slide easily to the centre, with crisp skin outside. If the centre is firm, leave the potatoes in and check again in 10 minutes.',
+        'The skins are crisp and the centres are soft all the way through.', ['Oven', 'Baking tray', 'Fork', 'Knife', 'Oven gloves'])
+      : task('Microwave the jacket potatoes', [potato],
+        wash+' Put a potato on a microwave-safe plate. Microwave for 5 minutes at 800 W, turn with tongs and cook for 3 minutes. Check the middle with a small knife. Continue in short bursts if the middle is firm. Let it stand for 2 minutes and repeat in batches of one for the other potatoes. Use oven gloves to lift the hot plate.',
+        'A knife slides into the centre easily.', ['Microwave', 'Microwave-safe plate', 'Fork', 'Knife', 'Tongs', 'Oven gloves']);
+    if (slow) bake.whileCooking = 'Keep the oven timer running. Start the filling close to serving and keep chilled ingredients in the fridge until needed.';
+    else bake.whileCooking = 'If you are cooking several portions, prepare the filling during the last batches. Keep cooked potatoes on a warm plate while the later batches cook.';
+
+    let filling = base.beginnerTasks.slice(spec.beforeFilling || 1);
+    if (spec.finish === 'chilli' && slow) {
+      filling = [task('Heat the chilli and fill the potatoes', filling[0].uses,
+        'When the potatoes are nearly ready, tip the chilli into a small saucepan. Heat according to the tin, stirring often, until steaming hot throughout. Use oven gloves to take out the potatoes. Cut a cross in each top, open gently with a fork and spoon in the chilli. Scatter over the grated cheddar and spring onion.',
+        'The chilli is steaming hot and the cheddar is starting to melt.', ['Saucepan', 'Spoon', 'Oven gloves', 'Knife', 'Fork'])];
+    } else if (spec.finish === 'cheeseburger' && !slow) {
+      filling = [
+        {...filling[0], instructions: filling[0].instructions.replace('When the potatoes have about 20 minutes left, heat the remaining oil', 'While the potatoes are cooking, heat the measured oil')},
+        task('Fill the potatoes and serve', [...filling[1].uses, 'beef-mince'],
+          'Use oven gloves to move the potatoes to plates. Cut a cross in each top and gently open with a fork. Spoon in the steaming-hot beef, scatter over the cheddar and cover with an upturned plate briefly to help it melt. Serve with the shredded lettuce and diced cucumber.',
+          'The potatoes and filling are hot and the cheese is starting to melt.', ['Oven gloves', 'Knife', 'Fork', 'Plates'])
+      ];
+    } else if (spec.halves) {
+      filling = [
+        {...filling[0], instructions: slow
+          ? 'When the potatoes have about 15 minutes left, start the filling. '+filling[0].instructions
+          : filling[0].instructions.replace('half the measured oil', 'the measured oil')},
+        task('Fill the potato halves', filling[1].uses,
+          'Set the hot potatoes on a stable board using oven gloves. Cut each one in half lengthways, taking care as steam escapes. Gently press a hollow into each half with a fork and spoon over the hot filling.',
+          'The potato centres are tender and the filling is steaming hot.', ['Oven gloves', 'Knife', 'Board', 'Fork', 'Spoon'])
+      ];
+    } else if (spec.finish === 'beans' && !slow) {
+      filling = [{...filling[0], instructions: 'While the potatoes cook, grate the cheddar and keep it chilled until needed.'}, ...filling.slice(1)];
+    }
+
+    const beginnerTasks = [bake, ...filling].map((stage, sourceStage) => ({...stage, sourceStage}));
+    const prep = {...base.prep, [potato]: 'Choose similarly sized baking potatoes, scrub and dry them, then prick the skins all over with a fork.'};
+    let ingredients = extraOil ? [...base.ingredients, extraOil] : base.ingredients;
+    if (potatoOil) prep[potatoOil[0]] = 'Measure the oil for rubbing a light coat over the potato skins.';
+    if (oil && !slow && !spec.shareOil) {
+      ingredients = ingredients.filter(([key]) => key !== oil[0]);
+      delete prep[oil[0]];
+    }
+    if (oil && spec.shareOil) prep[oil[0]] = slow
+      ? 'Measure the oil. Use half for the potato skins and half for the filling.'
+      : 'Measure the oil for the filling.';
+    return {
+      ...base,
+      id: base.id+'~'+method,
+      description: slow
+        ? base.description.replace('Fluffy microwave jacket potatoes', 'Slow-baked jacket potatoes').replace('Microwaved jacket potatoes', 'Slow-baked jacket potatoes')
+        : base.description.replace(/Crisp-skinned jacket potatoes/, 'Fluffy jacket potatoes').replace(/Crisp-edged potato halves|Golden potato halves|Crisp potato halves|Golden jacket potato halves/, 'Fluffy potato halves'),
+      time: jacketTime(base, method, spec),
+      tags: base.tags.filter(tag => tag !== 'Quick'),
+      ingredients, prep,
+      ...(slow ? {firstPrep: [potato, potatoOil[0]]} : {}),
+      requiredAppliances: [slow ? 'oven' : 'microwave', ...spec.filling],
+      cookingMethod: {base: base.id, selected: method},
+      steps: beginnerTasks.map(stage => stage.instructions),
+      beginnerTasks,
+      ...(slow ? {reference: slowJacketReference} : {}),
+      ...(!slow && spec.finish === 'beans' ? {flavour: 'Mature cheddar melts over the hot beans and fluffy potato.'} : {}),
+      reviewStatus: 'Kitchen test pending'
+    };
+  }
+
+  function jacketChoices(recipe) {
+    const spec = jacketSpec(recipe);
+    return spec ? [...new Set([spec.start, 'microwave', 'slow-oven'])] : [];
+  }
+
+  function jacketChange(id, method) {
+    if (!Object.hasOwn(jacketRecipes, id) || !Object.hasOwn(jacketMethods, method)) return null;
+    const spec = jacketRecipes[id];
+    if (method === 'oven' && spec.start !== 'oven') return null;
+    const base = window.COOK_RECIPES.find(recipe => recipe.id === id);
+    return base ? jacketPotatoes(base, method, spec) : null;
+  }
+
+  function jacketControls(recipe, spec) {
+    const base = window.COOK_RECIPES.find(r => r.id === (recipe.cookingMethod?.base || recipe.id));
+    const options = jacketChoices(recipe).map(method => {
+      const time = method === 'slow-oven' ? 'about 2 hr' : 'about '+jacketTime(base, method, spec)+' min';
+      return `<option value="${method}"${method === selectedMethod(recipe) ? ' selected' : ''}>${jacketMethods[method]} (${time})</option>`;
+    }).join('');
+    return `<section class="breakfast-options"><div class="breakfast-fields"><label>How are you cooking the potatoes?<select class="select-field" data-cooking-method="true">${options}</select></label></div><p>Choose slow oven for crisp skins. Microwave timings depend on potato size and how many batches you cook.</p></section>`;
+  }
+
   function change(recipe, method, side = recipe?.cookingMethod?.side) {
+    if (jacketSpec(recipe)) return jacketChange(recipe.cookingMethod?.base || recipe.id, method);
     if (recipe?.cookingMethod?.base !== sausageDinnerId || !Object.hasOwn(sausageMethods, method) || !Object.hasOwn(sides, side)) return null;
     return sausageDinner(method, side);
   }
   function resolve(id) {
     if (typeof id !== 'string') return null;
     const [base, method, side = 'beans', ...extra] = id.split('~');
+    if (!extra.length && side === 'beans' && id === base+'~'+method && Object.hasOwn(jacketRecipes, base)) {
+      const recipe = jacketChange(base, method);
+      return recipe?.id === id ? recipe : null;
+    }
     if (extra.length || base !== sausageDinnerId || !Object.hasOwn(sausageMethods, method) || !Object.hasOwn(sides, side)) return null;
     const recipe = sausageDinner(method, side);
     return recipe.id === id ? recipe : null;
   }
   function controls(recipe) {
+    const spec = jacketSpec(recipe);
+    if (spec) return jacketControls(recipe, spec);
     const choice = recipe.cookingMethod;
     if (choice?.base !== sausageDinnerId) return '';
     const methodOptions = Object.entries(sausageMethods).map(([id, method]) => `<option value="${id}"${id === choice.selected ? ' selected' : ''}>${method.label} (about ${method.time} min)</option>`).join('');
@@ -131,5 +270,5 @@
     return `<section class="breakfast-options"><div class="breakfast-fields"><label>How are you cooking the sausages?<select class="select-field" data-cooking-method="true">${methodOptions}</select></label><label>Serve the mash with<select class="select-field" data-recipe-side="true">${sideOptions}</select></label></div><p>${sidesNote}</p></section>`;
   }
   window.COOK_RECIPES.push(sausageDinner('oven'));
-  window.CookMethods = {resolve, controls, change};
+  window.CookMethods = {resolve, controls, change, selectedMethod, jacketChoices};
 })();
