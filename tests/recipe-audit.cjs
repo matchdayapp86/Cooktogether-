@@ -62,6 +62,15 @@ for(const r of a.recipes){
  }
  for(const id of ids)assert(used.has(id),r.id+' ingredient missing from every task: '+id);
 }
+const satay=a.resolve('chicken-satay-cucumber-rice');
+assert.deepEqual(Array.from(a.tasks(satay)[5].uses),['cucumber','rice-vinegar']);
+assert.match(a.render(satay,5),/Put the thinly sliced cucumber into a clean bowl away from the raw chicken/);
+assert.match(a.render(satay,7),/data-seconds="480"/);
+assert.match(a.render(satay,8),/Internal temperature <strong>75°C for 30 seconds/);
+assert.doesNotMatch(a.render(satay,8),/data-seconds="30"/);
+a.setPortions(3);
+assert.match(a.render(a.resolve('lamb-koftas'),4),/Plan on two koftas per person/);
+a.setPortions(4);
 const riceStep=a.render(a.resolve('chicken-katsu-rice'),8);
 assert.match(riceStep,/Cook rice following pack instructions while chicken bakes\.<\/p><div class="beginner-packet-timer"/);
 const pastaStep=a.render(a.resolve('beef-meatballs-spaghetti'),7);

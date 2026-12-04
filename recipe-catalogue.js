@@ -1629,12 +1629,12 @@ window.COOK_RECIPES = [
         "instructions": "Before draining, carefully save a mug of the starchy pasta water; then drain the pasta."
       },
       {
-        "title": "Keep the chicken breast chilled until ready to cook",
+        "title": "Keep the chicken chilled",
         "uses": [
           "chicken"
         ],
         "skills": [],
-        "check": "Check that ready to cook.",
+        "check": "The chicken is covered in the fridge until its cooking step.",
         "tools": [
           "Covered container",
           "Fridge"
@@ -2771,7 +2771,7 @@ window.COOK_RECIPES = [
           "beef-stock"
         ],
         "skills": [],
-        "check": "Check that darkened, then return beef, add passata and stock.",
+        "check": "The tomato purée has darkened slightly to a deeper red. After adding the beef, passata and stock, stir until there are no streaks of purée.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -2835,7 +2835,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Check that glossy.",
+        "check": "The sauce clings to the spaghetti when you lift it with tongs. There is no pool of water at the bottom of the pan.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
@@ -3400,7 +3400,7 @@ window.COOK_RECIPES = [
         "skills": [
           "spinach"
         ],
-        "check": "Check that just wilted.",
+        "check": "The leaves are soft and have shrunk into the sauce.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Spoon",
@@ -3655,7 +3655,7 @@ window.COOK_RECIPES = [
           "veg-stock"
         ],
         "skills": [],
-        "check": "Check that mostly absorbed.",
+        "check": "When you pull the spoon through the rice, the trail stays visible for a moment before the liquid runs back. Add the next ladle of stock at that point.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
@@ -4720,19 +4720,19 @@ window.COOK_RECIPES = [
         "instructions": "Lay out four large sheets of baking parchment on a tray."
       },
       {
-        "title": "Fold edges upward to catch juices",
+        "title": "Turn up the edges of the parchment",
         "uses": [],
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "Each sheet has raised edges to hold in any juices as you assemble the parcels.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Fold edges upward to catch juices."
+        "instructions": "Fold the edges of each sheet of baking parchment up a little to make a shallow tray for the fish and vegetables. Leave enough paper to close the parcel after you add the filling."
       },
       {
         "title": "Place each cod fillet on parchment",
@@ -5259,7 +5259,7 @@ window.COOK_RECIPES = [
           "potato-boil",
           "drain"
         ],
-        "check": "Check that tender and drain.",
+        "check": "A fork slides easily through the middle of a potato piece before you drain the pan.",
         "tools": [
           "Peeler",
           "Board",
@@ -5660,7 +5660,7 @@ window.COOK_RECIPES = [
           "stirfry-veg"
         ],
         "skills": [],
-        "check": "Check that tender-crisp.",
+        "check": "The vegetables have softened enough to bite through but still have a slight crunch.",
         "tools": [
           "Wok",
           "Heatproof spoon or spatula"
@@ -7311,7 +7311,7 @@ window.COOK_RECIPES = [
         "skills": [
           "shape"
         ],
-        "check": "Check that cooking.",
+        "check": "The meatballs are a similar size and are covered in the fridge until you need them.",
         "tools": [
           "Board or tray",
           "Clean hands or utensils"
@@ -8287,7 +8287,7 @@ window.COOK_RECIPES = [
         "skills": [
           "whisk"
         ],
-        "check": "Check that it is added to the cooked meat.",
+        "check": "The honey and soy are evenly mixed. The bowl and spoon have stayed separate from the raw chicken.",
         "tools": [
           "Bowl or jug",
           "Whisk or fork"
@@ -8332,7 +8332,7 @@ window.COOK_RECIPES = [
           "broccoli"
         ],
         "skills": [],
-        "check": "Check that tender with a little bite, then add to the chicken with all of the prepared sauce.",
+        "check": "A fork slides into the broccoli stem with a little resistance. The broccoli and prepared sauce are both in the pan with the cooked chicken.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -8791,7 +8791,7 @@ window.COOK_RECIPES = [
           "potato-prep",
           "potato-boil"
         ],
-        "check": "The potato chunks are tender all the way through and ready to drain.",
+        "check": "A fork slides into the centre of a potato piece without resistance.",
         "tools": [
           "Peeler",
           "Board",
@@ -10268,7 +10268,7 @@ window.COOK_RECIPES = [
           "roast",
           "mix"
         ],
-        "check": "Check that tender.",
+        "check": "A fork slides easily into the centre of a piece of sweet potato.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves",
@@ -10864,12 +10864,12 @@ window.COOK_RECIPES = [
           "mushrooms"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The slices are similar in thickness so they brown at about the same speed.",
         "tools": [
           "Non-slip board and knife"
         ],
         "sourceStage": 0,
-        "instructions": "Wipe mushrooms clean and slice."
+        "instructions": "Wipe any dirt from the mushrooms with damp kitchen paper. Trim off the dry ends of the stems, then cut the mushrooms into even slices on a stable board."
       },
       {
         "title": "Peel and crush garlic",
@@ -11503,7 +11503,7 @@ window.COOK_RECIPES = [
         "skills": [
           "slice-onion"
         ],
-        "check": "Check that serving.",
+        "check": "The cucumber and spring onion are sliced and chilled, ready to add at serving.",
         "tools": [
           "Non-slip board",
           "Sharp knife",
@@ -12132,18 +12132,18 @@ window.COOK_RECIPES = [
         "instructions": "Heat half the sesame oil in a hot wok and stir-fry pork in batches until fully cooked, following FSA safe cooking guidance."
       },
       {
-        "title": "Transfer to a clean plate",
+        "title": "Set aside the cooked pork",
         "uses": [
           "pork-strips",
           "sesame-oil"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The cooked pork is on a clean plate and the wok is clear for the vegetables.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Transfer to a clean plate."
+        "instructions": "Lift the cooked pork strips onto a clean plate with clean tongs. Keep them beside the hob while you cook the vegetables."
       },
       {
         "title": "Add remaining sesame oil, then stir-fry vegetables for 4–5…",
@@ -12152,7 +12152,7 @@ window.COOK_RECIPES = [
           "stirfry-veg"
         ],
         "skills": [],
-        "check": "Check that tender-crisp.",
+        "check": "The vegetables bend a little and still have a slight crunch when you bite into one.",
         "tools": [
           "Wok",
           "Heatproof spoon or spatula"
@@ -13049,7 +13049,7 @@ window.COOK_RECIPES = [
           "roast",
           "mix"
         ],
-        "check": "Check that golden and tender.",
+        "check": "The cauliflower has browned edges and a fork goes easily into the thickest stalk.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves",
@@ -13864,7 +13864,7 @@ window.COOK_RECIPES = [
           "ground-cinnamon"
         ],
         "skills": [],
-        "check": "Check that you are ready to use it.",
+        "check": "The oats, milk and cinnamon are measured for your portions, and a saucepan is ready.",
         "tools": [
           "Kitchen scales or measuring jug"
         ],
@@ -14538,14 +14538,14 @@ window.COOK_RECIPES = [
         "instructions": "Meanwhile, wash, deseed and cut the peppers into 2–3cm strips; peel the red onions and cut into eight wedges each."
       },
       {
-        "title": "Leave sausages chilled until the next step",
+        "title": "Keep the sausages chilled",
         "uses": [
           "baby-potatoes",
           "peppers",
           "pork-sausages"
         ],
         "skills": [],
-        "check": "Check that the next step.",
+        "check": "The sausages are still in the fridge while the vegetables roast.",
         "tools": [
           "Covered container",
           "Fridge"
@@ -15411,7 +15411,7 @@ window.COOK_RECIPES = [
           "Kitchen scales or measuring jug"
         ],
         "sourceStage": 1,
-        "instructions": "Peel enough very ripe bananas to weigh 220g without skins; mash the 220g with a fork with a fork."
+        "instructions": "Peel the ripe bananas and weigh 220g of the fruit without the skins. Put the banana in a bowl and press it against the bottom with the back of a fork until no large chunks remain."
       },
       {
         "title": "In another bowl lightly beat two eggs with 125ml buttermilk",
@@ -16591,7 +16591,7 @@ window.COOK_RECIPES = [
           "mature-cheddar"
         ],
         "skills": [],
-        "check": "Check that golden and the cheddar is melted all the way through.",
+        "check": "The underside is golden when you lift a corner with a spatula, and the cheese has melted through the middle.",
         "tools": [
           "Large non-stick frying pan",
           "Heatproof spoon or spatula"
@@ -19474,18 +19474,18 @@ window.COOK_RECIPES = [
         "instructions": "Warm tortillas following the pack instructions."
       },
       {
-        "title": "Divide eggs, vegetables and avocado along the centres",
+        "title": "Fill the tortillas",
         "uses": [
           "eggs",
           "avocado"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "Each tortilla has a strip of filling down the centre and space at the edges for folding.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Divide eggs, vegetables and avocado along the centres."
+        "instructions": "Lay the warmed tortillas flat. Put some of the cooked eggs, vegetables and prepared avocado down the middle of each. Leave a gap around the edges so you can fold them without pushing the filling out."
       },
       {
         "title": "Fold in the sides, roll up and serve immediately",
@@ -19670,7 +19670,7 @@ window.COOK_RECIPES = [
         "skills": [
           "spinach"
         ],
-        "check": "Check that wilted.",
+        "check": "The spinach has shrunk and there are no large clumps of unwilted leaves.",
         "tools": [
           "Ovenproof non-stick frying pan",
           "Spoon",
@@ -23619,9 +23619,9 @@ window.COOK_RECIPES = [
     "steps": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
       "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Toss the cucumber with rice vinegar separately.",
+      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
-      "Check the thickest strips with a clean probe for 75°C for 30 seconds. Discard leftover raw marinade; never add it to the serving sauce.",
+      "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
       "Serve chicken with rice, warm satay sauce and cucumber."
     ],
     "prep": {
@@ -23664,9 +23664,9 @@ window.COOK_RECIPES = [
     "methodBeforeBeginner": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
       "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Toss the cucumber with rice vinegar separately.",
+      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
-      "Check the thickest strips with a clean probe for 75°C for 30 seconds. Discard leftover raw marinade; never add it to the serving sauce.",
+      "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
       "Serve chicken with rice, warm satay sauce and cucumber."
     ],
     "instructionVersion": 29,
@@ -23754,18 +23754,14 @@ window.COOK_RECIPES = [
       {
         "title": "Dress the cucumber in a separate bowl",
         "uses": [
-          "rice",
           "cucumber",
           "rice-vinegar"
         ],
-        "skills": [
-          "mix"
-        ],
+        "skills": [],
         "check": "The cucumber is lightly dressed and ready to serve separately.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Clean mixing bowl",
+          "Clean spoon"
         ],
         "sourceStage": 1,
         "instructions": "Put the thinly sliced cucumber into a clean bowl away from the raw chicken and its utensils. Pour over the measured rice vinegar and use a clean spoon to lift and turn the cucumber until the slices are lightly coated."
@@ -23788,7 +23784,7 @@ window.COOK_RECIPES = [
         "instructions": "Cook rice following pack instructions."
       },
       {
-        "title": "Heat oil in a frying pan over medium heat",
+        "title": "Fry the chicken strips in batches",
         "uses": [
           "chicken-breast",
           "vegetable-oil"
@@ -23796,42 +23792,44 @@ window.COOK_RECIPES = [
         "skills": [
           "brown-pieces"
         ],
-        "check": "Check that cooked through.",
+        "check": "The strips have browned on their surfaces. Check the thickest strips in each batch before removing them from the pan.",
         "tools": [
           "Frying pan",
           "Tongs",
           "Plate"
         ],
         "sourceStage": 2,
-        "instructions": "Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through."
+        "instructions": "Heat the measured oil in a frying pan over medium heat. Use tongs to lay in one batch of chicken strips with gaps between them. Fry for 8–12 minutes per batch, turning the strips so all sides cook. Go to the next task to check the chicken before taking it out of the pan."
       },
       {
-        "title": "Check the thickest strips with a clean probe for 75°C for 30…",
+        "title": "Check each batch of chicken is cooked",
         "uses": [],
         "skills": [
           "probe"
         ],
-        "check": "The required centre temperature has been maintained for the full stated time.",
+        "check": "Each batch has passed the temperature check, and the cooked strips are on a clean plate away from the raw marinade.",
         "tools": [
-          "Clean food thermometer"
+          "Clean food thermometer",
+          "Clean tongs",
+          "Clean plate"
         ],
         "sourceStage": 3,
-        "instructions": "Check the thickest strips with a clean probe for 75°C for 30 seconds. Discard leftover raw marinade; never add it to the serving sauce."
+        "instructions": "Insert a clean food thermometer into the middle of one of the thickest strips, going in from the side. Check that the centre stays at or above 75°C for 30 seconds. If it falls short, keep cooking and check again with a clean probe. Use clean tongs to move the cooked strips to a clean plate. If there are more strips to cook, return to the frying task for each batch. Once all the chicken is cooked, discard the marinade left in the raw chicken bowl."
       },
       {
-        "title": "Serve chicken with rice, warm satay sauce and cucumber",
+        "title": "Serve the chicken, satay sauce and cucumber",
         "uses": [
           "chicken-breast",
           "rice",
           "cucumber"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "Each plate has rice, cooked chicken, warm satay sauce and a share of the dressed cucumber.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Serve chicken with rice, warm satay sauce and cucumber."
+        "instructions": "Spoon the cooked rice onto plates. Put the chicken on the rice and spoon the warm satay sauce from the saucepan over it. Serve the dressed cucumber on the side."
       }
     ]
   },
@@ -28236,7 +28234,7 @@ window.COOK_RECIPES = [
         "skills": [
           "potato-boil"
         ],
-        "check": "Check that tender.",
+        "check": "A fork slides easily through the centre of the largest potato piece.",
         "tools": [
           "Saucepan",
           "Spoon",
@@ -28924,7 +28922,7 @@ window.COOK_RECIPES = [
           "potato-boil",
           "drain"
         ],
-        "check": "Check that tender.",
+        "check": "A fork slips easily through the largest potato piece. Drain over the sink using a colander.",
         "tools": [
           "Saucepan",
           "Spoon",
@@ -29411,7 +29409,7 @@ window.COOK_RECIPES = [
         "skills": [
           "potato-boil"
         ],
-        "check": "Check that soft.",
+        "check": "The potato pieces are soft enough to break apart when pressed with a fork.",
         "tools": [
           "Saucepan",
           "Spoon",
@@ -30681,7 +30679,7 @@ window.COOK_RECIPES = [
           "kale"
         ],
         "skills": [],
-        "check": "Check that tender.",
+        "check": "The kale leaves have softened enough to chew without a tough bite.",
         "tools": [
           "Large lidded frying pan",
           "Heatproof spoon or spatula"
@@ -33187,14 +33185,14 @@ window.COOK_RECIPES = [
         "skills": [
           "fold"
         ],
-        "check": "The mixture is combined without pockets of dry flour.",
+        "check": "The mixture is evenly chocolate-coloured and still looks airy.",
         "tools": [
           "Mixing bowl",
           "Large spoon or spatula",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Gently fold in cooled chocolate."
+        "instructions": "Pour the cooled melted chocolate over the whisked eggs and sugar. With a spatula, scoop underneath the mixture and turn it over the chocolate, rotating the bowl as you go. Stop when you can no longer see separate light and dark streaks."
       },
       {
         "title": "Sift flour and cocoa over the mixture and fold just until no…",
@@ -33399,7 +33397,7 @@ window.COOK_RECIPES = [
         "skills": [
           "cream"
         ],
-        "check": "Check that pale.",
+        "check": "The butter and sugar look lighter in colour and fluffier than when you started beating.",
         "tools": [
           "Deep bowl",
           "Electric whisk or wooden spoon",
@@ -33741,14 +33739,14 @@ window.COOK_RECIPES = [
         "skills": [
           "fold"
         ],
-        "check": "The mixture is combined without pockets of dry flour.",
+        "check": "Chocolate chips are scattered through the dough instead of sitting in one pile.",
         "tools": [
           "Mixing bowl",
           "Large spoon or spatula",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Fold in chocolate chips."
+        "instructions": "Tip the chocolate chips into the dough. Use a spatula or wooden spoon to lift the dough from the bottom of the bowl and turn it over the chips until they are spread throughout."
       },
       {
         "title": "Divide into 12 equal dough balls, roughly 65g each",
@@ -33974,7 +33972,7 @@ window.COOK_RECIPES = [
         "skills": [
           "prove"
         ],
-        "check": "Check that approximately doubled.",
+        "check": "The dough looks roughly twice as large as when you covered it. If the kitchen is cool, give it more time.",
         "tools": [
           "Bowl or tin",
           "Clean cover"
@@ -34002,7 +34000,7 @@ window.COOK_RECIPES = [
           "olive-oil"
         ],
         "skills": [],
-        "check": "Check that puffy.",
+        "check": "The dough looks puffy, and a light fingertip press leaves a dent that springs back slowly.",
         "tools": [
           "Mixing bowl",
           "Spoon or spatula"
@@ -34238,7 +34236,7 @@ window.COOK_RECIPES = [
         "skills": [
           "cream"
         ],
-        "check": "Check that pale.",
+        "check": "The butter and sugar look pale and fluffy, with no lumps of butter.",
         "tools": [
           "Deep bowl",
           "Electric whisk or wooden spoon",
