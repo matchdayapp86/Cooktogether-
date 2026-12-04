@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{pickerFilter=f;pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{selectedRecipeTabs.clear();if(f!=="All")selectedRecipeTabs.add(f);search=q;return recipeResults()},renderRecipeSearch,taskHeat,taskInternalTemperature,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{selectedPickerTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedPickerTabs,tab);pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{selectedRecipeTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedRecipeTabs,tab);search=q;return recipeResults()},renderRecipeSearch,taskHeat,taskInternalTemperature,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -76,6 +76,17 @@ assert.match(elements.app.innerHTML, /Kitchen-tested with chicken breast[^<]*18 
 a.show('chicken-roast~breast');
 assert.doesNotMatch(elements.app.innerHTML, /class="recipe-test-note"/);
 const cardIds=markup=>Array.from(markup.matchAll(/<article[^>]*data-id="([^"]+)"/g),match=>match[1]);
+
+const chickenDinners=Array.from(a.recipes.filter(r=>r.category==='Chicken'&&(r.mealType||'Dinner')==='Dinner'),r=>r.id);
+assert(chickenDinners.length>0);
+assert(chickenDinners.length<a.picker('Dinner').length);
+assert.deepEqual(cardIds(a.browse(['Dinner','Chicken'])),chickenDinners);
+assert.deepEqual(Array.from(a.picker(['Chicken','Dinner']),r=>r.id),chickenDinners);
+assert(!chickenDinners.includes('turkey-bbq-meatloaf'));
+assert(a.picker(['Dinner','Turkey']).some(r=>r.id==='turkey-bbq-meatloaf'));
+const quickChickenDinners=chickenDinners.filter(id=>a.resolve(id).time<=30);
+assert.deepEqual(Array.from(a.picker(['Quick','Dinner','Chicken']),r=>r.id),quickChickenDinners);
+
 const broccoliRecipes=a.recipes.filter(r=>r.ingredients.some(i=>/broccoli/i.test(i[1])));
 assert(broccoliRecipes.some(r=>!/broccoli/i.test([r.title,r.description,...r.tags].join(' '))));
 assert.deepEqual(cardIds(a.browse('All',' BROCCOLI ')),Array.from(broccoliRecipes,r=>r.id));

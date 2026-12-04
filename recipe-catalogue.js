@@ -24774,7 +24774,7 @@ window.COOK_RECIPES = [
     "id": "turkey-bbq-meatloaf",
     "title": "Barbecue turkey meatloaf with beans",
     "mealType": "Dinner",
-    "category": "Chicken",
+    "category": "Turkey",
     "emoji": "🍽️",
     "theme": "earth",
     "time": 85,
@@ -24784,7 +24784,6 @@ window.COOK_RECIPES = [
     "description": "A barbecue glaze adds sweetness while beans catch the savoury cooking juices.",
     "tags": [
       "Dinner",
-      "Chicken",
       "New to test",
       "Turkey"
     ],

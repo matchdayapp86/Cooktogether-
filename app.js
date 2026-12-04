@@ -825,7 +825,8 @@ function ingredientPreparationHelp(r,i,portions){
   let recipePage=null,guideClosing=false,guideOpener=null,guideAfterClose=null;
   let guideId=null,guideDay=null,guideServings=4,guideShowIngredients=false;
   let cookReviewDay=null,cookReviewSource='planner',cookReviewItems=[],cookReviewRecipeId=null,cookReviewSession=null,cookReviewPrior=null;
-  let pickerDay=null,pickerFilter='All',pickerQuery='',pickerServings=4,pickerPreviousFocus=null,pickerClosing=null;
+  const selectedPickerTabs=new Set();
+  let pickerDay=null,pickerQuery='',pickerServings=4,pickerPreviousFocus=null,pickerClosing=null;
   let pickerNutritionSort='';
   let pantryShowAll=false,pantryShowCovered=false,pantryShowLegacy=false,pantrySearch='',pantryReturnFocus=null,boughtShowAll=false,tonightFilter='all';
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{toast('Browser storage is unavailable. Changes may not be saved.')}};
@@ -1354,13 +1355,16 @@ function ingredientPreparationHelp(r,i,portions){
     'breakfast-spinach-cheese-omelette'
   ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
   const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy'];
+  const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Curry','Slow Cooker','Bakery'];
   const RECIPE_GROUPS=[
     ['Main ingredient or diet',RECIPE_PROTEIN_TABS],
-    ['Collections',['Everyday Meals','English Favourites','Sunday Roasts','Curry','Slow Cooker','Bakery']],
+    ['Collections',RECIPE_COLLECTION_TABS],
     ['Quick filters',['Quick','Budget','New to test','Favourites']]
   ];
-  const RECIPE_TABS=[...RECIPE_SHORTCUTS,...RECIPE_GROUPS.flatMap(([,tabs])=>tabs)];
-  function recipeTabLabel(tab){return tab==='Curry'?'Curries':tab;}
+  const RECIPE_ALTERNATIVE_TABS=[RECIPE_MEAL_TABS,RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
+  function recipeTabLabel(tab){
+    return {Curry:'Curries',Family:'Family picks'}[tab]||tab;
+  }
   function mealSection(r){return r.mealType||'Dinner';}
   function categoryMatch(r,category){
     if(category==='Vegetarian')return mealSection(r)!=='Bakery'&&(r.category==='Vegetarian'||r.category==='Vegan'||r.tags.includes('Vegan'));
@@ -1407,53 +1411,67 @@ function ingredientPreparationHelp(r,i,portions){
     const per=r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">Per person: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
     return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
   }
-  function matchesRecipeTab(recipe,tab){
+  function matchesRecipeTab(recipe,tab,picker){
     if(tab==='All')return true;
     if(RECIPE_MEAL_TABS.includes(tab)||tab==='Bakery')return mealSection(recipe)===tab;
     if(RECIPE_PROTEIN_TABS.includes(tab))return categoryMatch(recipe,tab);
+    if(tab==='Quick'&&(picker||(state.useApplianceFilter&&Array.isArray(state.appliances))))return recipe.time<=30;
+    if(tab==='Family')return [recipe.id,recipe.id.split('~')[0]].some(id=>votedCount(id)>0||state.feedback?.[id]?.verdict==='yes');
     return recipe.tags.includes(tab);
   }
   function recipesForKitchen(recipes){
     if(!state.useApplianceFilter||!Array.isArray(state.appliances))return recipes;
     return recipes.map(recipe=>applianceProfile.match(recipe,state.appliances)).filter(Boolean);
   }
-  function recipesInTab(tab){
-    if(tab==='All')return recipesForKitchen(RECIPES);
+  function recipesInTab(tab,picker=false,kitchen){
     if(tab==='Easy')return recipesForKitchen(EASY_RECIPES).filter(recipe=>recipe.time<=30);
-    if(tab==='Quick'&&Array.isArray(state.appliances)&&state.useApplianceFilter){
-      return recipesForKitchen(RECIPES).filter(recipe=>recipe.time<=30);
-    }
     if(tab==='Favourites'){
       const saved=state.favorites.map(recipeById).filter(recipe=>recipe&&!recipe.withdrawn);
       return state.useApplianceFilter&&Array.isArray(state.appliances)
         ?saved.filter(recipe=>applianceProfile.supports(recipe,state.appliances)):saved;
     }
-    return recipesForKitchen(RECIPES.filter(recipe=>matchesRecipeTab(recipe,tab)));
+    const recipes=kitchen??recipesForKitchen(RECIPES);
+    return tab==='All'?recipes:recipes.filter(recipe=>matchesRecipeTab(recipe,tab,picker));
   }
-  function recipesInSelectedTabs(){
-    if(!selectedRecipeTabs.size)return recipesInTab('All');
-    const matches=new Map();
-    for(const tab of RECIPE_TABS){
-      if(!selectedRecipeTabs.has(tab))continue;
-      for(const recipe of recipesInTab(tab))matches.set(recipe.id,recipe);
+  function recipesInSelectedTabs(tabs=selectedRecipeTabs,picker=false){
+    const source=tabs.has('Favourites')?'Favourites':tabs.has('Easy')?'Easy':'All';
+    // Options in a group are alternatives. A recipe must match every selected group.
+    const alternatives=new Map();
+    for(const tab of tabs){
+      if(tab===source||tab==='Easy')continue;
+      const group=RECIPE_ALTERNATIVE_TABS.find(options=>options.includes(tab))||tab;
+      if(!alternatives.has(group))alternatives.set(group,[]);
+      alternatives.get(group).push(tab);
     }
-    return [...matches.values()];
+    const groups=[...alternatives.values()];
+    const easyIds=source==='Favourites'&&tabs.has('Easy')
+      ?new Set(EASY_RECIPES.map(recipe=>recipe.id.split('~')[0])):null;
+    return recipesInTab(source,picker).filter(recipe=>{
+      if(easyIds&&(recipe.time>30||!easyIds.has(recipe.id.split('~')[0])))return false;
+      return groups.every(group=>group.some(tab=>matchesRecipeTab(recipe,tab,picker)));
+    });
   }
-  function isRecipeTabSelected(tab){
-    return tab==='All'?!selectedRecipeTabs.size:selectedRecipeTabs.has(tab);
+  function isRecipeTabSelected(tabs,tab){
+    return tab==='All'?tabs.size===0:tabs.has(tab);
   }
-  function toggleRecipeTab(tab){
-    if(tab==='All')selectedRecipeTabs.clear();
-    else if(selectedRecipeTabs.has(tab))selectedRecipeTabs.delete(tab);
-    else selectedRecipeTabs.add(tab);
-    for(const button of document.querySelectorAll('[data-action="filter"]')){
-      const active=isRecipeTabSelected(button.dataset.filter);
+  function toggleRecipeTab(tabs,tab){
+    if(tab==='All')tabs.clear();
+    else if(tabs.has(tab))tabs.delete(tab);
+    else tabs.add(tab);
+  }
+  function updateCategoryControls(id,tabs,action){
+    const region=document.getElementById(id);
+    for(const button of region.closest('.recipe-categories').querySelectorAll('[data-filter].recipe-category-button')){
+      const active=isRecipeTabSelected(tabs,button.dataset.filter);
       button.classList.toggle('active',active);
       button.setAttribute('aria-pressed',String(active));
       const check=button.querySelector('.recipe-category-check');
       if(check)check.hidden=!active;
     }
-    updateSelectedCategories('recipe-active-categories',[...selectedRecipeTabs],'filter');
+    region.innerHTML=selectedCategoryButtons(tabs,action);
+  }
+  function updateRecipeFilters(){
+    updateCategoryControls('recipe-active-categories',selectedRecipeTabs,'filter');
     document.getElementById('recipe-results').innerHTML=recipeResults();
   }
   function renderApplianceSetup(isSettings=false){
@@ -1478,16 +1496,19 @@ function ingredientPreparationHelp(r,i,portions){
     return `<div class="appliance-filter"><span>${state.useApplianceFilter?'Showing recipes for your appliances':'Showing all recipes'}</span>${btn(label,'appliance-toggle','','btn btn-sm')}</div>`;
   }
   function renderRecipeCategories(picker=false) {
+    const selected=picker?selectedPickerTabs:selectedRecipeTabs;
+    const action=picker?'picker-filter':'filter';
+    const kitchen=recipesForKitchen(RECIPES);
     const categoryButton=tab=>{
-      const label=tab==='Family'?'Family picks':recipeTabLabel(tab);
-      const count=tab==='Family'?recipesForKitchen(RECIPES.filter(isFamilyPick)).length:
-        picker&&tab==='Quick'?recipesForKitchen(RECIPES).filter(recipe=>recipe.time<=30).length:recipesInTab(tab).length;
-      const active=picker?pickerFilter===tab:isRecipeTabSelected(tab);
+      const label=recipeTabLabel(tab);
+      const count=recipesInTab(tab,picker,kitchen).length;
+      const active=isRecipeTabSelected(selected,tab);
       const check=tab==='All'?'':`<span class="recipe-category-check" aria-hidden="true" ${active?'':'hidden'}>✓ </span>`;
-      return `<button type="button" class="recipe-category-button ${active?'active':''}" data-action="${picker?'picker-filter':'filter'}" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${count} ${count===1?'recipe':'recipes'}">${check}${esc(label)} · ${count}</button>`;
+      return `<button type="button" class="recipe-category-button ${active?'active':''}" data-action="${action}" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${count} ${count===1?'recipe':'recipes'}">${check}${esc(label)} · ${count}</button>`;
     };
     return `<div class="recipe-categories" role="group" aria-label="${picker?'Filter meals':'Recipe categories'}">
       <div class="recipe-category-shortcuts">${RECIPE_SHORTCUTS.map(categoryButton).join('')}</div>
+      <div id="${picker?'picker':'recipe'}-active-categories" class="recipe-selected-categories" role="group" aria-label="Selected categories">${selectedCategoryButtons(selected,action)}</div>
       <details class="recipe-category-browser">
         <summary>Browse categories</summary>
         <div class="recipe-category-groups">${RECIPE_GROUPS.map(([title,tabs])=>{
@@ -1498,16 +1519,13 @@ function ingredientPreparationHelp(r,i,portions){
     </div>`;
   }
   function selectedCategoryButtons(tabs,action) {
-    return tabs.filter(tab=>tab!=='All').map(tab=>{
-      const label=tab==='Family'?'Family picks':recipeTabLabel(tab);
+    return [...tabs].map(tab=>{
+      const label=recipeTabLabel(tab);
       return `<button type="button" class="recipe-selected-category" data-action="remove-${action}" data-filter="${esc(tab)}" aria-label="Remove ${esc(label)} filter">${esc(label)} <span aria-hidden="true">×</span></button>`;
     }).join('');
   }
-  function updateSelectedCategories(id,tabs,action) {
-    document.getElementById(id).innerHTML=selectedCategoryButtons(tabs,action);
-  }
   function focusCategoryAfterRemoval(region) {
-    const scope=region.closest('.meal-picker')||document.getElementById('app');
+    const scope=region.closest('.recipe-categories');
     const focusTarget=region.querySelector('button')||scope.querySelector('.recipe-category-browser summary');
     focusTarget?.focus({preventScroll:true});
   }
@@ -1576,7 +1594,7 @@ function ingredientPreparationHelp(r,i,portions){
     document.getElementById('recipe-results').innerHTML=recipeResults();
     input.focus();
   }
-  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with step-by-step cooking methods.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Choose Easy for familiar meals you can make in about 30 minutes or less.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div>${renderApplianceFilter()}<div class="filters-row">${renderRecipeSearch()}${renderRecipeCategories()}</div>${renderNutritionSort()}<div id="recipe-active-categories" class="recipe-selected-categories" role="group" aria-label="Selected categories">${selectedCategoryButtons([...selectedRecipeTabs],'filter')}</div><div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`}
+  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with step-by-step cooking methods.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Choose Easy for familiar meals you can make in about 30 minutes or less.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div>${renderApplianceFilter()}<div class="filters-row">${renderRecipeSearch()}${renderRecipeCategories()}</div>${renderNutritionSort()}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`}
   // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
   let saucePromptDay=null;
   function closePlanSaucePrompt(){saucePromptDay=null;document.getElementById('modal-root').innerHTML=''}
@@ -2584,13 +2602,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
   }
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
-  const isFamilyPick=recipe=>votedCount(recipe.id)>0||state.feedback?.[recipe.id]?.verdict==='yes';
   function filteredPickerRecipes(){
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
-    const recipes=pickerFilter==='Quick'?recipesForKitchen(RECIPES).filter(r=>r.time<=30):
-      pickerFilter==='Family'?recipesForKitchen(RECIPES.filter(isFamilyPick)):
-      recipesInTab(pickerFilter);
-    return recipes.filter(r=>recipeMatchesSearch(r,q));
+    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>recipeMatchesSearch(r,q));
   }
   function pickerCard(r,nutritionLabel=''){
     const planned=recipeById(state.plan[pickerDay]?.id);
@@ -2611,7 +2625,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     </article>`;
   }
   function pickerResults(list){
-    if(!list.length)return `<div class="picker-empty"><span aria-hidden="true">🥗</span><h3>No matching meals yet</h3><p>Try a different search or choose All meals.</p><button class="picker-reset" type="button" data-action="picker-reset">Clear search and category</button></div>`;
+    if(!list.length)return `<div class="picker-empty"><span aria-hidden="true">🥗</span><h3>No matching meals yet</h3><p>Try another search or remove a filter.</p><button class="picker-reset" type="button" data-action="picker-reset">Clear search and filters</button></div>`;
     if(pickerNutritionSort)return window.CookNutrition.sortRecipes(list,pickerNutritionSort).map(({recipe,nutritionLabel})=>pickerCard(recipe,nutritionLabel)).join('');
     return list.map(recipe=>pickerCard(recipe)).join('');
   }
@@ -2622,14 +2636,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     resultEl.innerHTML=pickerResults(list);
     const counter=document.getElementById('picker-count');
     if(counter)counter.textContent=`${list.length} ${list.length===1?'meal':'meals'} to choose from`;
-    document.querySelectorAll('[data-action="picker-filter"]').forEach(el=>{
-      const active=el.dataset.filter===pickerFilter;
-      el.classList.toggle('active',active);
-      el.setAttribute('aria-pressed',String(active));
-      const check=el.querySelector('.recipe-category-check');
-      if(check)check.hidden=!active;
-    });
-    updateSelectedCategories('picker-active-categories',[pickerFilter],'picker-filter');
+    updateCategoryControls('picker-active-categories',selectedPickerTabs,'picker-filter');
     const reset=document.getElementById('picker-clear-search');
     if(reset)reset.hidden=!pickerQuery;
     if(scrollTop)document.getElementById('picker-scroll')?.scrollTo({top:0});
@@ -2640,7 +2647,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     showMealPicker(day,opener);
   }
   function showMealPicker(day,opener){
-    pickerDay=day;pickerQuery='';pickerFilter='All';pickerNutritionSort='';
+    pickerDay=day;pickerQuery='';selectedPickerTabs.clear();pickerNutritionSort='';
     pickerServings=state.plan[day]?.servings||(homeDinersChosen?chosenDiners().length:state.servings)||state.servings;
     pickerPreviousFocus=opener;
     const root=document.getElementById('modal-root');
@@ -2654,7 +2661,6 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
           <div id="picker-appliance-filter">${renderApplianceFilter()}</div>
           <div id="picker-categories">${renderRecipeCategories(true)}</div>
           ${renderNutritionSort('picker-nutrition-sort',pickerNutritionSort)}
-          <div id="picker-active-categories" class="recipe-selected-categories" role="group" aria-label="Selected categories"></div>
           <div class="picker-results-heading"><strong id="picker-count" aria-live="polite"></strong></div>`}
         </div>
         ${state.appliances===null?'':'<div class="picker-results" id="picker-results"></div>'}
@@ -2940,19 +2946,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='close-modal'){ev.preventDefault();dismissRecipeDetails();return}
     if(act==='close-picker'){dismissMealPicker();return}
     if(act==='picker-filter'){
-      pickerFilter=el.dataset.filter;
-      const browser=el.closest('.recipe-category-browser');
-      if(browser){browser.open=false;browser.querySelector('summary').focus({preventScroll:true});}
-      updatePickerResults(true);
+      toggleRecipeTab(selectedPickerTabs,el.dataset.filter);updatePickerResults();
       return;
     }
     if(act==='remove-picker-filter'){
-      pickerFilter='All';updatePickerResults(true);
+      selectedPickerTabs.delete(el.dataset.filter);updatePickerResults();
       focusCategoryAfterRemoval(document.getElementById('picker-active-categories'));
       return;
     }
     if(act==='picker-clear-search'){pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus()}updatePickerResults(true);return}
-    if(act==='picker-reset'){pickerFilter='All';pickerQuery='';const field=document.getElementById('picker-search');if(field)field.value='';updatePickerResults(true);return}
+    if(act==='picker-reset'){selectedPickerTabs.clear();pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus({preventScroll:true})}updatePickerResults(true);return}
     if(act==='picker-favourite'){const ix=state.favorites.indexOf(id);if(ix===-1)state.favorites.push(id);else state.favorites.splice(ix,1);save();updatePickerResults();return}
     if(act==='picker-details'){const extra=document.getElementById('picker-detail-'+id);if(!extra)return;extra.hidden=!extra.hidden;el.setAttribute('aria-expanded',String(!extra.hidden));el.innerHTML=(extra.hidden?'Ingredients':'Hide ingredients')+' '+ic('arrow');return}
     if(act==='picker-add'){
@@ -2979,9 +2982,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(act==='school-filter'){schoolFilter=el.dataset.filter;render();return}
-    if(act==='filter'){toggleRecipeTab(el.dataset.filter);return}
+    if(act==='filter'){toggleRecipeTab(selectedRecipeTabs,el.dataset.filter);updateRecipeFilters();return}
     if(act==='remove-filter'){
-      toggleRecipeTab(el.dataset.filter);
+      selectedRecipeTabs.delete(el.dataset.filter);updateRecipeFilters();
       focusCategoryAfterRemoval(document.getElementById('recipe-active-categories'));
       return;
     }

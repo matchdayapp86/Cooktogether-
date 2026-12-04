@@ -101,7 +101,7 @@ const hooks=`window.cookTest={
  assert(costs.roastFive>costs.roast+4.95,'The five-portion roast needs a second whole chicken');
  assert.equal(costs.oldCost,costs.sourceCost);
  const idsByTab=new Map();
- for(const name of ['Beef','Fish','Vegetarian','Dinner']){
+ for(const name of ['Beef','Fish','Vegetarian','Chicken','Dinner']){
    await tab(name).click();
    idsByTab.set(name,await recipeIds());
    assert(idsByTab.get(name).length>0);
@@ -118,9 +118,8 @@ const hooks=`window.cookTest={
  assert.deepEqual(new Set(combined),new Set(selected.flatMap(name=>idsByTab.get(name))));
  assert.equal(await tab('All').getAttribute('aria-pressed'),'false');
  await tab('Dinner').click();
- const overlapping=await recipeIds();
- assert(overlapping.length<combined.length+idsByTab.get('Dinner').length);
- assert.equal(overlapping.length,new Set(overlapping).size);
+ const dinnerIds=new Set(idsByTab.get('Dinner'));
+ assert.deepEqual(new Set(await recipeIds()),new Set(combined.filter(id=>dinnerIds.has(id))));
  await tab('Dinner').click();
  await page.locator('#recipe-results .recipe-open').first().click();
  await page.goBack();
@@ -130,6 +129,17 @@ const hooks=`window.cookTest={
  assert.deepEqual(new Set(await recipeIds()),new Set([...idsByTab.get('Beef'),...idsByTab.get('Vegetarian')]));
  await tab('All').click();
  assert.deepEqual(await recipeIds(),allRecipeIds);
+ await tab('Dinner').click();
+ await tab('Chicken').click();
+ const chickenDinners=idsByTab.get('Chicken').filter(id=>dinnerIds.has(id));
+ assert(chickenDinners.length>0&&chickenDinners.length<dinnerIds.size);
+ assert.deepEqual(await recipeIds(),chickenDinners);
+ await browserToggle.click();
+ assert(await page.getByRole('button',{name:'Remove Chicken filter'}).isVisible());
+ assert(await page.getByRole('button',{name:'Remove Dinner filter'}).isVisible());
+ await page.getByRole('button',{name:'Remove Chicken filter'}).click();
+ assert.deepEqual(await recipeIds(),idsByTab.get('Dinner'));
+ await tab('All').click();
  const dinnerTab=page.locator('[data-action="filter"][data-filter="Dinner"]');
  await dinnerTab.click();
  const recipeSearch=page.locator('#recipe-search');
@@ -334,13 +344,23 @@ const hooks=`window.cookTest={
  await pickerBrowse.click();
  assert(await pickerSlowCooker.isVisible());
  await pickerSlowCooker.click();
- assert(!await pickerSlowCooker.isVisible());
+ assert(await pickerSlowCooker.isVisible());
  assert(await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).isVisible());
  assert.match(await mealPicker.locator('.picker-card-meta').first().innerText(),/Estimated cost £/);
  await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).click();
  assert(await pickerBrowse.evaluate(el=>el===document.activeElement));
  await pickerDinner.click();
  const pickerCount=await mealPicker.locator('.picker-card').count();
+ const pickerChicken=mealPicker.locator('[data-action="picker-filter"][data-filter="Chicken"]');
+ await pickerChicken.click();
+ assert.equal(await pickerDinner.getAttribute('aria-pressed'),'true');
+ assert.equal(await pickerChicken.getAttribute('aria-pressed'),'true');
+ const pickerIds=()=>mealPicker.locator('[data-action="picker-add"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.id));
+ assert.deepEqual(await pickerIds(),chickenDinners);
+ await pickerBrowse.click();
+ assert(await mealPicker.getByRole('button',{name:'Remove Dinner filter'}).isVisible());
+ await mealPicker.getByRole('button',{name:'Remove Chicken filter'}).click();
+ assert.deepEqual(await pickerIds(),idsByTab.get('Dinner'));
  await mealPicker.getByLabel('Sort by nutrition').selectOption('salt');
  assert.equal(await pickerDinner.getAttribute('aria-pressed'),'true');
  assert.equal(await mealPicker.locator('.picker-card').count(),pickerCount);
