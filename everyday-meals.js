@@ -173,8 +173,8 @@
         'Heat the oil over medium heat. Fry the diced onion for 4–5 minutes, stirring frequently. Add the mince, then wash your hands and anything that touched it raw. Fry for 5–7 minutes, pressing the mince with the back of a wooden spoon to break large clumps into small pieces.',
         'The onion is soft and the mince is broken up and browned in patches.', ['Wide frying pan', 'Wooden spoon']),
       task('Finish the sauce and mix in the pasta', 'chopped-tomatoes smoked-paprika peas beef-mince pasta',
-        'Stir in the tomatoes and paprika. Bring to a simmer and cook for 10 minutes. Look for a light bubble, and stir every 3 minutes to keep it from sticking. Add the peas for the final 4 minutes, or earlier if the packet calls for longer. The mince must be cooked through and steaming hot throughout before you stir in the drained pasta.',
-        'The sauce clings to the macaroni and the mince and peas are fully cooked and hot.', ['Wide frying pan', 'Wooden spoon'])
+        'Stir in the tomatoes and paprika. Bring to a simmer and cook for 10 minutes. Look for a light bubble, and stir every 3 minutes to keep it from sticking. Add the peas for the final 4 minutes, or earlier if the packet calls for longer. Scoop some mince into a mound and use a clean food thermometer to check the middle reaches 75°C for 30 seconds, keeping the probe clear of the pan. Give it longer and check again if needed before stirring in the drained pasta.',
+        'The mince has passed the temperature check, the peas are steaming and the sauce clings to the macaroni.', ['Wide frying pan', 'Wooden spoon', 'Food thermometer'])
     ]);
 
   add('garlic-mayo-chicken-salad-wraps', 'Chicken salad wraps with garlic mayo', 'Chicken', 'Lunch', 10, [],

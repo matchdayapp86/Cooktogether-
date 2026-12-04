@@ -2162,7 +2162,7 @@ window.COOK_RECIPES = [
         "instructions": "Quarter the red onions. Once the vegetables have finished their first roast, add the onions and chicken to the tray, leaving space around each piece."
       },
       {
-        "title": "Roast another 20–25 minutes, until chicken is thoroughly…",
+        "title": "Roast the chicken and vegetables",
         "uses": [
           "chicken-thighs",
           "potatoes",
@@ -2172,29 +2172,32 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that chicken is thoroughly cooked and vegetables have browned, turning vegetables once.",
+        "check": "The chicken and vegetables are roasting and the timer is running.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
         ],
         "sourceStage": 3,
-        "instructions": "Roast another 20–25 minutes, until chicken is thoroughly cooked and vegetables have browned, turning vegetables once."
+        "instructions": "Roast the chicken and vegetables for another 20–25 minutes, turning the vegetables once halfway through. Start the timer now, then read the next task so you know when to brush on the glaze."
       },
       {
-        "title": "Brush with the reserved clean glaze for the final 5 minutes",
+        "title": "Brush on the glaze and check the chicken",
         "uses": [
           "chicken-thighs",
           "mustard",
           "honey"
         ],
         "skills": [],
-        "check": "The glaze has been applied only for the final cooking period stated; continue to watch for burning.",
+        "check": "The thickest part of each thigh has passed the temperature check.",
         "tools": [
+          "Oven gloves",
+          "Heatproof surface",
+          "Clean spoon",
           "Pastry brush",
-          "Cookware already in use"
+          "Food thermometer"
         ],
         "sourceStage": 3,
-        "instructions": "During the last 5 minutes of roasting, use a clean brush to coat the chicken with the honey-mustard glaze you set aside in the separate clean bowl before handling raw chicken. Never dip a brush that touched the chicken back into the reserved bowl; keep roasting until the chicken is thoroughly cooked."
+        "instructions": "During the last 5 minutes before the roasting timer ends, use oven gloves to set the tray on a heatproof surface. Spoon the reserved honey-mustard glaze over the thighs, then spread it with a clean brush. Keep the brush out of the glaze bowl after it touches chicken. Return the tray to the oven. At the end of roasting, insert a clean food thermometer into the thickest part of each thigh. Check that it reaches 75°C for 30 seconds. Roast for longer and check again if needed."
       },
       {
         "title": "Rest chicken 3 minutes",
@@ -2528,7 +2531,7 @@ window.COOK_RECIPES = [
         "instructions": "Finish with half the lime juice."
       },
       {
-        "title": "Taste the chilli and serve with rice",
+        "title": "Check the chilli and season it before serving",
         "uses": [
           "rice",
           "lime",
@@ -2537,13 +2540,14 @@ window.COOK_RECIPES = [
         "skills": [
           "taste"
         ],
-        "check": "The flavour is balanced to your taste and the food is safely cooked.",
+        "check": "The mince has passed the temperature check before you taste it.",
         "tools": [
+          "Food thermometer",
           "Clean tasting spoon",
-          "Clean serving spoon"
+          "Serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Check the mince is thoroughly cooked, then taste. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Serve over rice with the remaining lime for anyone who wants a little extra."
+        "instructions": "Gather a mound of mince with a spoon. Insert a clean food thermometer into its middle, clear of the pan, and check it reaches 75°C for 30 seconds. Keep cooking and check again if needed. Then taste the chilli with a clean spoon. If it needs more seasoning, add a small pinch of salt or ground black pepper, stir and taste again. Serve over the rice with the remaining lime."
       }
     ]
   },
@@ -5626,22 +5630,20 @@ window.COOK_RECIPES = [
         "instructions": "Heat vegetable oil in a wok or large pan over high heat."
       },
       {
-        "title": "Stir-fry pork strips in two batches, around 4–6 minutes per…",
+        "title": "Stir-fry the pork in two batches",
         "uses": [
           "pork-strips"
         ],
-        "skills": [
-          "brown-pieces"
-        ],
-        "check": "Check that golden and cooked through.",
+        "skills": [],
+        "check": "Both batches are browned and have passed the temperature check.",
         "tools": [
           "Wok",
           "Tongs",
-          "Plate",
-          "Heatproof spoon or spatula"
+          "Clean plate",
+          "Food thermometer"
         ],
         "sourceStage": 2,
-        "instructions": "Stir-fry pork strips in two batches, around 4–6 minutes per batch, until golden and cooked through."
+        "instructions": "Put the first batch of pork strips in the hot wok in a single layer. Turn the strips with tongs as they brown and cook for around 4–6 minutes per batch. Slide a clean food thermometer into the thickest strip from the side, keeping the tip in the centre. Check that it reaches 75°C for 30 seconds before taking the batch out of the pan. Cook longer and check again if needed. Transfer the cooked pork to a clean plate with clean tongs, then repeat."
       },
       {
         "title": "Set the cooked pork aside",
@@ -8043,7 +8045,7 @@ window.COOK_RECIPES = [
         "instructions": "Stir the diced onion into the mince and cook for 5 minutes. Stir often, scraping the base with a wooden spoon. When the onion looks slightly see-through and no longer feels firm when pressed, stir in the crushed garlic, cumin and paprika for 1 minute."
       },
       {
-        "title": "Return aubergine, add passata and simmer 10–12 minutes until…",
+        "title": "Simmer the aubergine and lamb sauce",
         "uses": [
           "aubergine",
           "passata",
@@ -8054,14 +8056,15 @@ window.COOK_RECIPES = [
           "reduce",
           "taste"
         ],
-        "check": "The flavour is balanced to your taste and the food is safely cooked.",
+        "check": "The sauce coats the back of a spoon and the mince has passed the temperature check.",
         "tools": [
-          "Saucepan or casserole",
+          "Deep frying pan",
           "Heatproof spoon",
-          "Saucepan or frying pan already in use"
+          "Food thermometer",
+          "Clean tasting spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Return aubergine, add passata and simmer 10–12 minutes until thick. Check the mince is thoroughly cooked, then taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
+        "instructions": "Tip the aubergine back into the pan and stir in the passata. Simmer for 10–12 minutes until the sauce coats the back of a spoon. Gather a mound of mince with a spoon. Insert a clean food thermometer into its middle, clear of the pan, and check it reaches 75°C for 30 seconds. Keep cooking and check again if needed. Once cooked, taste with a clean spoon. If needed, add a small pinch of salt or ground black pepper, stir and taste again."
       },
       {
         "title": "Mix the lemon yoghurt",
@@ -10011,20 +10014,21 @@ window.COOK_RECIPES = [
         "instructions": "Put the measured oil in a frying pan over medium-high heat. Tilt the pan slightly to cover the base and have the first batch of mince ready to add."
       },
       {
-        "title": "Brown beef mince in batches until well coloured",
+        "title": "Brown the beef mince and check it is cooked",
         "uses": [
           "beef-mince"
         ],
         "skills": [
           "brown-mince"
         ],
-        "check": "Check that well coloured.",
+        "check": "The mince is in small pieces and each batch has passed the temperature check.",
         "tools": [
-          "Frying pan or casserole",
-          "Wooden spoon or spatula"
+          "Frying pan",
+          "Wooden spoon",
+          "Food thermometer"
         ],
         "sourceStage": 1,
-        "instructions": "Brown the beef mince in batches until well coloured, pressing large clumps against the bottom of the pan with the back of a wooden spoon. Stir and keep cooking until the mince is thoroughly cooked."
+        "instructions": "Spread the beef mince out in the hot frying pan in small batches. Turn it with a wooden spoon and press large clumps against the base with the back of the spoon until they break apart. Gather a mound of mince with a spoon. Insert a clean food thermometer into its middle, clear of the pan, and check it reaches 75°C for 30 seconds. Keep cooking and check again if needed."
       },
       {
         "title": "Add finely diced onion and carrots",
@@ -12128,23 +12132,21 @@ window.COOK_RECIPES = [
         "instructions": "Grate ginger and crush garlic. Keep raw pork on a separate board."
       },
       {
-        "title": "Heat half the sesame oil in a hot wok and stir-fry pork in…",
+        "title": "Stir-fry the pork and check the thickest strips",
         "uses": [
           "pork-strips",
           "sesame-oil"
         ],
-        "skills": [
-          "brown-pieces"
-        ],
-        "check": "Check that fully cooked, following FSA safe cooking guidance.",
+        "skills": [],
+        "check": "All batches have passed the temperature check.",
         "tools": [
           "Wok",
           "Tongs",
-          "Plate",
-          "Heatproof spoon or spatula"
+          "Clean plate",
+          "Food thermometer"
         ],
         "sourceStage": 1,
-        "instructions": "Heat half the sesame oil in a hot wok and stir-fry pork in batches until fully cooked, following FSA safe cooking guidance."
+        "instructions": "Heat half the measured sesame oil in a hot wok. Spread a small batch of pork strips out in a single layer and turn them with tongs as they brown. Slide a clean food thermometer into the thickest strip from the side, keeping the tip in the centre. Check that it reaches 75°C for 30 seconds before taking the batch out of the pan. Cook longer and check again if needed. Lift the cooked strips onto a clean plate using clean tongs. Repeat with the rest."
       },
       {
         "title": "Set aside the cooked pork",
@@ -12560,16 +12562,17 @@ window.COOK_RECIPES = [
           "drain",
           "mash"
         ],
-        "check": "The mash is smooth and the meatballs are thoroughly cooked through to the centre.",
+        "check": "The mash is smooth and the centre of the largest meatball has passed the temperature check.",
         "tools": [
           "Colander",
           "Dry oven gloves",
           "Potato masher",
           "Clean tasting spoon",
-          "Clean serving spoon"
+          "Clean serving spoon",
+          "Food thermometer"
         ],
         "sourceStage": 4,
-        "instructions": "While the apple finishes cooking, check the potatoes. When a fork slides into the centre easily, drain the potatoes, let the steam escape briefly and mash with the butter. Cover the mash to keep it warm. After the apple has simmered, check that the largest meatball is thoroughly cooked through to the centre. Continue simmering and recheck if it needs longer. Taste the gravy just before serving. If it needs a little sweetness, stir in 1 tsp of brown sugar or honey, whichever you have. Serve the meatballs and gravy over the mash. Cool leftovers promptly."
+        "instructions": "While the apple finishes cooking, check the potatoes. When a fork slides into the centre easily, drain the potatoes, let the steam escape briefly and mash with the butter. Cover the mash to keep it warm. After the apple has simmered, insert a clean food thermometer into the centre of the largest meatball. Check that it reaches 75°C for 30 seconds. If it is cooler, keep simmering and check again before serving. Taste the gravy just before serving. If it needs a little sweetness, stir in 1 tsp of brown sugar or honey, whichever you have. Serve the meatballs and gravy over the mash. Cool leftovers promptly."
       }
     ]
   },
