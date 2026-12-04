@@ -438,8 +438,8 @@ function renderGlobalBeginnerTimers(){const root=document.getElementById('beginn
 function relevantMixHelp(instruction){
  const s=String(instruction||'');
  if(/\bwhisk\b|\bbeat\b/i.test(s))return {title:'Whisk until combined',actions:[
-   'Use the bowl or jug and utensil named in the step. Whisk in steady circles, reaching the bottom and sides.',
-   'Stop when the ingredients look evenly combined. Follow the recipe if it requires a particular thickness or texture.'
+   'Hold the bowl steady with one hand. Move a whisk briskly in small circles, working around the sides and across the bottom.',
+   'For a simple mix, stop when the liquid is an even colour with no separate streaks. If the recipe calls for a thicker or foamier mixture, use that cue.'
  ]};
  if(/\bfold (?:in|through)\b(?!\s+the sides\b)|\bfold\b[^.!?]{0,70}\b(?:into|through)\b/i.test(s))return {title:'Fold the ingredients through gently',actions:[
    'Use a large spoon or spatula to lift some of the mixture from underneath and turn it over the ingredients being added.',
@@ -449,10 +449,6 @@ function relevantMixHelp(instruction){
    'Use a bowl or tray large enough for the food to move without spilling. Add only the quantities named in this step.',
    'Use a spoon, spatula or clean tongs to lift and turn the pieces so the coating reaches their surfaces.',
    'Spread the food out again if the step calls for roasting or frying in a single layer.'
- ]};
- if(/\b(?:mix|stir|combine)\b/i.test(s))return {title:'Mix evenly',actions:[
-   'Use the bowl, jug or pan named in the step and add the ingredients listed in the step.',
-   'Stir from the bottom and around the edges until evenly combined, then stop. Follow any specific texture or timing cue in the recipe.'
  ]};
  return null;
 }
@@ -481,6 +477,10 @@ const TASK_TECHNIQUES = {
  'warm-bread': {title:'Warm the breads so they are easy to fold',actions:[
    'Follow the packet for the pan heat or other method named in the task. If using a dry pan, heat one bread at a time and turn it with tongs.',
    'Take it off the heat once warm and flexible. Keep the warmed breads together under a clean tea towel while you finish the rest.'
+ ]},
+ 'packet-rice': {title:'Find the cooking method for your rice',actions:[
+   'Read the instructions before turning on the hob. Dry rice may simmer in a measured amount of water until it is absorbed, or boil in extra water and then be drained. Use the method on your packet.',
+   'Use a measuring jug for any specified amount of water. Check a cooled grain at the end of the cooking time. It should be tender all the way through. If the packet calls for a covered rest, leave the lid on for that time.'
  ]},
  'save-pasta-water': {title:'Save the cooking water before draining',actions:[
    'Before you tip the pasta, noodles or gnocchi into the colander, use a heatproof ladle to scoop the stated amount into a heatproof jug.',
@@ -607,6 +607,11 @@ function taskTechniqueHelp(t,illustrationKeys) {
  const extra = t.how?.length
    ? matched.filter(key=>keys.has(key)&&!tagged.includes(key)).map(key=>TASK_TECHNIQUES[key]||BEGINNER_TECHNIQUES[key])
    : [];
+ if(t.uses.includes('rice')
+    && /\bcook (?:the |basmati |long-grain )*rice\b[^.!?]*\bpack(?:et)?\b/i.test(text)
+    && !/\b(?:amount of water|water amount|litres|ml|drain only)\b/i.test(text)){
+   extra.push(TASK_TECHNIQUES['packet-rice']);
+ }
  const citrus = t.uses.find(id=>id==='lemon'||id==='lime');
  if(citrus && /\bzest\b/i.test(t.instructions) && !/\b(?:pith|fresh yellow patch)\b/i.test(t.instructions))extra.push(zestHelp(citrus));
  return [...authored,...extra];
@@ -615,7 +620,11 @@ const CHOPPING_BOARD_TIP = 'If your chopping board slips, lay a clean, damp tea 
 const GENERIC_TASK_CHECKS = new Set([
  'The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.',
  'The food is arranged as this action describes; use the stated next action for any further cooking.',
- 'The specific texture and doneness checks in this action are satisfied.'
+ 'The specific texture and doneness checks in this action are satisfied.',
+ 'Ingredients are evenly distributed or coated.',
+ 'Check that needed.',
+ 'Check that serving.',
+ 'Check that assembling.'
 ]);
 function renderBeginnerTask(r,index,showNextTaskHint=true){
  const t=currentBeginnerTask(r,index);if(!t)return '';

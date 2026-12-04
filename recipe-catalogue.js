@@ -983,13 +983,13 @@ window.COOK_RECIPES = [
           "olive-oil"
         ],
         "skills": [],
-        "check": "Check that softened.",
+        "check": "The onion looks slightly see-through and the carrot slices are starting to bend.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Cook on medium for 7–8 minutes, stirring often, until the onion and carrots soften."
+        "instructions": "Cook the diced onion and sliced carrots over medium heat for 7–8 minutes. Sweep a wooden spoon along the base of the pan often. If the onion starts to darken before the carrots begin to soften, turn the heat down a little."
       },
       {
         "title": "Stir in ras el hanout, cumin and tomato purée",
@@ -1008,7 +1008,7 @@ window.COOK_RECIPES = [
         "instructions": "Stir in ras el hanout, cumin and tomato purée; fry 1 minute."
       },
       {
-        "title": "Return lamb with chopped tomatoes, stock and halved apricots",
+        "title": "Add the lamb, tomatoes, stock and apricots",
         "uses": [
           "diced-lamb",
           "chopped-tomatoes",
@@ -1016,13 +1016,13 @@ window.COOK_RECIPES = [
           "dried-apricots"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The spices are stirred into the liquid and the apricots are spread through the pan.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Return lamb with chopped tomatoes, stock and halved apricots."
+        "instructions": "Tip the browned lamb back into the pan with the onion, carrots and spices. Add the chopped tomatoes with their juice, the prepared stock and the apricot halves. Stir across the bottom with a wooden spoon to loosen the spices and spread them through the liquid."
       },
       {
         "title": "Bring just to a simmer, cover and cook gently for 75–90…",
@@ -1094,14 +1094,12 @@ window.COOK_RECIPES = [
         "instructions": "Stir in the juice of half a lemon and taste. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
       },
       {
-        "title": "Pour boiling water over couscous as directed on its packet,…",
+        "title": "Soak and fluff the couscous",
         "uses": [
           "couscous"
         ],
-        "skills": [
-          "couscous"
-        ],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "skills": [],
+        "check": "The grains are tender and there is no pool of water at the bottom.",
         "tools": [
           "Heatproof bowl",
           "Measuring jug",
@@ -1109,7 +1107,7 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 4,
-        "instructions": "Pour boiling water over couscous as directed on its packet, cover, then fluff with a fork."
+        "instructions": "Put the measured couscous in a heatproof bowl. Check the packet for how much boiling water to add and how long to leave it covered. Pour in that amount, cover with a heatproof plate and leave it for the stated time. Lift the plate away from your face and run a fork through the couscous to separate the grains."
       },
       {
         "title": "Serve the tagine over couscous with lemon wedges",
@@ -1278,17 +1276,20 @@ window.COOK_RECIPES = [
         "instructions": "Mix the measured smoked paprika and cumin with half the fajita seasoning and half the measured olive oil in a bowl. Reserve the remaining seasoning and oil for the vegetables."
       },
       {
-        "title": "Slice chicken into even thin strips and coat",
+        "title": "Slice and coat the chicken",
         "uses": [
           "chicken"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The strips are a similar thickness and coated all over.",
         "tools": [
-          "Non-slip board and knife"
+          "Separate board",
+          "Sharp knife",
+          "Tongs",
+          "Mixing bowl"
         ],
         "sourceStage": 0,
-        "instructions": "Slice chicken into even thin strips and coat; keep raw chicken separate from vegetables."
+        "instructions": "Cut the chicken on a board used only for raw meat into strips about 1 cm thick. Tip the strips into the bowl of paprika, cumin, fajita seasoning and oil from Task 1. Turn them with tongs until all sides are coated. Keep the chicken bowl away from the vegetables and wash your hands, knife, board and tongs before using them for anything else."
       },
       {
         "title": "Slice the peppers and onion",
@@ -1309,7 +1310,7 @@ window.COOK_RECIPES = [
         "instructions": "Use a clean board for the vegetables. Peel and halve the onion through the root. Slice the onion into thin half-moons with the flat side on the board. Wash the peppers and remove the stalks, seeds and white ribs. Slice the peppers into strips about 1 cm wide."
       },
       {
-        "title": "Mix yoghurt with a little lime zest and juice for a cooling sauce",
+        "title": "Make the lime yoghurt",
         "uses": [
           "lime",
           "greek-yoghurt"
@@ -1317,38 +1318,41 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The yoghurt is smooth and tastes lightly of lime.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Grater",
+          "Clean spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Mix yoghurt with a little lime zest and juice for a cooling sauce; set aside."
+        "instructions": "Put the measured yoghurt in a clean small bowl. Stir in a little finely grated green lime zest and a squeeze of juice. Taste with a clean spoon, adding another little squeeze if you want it sharper. Cover and refrigerate until you serve the fajitas."
       },
       {
         "title": "Heat the frying pan",
         "uses": [],
         "skills": [],
-        "check": "The pan is heated and the next ingredients are ready to go in.",
+        "check": "The pan is heating and the plate for cooked chicken is ready.",
         "tools": [
           "Large frying pan"
         ],
         "sourceStage": 2,
-        "instructions": "Put a large frying pan over medium-high heat. Have the chicken and the oil called for in the next task ready before heating the pan, so it does not sit empty for long."
+        "instructions": "Put a large frying pan over medium-high heat. Keep the bowl of coated chicken and a clean plate nearby. The oil for the chicken is already in the coating. Save the rest of the oil for the peppers and onion."
       },
       {
-        "title": "Cook chicken in two batches for 5–7 minutes each, turning…",
+        "title": "Fry the chicken in batches",
         "uses": [
           "chicken"
         ],
         "skills": [],
-        "check": "Check that browned and fully cooked in the centre.",
+        "check": "Both batches have passed the temperature check and are on a clean plate.",
         "tools": [
-          "Clean serving spoon"
+          "Large frying pan",
+          "Tongs",
+          "Clean plate",
+          "Food thermometer"
         ],
         "sourceStage": 2,
-        "instructions": "Cook chicken in two batches for 5–7 minutes each, turning until browned and fully cooked in the centre; transfer to a clean plate."
+        "instructions": "Lay the first batch of chicken strips in the frying pan in a single layer, leaving a little space between pieces. Cook for 5–7 minutes, turning with tongs so both sides brown. With a clean food thermometer, check the centre of the thickest strips reaches 75°C for 30 seconds. Cook longer if needed and check again. Lift the cooked chicken onto the clean plate with clean tongs. Repeat with the next batch."
       },
       {
         "title": "Add vegetables and reserved seasoning",
@@ -1825,7 +1829,7 @@ window.COOK_RECIPES = [
         "instructions": "Once everything is safely cooked, stir in a small squeeze of lemon juice and taste. Add another small squeeze if you want more lemon flavour. Pesto and cheese may already be salty. Add one small pinch of salt only if needed, then stir and taste again before adding more."
       },
       {
-        "title": "Serve immediately",
+        "title": "Serve the pesto chicken pasta",
         "uses": [
           "pasta",
           "pesto",
@@ -1838,7 +1842,7 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Serve immediately."
+        "instructions": "Use a serving spoon or clean tongs to divide the pasta, chicken and tomatoes between bowls. Spoon any pesto sauce left in the pan onto the pasta and serve while hot."
       }
     ]
   },
@@ -4769,17 +4773,14 @@ window.COOK_RECIPES = [
       {
         "title": "Seal the fish parcels",
         "uses": [],
-        "skills": [
-          "mix"
-        ],
+        "skills": [],
         "check": "The ends are folded closed and the parcels have space inside.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Baking parchment",
+          "Baking tray"
         ],
         "sourceStage": 2,
-        "instructions": "Bring two opposite edges of the baking parchment together above the fish and fold them down together a few times. Fold in the open ends to seal them. Leave a little room above the fish for the steam to circulate."
+        "instructions": "Bring two opposite edges of the baking parchment together above the fish. Fold those edges down together a few times, then fold the open ends underneath so steam and juices stay inside. Leave a little room above the fish before putting the parcel back on the baking tray."
       },
       {
         "title": "Bake 14–18 minutes, depending on fillet thickness, until fish…",
@@ -4815,22 +4816,19 @@ window.COOK_RECIPES = [
         "instructions": "Meanwhile prepare couscous according to its packet, using boiling water."
       },
       {
-        "title": "Fluff and mix with chopped parsley and a little lemon juice",
+        "title": "Fluff the couscous and add parsley",
         "uses": [
           "lemon",
           "fresh-parsley"
         ],
-        "skills": [
-          "mix"
-        ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "skills": [],
+        "check": "The grains are loose and the parsley is spread through.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Heatproof bowl",
+          "Fork"
         ],
         "sourceStage": 3,
-        "instructions": "Fluff and mix with chopped parsley and a little lemon juice."
+        "instructions": "Take the cover off the couscous carefully and use a fork to lift and separate the grains. Add the chopped parsley and a small squeeze of lemon juice. Turn the grains with the fork until the parsley is spread through."
       },
       {
         "title": "Open parcels carefully away from your face—the steam is hot",
@@ -5340,17 +5338,18 @@ window.COOK_RECIPES = [
         "instructions": "Slide a clean food thermometer into the centre of the thickest part of a chop from the side, avoiding the bone if there is one. Check each chop reaches 75°C for 30 seconds. If a chop is below that, leave it in the pan for longer and check again."
       },
       {
-        "title": "Transfer chops to a clean plate to rest",
+        "title": "Rest the pork chops",
         "uses": [
           "pork-chops"
         ],
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Clean serving spoon"
+          "Clean plate",
+          "Tongs"
         ],
         "sourceStage": 2,
-        "instructions": "Transfer chops to a clean plate to rest."
+        "instructions": "Lift the cooked chops onto a clean plate with clean tongs. Leave them whole and off the heat while you make the apple sauce. Keep any juices that collect on the plate to stir into the sauce at the end."
       },
       {
         "title": "Add thin apple slices to the pan and cook 3–4 minutes until…",
@@ -5408,11 +5407,15 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The broccoli is bright green and a fork goes into the thickest stalk with slight resistance.",
         "tools": [
-          "Board",
-          "Knife"
+          "Chopping board",
+          "Knife",
+          "Saucepan and lid",
+          "Steamer basket",
+          "Fork",
+          "Oven gloves"
         ],
         "sourceStage": 4,
-        "instructions": "Cut the broccoli into similar-sized florets. Put them in a steamer basket over simmering water, with the basket above the water. Cover and check after about 4–5 minutes. Keep steaming briefly if a fork still meets a hard centre."
+        "instructions": "Cut the broccoli head into similar-sized florets. Set a steamer basket over a saucepan of gently bubbling water, keeping the basket above the water. Put in the broccoli and cover. Check after about 4–5 minutes by pushing a fork into a thick stalk. If the middle is still hard, cover and steam a little longer, then check again."
       },
       {
         "title": "Return pork juices to the sauce, taste for seasoning and…",
@@ -7083,31 +7086,34 @@ window.COOK_RECIPES = [
         "instructions": "Mix the diced tomatoes, chopped coriander and the juice of half a lime for a fresh salsa."
       },
       {
-        "title": "Warm tortillas according to the packet instructions, checking…",
+        "title": "Warm the tortillas",
         "uses": [
           "tortillas"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The tortillas bend without cracking.",
         "tools": [
-          "Small saucepan",
-          "Heatproof spoon or spatula"
+          "Frying pan",
+          "Tongs",
+          "Plate",
+          "Clean tea towel"
         ],
         "sourceStage": 4,
-        "instructions": "Warm tortillas according to the packet instructions, checking they are heated properly."
+        "instructions": "Look for the warming method on the tortilla packet. If it gives a hob method, warm one tortilla at a time in a clean dry frying pan and turn it with tongs. Lift it out when warm and flexible. Stack the warmed tortillas under a clean tea towel while you fill them."
       },
       {
-        "title": "Spoon smoky vegetables and hot beans into each tortilla",
+        "title": "Fill the tortillas with vegetables and beans",
         "uses": [
           "black-beans"
         ],
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Clean serving spoon"
+          "Plate",
+          "Serving spoon"
         ],
         "sourceStage": 5,
-        "instructions": "Spoon smoky vegetables and hot beans into each tortilla."
+        "instructions": "Lay a warm tortilla flat on a plate. Spoon a narrow strip of smoky vegetables and hot beans down the middle. Leave room at each side so you can fold it after adding the salsa."
       },
       {
         "title": "Add tomato-lime salsa and serve the remaining lime wedges…",
@@ -8086,18 +8092,18 @@ window.COOK_RECIPES = [
         "instructions": "Spoon lamb mixture onto hot rice and add a dollop of lemon yoghurt."
       },
       {
-        "title": "Chill leftover rice promptly following UK FSA guidance",
+        "title": "Cool and store any leftover rice",
         "uses": [
           "rice"
         ],
         "skills": [],
         "check": "Rice is cooled quickly, ideally within 1 hour, refrigerated and used within 24 hours; reheat only once until steaming hot.",
         "tools": [
-          "Covered container",
+          "Shallow containers",
           "Fridge"
         ],
         "sourceStage": 4,
-        "instructions": "Chill leftover rice promptly following UK FSA guidance."
+        "instructions": "If you have leftover rice, spread it into shallow containers so it cools quickly. Refrigerate it as soon as it has cooled, ideally within one hour of cooking. Use within 24 hours and reheat only once, until steaming hot throughout."
       }
     ]
   },
@@ -8309,24 +8315,23 @@ window.COOK_RECIPES = [
         "instructions": "Heat sesame oil in a non-stick pan over medium-high heat."
       },
       {
-        "title": "Cook chicken in batches, stirring to brown, until thoroughly…",
+        "title": "Fry the chicken and check the centre",
         "uses": [
           "chicken"
         ],
-        "skills": [
-          "brown-pieces"
-        ],
-        "check": "Check that thoroughly cooked through.",
+        "skills": [],
+        "check": "Every batch has passed the temperature check.",
         "tools": [
-          "Saucepan or frying pan already in use",
+          "Frying pan",
           "Tongs",
-          "Plate"
+          "Clean plate",
+          "Food thermometer"
         ],
         "sourceStage": 2,
-        "instructions": "Cook chicken in batches, stirring to brown, until thoroughly cooked through; check the thickest pieces safely."
+        "instructions": "Put one batch of chicken strips in the frying pan in a single layer. Turn them with tongs as they brown. Check the middle of the thickest strips with a clean food thermometer. They should reach 75°C for 30 seconds. Cook longer and check again if needed. Move the cooked strips to a clean plate using clean tongs while you fry the next batch."
       },
       {
-        "title": "Steam broccoli until tender with a little bite, then add to…",
+        "title": "Steam the broccoli and add the ginger sauce",
         "uses": [
           "chicken",
           "broccoli"
@@ -8334,11 +8339,15 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "A fork slides into the broccoli stem with a little resistance. The broccoli and prepared sauce are both in the pan with the cooked chicken.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Saucepan and lid",
+          "Steamer basket",
+          "Fork",
+          "Frying pan",
+          "Heatproof spoon",
+          "Oven gloves"
         ],
         "sourceStage": 3,
-        "instructions": "Steam broccoli until tender with a little bite, then add to the chicken with all of the prepared sauce."
+        "instructions": "Put the broccoli florets in a steamer basket above gently bubbling water and cover. Check a thick stalk with a fork. The fork should go in with a little resistance. Tip the broccoli and any chicken on the clean plate into the frying pan, then pour in all the ginger and soy sauce from its bowl."
       },
       {
         "title": "Bubble 1–2 minutes until glossy",
@@ -8355,7 +8364,7 @@ window.COOK_RECIPES = [
         "instructions": "Bubble 1–2 minutes until glossy; do not let the honey scorch."
       },
       {
-        "title": "Serve immediately over hot rice with sesame seeds and a…",
+        "title": "Serve the ginger chicken and cool any leftover rice",
         "uses": [
           "rice",
           "lime",
@@ -8364,10 +8373,12 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Clean serving spoon"
+          "Serving spoon",
+          "Shallow containers",
+          "Fridge"
         ],
         "sourceStage": 4,
-        "instructions": "Serve immediately over hot rice with sesame seeds and a squeeze of lime. Follow strict cooling rules for any leftover cooked rice."
+        "instructions": "Spoon the chicken, broccoli and glossy sauce over the hot rice. Sprinkle with sesame seeds and finish with a squeeze of lime. If you have leftover rice, spread it into shallow containers so it cools quickly. Refrigerate it as soon as it has cooled, ideally within one hour of cooking. Use within 24 hours and reheat only once, until steaming hot throughout."
       }
     ]
   },
@@ -9178,20 +9189,21 @@ window.COOK_RECIPES = [
         "instructions": "Heat sesame oil in a wide frying pan."
       },
       {
-        "title": "Add beef mince in a flat layer and leave briefly to brown,…",
+        "title": "Brown and break up the beef mince",
         "uses": [
           "beef-mince"
         ],
         "skills": [
           "brown-mince"
         ],
-        "check": "Check that thoroughly cooked through.",
+        "check": "The mince is broken into small pieces and has passed the temperature check.",
         "tools": [
-          "Frying pan or casserole",
-          "Wooden spoon or spatula"
+          "Wide frying pan",
+          "Wooden spoon",
+          "Food thermometer"
         ],
         "sourceStage": 1,
-        "instructions": "Add the beef mince in a flat layer and leave briefly to brown. Turn it and press the large clumps against the pan with the back of a wooden spoon to break them apart. Continue cooking until thoroughly cooked through."
+        "instructions": "Spread the beef mince in the hot pan. Once the underside has brown patches, turn it and press any large clumps against the pan with the back of a wooden spoon. Keep stirring and breaking up the clumps. To check it is cooked, gather a small mound and insert a clean food thermometer into the middle without touching the pan. Check it reaches 75°C for 30 seconds before adding vegetables."
       },
       {
         "title": "Add carrot, ginger and garlic",
@@ -9291,18 +9303,18 @@ window.COOK_RECIPES = [
         "instructions": "Serve over hot rice with spring onion and sesame seeds."
       },
       {
-        "title": "Cool any leftover rice quickly and follow FSA storage guidance",
+        "title": "Cool and store any leftover rice",
         "uses": [
           "rice"
         ],
         "skills": [],
         "check": "Rice is cooled quickly, ideally within 1 hour, refrigerated and used within 24 hours; reheat only once until steaming hot.",
         "tools": [
-          "Heatproof surface",
-          "Dry oven gloves for hot cookware"
+          "Shallow containers",
+          "Fridge"
         ],
         "sourceStage": 4,
-        "instructions": "Cool any leftover rice quickly and follow FSA storage guidance."
+        "instructions": "If you have leftover rice, spread it into shallow containers so it cools quickly. Refrigerate it as soon as it has cooled, ideally within one hour of cooking. Use within 24 hours and reheat only once, until steaming hot throughout."
       }
     ]
   },
@@ -10723,18 +10735,18 @@ window.COOK_RECIPES = [
         "instructions": "Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Serve with the hot rice."
       },
       {
-        "title": "Cool any leftover rice quickly and store safely",
+        "title": "Cool and store any leftover rice",
         "uses": [
           "rice"
         ],
         "skills": [],
         "check": "Rice is cooled quickly, ideally within 1 hour, refrigerated and used within 24 hours; reheat only once until steaming hot.",
         "tools": [
-          "Heatproof surface",
-          "Dry oven gloves for hot cookware"
+          "Shallow containers",
+          "Fridge"
         ],
         "sourceStage": 4,
-        "instructions": "Cool any leftover rice quickly and store safely."
+        "instructions": "If you have leftover rice, spread it into shallow containers so it cools quickly. Refrigerate it as soon as it has cooled, ideally within one hour of cooking. Use within 24 hours and reheat only once, until steaming hot throughout."
       }
     ]
   },
@@ -11613,18 +11625,19 @@ window.COOK_RECIPES = [
         "instructions": "Serve salmon on hot rice with cucumber, spring onions and sesame seeds."
       },
       {
-        "title": "Remove any bones and chill leftover rice promptly",
+        "title": "Check for bones and cool any leftover rice",
         "uses": [
           "rice"
         ],
         "skills": [],
         "check": "Rice is cooled quickly, ideally within 1 hour, refrigerated and used within 24 hours; reheat only once until steaming hot.",
         "tools": [
-          "Covered container",
+          "Fork",
+          "Shallow containers",
           "Fridge"
         ],
         "sourceStage": 4,
-        "instructions": "Remove any bones and chill leftover rice promptly."
+        "instructions": "Use a fork to check for any bones before serving the salmon. If you have leftover rice, spread it into shallow containers so it cools quickly. Refrigerate it as soon as it has cooled, ideally within one hour of cooking. Use within 24 hours and reheat only once, until steaming hot throughout."
       }
     ]
   },
@@ -12756,22 +12769,20 @@ window.COOK_RECIPES = [
         "instructions": "Heat the measured oil in a deep pan over medium-high heat. Tilt the pan carefully so it coats the bottom and leave enough room to put in the pork in small batches."
       },
       {
-        "title": "Brown pork pieces in small batches",
+        "title": "Fry the pork in small batches",
         "uses": [
           "pork-strips"
         ],
-        "skills": [
-          "brown-pieces"
-        ],
-        "check": "Check that safely cooked through, then move to a clean plate.",
+        "skills": [],
+        "check": "All batches have passed the temperature check.",
         "tools": [
-          "Saucepan or frying pan already in use",
+          "Deep pan",
           "Tongs",
-          "Plate",
-          "Clean serving spoon"
+          "Clean plate",
+          "Food thermometer"
         ],
         "sourceStage": 1,
-        "instructions": "Brown pork pieces in small batches; continue cooking until safely cooked through, then move to a clean plate."
+        "instructions": "Put a small batch of pork strips in the hot pan in a single layer. Turn with tongs so they brown on both sides. Use a clean food thermometer to check the centre of the thickest strips reaches 75°C for 30 seconds. Give them longer and check again if needed. Move the cooked pork to a clean plate using clean tongs, then cook the rest in the same way."
       },
       {
         "title": "Add onion and peppers to the pan and soften 6 minutes",
@@ -12837,20 +12848,20 @@ window.COOK_RECIPES = [
         "instructions": "Cover and simmer following rice packet guidance, stirring occasionally; add a little water if needed."
       },
       {
-        "title": "Stir in peas for the last few minutes",
+        "title": "Add the peas towards the end",
         "uses": [
           "frozen-peas"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The peas are steaming hot and the rice is tender all the way through.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Stir in peas for the last few minutes."
+        "instructions": "Read the frozen pea packet for its hob cooking time. When the rice has about that much cooking time left, stir the measured peas into the pan and bring it back to a gentle simmer. Keep cooking until a cooled grain of rice is tender and the peas have had their full packet cooking time."
       },
       {
-        "title": "Return cooked pork and heat everything thoroughly",
+        "title": "Return the pork to the rice",
         "uses": [
           "pork-strips"
         ],
@@ -12861,7 +12872,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Return cooked pork and heat everything thoroughly."
+        "instructions": "Tip the cooked pork and any juices from its plate back into the rice. Stir so the pork is spread through the pan and keep on the heat until the pork and rice are steaming hot throughout."
       },
       {
         "title": "Finish with lemon juice, taste and serve hot",
@@ -12880,18 +12891,18 @@ window.COOK_RECIPES = [
         "instructions": "Stir in a small squeeze of lemon juice and taste. Add another small squeeze if you want more lemon flavour, then serve hot."
       },
       {
-        "title": "Cool leftover rice promptly as recommended by the FSA",
+        "title": "Cool and store any leftover rice",
         "uses": [
           "rice"
         ],
         "skills": [],
         "check": "Rice is cooled quickly, ideally within 1 hour, refrigerated and used within 24 hours; reheat only once until steaming hot.",
         "tools": [
-          "Heatproof surface",
-          "Dry oven gloves for hot cookware"
+          "Shallow containers",
+          "Fridge"
         ],
         "sourceStage": 4,
-        "instructions": "Cool leftover rice promptly as recommended by the FSA."
+        "instructions": "If you have leftover rice, spread it into shallow containers so it cools quickly. Refrigerate it as soon as it has cooled, ideally within one hour of cooking. Use within 24 hours and reheat only once, until steaming hot throughout."
       }
     ]
   },
@@ -13633,7 +13644,7 @@ window.COOK_RECIPES = [
         "instructions": "Press firm tofu gently between clean kitchen towels to remove excess moisture; cut into even cubes."
       },
       {
-        "title": "Wash and julienne carrots, slice peppers and grate ginger",
+        "title": "Cut the vegetables and grate the ginger",
         "uses": [
           "peppers",
           "carrots",
@@ -13642,40 +13653,30 @@ window.COOK_RECIPES = [
         "skills": [
           "grate"
         ],
-        "check": "The grated pieces match the texture requested.",
+        "check": "The carrots and peppers are in thin strips, and the grated ginger is in its own bowl.",
         "tools": [
+          "Chopping board",
+          "Knife",
           "Grater",
-          "Board",
-          "Bowl",
-          "Non-slip board and knife"
+          "Small bowl"
         ],
         "sourceStage": 0,
-        "instructions": "Wash and julienne carrots, slice peppers and grate ginger."
+        "instructions": "Wash the carrots and peppers. Slice the carrots lengthways into thin slabs, then cut the slabs lengthways into matchsticks. Remove the pepper stalks, seeds and white ribs and slice the flesh into thin strips. Peel the ginger and grate it over a small bowl."
       },
       {
-        "title": "Cook rice noodles according to the pack and drain",
+        "title": "Cook and drain the rice noodles",
         "uses": [
           "rice-noodles"
         ],
-        "skills": [
-          "drain",
-          "rice",
-          "noodles"
-        ],
-        "check": "A grain is tender with no hard centre; any required resting time is complete.",
+        "skills": [],
+        "check": "A cooled strand bends easily and has no hard centre.",
         "tools": [
-          "Heat-safe colander",
-          "Dry oven gloves",
-          "Heatproof jug if needed",
-          "Saucepan and lid",
-          "Measuring jug",
-          "Fork",
           "Saucepan or heatproof bowl",
-          "Tongs",
-          "Colander if required"
+          "Colander",
+          "Tongs"
         ],
         "sourceStage": 1,
-        "instructions": "Cook rice noodles according to the pack and drain."
+        "instructions": "Check the rice noodle packet before heating water. Some noodles need soaking and others need boiling. Follow the packet method and set the timer to its cooking or soaking time. Check a cooled strand, then tip the cooked noodles into a colander in the sink."
       },
       {
         "title": "Whisk peanut butter, soy sauce, lime juice and a little hot…",
@@ -16349,22 +16350,19 @@ window.COOK_RECIPES = [
         "instructions": "Share the hot chicken and pepper mixture between the four tortillas."
       },
       {
-        "title": "Add the yoghurt-and-lemon sauce, fold in the lower edge and…",
+        "title": "Add the lemon yoghurt and roll the wraps",
         "uses": [
           "plain-yoghurt",
           "lemon"
         ],
-        "skills": [
-          "mix"
-        ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "skills": [],
+        "check": "The lower end is closed and the filling stays inside when you lift the wrap.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Spoon",
+          "Plate"
         ],
         "sourceStage": 5,
-        "instructions": "Add the yoghurt-and-lemon sauce, fold in the lower edge and roll the sides in to make wraps."
+        "instructions": "Spoon the lemon yoghurt over the chicken and peppers in each tortilla, keeping the edges clear. Fold the lower edge up over the filling. Fold in the sides and roll the tortilla away from you. Put the wrap down with the seam underneath so it stays closed."
       },
       {
         "title": "Serve immediately",
@@ -17168,7 +17166,7 @@ window.COOK_RECIPES = [
         "instructions": "Add the chickpeas, peppers, tomatoes, lemon juice and 1 tbsp olive oil."
       },
       {
-        "title": "Gently toss everything together",
+        "title": "Mix the couscous, vegetables and dressing",
         "uses": [
           "couscous",
           "chickpeas",
@@ -17176,17 +17174,14 @@ window.COOK_RECIPES = [
           "lemon",
           "olive-oil"
         ],
-        "skills": [
-          "mix"
-        ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "skills": [],
+        "check": "The couscous is loose and fluffy, with chickpeas and vegetables spread through it.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Large spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Gently toss everything together."
+        "instructions": "Slide a large spoon down the side of the bowl and lift couscous from the bottom over the chickpeas, peppers and tomatoes. Turn the bowl and repeat until the vegetables and lemon dressing are spread through and there are no large clumps."
       },
       {
         "title": "Taste once the mixture is at an eating temperature and add a…",
@@ -29826,7 +29821,7 @@ window.COOK_RECIPES = [
         "instructions": "Simmer partly covered for 25–30 minutes, stirring, until aubergine is completely tender."
       },
       {
-        "title": "Add a splash of water if catching",
+        "title": "Loosen the caponata if it sticks",
         "uses": [
           "aubergine",
           "chopped-tomatoes",
@@ -29841,7 +29836,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Add a splash of water if catching."
+        "instructions": "Draw a wooden spoon across the bottom of the pan. If the sauce sticks to the base or the pan looks dry, stir in a small splash of water. Let it bubble gently again and add another splash only if it still sticks."
       },
       {
         "title": "Taste: the sauce should balance sweet and sharp",
@@ -33155,10 +33150,12 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Heatproof spoon or spatula"
+          "Heatproof spoon or spatula",
+          "Oven gloves",
+          "Heatproof surface"
         ],
         "sourceStage": 1,
-        "instructions": "Stir smooth, remove and cool for 10 minutes."
+        "instructions": "Stir the melted chocolate and butter until smooth and glossy. Using oven gloves, lift the bowl off the saucepan and put it on a heatproof surface. Let it cool for 10 minutes before it goes into the whisked eggs."
       },
       {
         "title": "Beat eggs and sugar with an electric whisk for 5–7 minutes…",
@@ -33213,21 +33210,19 @@ window.COOK_RECIPES = [
         "instructions": "Sift flour and cocoa over the mixture and fold just until no dry streaks remain."
       },
       {
-        "title": "Fold in chocolate chips",
+        "title": "Fold in the chips and fill the tin",
         "uses": [
           "chocolate-chips"
         ],
-        "skills": [
-          "fold"
-        ],
-        "check": "The mixture is combined without pockets of dry flour.",
+        "skills": [],
+        "check": "The chips are spread through and the batter reaches all four corners.",
         "tools": [
           "Mixing bowl",
-          "Large spoon or spatula",
-          "Heatproof spoon or spatula"
+          "Spatula",
+          "Lined baking tin"
         ],
         "sourceStage": 3,
-        "instructions": "Fold in chocolate chips; spread into the tin."
+        "instructions": "Scatter the chocolate chips over the batter. Use a spatula to lift batter from underneath and turn it over the chips until they are spread through. Scrape the batter into the lined tin and gently spread it into the corners so it is roughly level."
       },
       {
         "title": "Bake for 28–35 minutes until a thin crust forms and the…",
