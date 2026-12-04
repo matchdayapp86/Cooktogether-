@@ -617,3 +617,29 @@ body.picker-open{overflow:hidden}
 .sunday-choices p{margin:0 0 .75rem}
 .sunday-choices label:has(input:checked){background:#e8f3ec;border-color:#b9d5c4}
 .sunday-choices + .recipe-cook-cta{margin-top:.75rem}
+
+/* The recipe list and meal picker use the same category layout. */
+.recipe-categories {display:grid;gap:10px;min-width:0;width:100%}
+.recipe-category-shortcuts,.recipe-selected-categories {display:flex;flex-wrap:wrap;gap:7px}
+.recipe-category-button,.recipe-selected-category,.recipe-category-browser summary {
+  min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--forest);font-size:.875rem;font-weight:700;text-align:left;
+}
+.recipe-category-button.active,.recipe-selected-category {
+  border-color:#9ac3ad;background:#e9f3ec;color:var(--deep);
+}
+.recipe-category-browser {min-width:0}
+.recipe-category-browser summary {width:fit-content;cursor:pointer;align-content:center}
+.recipe-category-browser summary:focus-visible {outline:3px solid #83bfb1;outline-offset:3px}
+.recipe-category-browser[open] summary {margin-bottom:10px}
+.recipe-category-groups {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:12px;padding:12px;background:#f7faf5;border:1px solid var(--line);border-radius:12px;
+}
+.recipe-category-groups fieldset {min-width:0;margin:0;padding:0;border:0}
+.recipe-category-groups legend {margin-bottom:6px;font-weight:750;color:var(--deep)}
+.recipe-category-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.recipe-category-options button {overflow-wrap:anywhere}
+.recipe-selected-categories {margin:0 0 12px}
+.recipe-selected-categories:empty {display:none}
+#picker-categories {margin:10px 0 16px}

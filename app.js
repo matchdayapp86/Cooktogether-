@@ -1353,8 +1353,13 @@ function ingredientPreparationHelp(r,i,portions){
     'breakfast-creamy-mushroom-toast',
     'breakfast-spinach-cheese-omelette'
   ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
-  const RECIPE_TABS=['All','Easy','Everyday Meals','English Favourites','Sunday Roasts',...RECIPE_MEAL_TABS,...RECIPE_PROTEIN_TABS,'Curry','Slow Cooker','Bakery',
-    'Quick','Budget','New to test','Favourites'];
+  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy'];
+  const RECIPE_GROUPS=[
+    ['Main ingredient or diet',RECIPE_PROTEIN_TABS],
+    ['Collections',['Everyday Meals','English Favourites','Sunday Roasts','Curry','Slow Cooker','Bakery']],
+    ['Quick filters',['Quick','Budget','New to test','Favourites']]
+  ];
+  const RECIPE_TABS=[...RECIPE_SHORTCUTS,...RECIPE_GROUPS.flatMap(([,tabs])=>tabs)];
   function recipeTabLabel(tab){return tab==='Curry'?'Curries':tab;}
   function mealSection(r){return r.mealType||'Dinner';}
   function categoryMatch(r,category){
@@ -1448,6 +1453,7 @@ function ingredientPreparationHelp(r,i,portions){
       const check=button.querySelector('.recipe-category-check');
       if(check)check.hidden=!active;
     }
+    updateSelectedCategories('recipe-active-categories',[...selectedRecipeTabs],'filter');
     document.getElementById('recipe-results').innerHTML=recipeResults();
   }
   function renderApplianceSetup(isSettings=false){
@@ -1471,12 +1477,39 @@ function ingredientPreparationHelp(r,i,portions){
     const label=state.useApplianceFilter?'Show all recipes':'Show recipes for my appliances';
     return `<div class="appliance-filter"><span>${state.useApplianceFilter?'Showing recipes for your appliances':'Showing all recipes'}</span>${btn(label,'appliance-toggle','','btn btn-sm')}</div>`;
   }
-  function renderRecipeTabs(){
-    return RECIPE_TABS.map(tab=>{
-      const label=recipeTabLabel(tab),number=recipesInTab(tab).length,active=isRecipeTabSelected(tab);
+  function renderRecipeCategories(picker=false) {
+    const categoryButton=tab=>{
+      const label=tab==='Family'?'Family picks':recipeTabLabel(tab);
+      const count=tab==='Family'?recipesForKitchen(RECIPES.filter(isFamilyPick)).length:
+        picker&&tab==='Quick'?recipesForKitchen(RECIPES).filter(recipe=>recipe.time<=30).length:recipesInTab(tab).length;
+      const active=picker?pickerFilter===tab:isRecipeTabSelected(tab);
       const check=tab==='All'?'':`<span class="recipe-category-check" aria-hidden="true" ${active?'':'hidden'}>✓ </span>`;
-      return `<button type="button" class="filter-btn ${active?'active':''}" data-action="filter" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${number} ${number===1?'recipe':'recipes'}">${check}${esc(label)} · ${number}</button>`;
+      return `<button type="button" class="recipe-category-button ${active?'active':''}" data-action="${picker?'picker-filter':'filter'}" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${count} ${count===1?'recipe':'recipes'}">${check}${esc(label)} · ${count}</button>`;
+    };
+    return `<div class="recipe-categories" role="group" aria-label="${picker?'Filter meals':'Recipe categories'}">
+      <div class="recipe-category-shortcuts">${RECIPE_SHORTCUTS.map(categoryButton).join('')}</div>
+      <details class="recipe-category-browser">
+        <summary>Browse categories</summary>
+        <div class="recipe-category-groups">${RECIPE_GROUPS.map(([title,tabs])=>{
+          const options=picker&&title==='Quick filters'?[...tabs,'Family']:tabs;
+          return `<fieldset><legend>${title}</legend><div class="recipe-category-options">${options.map(categoryButton).join('')}</div></fieldset>`;
+        }).join('')}</div>
+      </details>
+    </div>`;
+  }
+  function selectedCategoryButtons(tabs,action) {
+    return tabs.filter(tab=>tab!=='All').map(tab=>{
+      const label=tab==='Family'?'Family picks':recipeTabLabel(tab);
+      return `<button type="button" class="recipe-selected-category" data-action="remove-${action}" data-filter="${esc(tab)}" aria-label="Remove ${esc(label)} filter">${esc(label)} <span aria-hidden="true">×</span></button>`;
     }).join('');
+  }
+  function updateSelectedCategories(id,tabs,action) {
+    document.getElementById(id).innerHTML=selectedCategoryButtons(tabs,action);
+  }
+  function focusCategoryAfterRemoval(region) {
+    const scope=region.closest('.meal-picker')||document.getElementById('app');
+    const focusTarget=region.querySelector('button')||scope.querySelector('.recipe-category-browser summary');
+    focusTarget?.focus({preventScroll:true});
   }
   function recipeMatchesSearch(recipe,query){
     if(!query)return true;
@@ -1543,7 +1576,7 @@ function ingredientPreparationHelp(r,i,portions){
     document.getElementById('recipe-results').innerHTML=recipeResults();
     input.focus();
   }
-  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with step-by-step cooking methods.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Choose Easy for familiar meals you can make in about 30 minutes or less.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div>${renderApplianceFilter()}<div class="filters-row">${renderRecipeSearch()}<div class="filter-pills" role="group" aria-label="Recipe categories">${renderRecipeTabs()}</div></div>${renderNutritionSort()}<div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. *Prices are indicative placeholders, not live basket quotes. Check all real food labels, dietary needs and current prices.</div>`}
+  function renderRecipes(){return `${pageHead('THE GOOD STUFF','Find something delicious',`${RECIPES.length} flavour-first family recipes with step-by-step cooking methods.`,btn(ic('calendar')+' View your plan','go-planner','','btn'))}<div class="school-recipes-link"><span aria-hidden="true">🎓</span><span><strong>New to cooking?</strong><small>Choose Easy for familiar meals you can make in about 30 minutes or less.</small></span>${btn('Cooking School →','go-school','','btn btn-primary btn-sm')}</div>${renderApplianceFilter()}<div class="filters-row">${renderRecipeSearch()}${renderRecipeCategories()}</div>${renderNutritionSort()}<div id="recipe-active-categories" class="recipe-selected-categories" role="group" aria-label="Selected categories">${selectedCategoryButtons([...selectedRecipeTabs],'filter')}</div><div id="recipe-results" class="recipes-grid">${recipeResults()}</div><div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`}
   // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
   let saucePromptDay=null;
   function closePlanSaucePrompt(){saucePromptDay=null;document.getElementById('modal-root').innerHTML=''}
@@ -1699,7 +1732,7 @@ function ingredientPreparationHelp(r,i,portions){
   function renderSettings(){return `${pageHead('MAKE IT YOURS','Settings','Adjust the defaults that work for your home.')}${renderApplianceSetup(true)}<div class="setting-block"><h3>Homepage layout</h3><p>${previewHome?'You’re using the new homepage.':'Try a new homepage with today’s meal and three quick shortcuts.'}</p>${btn(previewHome?'Switch to classic homepage':'Switch to new homepage','toggle-home-layout','','btn btn-primary')}</div><div class="setting-block"><h3>Weekly dinner budget</h3><p>Set an indicative budget for dinners on your plan. This does not track all groceries or actual receipts.</p><div class="settings-control"><label class="field-label" for="budget">Weekly target (£)</label><input class="text-field" id="budget" inputmode="decimal" type="number" min="1" max="2000" step="1" value="${esc(state.budget)}"></div></div><div class="setting-block"><h3>Default portions</h3><p>New meals will use this number of portions unless you choose something different.</p><div class="settings-control"><label class="field-label" for="servings">Portions per meal</label><select id="servings" class="select-field">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option ${n===state.servings?'selected':''} value="${n}">${n} ${n===1?'portion':'portions'}</option>`).join('')}</select></div></div><div class="setting-block"><h3>Kitchen name</h3><div class="settings-control"><label class="field-label" for="kitchen-name">Household name</label><input class="text-field" id="kitchen-name" maxlength="48" value="${esc(state.name)}"></div></div><div class="setting-block"><h3>Export or restore demo data</h3><p>Your meal plan, shopping list, pantry and household details are saved in this browser profile. Download a backup as JSON, or restore an earlier backup. Do not store secrets or personal medical information here.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${btn(ic('download')+' Download backup','export','','btn')}<label class="btn" for="import-file">Restore backup <input id="import-file" type="file" accept="application/json,.json" style="display:none"></label></div></div><div class="setting-block"><h3>Start fresh</h3><p>This clears your saved meals, shopping list, pantry stock and household names from this browser.</p>${btn(ic('trash')+' Reset demo data','reset','','btn btn-danger')}</div><div class="notice"><strong>Privacy:</strong> No app server receives your data in this demonstration. Links to external supermarkets open their own websites with separate privacy terms.</div>`}
   function render(){
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
-    queueMicrotask(scheduleHomeFeature);const categoryScroll=document.querySelector('.filters-row .filter-pills')?.scrollLeft||0;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['home','recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryRow=document.querySelector('.filters-row .filter-pills');if(categoryRow)categoryRow.scrollLeft=categoryScroll;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
+    queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['home','recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
   function navigate(next){
     if(!navItems.some(n=>n[0]===next))next='home';
     if(window.history.state?.cookTogetherRecipe||(next!==page&&window.history.state?.cookTogetherGuide)){
@@ -2551,19 +2584,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
   }
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
-  function renderPickerChips(){
-    const labels={All:`All ${recipesInTab('All').length}`,Quick:'Quick',Budget:'Budget',Favourites:'♥ Saved',Family:'♥ Family picks'};
-    return RECIPE_TABS.concat('Family').map(key=>{
-      const label=labels[key]||`${recipeTabLabel(key)} · ${recipesInTab(key).length}`;
-      const active=key===pickerFilter;
-      const ariaLabel=key==='Quick'?'Quick meals (30 minutes or less)':key==='Vegetarian'?'Vegetarian and vegan meals':key==='Favourites'?'Your saved favourite meals':label;
-      return `<button type="button" class="picker-chip ${active?'is-active':''}" aria-pressed="${active}" data-action="picker-filter" data-filter="${key}" aria-label="${esc(ariaLabel)}">${esc(label)}</button>`;
-    }).join('');
-  }
+  const isFamilyPick=recipe=>votedCount(recipe.id)>0||state.feedback?.[recipe.id]?.verdict==='yes';
   function filteredPickerRecipes(){
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
     const recipes=pickerFilter==='Quick'?recipesForKitchen(RECIPES).filter(r=>r.time<=30):
-      pickerFilter==='Family'?recipesForKitchen(RECIPES.filter(r=>votedCount(r.id)>0||state.feedback?.[r.id]?.verdict==='yes')):
+      pickerFilter==='Family'?recipesForKitchen(RECIPES.filter(isFamilyPick)):
       recipesInTab(pickerFilter);
     return recipes.filter(r=>recipeMatchesSearch(r,q));
   }
@@ -2597,7 +2622,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     resultEl.innerHTML=pickerResults(list);
     const counter=document.getElementById('picker-count');
     if(counter)counter.textContent=`${list.length} ${list.length===1?'meal':'meals'} to choose from`;
-    document.querySelectorAll('[data-action="picker-filter"]').forEach(el=>{const active=el.dataset.filter===pickerFilter;el.classList.toggle('is-active',active);el.setAttribute('aria-pressed',String(active))});
+    document.querySelectorAll('[data-action="picker-filter"]').forEach(el=>{
+      const active=el.dataset.filter===pickerFilter;
+      el.classList.toggle('active',active);
+      el.setAttribute('aria-pressed',String(active));
+      const check=el.querySelector('.recipe-category-check');
+      if(check)check.hidden=!active;
+    });
+    updateSelectedCategories('picker-active-categories',[pickerFilter],'picker-filter');
     const reset=document.getElementById('picker-clear-search');
     if(reset)reset.hidden=!pickerQuery;
     if(scrollTop)document.getElementById('picker-scroll')?.scrollTo({top:0});
@@ -2620,9 +2652,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
           <p id="picker-description" class="picker-subtitle">Pick a dinner. We'll add its ingredients to your shopping list.</p>
           ${state.appliances===null?renderApplianceSetup():`<div class="picker-toolbar"><label class="picker-search">${ic('search')}<input type="search" id="picker-search" placeholder="Search meals…" autocomplete="off" aria-label="Search recipes, ingredients or dietary tags"><button id="picker-clear-search" type="button" data-action="picker-clear-search" aria-label="Clear search" hidden>×</button></label><label class="picker-portions"><span>Portions</span><select id="picker-portions" aria-label="Number of portions">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===pickerServings?'selected':''}>${n}</option>`).join('')}</select></label></div>
           <div id="picker-appliance-filter">${renderApplianceFilter()}</div>
-          <div class="picker-chips" role="group" aria-label="Filter meals">${renderPickerChips()}</div>
+          <div id="picker-categories">${renderRecipeCategories(true)}</div>
           ${renderNutritionSort('picker-nutrition-sort',pickerNutritionSort)}
-          <div class="picker-results-heading"><strong id="picker-count" aria-live="polite"></strong><span>Swipe categories ↔</span></div>`}
+          <div id="picker-active-categories" class="recipe-selected-categories" role="group" aria-label="Selected categories"></div>
+          <div class="picker-results-heading"><strong id="picker-count" aria-live="polite"></strong></div>`}
         </div>
         ${state.appliances===null?'':'<div class="picker-results" id="picker-results"></div>'}
       </div>
@@ -2655,7 +2688,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   }
   function openRecipeDetails(id,opener,day=null){
     if(!recipeById(id))return;
-    const entry={id,day,page,scrollTop:window.scrollY,categoryScroll:document.querySelector('.filter-pills')?.scrollLeft||0};
+    const entry={id,day,page,scrollTop:window.scrollY,categoriesOpen:!!document.querySelector('.filters-row .recipe-category-browser')?.open};
     window.history.pushState({...window.history.state,cookTogetherRecipe:entry},'',recipeHref(id));
     recipePage={...entry,opener};
     document.getElementById('modal-root').innerHTML='';
@@ -2698,7 +2731,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       render();
       if(currentPage===previous.page){
         if(previous.afterClose){previous.afterClose();return;}
-        const row=document.querySelector('.filter-pills');if(row)row.scrollLeft=previous.categoryScroll||0;
+        const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!previous.categoriesOpen;
         const card=Array.from(document.querySelectorAll('.recipe-open,.plan-meal-trigger,.home-preview-cta')).find(el=>el.dataset.id===previous.id);
         const searchField=document.getElementById('recipe-search');
         const target=previous.opener?.isConnected?previous.opener:
@@ -2786,9 +2819,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       save();
       if(pickerDay){
         const controls=document.getElementById('picker-appliance-filter');
-        const chips=document.querySelector('.picker-chips');
+        const categories=document.getElementById('picker-categories');
+        const categoriesOpen=categories.querySelector('details').open;
         if(controls)controls.innerHTML=renderApplianceFilter();
-        if(chips)chips.innerHTML=renderPickerChips();
+        categories.innerHTML=renderRecipeCategories(true);
+        categories.querySelector('details').open=categoriesOpen;
         updatePickerResults();
       }else render();
       document.querySelector('[data-action="appliance-toggle"]')?.focus({preventScroll:true});
@@ -2904,7 +2939,18 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='recipe'){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openRecipeDetails(id,el);return}
     if(act==='close-modal'){ev.preventDefault();dismissRecipeDetails();return}
     if(act==='close-picker'){dismissMealPicker();return}
-    if(act==='picker-filter'){pickerFilter=el.dataset.filter;updatePickerResults(true);return}
+    if(act==='picker-filter'){
+      pickerFilter=el.dataset.filter;
+      const browser=el.closest('.recipe-category-browser');
+      if(browser){browser.open=false;browser.querySelector('summary').focus({preventScroll:true});}
+      updatePickerResults(true);
+      return;
+    }
+    if(act==='remove-picker-filter'){
+      pickerFilter='All';updatePickerResults(true);
+      focusCategoryAfterRemoval(document.getElementById('picker-active-categories'));
+      return;
+    }
     if(act==='picker-clear-search'){pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus()}updatePickerResults(true);return}
     if(act==='picker-reset'){pickerFilter='All';pickerQuery='';const field=document.getElementById('picker-search');if(field)field.value='';updatePickerResults(true);return}
     if(act==='picker-favourite'){const ix=state.favorites.indexOf(id);if(ix===-1)state.favorites.push(id);else state.favorites.splice(ix,1);save();updatePickerResults();return}
@@ -2934,6 +2980,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='school-filter'){schoolFilter=el.dataset.filter;render();return}
     if(act==='filter'){toggleRecipeTab(el.dataset.filter);return}
+    if(act==='remove-filter'){
+      toggleRecipeTab(el.dataset.filter);
+      focusCategoryAfterRemoval(document.getElementById('recipe-active-categories'));
+      return;
+    }
     if(act==='clear-filter'){selectedRecipeTabs.clear();search='';nutritionSort='';render();return}
     if(act==='fill-day'||act==='change-day'){openMealPicker(day,el);return}
     if(act==='add-meal'){
@@ -3158,7 +3209,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(e.key==='Tab'&&pickerDay){
       const dialog=document.querySelector('.meal-picker');if(!dialog)return;
-      const focusables=[...dialog.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),select:not([disabled])')].filter(el=>el.getClientRects().length);
+      const focusables=[...dialog.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),select:not([disabled]),summary')].filter(el=>el.getClientRects().length);
       if(!focusables.length)return;
       const first=focusables[0],last=focusables.at(-1);
       if(e.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){e.preventDefault();last.focus()}

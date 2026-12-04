@@ -12,7 +12,7 @@ const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 // the interaction checks below still use the actual buttons and event handlers.
 const hooks=`window.cookTest={
  recipes:RECIPES,prepNoteForStart,renderBeginnerTask,categoryMatch,schoolLessons:COOKING_SCHOOL_LESSONS,
- getState:()=>state,getTimers:()=>beginnerTimers,getProgress:()=>guideProgress(),
+ estimatedRecipeCost:(recipe,portions=recipe.servings)=>recipeCost(recipe,portions),recipeById,getState:()=>state,getTimers:()=>beginnerTimers,getProgress:()=>guideProgress(),
  expireTimers:()=>{beginnerTimers.forEach(t=>t.deadline=Date.now()-1000);tickBeginnerTimers();},
  open:(id,index)=>{openCookAlong(id);guideProgress().step=index+1;save();renderCookAlong();},
  renderAll:()=>{guideServings=4;return RECIPES.flatMap(r=>guideTasks(r).map((t,i)=>({recipe:r.id,index:i,html:renderBeginnerTask(r,i),keys:CookIllustrations.selectTask(t.instructions,{recipeId:r.id,taskIndex:i,skills:t.skills})})));}
@@ -73,6 +73,33 @@ const hooks=`window.cookTest={
  const tab=name=>page.locator(`[data-action="filter"][data-filter="${name}"]`);
  const recipeIds=()=>page.locator('#recipe-results .recipe-open').evaluateAll(cards=>cards.map(card=>card.dataset.id));
  const allRecipeIds=await recipeIds();
+ const browserToggle=page.locator('.recipe-category-browser summary');
+ assert(!await tab('Slow Cooker').isVisible());
+ assert(await tab('Breakfast').isVisible());
+ await browserToggle.focus();
+ await page.keyboard.press('Enter');
+ assert(await tab('Slow Cooker').isVisible());
+ assert(await tab('Favourites').isVisible());
+ assert(await page.locator('.recipe-category-groups').evaluate(panel=>panel.scrollWidth<=panel.clientWidth));
+ assert.equal(await page.locator('#recipe-results .recipe-card .recipe-meta strong').getByText(/^Estimated cost £/).count(),allRecipeIds.length);
+ const costs=await page.evaluate(()=>{
+   const get=cookTest.recipeById,cost=cookTest.estimatedRecipeCost;
+   return {
+     catalogue:cookTest.recipes.every(r=>cost(r)>0),
+     unpriced:cookTest.recipes.filter(r=>!(r.cost>0)).length,
+     four:cost(get('chilli-cheddar-jacket-potatoes'),4),
+     two:cost(get('chilli-cheddar-jacket-potatoes'),2),
+     roast:cost(get('sunday-roast-chicken'),4),
+     roastFive:cost(get('sunday-roast-chicken'),5),
+     basicRoast:cost(get('sunday-roast-chicken~0'),4),
+     oldCost:cost(get('chicken-fajitas')),sourceCost:get('chicken-fajitas').cost
+   };
+ });
+ assert(costs.catalogue&&costs.unpriced>0);
+ assert(Math.abs(costs.four/2-costs.two)<0.001,'Jacket potato ingredients should scale with portions');
+ assert(costs.roast>costs.basicRoast,'Selected roast trimmings should change the estimate');
+ assert(costs.roastFive>costs.roast+4.95,'The five-portion roast needs a second whole chicken');
+ assert.equal(costs.oldCost,costs.sourceCost);
  const idsByTab=new Map();
  for(const name of ['Beef','Fish','Vegetarian','Dinner']){
    await tab(name).click();
@@ -98,7 +125,7 @@ const hooks=`window.cookTest={
  await page.locator('#recipe-results .recipe-open').first().click();
  await page.goBack();
  for(const name of selected)assert.equal(await tab(name).getAttribute('aria-pressed'),'true');
- await tab('Fish').click();
+ await page.getByRole('button',{name:'Remove Fish filter'}).click();
  assert.equal(await tab('Fish').getAttribute('aria-pressed'),'false');
  assert.deepEqual(new Set(await recipeIds()),new Set([...idsByTab.get('Beef'),...idsByTab.get('Vegetarian')]));
  await tab('All').click();
@@ -301,6 +328,17 @@ const hooks=`window.cookTest={
  await page.waitForFunction(()=>document.getElementById('picker-scroll').scrollTop===0);
  assert.equal(await pickerTitle.evaluate(heading=>heading.getBoundingClientRect().top),startTitleTop);
  const pickerDinner=mealPicker.locator('[data-action="picker-filter"][data-filter="Dinner"]');
+ const pickerBrowse=mealPicker.locator('.recipe-category-browser summary');
+ const pickerSlowCooker=mealPicker.locator('[data-action="picker-filter"][data-filter="Slow Cooker"]');
+ assert(!await pickerSlowCooker.isVisible());
+ await pickerBrowse.click();
+ assert(await pickerSlowCooker.isVisible());
+ await pickerSlowCooker.click();
+ assert(!await pickerSlowCooker.isVisible());
+ assert(await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).isVisible());
+ assert.match(await mealPicker.locator('.picker-card-meta').first().innerText(),/Estimated cost £/);
+ await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).click();
+ assert(await pickerBrowse.evaluate(el=>el===document.activeElement));
  await pickerDinner.click();
  const pickerCount=await mealPicker.locator('.picker-card').count();
  await mealPicker.getByLabel('Sort by nutrition').selectOption('salt');
@@ -353,6 +391,11 @@ const hooks=`window.cookTest={
    for(const screen of ['home','recipes','school','planner','shopping','pantry','household','settings']){
      await page.goto(base+'/#'+screen);
      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),screen+' overflow at '+width);
+     if(screen==='recipes'){
+       const panel=page.locator('.recipe-category-browser');
+       if(!(await panel.evaluate(el=>el.open)))await panel.locator('summary').click();
+       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'open categories overflow at '+width);
+     }
    }
    await page.evaluate(()=>cookTest.open('beef-pepper-skillet',2));
    assert((await page.locator('.beginner-task [data-illustration]').count())===4,'Approved prep art missing');
