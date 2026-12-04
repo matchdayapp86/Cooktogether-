@@ -644,3 +644,43 @@ body.picker-open{overflow:hidden}
 .recipe-category-options button {overflow-wrap:anywhere}
 .recipe-selected-categories:empty {display:none}
 #picker-categories {margin:10px 0 16px}
+
+.settings-section.setting-block {
+  padding: 0;
+  margin-bottom: 10px;
+}
+.settings-section > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 54px;
+  padding: 13px 20px;
+  border-radius: inherit;
+  color: var(--deep);
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+}
+.settings-section > summary::-webkit-details-marker { display: none; }
+.settings-section > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  margin-right: 3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.settings-section[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.settings-section > summary:focus-visible {
+  outline: 3px solid #83bfb1;
+  outline-offset: -3px;
+}
+.settings-section-body {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--line);
+}
+.settings-section-body > :last-child { margin-bottom: 0; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 10px; }

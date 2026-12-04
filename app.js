@@ -1525,9 +1525,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function renderApplianceSetup(isSettings=false){
     const selected=Array.isArray(state.appliances)?state.appliances:[];
-    return `<section class="setting-block appliance-setup" aria-labelledby="appliance-title">
-      <h2 id="appliance-title" tabindex="-1">${isSettings?'Cooking appliances':'What can you cook with?'}</h2>
-      <p>Choose the appliances you have and we’ll show you meals you can make with them. If your cooker has an oven and a hob, tick both.</p>
+    const fields=`<p>Choose the appliances you have and we’ll show you meals you can make with them. If your cooker has an oven and a hob, tick both.</p>
       <fieldset><legend>Appliances in your kitchen</legend>
         <div class="appliance-choices">${applianceProfile.options.map(([key,label])=>`<label><input type="checkbox" name="appliance" value="${key}" ${selected.includes(key)?'checked':''}> ${label}</label>`).join('')}</div>
       </fieldset>
@@ -1535,8 +1533,12 @@ function ingredientPreparationHelp(r,i,portions){
       <div class="appliance-actions">
         ${btn('Save appliances','appliance-save','','btn btn-primary')}
         ${isSettings?'':btn('Skip for now','appliance-skip')}
-      </div>
-      ${isSettings?'':'<p>You can change your choices in Settings at any time.</p>'}
+      </div>`;
+    if(isSettings)return `<div class="appliance-setup">${fields}</div>`;
+    return `<section class="setting-block appliance-setup" aria-labelledby="appliance-title">
+      <h2 id="appliance-title" tabindex="-1">What can you cook with?</h2>
+      ${fields}
+      <p>You can change your choices in Settings at any time.</p>
     </section>`;
   }
   function renderApplianceFilter(){
@@ -1796,7 +1798,46 @@ function ingredientPreparationHelp(r,i,portions){
     save();render();toast(p.name+' added to pantry');
   }
   function renderHousehold(){return `${pageHead('BETTER TOGETHER','Your household','The people you plan and cook with.',btn(ic('settings')+' Settings','go-settings','','btn'))}<div class="setting-block"><div class="section-heading"><h2>${esc(state.name)}</h2><span class="badge-soft">Local demo</span></div><p>You can add names here to personalise this demo. You can vote for meals under “Cook tonight” by selecting a household name. Votes are saved on this phone only. Real invitations, accounts and automatic synchronisation across phones require a future backend.</p><div class="members">${state.members.map((name,i)=>`<div class="member"><div class="member-avatar">${esc(name.trim().slice(0,1).toUpperCase()||'?')}</div><span>${esc(name)}<small>${i===0?'This device':'Demo member'}</small></span>${i>0?`<button class="icon-btn" data-action="remove-member" data-index="${i}" aria-label="Remove ${esc(name)}" style="width:28px;height:28px">${ic('trash')}</button>`:''}</div>`).join('')}</div><form id="add-member-form" style="margin-top:18px;max-width:440px"><label class="field-label" for="member-name">Add a household member (demo)</label><div class="form-row"><input class="text-field" name="name" id="member-name" maxlength="40" required placeholder="First name"> <button class="btn btn-primary" type="submit">${ic('plus')} Add</button></div></form></div><div class="setting-block"><h3>Share your meal plan</h3><p>Copy a plain-text summary and send it in your family's usual messaging app. Edits will not sync automatically between devices.</p>${btn(ic('download')+' Copy weekly plan','copy-plan','','btn btn-primary')} ${btn('♥ Family meal choices','go-tonight','','btn')}</div>${renderFoodPreferences()}`}
-  function renderSettings(){return `${pageHead('MAKE IT YOURS','Settings','Adjust the defaults that work for your home.')}${renderApplianceSetup(true)}<div class="setting-block"><h3>Homepage layout</h3><p>${previewHome?'You’re using the new homepage.':'Try a new homepage with today’s meal and three quick shortcuts.'}</p>${btn(previewHome?'Switch to classic homepage':'Switch to new homepage','toggle-home-layout','','btn btn-primary')}</div><div class="setting-block"><h3>Weekly dinner budget</h3><p>Set an indicative budget for dinners on your plan. This does not track all groceries or actual receipts.</p><div class="settings-control"><label class="field-label" for="budget">Weekly target (£)</label><input class="text-field" id="budget" inputmode="decimal" type="number" min="1" max="2000" step="1" value="${esc(state.budget)}"></div></div><div class="setting-block"><h3>Default portions</h3><p>New meals will use this number of portions unless you choose something different.</p><div class="settings-control"><label class="field-label" for="servings">Portions per meal</label><select id="servings" class="select-field">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option ${n===state.servings?'selected':''} value="${n}">${n} ${n===1?'portion':'portions'}</option>`).join('')}</select></div></div><div class="setting-block"><h3>Kitchen name</h3><div class="settings-control"><label class="field-label" for="kitchen-name">Household name</label><input class="text-field" id="kitchen-name" maxlength="48" value="${esc(state.name)}"></div></div><div class="setting-block"><h3>Export or restore demo data</h3><p>Your meal plan, shopping list, pantry and household details are saved in this browser profile. Download a backup as JSON, or restore an earlier backup. Do not store secrets or personal medical information here.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${btn(ic('download')+' Download backup','export','','btn')}<label class="btn" for="import-file">Restore backup <input id="import-file" type="file" accept="application/json,.json" style="display:none"></label></div></div><div class="setting-block"><h3>Start fresh</h3><p>This clears your saved meals, shopping list, pantry stock and household names from this browser.</p>${btn(ic('trash')+' Reset demo data','reset','','btn btn-danger')}</div><div class="notice"><strong>Privacy:</strong> No app server receives your data in this demonstration. Links to external supermarkets open their own websites with separate privacy terms.</div>`}
+  function renderSettings(){
+    const expanded=new Set(Array.from(document.querySelectorAll('#app .settings-section[open]'),item=>item.id));
+    const section=(id,title,body)=>`<details class="setting-block settings-section" id="settings-${id}"${expanded.has('settings-'+id)?' open':''}>
+      <summary id="settings-${id}-summary">${title}</summary>
+      <div class="settings-section-body">${body}</div>
+    </details>`;
+    return `${pageHead('MAKE IT YOURS','Settings','Adjust the defaults that work for your home.')}
+      ${section('appliances','Cooking appliances',renderApplianceSetup(true))}
+      ${section('homepage','Homepage layout',`
+        <p>${previewHome?'You’re using the new homepage.':'Try a new homepage with today’s meal and three quick shortcuts.'}</p>
+        ${btn(previewHome?'Switch to classic homepage':'Switch to new homepage','toggle-home-layout','','btn btn-primary')}`)}
+      ${section('budget','Weekly dinner budget',`
+        <p>Set an indicative budget for dinners on your plan. This does not track all groceries or actual receipts.</p>
+        <div class="settings-control">
+          <label class="field-label" for="budget">Weekly target (£)</label>
+          <input class="text-field" id="budget" inputmode="decimal" type="number" min="1" max="2000" step="1" value="${esc(state.budget)}">
+        </div>`)}
+      ${section('portions','Default portions',`
+        <p>New meals will use this number of portions unless you choose something different.</p>
+        <div class="settings-control">
+          <label class="field-label" for="servings">Portions per meal</label>
+          <select id="servings" class="select-field">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option ${n===state.servings?'selected':''} value="${n}">${n} ${n===1?'portion':'portions'}</option>`).join('')}</select>
+        </div>`)}
+      ${section('kitchen','Kitchen name',`
+        <div class="settings-control">
+          <label class="field-label" for="kitchen-name">Household name</label>
+          <input class="text-field" id="kitchen-name" maxlength="48" value="${esc(state.name)}">
+        </div>`)}
+      ${section('backup','Export or restore demo data',`
+        <p>Your meal plan, shopping list, pantry and household details are saved in this browser profile. Download a backup as JSON, or restore an earlier backup. Do not store secrets or personal medical information here.</p>
+        <div class="settings-actions">
+          ${btn(ic('download')+' Download backup','export','','btn')}
+          ${btn('Restore backup','restore-backup','','btn')}
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+        </div>`)}
+      ${section('reset','Start fresh',`
+        <p>This clears your saved meals, shopping list, pantry stock and household names from this browser.</p>
+        ${btn(ic('trash')+' Reset demo data','reset','','btn btn-danger')}`)}
+      ${section('privacy','Privacy','<p>No app server receives your data in this demonstration. Links to external supermarkets open their own websites with separate privacy terms.</p>')}`;
+  }
   function render(){
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
     queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&['home','recipes','tonight'].includes(page)?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
@@ -2955,7 +2996,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       homeFeatureIndex=0;
       save();
       if(pickerDay)showMealPicker(pickerDay,pickerPreviousFocus);
-      else{render();document.getElementById(page==='settings'?'appliance-title':'app')?.focus({preventScroll:true});}
+      else{render();document.getElementById(page==='settings'?'settings-appliances-summary':'app')?.focus({preventScroll:true});}
       if(act==='appliance-save')toast('Appliances saved');
       return;
     }
@@ -3172,6 +3213,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='clear-checks'){if(!confirm('Put all items marked Bought back on your shopping list? Nothing already in Pantry will be changed.'))return;state.purchased=[];state.checked={};state.manual.forEach(m=>m.checked=false);save();render();toast('Bought items returned to shopping list');return}
     if(act==='print'){window.print();return}
     if(act==='export'){backup();return}
+    if(act==='restore-backup'){document.getElementById('import-file')?.click();return}
     if(act==='open-retailer'){window.open(retailerLinks[state.retailer]||retailerLinks.tesco,'_blank','noopener,noreferrer');return}
     if(act==='reset'){if(confirm('Reset It’s Cooking Simple demo? All saved changes in this browser will be lost.')){state=defaultState();pendingDay=null;selectedRecipeTabs.clear();search='';save();navigate('home');toast('Demo reset')}return}
   });
@@ -3278,9 +3320,30 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){m.checked=el.checked;save();render();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
     if(el.id==='vote-person'){state.votePerson=state.members.includes(el.value)?el.value:state.members[0];save();render();return}
     if(el.id==='retailer'){state.retailer=el.value;save();return}
-    if(el.id==='budget'){const val=Number(el.value);if(!Number.isFinite(val)||val<1||val>2000){toast('Enter a budget between £1 and £2,000');render();return}state.budget=Math.round(val);save();render();toast('Budget updated');return}
+    if(el.id==='budget'){
+      const val=Number(el.value);
+      if(!Number.isFinite(val)||val<1||val>2000){
+        el.value=state.budget;
+        toast('Enter a budget between £1 and £2,000');
+        return;
+      }
+      state.budget=Math.round(val);
+      el.value=state.budget;
+      save();
+      toast('Budget updated');
+      return;
+    }
     if(el.id==='servings'){state.servings=Number(el.value);save();toast('Default portions updated');return}
-    if(el.id==='kitchen-name'){const name=el.value.trim();if(name){state.name=name.slice(0,48);save();render();toast('Kitchen name updated')}else{render()}return}
+    if(el.id==='kitchen-name'){
+      const name=el.value.trim();
+      if(name){
+        state.name=name.slice(0,48);
+        save();
+        toast('Kitchen name updated');
+      }
+      el.value=state.name;
+      return;
+    }
     if(el.id==='import-file'&&el.files[0]){try{if(el.files[0].size>1024*1024)throw Error('Backup is too large');const raw=JSON.parse(await el.files[0].text());if(!confirm('Restore backup? This replaces the demo data currently saved in this browser.'))return;state=validateImport(raw);migrateOldShoppingTicks();save();navigate('home');toast('Backup restored')}catch(err){toast('Could not restore: please select a valid It’s Cooking Simple backup.')}return}
   });
   document.addEventListener('submit',(e)=>{
