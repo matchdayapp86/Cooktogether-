@@ -584,7 +584,7 @@ window.COOK_RECIPES = [
         "instructions": "Taste the lemon-garlic yoghurt with a clean spoon. Add one small pinch of salt only if needed, then stir and taste again before adding more. Cover the bowl and refrigerate the sauce until you are ready to serve it with the cooked koftas and warm flatbreads."
       },
       {
-        "title": "Grate or finely mince the red onion",
+        "title": "Grate the red onion",
         "uses": [
           "lamb-mince",
           "red-onion"
@@ -592,14 +592,14 @@ window.COOK_RECIPES = [
         "skills": [
           "grate"
         ],
-        "check": "The grated pieces match the texture requested.",
+        "check": "The onion is in fine pieces that will mix evenly into the mince.",
         "tools": [
           "Grater",
           "Board",
           "Bowl"
         ],
         "sourceStage": 1,
-        "instructions": "Grate or finely mince the red onion."
+        "instructions": "Peel the red onion and cut it in half through the root. Hold a box grater steady over a bowl and grate the onion on the large holes. Stop before your fingers reach the grater and discard the root end. If you do not have a grater, dice the onion as finely as you can."
       },
       {
         "title": "Gently mix the lamb and kofta spices",
@@ -634,7 +634,7 @@ window.COOK_RECIPES = [
         ]
       },
       {
-        "title": "Divide into eight and form short koftas around skewers or as…",
+        "title": "Shape the koftas",
         "uses": [
           "lamb-mince",
           "cumin",
@@ -644,12 +644,12 @@ window.COOK_RECIPES = [
           "red-onion"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The koftas are similar in thickness so they cook evenly.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Divide into eight and form short koftas around skewers or as sausage shapes."
+        "instructions": "Plan on two koftas per person. Divide the lamb mixture into that many equal portions, then gently roll each into a short, even sausage shape. If using skewers, press one portion around each skewer and smooth the join so the meat stays attached. Wash your hands after shaping the raw lamb."
       },
       {
         "title": "Warm a large non-stick pan over medium-high heat with oil",
@@ -683,7 +683,7 @@ window.COOK_RECIPES = [
         "instructions": "Fry koftas in uncrowded batches for about 10–12 minutes, turning every few minutes with tongs to brown each side. Start the timer when each batch goes into the pan; it also gives turning reminders. Check the thickest centre is thoroughly cooked using a clean thermometer if possible; continue cooking if needed."
       },
       {
-        "title": "Dice cucumber and tomatoes",
+        "title": "Make the cucumber and tomato salad",
         "uses": [
           "cucumber",
           "tomatoes",
@@ -692,7 +692,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The cucumber and tomato pieces are bite-sized and lightly dressed.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
@@ -700,7 +700,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Dice cucumber and tomatoes; toss with a squeeze of lemon and a pinch of salt.",
+        "instructions": "Use a clean board to cut the cucumber and tomatoes into similar-sized small cubes. Put them in a clean bowl and turn them gently with a spoon after adding a squeeze of lemon and a small pinch of salt.",
         "how": [
           {
             "title": "Make the cucumber and tomato salad",
@@ -924,20 +924,20 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Pat lamb pieces dry",
+        "title": "Dry the lamb",
         "uses": [
           "diced-lamb"
         ],
         "skills": [
           "pat-dry"
         ],
-        "check": "Visible surface moisture has been blotted away without contaminating clean food or equipment.",
+        "check": "The surface of the lamb is dry enough to brown.",
         "tools": [
           "Kitchen paper",
           "Separate raw-food surface"
         ],
         "sourceStage": 0,
-        "instructions": "Pat lamb pieces dry."
+        "instructions": "Using a separate board or plate for the raw lamb, gently pat the pieces with kitchen paper. Bin the used paper and wash your hands before picking up utensils or preparing vegetables."
       },
       {
         "title": "Heat 1 tbsp oil in a heavy pan and brown lamb in batches, 3–4…",
@@ -1041,20 +1041,20 @@ window.COOK_RECIPES = [
         "instructions": "Bring just to a simmer, cover and cook gently for 75–90 minutes, stirring occasionally, until lamb is very tender."
       },
       {
-        "title": "Add water if it begins to catch",
+        "title": "Add water if the tagine is sticking",
         "uses": [
           "diced-lamb",
           "chopped-tomatoes",
           "veg-stock"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The sauce moves easily when you stir and still bubbles gently.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Add water if it begins to catch."
+        "instructions": "While the tagine cooks, sweep a wooden spoon across the bottom of the pan. If the sauce has become thick and is beginning to stick, stir in a small splash of water and bring it back to a gentle simmer."
       },
       {
         "title": "Stir in drained chickpeas and simmer uncovered another 10–15…",
@@ -1291,7 +1291,7 @@ window.COOK_RECIPES = [
         "instructions": "Slice chicken into even thin strips and coat; keep raw chicken separate from vegetables."
       },
       {
-        "title": "Slice peppers and onion",
+        "title": "Slice the peppers and onion",
         "uses": [
           "peppers",
           "onion"
@@ -1299,14 +1299,14 @@ window.COOK_RECIPES = [
         "skills": [
           "slice-onion"
         ],
-        "check": "Slices are similar in thickness so they soften together.",
+        "check": "You have separate piles of pepper strips and onion slices.",
         "tools": [
           "Non-slip board",
           "Sharp knife",
           "Non-slip board and knife"
         ],
         "sourceStage": 1,
-        "instructions": "Slice peppers and onion."
+        "instructions": "Use a clean board for the vegetables. Peel and halve the onion through the root. Slice the onion into thin half-moons with the flat side on the board. Wash the peppers and remove the stalks, seeds and white ribs. Slice the peppers into strips about 1 cm wide."
       },
       {
         "title": "Mix yoghurt with a little lime zest and juice for a cooling sauce",
@@ -1327,15 +1327,15 @@ window.COOK_RECIPES = [
         "instructions": "Mix yoghurt with a little lime zest and juice for a cooling sauce; set aside."
       },
       {
-        "title": "Heat a large frying pan until hot",
+        "title": "Heat the frying pan",
         "uses": [],
         "skills": [],
-        "check": "Check that hot.",
+        "check": "The pan is heated and the next ingredients are ready to go in.",
         "tools": [
           "Large frying pan"
         ],
         "sourceStage": 2,
-        "instructions": "Heat a large frying pan until hot."
+        "instructions": "Put a large frying pan over medium-high heat. Have the chicken and the oil called for in the next task ready before heating the pan, so it does not sit empty for long."
       },
       {
         "title": "Cook chicken in two batches for 5–7 minutes each, turning…",
@@ -1399,17 +1399,17 @@ window.COOK_RECIPES = [
         "instructions": "Return cooked chicken and toss together for 1–2 minutes."
       },
       {
-        "title": "Warm tortillas in a dry pan",
+        "title": "Warm the tortillas",
         "uses": [
           "tortillas"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "A tortilla bends easily without cracking.",
         "tools": [
           "Large frying pan"
         ],
         "sourceStage": 4,
-        "instructions": "Warm tortillas in a dry pan."
+        "instructions": "Put a clean, dry frying pan over medium heat. Warm one tortilla at a time, flipping with tongs, following the packet if it gives pan timings. Stack the warmed tortillas on a plate under a clean tea towel."
       },
       {
         "title": "Finish the fajita filling with fresh lime juice, taste for…",
@@ -1669,7 +1669,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat the olive oil in a large frying pan over medium-high heat."
       },
       {
-        "title": "Add the chicken in a single layer and turn regularly for…",
+        "title": "Pan-fry and check the chicken",
         "uses": [
           "chicken",
           "olive-oil"
@@ -1677,13 +1677,13 @@ window.COOK_RECIPES = [
         "skills": [
           "probe"
         ],
-        "check": "The required centre temperature has been maintained for the full stated time.",
+        "check": "The thickest chicken piece has held 75°C for 30 seconds.",
         "tools": [
           "Large frying pan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Add the chicken in a single layer and turn regularly for roughly 6–9 minutes, depending on thickness. Check the thickest piece is thoroughly cooked before continuing; use a clean food thermometer where possible."
+        "instructions": "Put the chicken in one layer and turn the pieces regularly with tongs for roughly 6–9 minutes, depending on thickness. Insert a clean food thermometer into the middle of the thickest piece and check that it reaches 75°C for 30 seconds. If it is below that, keep cooking and check again before the tomatoes go in."
       },
       {
         "title": "Add the halved cherry tomatoes to the pan with the cooked chicken",
@@ -1729,17 +1729,17 @@ window.COOK_RECIPES = [
         "instructions": "Stir in the crushed garlic for just 30 seconds, then lower the heat so it does not burn."
       },
       {
-        "title": "Add the spinach and stir until it wilts, about 1–2 minutes",
+        "title": "Wilt the spinach with the chicken and tomatoes",
         "uses": [
           "spinach"
         ],
         "skills": [],
-        "check": "Check that it wilts, about 1–2 minutes.",
+        "check": "The spinach has shrunk and is mixed through the chicken and tomatoes.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Add the spinach and stir until it wilts, about 1–2 minutes."
+        "instructions": "Add the spinach in handfuls and turn each handful through the chicken and tomatoes with a spatula until it softens and shrinks, about 1–2 minutes in total. If the pan looks dry, add a small splash of the pasta water and cover briefly to help the leaves wilt."
       },
       {
         "title": "Turn the heat off before adding the measured pesto and cream…",
@@ -1773,7 +1773,7 @@ window.COOK_RECIPES = [
         "instructions": "Add about 4 tablespoons reserved pasta water, mixing until the sauce turns smooth and coats the chicken and tomatoes."
       },
       {
-        "title": "Add a little more water if it seems too thick",
+        "title": "Loosen the pesto sauce",
         "uses": [
           "chicken",
           "pasta",
@@ -1782,13 +1782,13 @@ window.COOK_RECIPES = [
           "cream-cheese"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The sauce coats the chicken and tomatoes without leaving a watery puddle.",
         "tools": [
           "Large frying pan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Add a little more water if it seems too thick."
+        "instructions": "If the pesto sauce is too thick to coat the chicken and tomatoes, add a small splash of the reserved pasta water from the mug. Stir, then add another splash only if needed."
       },
       {
         "title": "Add the drained pasta and gently toss so every piece is covered",
@@ -2068,7 +2068,7 @@ window.COOK_RECIPES = [
         "instructions": "Toss with half the oil, thyme and a pinch of salt; spread on a large tray."
       },
       {
-        "title": "Roast vegetables for 20 minutes, turning once",
+        "title": "Start roasting the vegetables",
         "uses": [
           "potatoes",
           "carrots"
@@ -2076,13 +2076,13 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "The vegetables are in the oven and the first roasting timer is running.",
+        "check": "The vegetables have started to soften and colour. They will cook again with the chicken.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
         ],
         "sourceStage": 1,
-        "instructions": "Roast vegetables for 20 minutes, turning once.",
+        "instructions": "Roast the vegetables in the preheated oven for 20 minutes, turning the vegetables once halfway through. Use oven gloves to pull out the tray and turn the pieces with a spatula. Return the tray to finish this first roast.",
         "whileCooking": "You can tap Next task to mix the honey-mustard glaze while the vegetables roast. Turn them when reminded and finish this first roast before adding the chicken."
       },
       {
@@ -2438,7 +2438,7 @@ window.COOK_RECIPES = [
         "instructions": "Add crushed garlic, chilli powder, cumin, smoked paprika and tomato purée."
       },
       {
-        "title": "Stir for 1 minute until fragrant",
+        "title": "Warm the spices for 1 minute",
         "uses": [
           "onion",
           "chilli-powder",
@@ -2449,15 +2449,15 @@ window.COOK_RECIPES = [
           "ground-cumin"
         ],
         "skills": [],
-        "check": "Check that fragrant.",
+        "check": "You can smell the spices clearly and there are no scorched patches.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Stir for 1 minute until fragrant."
+        "instructions": "Stir the garlic, spices and tomato purée over the base of the pan for 1 minute. Keep the spoon moving. If the mixture starts catching or the garlic colours quickly, turn the heat down before adding the next ingredients."
       },
       {
-        "title": "Return beef with tomatoes and drained kidney beans",
+        "title": "Return the beef and add the tomatoes and beans",
         "uses": [
           "beef-mince",
           "kidney-beans",
@@ -2466,13 +2466,13 @@ window.COOK_RECIPES = [
         "skills": [
           "canned-beans"
         ],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The beans and beef are distributed through the tomato mixture.",
         "tools": [
           "Sieve",
           "Can opener"
         ],
         "sourceStage": 2,
-        "instructions": "Return beef with tomatoes and drained kidney beans."
+        "instructions": "Tip the browned beef and any juices from its plate back into the pan. Add the chopped tomatoes and the drained kidney beans, then stir to lift the spice paste from the bottom."
       },
       {
         "title": "Add 100 ml water, bring to a gentle simmer and cook uncovered…",
@@ -2688,17 +2688,17 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Heat oil in a heavy pan",
+        "title": "Heat the oil for browning",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil moves easily and has a slight shimmer.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 0,
-        "instructions": "Heat oil in a heavy pan."
+        "instructions": "Put the measured oil in a heavy pan and set it over medium-high heat. Tilt the pan carefully so the oil spreads across the base."
       },
       {
         "title": "Brown beef mince over medium-high heat in two batches,…",
@@ -3020,19 +3020,19 @@ window.COOK_RECIPES = [
         "instructions": "Pat diced beef dry, toss in plain flour, then brown in two batches in a heavy pot using 1 tbsp oil."
       },
       {
-        "title": "Transfer to a plate",
+        "title": "Set the browned beef aside",
         "uses": [
           "diced-beef",
           "plain-flour",
           "olive-oil"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The pot is clear for the onions and the beef is ready to return later.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Transfer to a plate."
+        "instructions": "Lift the browned beef out of the heavy pot with tongs and put it on a plate. Leave the browned bits in the pot for the onions and stock. Use the plate only for holding the beef that will go back into the stew."
       },
       {
         "title": "In remaining oil, fry sliced onions for 10–12 minutes on…",
@@ -3124,7 +3124,7 @@ window.COOK_RECIPES = [
         "instructions": "Add 2 cm potato pieces for the final 30–40 minutes."
       },
       {
-        "title": "Uncover and reduce sauce if it is thin",
+        "title": "Thicken the stew if needed",
         "uses": [
           "diced-beef",
           "potatoes"
@@ -3132,13 +3132,13 @@ window.COOK_RECIPES = [
         "skills": [
           "reduce"
         ],
-        "check": "The sauce is thicker and clings as the recipe describes, without burnt patches.",
+        "check": "The sauce lightly coats the spoon and has not dried out.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Uncover and reduce sauce if it is thin."
+        "instructions": "Lift the lid and check the stew. If the liquid is thin, simmer uncovered and stir gently across the bottom every few minutes until it thickens enough to coat the back of the spoon."
       },
       {
         "title": "Continue cooking until beef breaks apart easily with a fork…",
@@ -3410,18 +3410,18 @@ window.COOK_RECIPES = [
         "instructions": "Add spinach and stir until just wilted."
       },
       {
-        "title": "Add drained pasta and a few tablespoons of pasta water",
+        "title": "Coat the pasta in the sauce",
         "uses": [
           "pasta"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The sauce clings to the pasta and there is no pool of water in the pan.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Add drained pasta and a few tablespoons of pasta water."
+        "instructions": "Add the drained pasta to the pan of tomato sauce. Stir in a small splash of the starchy cooking water you saved. Lift and turn the pasta until it is all coated, adding a little more cooking water only if needed."
       },
       {
         "title": "Toss for 1–2 minutes until the sauce coats every piece",
@@ -3571,18 +3571,18 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Warm the vegetable stock in a small saucepan",
+        "title": "Warm the stock separately",
         "uses": [
           "veg-stock"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The stock is hot and close enough to ladle safely into the rice pan.",
         "tools": [
           "Small saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Warm the vegetable stock in a small saucepan."
+        "instructions": "Put the measured vegetable stock in a small saucepan beside the pan you will use for the risotto. Heat it until steaming, then keep it warm over low heat so it is ready to add a ladle at a time."
       },
       {
         "title": "Slice mushrooms",
@@ -3866,34 +3866,34 @@ window.COOK_RECIPES = [
         "instructions": "Heat oven to 200°C fan."
       },
       {
-        "title": "Chop courgettes and peppers into bite-size pieces",
+        "title": "Cut the courgettes and peppers",
         "uses": [
           "peppers",
           "courgette"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The pieces are close in size so they roast at the same rate.",
         "tools": [
           "Non-slip board and knife"
         ],
         "sourceStage": 0,
-        "instructions": "Chop courgettes and peppers into bite-size pieces."
+        "instructions": "Chop courgettes and peppers into bite-size pieces. Trim the washed courgettes, cut them in half lengthways, then cut across into pieces about 2 cm thick. Halve the washed peppers and lift out the stalks and seeds. Lay the pepper halves flat, cut them into strips and then cut across the strips into pieces of a similar size."
       },
       {
-        "title": "Drain chickpeas and pat dry",
+        "title": "Drain and dry the chickpeas",
         "uses": [
           "chickpeas"
         ],
         "skills": [
           "canned-beans"
         ],
-        "check": "The beans are rinsed and drained, without changing the listed number of tins.",
+        "check": "The chickpeas are drained and there is no puddle under them.",
         "tools": [
           "Sieve",
           "Can opener"
         ],
         "sourceStage": 0,
-        "instructions": "Drain chickpeas and pat dry."
+        "instructions": "Tip the canned chickpeas into a sieve over the sink. Rinse under cold water and shake off the water. Spread the chickpeas on a clean plate and dab them dry with kitchen paper before adding them to the tray."
       },
       {
         "title": "Toss the vegetables and chickpeas with olive oil and harissa",
@@ -4192,20 +4192,20 @@ window.COOK_RECIPES = [
         "instructions": "Cut potatoes into 2 cm pieces; toss with half the olive oil and a little salt and spread on a large tray."
       },
       {
-        "title": "Roast potatoes for 20 minutes, turning halfway",
+        "title": "Give the potatoes a head start",
         "uses": [
           "potatoes"
         ],
         "skills": [
           "roast"
         ],
-        "check": "The specific texture and doneness checks in this action are satisfied.",
+        "check": "The potatoes are starting to colour and will finish cooking with the fish.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
         ],
         "sourceStage": 1,
-        "instructions": "Roast potatoes for 20 minutes, turning halfway."
+        "instructions": "Roast the potatoes for 20 minutes, turning halfway through. Use oven gloves to pull the tray out and turn the potatoes with a spatula, then put it back into the oven."
       },
       {
         "title": "Cut broccoli into small florets",
@@ -4461,7 +4461,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat oil in a saucepan, cook crushed garlic for 30 seconds, then stir in passata and mustard."
       },
       {
-        "title": "Simmer 6–8 minutes to deepen the flavour",
+        "title": "Simmer the tomato sauce",
         "uses": [
           "passata",
           "mustard",
@@ -4471,13 +4471,13 @@ window.COOK_RECIPES = [
         "skills": [
           "simmer"
         ],
-        "check": "The liquid bubbles gently. It is not spitting vigorously or catching on the pan base.",
+        "check": "The sauce is slightly thicker but still easy to stir.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Simmer 6–8 minutes to deepen the flavour."
+        "instructions": "Once you see small bubbles at the surface, lower the heat to keep them gentle. Simmer for 6–8 minutes and stir across the bottom every few minutes so the sauce does not catch."
       },
       {
         "title": "Turn down heat and stir in cream cheese and a splash of pasta…",
@@ -4767,19 +4767,19 @@ window.COOK_RECIPES = [
         "instructions": "Divide tomatoes and peas between parcels; scatter on crushed garlic, oregano, lemon zest, a squeeze of juice and a drizzle of oil."
       },
       {
-        "title": "Fold parcels tightly with room for steam",
+        "title": "Seal the fish parcels",
         "uses": [],
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The ends are folded closed and the parcels have space inside.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Fold parcels tightly with room for steam."
+        "instructions": "Bring two opposite edges of the baking parchment together above the fish and fold them down together a few times. Fold in the open ends to seal them. Leave a little room above the fish for the steam to circulate."
       },
       {
         "title": "Bake 14–18 minutes, depending on fillet thickness, until fish…",
@@ -4992,17 +4992,17 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Heat the olive oil",
+        "title": "Warm the oil in a wide pan",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The bottom of the pan has a light, even layer of oil.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 0,
-        "instructions": "Heat 1 tbsp olive oil in a wide non-stick pan."
+        "instructions": "Put 1 tbsp olive oil in a wide non-stick pan over medium heat. Tilt the pan carefully to spread the oil. Keep the pan on the hob and have the ingredients for the next task beside you."
       },
       {
         "title": "Cut sausages into bite-size pieces and fry over medium-high…",
@@ -5324,7 +5324,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat oil in a heavy frying pan over medium-high heat and brown chops for 3–4 minutes on each side; turn down heat and cook until fully cooked through."
       },
       {
-        "title": "Time varies with thickness—check with a food thermometer",
+        "title": "Check the centres of the pork chops",
         "uses": [
           "pork-chops",
           "olive-oil"
@@ -5332,12 +5332,12 @@ window.COOK_RECIPES = [
         "skills": [
           "probe"
         ],
-        "check": "The required centre temperature has been maintained for the full stated time.",
+        "check": "Each chop has reached 75°C in the centre for 30 seconds.",
         "tools": [
           "Clean food thermometer"
         ],
         "sourceStage": 1,
-        "instructions": "Time varies with thickness—check with a food thermometer."
+        "instructions": "Slide a clean food thermometer into the centre of the thickest part of a chop from the side, avoiding the bone if there is one. Check each chop reaches 75°C for 30 seconds. If a chop is below that, leave it in the pan for longer and check again."
       },
       {
         "title": "Transfer chops to a clean plate to rest",
@@ -5367,18 +5367,18 @@ window.COOK_RECIPES = [
         "instructions": "Add thin apple slices to the pan and cook 3–4 minutes until golden at the edges."
       },
       {
-        "title": "Add stock and scrape up the browned bits",
+        "title": "Lift the browned bits into the sauce",
         "uses": [
           "chicken-stock"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "Most of the brown bits are suspended in the stock instead of stuck to the pan.",
         "tools": [
           "Heavy frying pan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Add stock and scrape up the browned bits."
+        "instructions": "Pour the stock into the pan. Stir and gently scrape the brown bits from the bottom with a wooden spoon. Keep stirring until the bits loosen into the stock."
       },
       {
         "title": "Stir in mustard and simmer 2–3 minutes until lightly thickened",
@@ -5401,18 +5401,18 @@ window.COOK_RECIPES = [
         "instructions": "Stir in mustard and simmer 2–3 minutes until lightly thickened; finish with a small squeeze of lemon."
       },
       {
-        "title": "Steam broccoli until bright green and tender",
+        "title": "Steam the broccoli",
         "uses": [
           "broccoli"
         ],
         "skills": [],
-        "check": "Check that bright green and tender.",
+        "check": "The broccoli is bright green and a fork goes into the thickest stalk with slight resistance.",
         "tools": [
           "Board",
           "Knife"
         ],
         "sourceStage": 4,
-        "instructions": "Steam broccoli until bright green and tender."
+        "instructions": "Cut the broccoli into similar-sized florets. Put them in a steamer basket over simmering water, with the basket above the water. Cover and check after about 4–5 minutes. Keep steaming briefly if a fork still meets a hard centre."
       },
       {
         "title": "Return pork juices to the sauce, taste for seasoning and…",
@@ -5640,18 +5640,18 @@ window.COOK_RECIPES = [
         "instructions": "Stir-fry pork strips in two batches, around 4–6 minutes per batch, until golden and cooked through."
       },
       {
-        "title": "Transfer to a plate",
+        "title": "Set the cooked pork aside",
         "uses": [
           "pork-strips",
           "vegetable-oil"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The pork is on a clean plate and the wok is clear for the vegetables.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Transfer to a plate."
+        "instructions": "Lift the cooked pork strips from the wok with clean tongs and put them on a clean plate. Leave the wok ready for the vegetables. Keep the plate of pork and its juices for later in the stir-fry."
       },
       {
         "title": "Stir-fry vegetables for 3–5 minutes until tender-crisp",
@@ -5669,18 +5669,18 @@ window.COOK_RECIPES = [
         "instructions": "Stir-fry vegetables for 3–5 minutes until tender-crisp."
       },
       {
-        "title": "Return pork and any resting juices",
+        "title": "Return the pork to the wok",
         "uses": [
           "pork-strips"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The pork and vegetables are mixed evenly.",
         "tools": [
           "Heatproof surface",
           "Dry oven gloves for hot cookware"
         ],
         "sourceStage": 3,
-        "instructions": "Return pork and any resting juices."
+        "instructions": "Tip the cooked pork and any juices that gathered on its plate into the wok with the vegetables. Use a spatula to lift and turn everything so the pork is spread through the vegetables."
       },
       {
         "title": "Pour in sauce and toss for 1–2 minutes until glossy and thickened",
@@ -5998,7 +5998,7 @@ window.COOK_RECIPES = [
         "instructions": "Stir in coconut milk and drained chickpeas; bubble gently without a lid for 12–15 minutes until the sauce coats a spoon."
       },
       {
-        "title": "Fold in spinach and cook 2 minutes until wilted",
+        "title": "Wilt the spinach into the curry",
         "uses": [
           "spinach"
         ],
@@ -6006,7 +6006,7 @@ window.COOK_RECIPES = [
           "spinach",
           "mix"
         ],
-        "check": "Check that wilted.",
+        "check": "The spinach is soft and evenly mixed through the curry.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Spoon",
@@ -6015,7 +6015,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Fold in spinach and cook 2 minutes until wilted."
+        "instructions": "Add the spinach a handful at a time and turn it through the sauce with a spoon. Cook for 2 minutes while it softens and shrinks. If it is sitting on top of a very thick sauce, add a small splash of water and cover briefly so the steam can reach the leaves."
       },
       {
         "title": "Taste and adjust the lime or salt",
@@ -6279,18 +6279,18 @@ window.COOK_RECIPES = [
         "instructions": "Bring to a simmer and cook uncovered for 20–25 minutes until thick and glossy."
       },
       {
-        "title": "Stir occasionally",
+        "title": "Stir the lentil sauce as it simmers",
         "uses": [
           "lentils",
           "chopped-tomatoes"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The sauce bubbles gently and the lentils are not sticking to the bottom.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Stir occasionally."
+        "instructions": "While the sauce simmers, stir it about every three minutes. Run the spoon along the bottom and edges of the pan and turn the lentils back through the sauce."
       },
       {
         "title": "Meanwhile cook spaghetti in salted water according to the…",
@@ -6594,18 +6594,18 @@ window.COOK_RECIPES = [
         "instructions": "Cook the onion and peppers for 7–9 minutes, stirring until softened and beginning to take on colour."
       },
       {
-        "title": "Add garlic for the final minute without letting it burn",
+        "title": "Cook the garlic briefly",
         "uses": [
           "garlic"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "You can smell the garlic and it has not turned dark.",
         "tools": [
           "Clean spoon",
           "Bowl or plate already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Add garlic for the final minute without letting it burn."
+        "instructions": "Add the crushed garlic to the softened onion for the final minute. Stir it into the onion and keep the spoon moving. If the garlic starts to brown, lower the heat."
       },
       {
         "title": "Add tomato purée, cumin, smoked paprika and half the chilli…",
@@ -6931,17 +6931,17 @@ window.COOK_RECIPES = [
         "instructions": "Peel and thinly slice the onions."
       },
       {
-        "title": "Wipe and slice the mushrooms",
+        "title": "Slice the mushrooms",
         "uses": [
           "mushrooms"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The slices are close in thickness and the mushrooms are dry enough to fry.",
         "tools": [
           "Non-slip board and knife"
         ],
         "sourceStage": 0,
-        "instructions": "Wipe and slice the mushrooms."
+        "instructions": "Wipe the mushrooms with damp kitchen paper, or rinse them briefly and pat them dry. Trim any dry stem ends and slice the mushrooms about 5 mm thick."
       },
       {
         "title": "Peel and crush garlic",
@@ -7367,18 +7367,18 @@ window.COOK_RECIPES = [
         "instructions": "Lower the heat and add the remaining finely diced onion."
       },
       {
-        "title": "Soften 4 minutes",
+        "title": "Soften the onion and start the tomato sauce",
         "uses": [
           "passata",
           "smoked-paprika"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The onion is softening and the paprika is mixed through the passata.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Soften 4 minutes; stir in the remaining paprika and passata."
+        "instructions": "Stir the diced onion over the lower heat for 4 minutes, stirring often so it does not stick. Once it looks softer and slightly translucent, stir in the remaining paprika and the passata."
       },
       {
         "title": "Return meatballs, cover and simmer gently for 15–18 minutes…",
@@ -7651,20 +7651,20 @@ window.COOK_RECIPES = [
         "instructions": "Slice onions into wedges and courgette into thick half-moons."
       },
       {
-        "title": "Put everything except lamb, tomatoes and feta onto a large…",
+        "title": "Put the vegetables on the tray first",
         "uses": [
           "feta",
           "lamb-leg-steak",
           "cherry-tomatoes"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The tray contains just the vegetables that need the head start.",
         "tools": [
           "Baking tray or dish named in the action",
           "Dry oven gloves if hot"
         ],
         "sourceStage": 0,
-        "instructions": "Put everything except lamb, tomatoes and feta onto a large baking tray."
+        "instructions": "Spread the prepared potato chunks, onion wedges and courgette pieces on a large baking tray. Keep the lamb, tomatoes and feta separate for their later tasks."
       },
       {
         "title": "Toss vegetables with oil, crushed garlic, oregano, lemon zest…",
@@ -7720,16 +7720,16 @@ window.COOK_RECIPES = [
         "instructions": "Add diced lamb and tomatoes, turning them in the tray juices."
       },
       {
-        "title": "Spread everything out again",
+        "title": "Space out the lamb and vegetables",
         "uses": [],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The pieces lie flat with space around them.",
         "tools": [
           "Clean spoon",
           "Bowl or plate already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Spread everything out again."
+        "instructions": "Using tongs, spread the lamb, tomatoes and vegetables back into a single layer on the tray. Use a second tray if the pieces have to pile on top of each other."
       },
       {
         "title": "Roast for about 20–25 minutes more, turning once. Do not rely…",
@@ -8056,18 +8056,18 @@ window.COOK_RECIPES = [
         "instructions": "Return aubergine, add passata and simmer 10–12 minutes until thick. Check the mince is thoroughly cooked, then taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
       },
       {
-        "title": "Stir lemon zest and a little juice into yoghurt",
+        "title": "Mix the lemon yoghurt",
         "uses": [
           "plain-yoghurt",
           "lemon"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The zest is spread through the yoghurt and the yoghurt is still thick enough to spoon.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Stir lemon zest and a little juice into yoghurt."
+        "instructions": "Spoon the yoghurt into a clean small bowl. Stir in the lemon zest and a small squeeze of juice. Taste with a clean spoon and add a little more juice if you want a stronger lemon flavour."
       },
       {
         "title": "Spoon lamb mixture onto hot rice and add a dollop of lemon…",
@@ -8521,17 +8521,17 @@ window.COOK_RECIPES = [
         "instructions": "Chop onion finely, crush garlic and wash spinach as required by the pack. Keep chicken on a separate raw-meat board and wash hands and utensils after handling."
       },
       {
-        "title": "Heat oil in a deep pan",
+        "title": "Heat the oil for the chicken",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil has a slight shimmer across the base.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat oil in a deep pan."
+        "instructions": "Coat the base of a deep frying pan with the measured oil. Set the pan over medium-high heat, ready to brown the chicken in the next task."
       },
       {
         "title": "Brown chicken thighs over medium-high heat for a few minutes…",
@@ -8588,7 +8588,7 @@ window.COOK_RECIPES = [
         "instructions": "Pour in stock and bring to a gentle simmer."
       },
       {
-        "title": "Return chicken to the pan, cover and cook gently 12–15…",
+        "title": "Simmer the chicken with the orzo",
         "uses": [
           "chicken-thighs",
           "orzo"
@@ -8596,12 +8596,12 @@ window.COOK_RECIPES = [
         "skills": [
           "probe"
         ],
-        "check": "The required centre temperature has been maintained for the full stated time.",
+        "check": "The orzo is tender and the thickest chicken piece has held 75°C for 30 seconds.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Return chicken to the pan, cover and cook gently 12–15 minutes, stirring the orzo to stop sticking. Check the chicken is fully cooked with a clean food thermometer and add a splash more water if needed."
+        "instructions": "Return the partly cooked chicken and its juices to the pan. Cover and cook gently for 12–15 minutes. Lift the lid to stir across the bottom now and then so the orzo does not stick. If the pan starts to dry out, add a small splash of water. Check the centre of the thickest chicken piece with a clean food thermometer. Cook longer if needed until it reaches 75°C for 30 seconds."
       },
       {
         "title": "Stir in spinach until wilted, then turn off the heat",
@@ -8783,7 +8783,7 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Peel and cube potatoes, then boil until tender",
+        "title": "Boil the potatoes for mash",
         "uses": [
           "potatoes"
         ],
@@ -8791,7 +8791,7 @@ window.COOK_RECIPES = [
           "potato-prep",
           "potato-boil"
         ],
-        "check": "Check that tender.",
+        "check": "The potato chunks are tender all the way through and ready to drain.",
         "tools": [
           "Peeler",
           "Board",
@@ -8802,10 +8802,10 @@ window.COOK_RECIPES = [
           "Non-slip board and knife"
         ],
         "sourceStage": 0,
-        "instructions": "Peel and cube potatoes, then boil until tender."
+        "instructions": "Peel the potatoes and cut them into even chunks about 3 cm wide. Put them in a saucepan, cover with cold water and bring to a boil. Lower the heat to a steady bubble and cook until a fork slides easily into the centre of the largest piece."
       },
       {
-        "title": "Drain well, mash with butter and keep warm",
+        "title": "Drain and mash the potatoes",
         "uses": [
           "potatoes",
           "butter"
@@ -8814,7 +8814,7 @@ window.COOK_RECIPES = [
           "mash",
           "drain"
         ],
-        "check": "The food is drained; any cooking water needed later has been saved.",
+        "check": "There are no hard lumps of potato left in the mash.",
         "tools": [
           "Colander",
           "Potato masher",
@@ -8824,7 +8824,7 @@ window.COOK_RECIPES = [
           "Heatproof jug if needed"
         ],
         "sourceStage": 0,
-        "instructions": "Drain well, mash with butter and keep warm."
+        "instructions": "Drain the potatoes in a colander. Let the steam escape briefly, then tip them back into the warm saucepan off the heat. Add the butter and press the masher up and down until the potatoes are smooth. Cover the pan to keep the mash warm."
       },
       {
         "title": "Wipe mushrooms and slice evenly",
@@ -8850,17 +8850,17 @@ window.COOK_RECIPES = [
         "instructions": "Wipe mushrooms and slice evenly; finely dice onion and crush garlic."
       },
       {
-        "title": "Cut chicken into even portions on a separate raw-poultry board",
+        "title": "Cut the chilled chicken into even pieces",
         "uses": [
           "chicken"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The chicken pieces are similar in thickness and the raw chicken board and knife have been washed.",
         "tools": [
           "Non-slip board and knife"
         ],
         "sourceStage": 1,
-        "instructions": "Cut chicken into even portions on a separate raw-poultry board."
+        "instructions": "Take the chicken from the fridge and put it on a separate board. Use a sharp knife to cut it into pieces of similar thickness so they cook at the same rate. Wash your hands, knife and board before handling the other ingredients."
       },
       {
         "title": "Heat oil in a pan and brown chicken over medium-high heat for…",
@@ -8928,7 +8928,7 @@ window.COOK_RECIPES = [
         "instructions": "Add stock and Dijon mustard, then return chicken."
       },
       {
-        "title": "Simmer gently, covered, until the thickest chicken piece is…",
+        "title": "Simmer the chicken until cooked through",
         "uses": [
           "chicken"
         ],
@@ -8936,14 +8936,14 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that the thickest chicken piece is thoroughly cooked and its centre verified safely.",
+        "check": "The thickest chicken piece has held 75°C for 30 seconds.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Simmer gently, covered, until the thickest chicken piece is thoroughly cooked and its centre verified safely."
+        "instructions": "Cover the pan and keep the stock at a gentle simmer with small bubbles at the surface. Insert a clean food thermometer into the centre of the thickest chicken piece. Keep cooking and check again if needed, until the centre holds 75°C for 30 seconds."
       },
       {
         "title": "Lower the heat, whisk in cream cheese until smooth and warm…",
@@ -9226,7 +9226,7 @@ window.COOK_RECIPES = [
         "instructions": "Fry 3–4 minutes, stirring, until fragrant and the carrot begins to soften."
       },
       {
-        "title": "Mix soy sauce with honey and 2 tablespoons water",
+        "title": "Mix the honey and soy sauce",
         "uses": [
           "soy-sauce",
           "honey"
@@ -9234,14 +9234,14 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The sauce runs evenly off the spoon without a thick layer of honey on the bottom.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Mix soy sauce with honey and 2 tablespoons water."
+        "instructions": "Put the measured soy sauce, honey and 2 tablespoons water into a small bowl. Stir with a spoon, scraping the honey off the bottom until it dissolves into the soy and water."
       },
       {
         "title": "Add to the pan and simmer 2 minutes until the beef is glossy",
@@ -9596,18 +9596,18 @@ window.COOK_RECIPES = [
         "instructions": "Cook the beef in small batches, turning so the strips brown rather than steam; cook thoroughly if using ready-cut or processed strips, following butcher advice."
       },
       {
-        "title": "Transfer with clean tongs to a clean plate",
+        "title": "Move the cooked beef to a clean plate",
         "uses": [
           "beef-strips",
           "rapeseed-oil"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The beef is on a clean plate and the wok is clear for the vegetables.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Transfer with clean tongs to a clean plate."
+        "instructions": "Use clean tongs to lift the cooked beef strips out of the wok and onto a clean plate. Keep the plate nearby so you can return the beef and any juices after cooking the vegetables."
       },
       {
         "title": "Wash hands and utensils after touching raw meat",
@@ -9667,7 +9667,7 @@ window.COOK_RECIPES = [
         "instructions": "Add the already-crushed garlic and grated ginger; stir for about 30 seconds, lowering the heat if they brown too fast. Garlic should smell fragrant, never burnt."
       },
       {
-        "title": "Turn the heat to medium",
+        "title": "Lower the heat before adding the noodles",
         "uses": [
           "beef-strips",
           "soy-sauce",
@@ -9675,13 +9675,13 @@ window.COOK_RECIPES = [
           "sesame-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The vegetables are still sizzling gently and the garlic is not darkening.",
         "tools": [
           "Large wok",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Turn the heat to medium."
+        "instructions": "Turn the hob down to medium so the garlic and ginger do not scorch while you get the drained noodles and sauce ingredients ready. If the pan stays fiercely hot, lift it off the heat briefly."
       },
       {
         "title": "Add the drained noodles, the measured soy sauce and sesame…",
@@ -9734,19 +9734,19 @@ window.COOK_RECIPES = [
         "instructions": "Return the cooked beef and any juices from its clean plate, and keep tossing until all ingredients are hot throughout. If the noodles stick, add another splash of water, not more oil."
       },
       {
-        "title": "Turn off the heat",
+        "title": "Take the pan off the heat",
         "uses": [
           "soy-sauce",
           "lime"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The beef and noodles have stopped frying.",
         "tools": [
           "Large wok",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Turn off the heat."
+        "instructions": "Switch off the hob. Move the pan to a cool ring or a heatproof surface before you add the lime in the next task."
       },
       {
         "title": "Squeeze over the lime a little at a time, toss, then taste a…",
@@ -9984,17 +9984,17 @@ window.COOK_RECIPES = [
         "instructions": "Drain well and mash with butter."
       },
       {
-        "title": "Heat oil in a frying pan",
+        "title": "Heat the oil for browning the mince",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil is hot enough to shimmer slightly before the mince goes in.",
         "tools": [
           "Frying pan"
         ],
         "sourceStage": 1,
-        "instructions": "Heat oil in a frying pan."
+        "instructions": "Put the measured oil in a frying pan over medium-high heat. Tilt the pan slightly to cover the base and have the first batch of mince ready to add."
       },
       {
         "title": "Brown beef mince in batches until well coloured",
@@ -10068,14 +10068,14 @@ window.COOK_RECIPES = [
         "instructions": "Add passata and stock and simmer uncovered 10 minutes until thick; stir in peas and heat through."
       },
       {
-        "title": "Transfer to an ovenproof dish and top with sweet potato mash",
+        "title": "Put the filling in a dish and cover with mash",
         "uses": [
           "sweet-potatoes"
         ],
         "skills": [
           "mash"
         ],
-        "check": "There are no firm potato lumps and no pool of cooking water.",
+        "check": "The mash covers the filling without leaving gaps.",
         "tools": [
           "Colander",
           "Potato masher",
@@ -10083,7 +10083,7 @@ window.COOK_RECIPES = [
           "Dry oven gloves"
         ],
         "sourceStage": 3,
-        "instructions": "Transfer to an ovenproof dish and top with sweet potato mash."
+        "instructions": "Spoon the beef filling into an ovenproof dish and spread it level. Dot spoonfuls of sweet potato mash over the filling, then join them with the back of a spoon, working out to the edges."
       },
       {
         "title": "Rough up the mash with a fork and bake for about 20 minutes…",
@@ -10325,30 +10325,30 @@ window.COOK_RECIPES = [
         "instructions": "Finely dice red onion and mix with roasted sweet potato, beans and lime juice."
       },
       {
-        "title": "Pour a little passata into an ovenproof dish",
+        "title": "Coat the base of the baking dish",
         "uses": [
           "passata"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The base is lightly coated and most of the passata is still set aside.",
         "tools": [
           "Dry oven gloves"
         ],
         "sourceStage": 2,
-        "instructions": "Pour a little passata into an ovenproof dish."
+        "instructions": "Spoon a little of the passata into the ovenproof dish. Use the back of the spoon to spread a thin layer all over the bottom. Keep the rest of the passata for the tops of the enchiladas."
       },
       {
-        "title": "Spoon filling into eight tortillas, roll tightly and arrange…",
+        "title": "Fill and roll the tortillas",
         "uses": [
           "tortillas"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The rolls fit snugly together and their joins are underneath so they stay closed.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Spoon filling into eight tortillas, roll tightly and arrange seam-side down."
+        "instructions": "Work on a clean board. Spoon the cooked filling down the centre of each tortilla, leaving room around the edges. Fold the near edge over the filling and roll away from you, then place each roll in the sauced dish with the join underneath."
       },
       {
         "title": "Pour remaining passata over tortillas and scatter grated…",
@@ -10586,30 +10586,30 @@ window.COOK_RECIPES = [
         "instructions": "Finely dice onion, crush garlic and grate ginger."
       },
       {
-        "title": "Cut paneer into equal-sized cubes",
+        "title": "Cut the paneer into cubes",
         "uses": [
           "paneer"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The cubes are similar in size and ready to add to the sauce.",
         "tools": [
           "Non-slip board and knife"
         ],
         "sourceStage": 0,
-        "instructions": "Cut paneer into equal-sized cubes."
+        "instructions": "Open the paneer and drain any liquid. Pat the block dry with kitchen paper, place it flat on a board, cut it into thick slices, then cut the slices into cubes about 2 cm wide."
       },
       {
-        "title": "Heat oil in a deep pan",
+        "title": "Heat the oil for the onion",
         "uses": [
           "rapeseed-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil covers the base and the onion is ready to go in.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat oil in a deep pan."
+        "instructions": "Put the measured oil in a deep pan over medium heat and tilt the pan carefully to cover the bottom. Have the diced onion ready beside the hob."
       },
       {
         "title": "Gently soften onion for 7–8 minutes until golden",
@@ -10908,17 +10908,17 @@ window.COOK_RECIPES = [
         "instructions": "Cook gnocchi as directed on its packet and reserve a little cooking water before draining."
       },
       {
-        "title": "Heat oil in a wide pan",
+        "title": "Heat the pan for the mushrooms",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil moves freely across the base and the first batch is ready.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat oil in a wide pan."
+        "instructions": "Put the measured oil in a wide frying pan over medium-high heat ready for the mushrooms. Leave room to fry them in batches so they brown instead of steaming."
       },
       {
         "title": "Fry mushrooms in two batches until their moisture evaporates…",
@@ -10974,20 +10974,20 @@ window.COOK_RECIPES = [
         "instructions": "Pour in stock, stir and simmer 2 minutes; lower the heat and mix in cream cheese until smooth."
       },
       {
-        "title": "Add spinach and cook until wilted",
+        "title": "Wilt the spinach",
         "uses": [
           "spinach"
         ],
         "skills": [
           "spinach"
         ],
-        "check": "Check that wilted.",
+        "check": "The leaves are soft and mixed through the sauce.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Add spinach and cook until wilted."
+        "instructions": "Add the spinach a handful at a time and turn it through the sauce as each handful shrinks. If the sauce is very thick, add a small splash of water and cover briefly to help the spinach steam."
       },
       {
         "title": "Fold in hot gnocchi with a splash of its cooking water",
@@ -11221,17 +11221,17 @@ window.COOK_RECIPES = [
         "instructions": "Drain and rinse ready-cooked canned butter beans; check spinach for grit."
       },
       {
-        "title": "Heat oil in a wide lidded pan",
+        "title": "Heat the oil in the lidded pan",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil has spread across the base and the pan is ready for the onion.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat oil in a wide lidded pan."
+        "instructions": "Put the measured oil in a wide pan with a lid and set it over medium heat. Leave the lid off for now and have the chopped onion ready by the hob."
       },
       {
         "title": "Soften onion for 6 minutes",
@@ -11558,7 +11558,7 @@ window.COOK_RECIPES = [
         "instructions": "Watch the sweet glaze so it does not burn."
       },
       {
-        "title": "Toss cucumber with lime juice and sesame oil",
+        "title": "Dress the cucumber",
         "uses": [
           "cucumber",
           "lime",
@@ -11567,14 +11567,14 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The cucumber is evenly dressed and ready to serve with the rice.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Toss cucumber with lime juice and sesame oil."
+        "instructions": "Put the sliced cucumber in a clean bowl. Add the measured lime juice and sesame oil and lift the slices from the bottom with a spoon until lightly coated. Keep the bowl separate from the fish and its board."
       },
       {
         "title": "Taste: the miso-soy glaze is already salty, so avoid extra…",
@@ -11831,7 +11831,7 @@ window.COOK_RECIPES = [
         "instructions": "Set out flour, beaten eggs and breadcrumbs seasoned with paprika in three bowls. Use separate utensils for raw fish and ready-to-eat slaw."
       },
       {
-        "title": "Dip fish pieces into flour, egg then crumbs",
+        "title": "Coat the fish in three stages",
         "uses": [
           "white-fish",
           "plain-flour",
@@ -11840,14 +11840,14 @@ window.COOK_RECIPES = [
         "skills": [
           "coat"
         ],
-        "check": "The pieces are evenly coated; coatings used on raw food are not reused.",
+        "check": "Each fish piece is evenly coated and the bowls used for raw fish are set aside to wash.",
         "tools": [
           "Shallow bowls",
           "Tongs",
           "Separate raw-food area"
         ],
         "sourceStage": 2,
-        "instructions": "Dip fish pieces into flour, egg then crumbs."
+        "instructions": "Put the flour, beaten egg and crumbs in three separate shallow bowls. Roll one fish piece lightly in flour and shake off the excess. Dip it in the egg, let the excess drip back into the egg bowl, then press the fish into the crumbs. Repeat for the remaining pieces. Bin any coating that touched raw fish and wash your hands."
       },
       {
         "title": "Place on the tray and drizzle lightly with oil",
@@ -12176,7 +12176,7 @@ window.COOK_RECIPES = [
         "instructions": "Add ginger and garlic for the final minute."
       },
       {
-        "title": "Mix soy sauce, honey and lime juice",
+        "title": "Mix the soy, honey and lime sauce",
         "uses": [
           "soy-sauce",
           "honey",
@@ -12185,14 +12185,14 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The sauce is evenly mixed and there is no honey stuck to the bowl.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Mix soy sauce, honey and lime juice."
+        "instructions": "Put the measured soy sauce, honey and lime juice into a clean small bowl. Stir, scraping the bottom with a spoon until the honey dissolves. Put the bowl by the hob ready for the pork and noodles."
       },
       {
         "title": "Return cooked pork, add noodles and sauce, and toss over heat…",
@@ -12453,17 +12453,17 @@ window.COOK_RECIPES = [
         "instructions": "Shape into 16 similarly sized meatballs, using clean utensils. Wash your hands after handling raw pork."
       },
       {
-        "title": "Heat oil in a deep pan",
+        "title": "Heat the pan for the meatballs",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil lightly shimmers when you tilt the pan.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Heat oil in a deep pan."
+        "instructions": "Put the measured oil in a deep pan over medium-high heat ready to brown the meatballs. Have clean tongs and a separate plate for the browned meatballs ready beside the hob."
       },
       {
         "title": "Brown the meatballs and soften the onion",
@@ -12743,17 +12743,17 @@ window.COOK_RECIPES = [
         "instructions": "Handle raw pork separately and wash hands, board and utensils afterwards."
       },
       {
-        "title": "Heat oil in a deep pan",
+        "title": "Heat the pan for browning the pork",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The bottom is lightly covered and the pan is ready for the first batch.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat oil in a deep pan."
+        "instructions": "Heat the measured oil in a deep pan over medium-high heat. Tilt the pan carefully so it coats the bottom and leave enough room to put in the pork in small batches."
       },
       {
         "title": "Brown pork pieces in small batches",
@@ -13363,17 +13363,17 @@ window.COOK_RECIPES = [
         "instructions": "Drain and rinse ready-cooked canned chickpeas. Check spinach for grit and wash as needed."
       },
       {
-        "title": "Heat oil in a deep pan",
+        "title": "Warm the oil for the onion",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil moves easily across the base of the pan.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat oil in a deep pan."
+        "instructions": "Add the measured oil to a deep pan over medium heat. Tilt the pan slightly to spread the oil, then get the finely diced onion ready to add."
       },
       {
         "title": "Cook onion gently for 6–8 minutes until sweet",
@@ -13723,19 +13723,19 @@ window.COOK_RECIPES = [
         "instructions": "Fry tofu with smoked paprika in batches for 7–9 minutes, turning to get golden edges, and heat through following its package instructions."
       },
       {
-        "title": "Add peppers and carrots",
+        "title": "Stir-fry the peppers and carrots",
         "uses": [
           "peppers",
           "carrots"
         ],
         "skills": [],
-        "check": "Check that tender-crisp.",
+        "check": "A carrot piece is hot and slightly softened but still has a bite.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Add peppers and carrots; stir-fry until tender-crisp."
+        "instructions": "Add the peppers and carrots to the hot pan and keep turning them with a spatula so they cook on different sides. Cook until they brighten and a piece bends slightly but still has a little crunch."
       },
       {
         "title": "Stir in grated ginger and crushed garlic for the final minute",
@@ -15514,16 +15514,16 @@ window.COOK_RECIPES = [
         "instructions": "Leave the tin to stand for 5 minutes, then carefully move muffins to a wire rack."
       },
       {
-        "title": "Cool before serving",
+        "title": "Cool the muffins before serving",
         "uses": [],
         "skills": [],
-        "check": "The stated cooling time is complete and the food is cool enough for the next action.",
+        "check": "The muffins hold their shape and are cool enough to handle.",
         "tools": [
           "Heatproof surface",
           "Dry oven gloves for hot cookware"
         ],
         "sourceStage": 5,
-        "instructions": "Cool before serving."
+        "instructions": "Leave the tray on a heatproof surface until the muffins are firm enough to lift. Move them onto a wire rack so air can get underneath. Wait until they are cool enough to hold before peeling away the cases."
       }
     ]
   },
@@ -15919,17 +15919,17 @@ window.COOK_RECIPES = [
         "instructions": "Stir in 250g porridge oats until every oat is coated."
       },
       {
-        "title": "Scrape into the lined tin and press firmly into a flat, even…",
+        "title": "Press the oats into the lined tin",
         "uses": [
           "porridge-oats"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The mixture is packed tightly and the surface is level.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Scrape into the lined tin and press firmly into a flat, even layer using the back of a spoon."
+        "instructions": "Scrape all the oat mixture into the lined tin. Use the back of a spoon to press it firmly into the corners and across the middle, keeping the thickness even."
       },
       {
         "title": "Bake for approximately 22–27 minutes until the outer edges…",
@@ -16191,19 +16191,19 @@ window.COOK_RECIPES = [
         "instructions": "Stir occasionally for 6–8 minutes until softened and lightly coloured."
       },
       {
-        "title": "Move them to a clean bowl",
+        "title": "Set the peppers and onion aside",
         "uses": [
           "peppers",
           "olive-oil"
         ],
         "skills": [],
-        "check": "The prepared food is in a clean bowl, separate from raw ingredients.",
+        "check": "The vegetables are together in a clean bowl and the frying pan is empty for the chicken.",
         "tools": [
           "Clean spoon or spatula",
           "Bowl or plate already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Move them to a clean bowl."
+        "instructions": "Use a spatula to move the softened peppers and onion from the pan into a clean bowl. Keep the bowl away from the raw chicken board and utensils while you prepare the chicken."
       },
       {
         "title": "Only now take 500g raw chicken breast from the fridge",
@@ -16775,18 +16775,18 @@ window.COOK_RECIPES = [
         "instructions": "Grate the carrots using the large holes of a box grater."
       },
       {
-        "title": "Trim both ends of the cucumber",
+        "title": "Trim the ends off the cucumber",
         "uses": [
           "cucumber"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "Both tips are removed and the cucumber is ready to slice.",
         "tools": [
           "Non-slip board",
           "Knife"
         ],
         "sourceStage": 1,
-        "instructions": "Trim both ends of the cucumber."
+        "instructions": "Put the washed cucumber on a clean board. Hold it steady and cut a thin slice off each end. Leave it on the board to quarter and slice in the next task."
       },
       {
         "title": "Cut it lengthways into quarters and slice each quarter into…",
@@ -18202,7 +18202,7 @@ window.COOK_RECIPES = [
         "instructions": "Lift the chicken onto a clean board, using clean utensils."
       },
       {
-        "title": "Shred with two forks",
+        "title": "Shred the cooked chicken",
         "uses": [
           "chicken-breast",
           "mushrooms"
@@ -18210,13 +18210,13 @@ window.COOK_RECIPES = [
         "skills": [
           "shred"
         ],
-        "check": "Chicken is in bite-size shreds; clean utensils have been used.",
+        "check": "The chicken is pulled into strips small enough to eat with the noodles.",
         "tools": [
           "Clean board",
           "Two forks"
         ],
         "sourceStage": 1,
-        "instructions": "Shred with two forks."
+        "instructions": "Put the checked, cooked chicken on a clean plate. Hold each breast still with one fork and use a second fork to pull off thin strands in the direction of the meat fibres. Keep the plate nearby for returning the chicken to the stock."
       },
       {
         "title": "Slice the mushrooms and spring onions while the chicken cooks",
@@ -18702,7 +18702,7 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Mix oats, milk and cinnamon in a bowl",
+        "title": "Mix the oats, milk and cinnamon",
         "uses": [
           "porridge-oats",
           "milk",
@@ -18711,14 +18711,14 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "There are no dry clumps of oats or cinnamon.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Mix oats, milk and cinnamon in a bowl."
+        "instructions": "Put the measured oats and cinnamon in a mixing bowl and stir them together. Pour in the milk, then stir around the edges and across the bottom so all the oats get wet."
       },
       {
         "title": "Divide between individual covered containers",
@@ -19201,18 +19201,18 @@ window.COOK_RECIPES = [
         "instructions": "Add potatoes and paprika; fry for 10–12 minutes, turning occasionally, until golden."
       },
       {
-        "title": "Make one gap per person and slide an egg into each",
+        "title": "Make a space for each egg",
         "uses": [
           "eggs"
         ],
         "skills": [],
-        "check": "Each intended egg has a space in the hot hash; complete the next cooking stage before serving.",
+        "check": "Each egg is sitting in its own hollow in the potato mixture.",
         "tools": [
           "Mixing bowl",
           "Spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Make one gap per person and slide an egg into each."
+        "instructions": "Use the back of a spoon to push the potato and pepper mixture aside, making one hollow per person. Crack each egg into a small cup, check for shell, then tip it carefully into its hollow."
       },
       {
         "title": "Crumble feta over the potatoes",
@@ -19257,15 +19257,15 @@ window.COOK_RECIPES = [
         "instructions": "Use oven gloves for the hot handle."
       },
       {
-        "title": "Divide between plates",
+        "title": "Serve the potato and egg hash",
         "uses": [],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "Each portion has an egg and some of the potato and pepper mixture.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Divide between plates."
+        "instructions": "Use a wide spatula to lift each egg with a share of the potatoes and peppers beneath it. Slide each helping onto a plate. Keep using oven gloves if you need to hold the pan handle."
       }
     ]
   },
@@ -19386,7 +19386,7 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Mix chipotle into the beaten eggs",
+        "title": "Beat the eggs with the chipotle",
         "uses": [
           "eggs",
           "chipotle"
@@ -19395,7 +19395,7 @@ window.COOK_RECIPES = [
           "mix",
           "whisk"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The eggs are evenly coloured and the chipotle is mixed through.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
@@ -19404,7 +19404,7 @@ window.COOK_RECIPES = [
           "Whisk or fork"
         ],
         "sourceStage": 0,
-        "instructions": "Mix chipotle into the beaten eggs."
+        "instructions": "Crack the eggs into a bowl and remove any pieces of shell. Beat with a fork until the yolks and whites are combined. Stir in the measured chipotle until there are no clumps."
       },
       {
         "title": "Heat oil in a large non-stick pan over medium heat",
@@ -19426,18 +19426,18 @@ window.COOK_RECIPES = [
         "instructions": "Heat oil in a large non-stick pan over medium heat; cook tomatoes for 4–5 minutes, then stir in spinach until wilted."
       },
       {
-        "title": "Move vegetables to one side",
+        "title": "Move the vegetables to one side of the pan",
         "uses": [
           "eggs"
         ],
         "skills": [],
-        "check": "Vegetables are moved aside, leaving clear pan space for the egg.",
+        "check": "There is a clear space beside the vegetables for the eggs.",
         "tools": [
           "Clean spoon or spatula",
           "Bowl or plate already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Move vegetables to one side."
+        "instructions": "Use a spatula to push the cooked vegetables together on one side of the frying pan. Leave the other side open for the beaten eggs in the next task."
       },
       {
         "title": "Reduce the heat and add eggs to the cleared side",
@@ -20141,18 +20141,18 @@ window.COOK_RECIPES = [
         "instructions": "Mix oats and seeds with maple syrup, oil and vanilla until lightly coated."
       },
       {
-        "title": "Spread thinly on the tray",
+        "title": "Spread the granola on the tray",
         "uses": [
           "porridge-oats"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The oat mixture is spread evenly with no thick mound in the middle.",
         "tools": [
           "Clean spoon",
           "Bowl or plate already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Spread thinly on the tray."
+        "instructions": "Tip the mixed oats onto the lined baking tray. Use the back of a spoon to spread the mixture in a thin layer so the middle and edges cook at a similar rate."
       },
       {
         "title": "Bake for 25–30 minutes, stirring once halfway",
@@ -20658,19 +20658,19 @@ window.COOK_RECIPES = [
         "instructions": "Add leeks and onion, cover and soften for 8–10 minutes, stirring occasionally; keep them pale."
       },
       {
-        "title": "Add potatoes and stock",
+        "title": "Add the potatoes and stock",
         "uses": [
           "potatoes",
           "veg-stock"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The potatoes and leeks are in the stock and ready to simmer.",
         "tools": [
           "Large saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Add potatoes and stock."
+        "instructions": "Tip the prepared potato pieces into the saucepan with the softened leeks. Pour in the prepared vegetable stock and stir once, making sure the pieces are mostly covered by liquid before you heat the soup."
       },
       {
         "title": "Bring to a simmer, cover loosely and cook for 15–20 minutes…",
@@ -21121,18 +21121,18 @@ window.COOK_RECIPES = [
         "instructions": "Fold in beans, pepper and grated carrot."
       },
       {
-        "title": "Gently break tuna into flakes and add without crushing it",
+        "title": "Flake the tuna into the salad",
         "uses": [
           "tuna"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The tuna is distributed through the beans and vegetables in small flakes.",
         "tools": [
           "Clean spoon",
           "Bowl or plate already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Gently break tuna into flakes and add without crushing it."
+        "instructions": "Drain the tuna in a sieve over the sink. Put it in the salad bowl and use a fork to break it into bite-sized flakes. Lift it through the other ingredients gently so it keeps some texture."
       },
       {
         "title": "Divide salad leaves between plates and top with the tuna…",
@@ -21587,20 +21587,20 @@ window.COOK_RECIPES = [
         "instructions": "Cook onion in half the oil for 6 minutes over medium heat, stirring often; add garlic for 1 minute."
       },
       {
-        "title": "Cool for 5 minutes",
+        "title": "Cool the onion and garlic",
         "uses": [
           "onion",
           "garlic",
           "vegetable-oil"
         ],
         "skills": [],
-        "check": "The stated cooling time is complete and the food is cool enough for the next action.",
+        "check": "The onion mixture has cooled and is ready to mix into the chickpeas.",
         "tools": [
           "Heatproof surface",
           "Dry oven gloves for hot cookware"
         ],
         "sourceStage": 0,
-        "instructions": "Cool for 5 minutes."
+        "instructions": "Tip the cooked onion and garlic out of the hot pan into a clean bowl and spread it out a little. Cool for 5 minutes. Keep the bowl ready for mixing with the chickpeas."
       },
       {
         "title": "Mash chickpeas coarsely with cumin, coriander, parsley, egg,…",
@@ -21859,19 +21859,19 @@ window.COOK_RECIPES = [
         "instructions": "Put tomatoes, cucumber and onion in a large bowl."
       },
       {
-        "title": "Add olives and oregano",
+        "title": "Add the olives and oregano",
         "uses": [
           "olives",
           "dried-oregano"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The olives and oregano are spread across the vegetables.",
         "tools": [
           "Clean spoon",
           "Bowl or plate already in use"
         ],
         "sourceStage": 0,
-        "instructions": "Add olives and oregano."
+        "instructions": "Put the olives into the salad bowl with the tomatoes, cucumber and onion. If any olives have stones, remove them first. Sprinkle the oregano over the vegetables so it does not land in one clump."
       },
       {
         "title": "Whisk oil and vinegar together and toss through the vegetables",
@@ -22323,19 +22323,19 @@ window.COOK_RECIPES = [
         "instructions": "Bring to a simmer and cook, partly covered, for 20–25 minutes until the vegetables are very soft."
       },
       {
-        "title": "Take off the heat",
+        "title": "Take the soup off the heat before blending",
         "uses": [
           "ground-coriander",
           "fresh-coriander"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The pan is stable and the soup has stopped bubbling.",
         "tools": [
           "Large saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Take off the heat."
+        "instructions": "Switch the hob off and move the saucepan onto a stable heatproof surface. Wait for the bubbling to stop before you add the fresh coriander and use the blender in the next task."
       },
       {
         "title": "Add fresh coriander and use a stick blender in the pan,…",
@@ -23752,7 +23752,7 @@ window.COOK_RECIPES = [
         "instructions": "Set the saucepan over low heat for 5 minutes, stirring often and scraping along the bottom to stop the sauce sticking. If it is too thick to pour, stir in a small splash of water at a time until it pours easily from the spoon."
       },
       {
-        "title": "Toss cucumber with rice vinegar separately",
+        "title": "Dress the cucumber in a separate bowl",
         "uses": [
           "rice",
           "cucumber",
@@ -23761,14 +23761,14 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The cucumber is lightly dressed and ready to serve separately.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Toss cucumber with rice vinegar separately."
+        "instructions": "Put the thinly sliced cucumber into a clean bowl away from the raw chicken and its utensils. Pour over the measured rice vinegar and use a clean spoon to lift and turn the cucumber until the slices are lightly coated."
       },
       {
         "title": "Cook rice following pack instructions",
@@ -24046,18 +24046,18 @@ window.COOK_RECIPES = [
         "instructions": "Soften onion for 5 minutes, stirring often, then add pepper, chorizo, garlic and Cajun spice; cook for 4 minutes."
       },
       {
-        "title": "Return chicken and its juices",
+        "title": "Return the chicken to the pan",
         "uses": [
           "chicken-breast"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The chicken is back in the pan and will finish cooking with the rice.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Return chicken and its juices."
+        "instructions": "Tip the browned chicken and the juices from its plate back into the pan with the chorizo and vegetables. Stir so the pieces are spread out before adding the rice, tomatoes and stock."
       },
       {
         "title": "Stir in rice, tomatoes and stock",
@@ -24405,19 +24405,19 @@ window.COOK_RECIPES = [
         "instructions": "Leave covered off the heat for 10 minutes."
       },
       {
-        "title": "Remove cinnamon and cardamom pods",
+        "title": "Take out the whole spices",
         "uses": [
           "cardamom",
           "cinnamon-stick"
         ],
         "skills": [],
-        "check": "Whole spices or bay leaves that can be found have been removed before serving.",
+        "check": "The whole spices have been removed before serving.",
         "tools": [
           "Clean spoon or spatula",
           "Bowl or plate already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Remove cinnamon and cardamom pods."
+        "instructions": "Look for the cinnamon stick and the cardamom pods on the surface. Lift them out with a spoon or tongs before you fluff the rice. If they have slipped beneath the surface, lift the rice gently to find them."
       },
       {
         "title": "Fluff gently, scatter with coriander and serve with yoghurt",
@@ -24708,18 +24708,18 @@ window.COOK_RECIPES = [
         "instructions": "Lay cold pastry over the filling, trim and seal around the dish edge."
       },
       {
-        "title": "Cut a steam slit and brush with egg",
+        "title": "Make a steam vent and brush the pastry",
         "uses": [
           "puff-pastry",
           "eggs"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "There is a visible opening for steam and the top is lightly glazed.",
         "tools": [
           "Non-slip board and knife"
         ],
         "sourceStage": 3,
-        "instructions": "Cut a steam slit and brush with egg."
+        "instructions": "With the pastry lid in place, cut a small slit in the centre with a knife so steam can escape. Brush a thin, even layer of beaten egg over the top, keeping it off the dish rim."
       },
       {
         "title": "Bake for 25–30 minutes until puffed, golden and filling…",
@@ -24963,7 +24963,7 @@ window.COOK_RECIPES = [
         "instructions": "Add garlic, Worcestershire and half the tomato purée; stir for 1 minute."
       },
       {
-        "title": "Cool for 10 minutes",
+        "title": "Cool the onion mixture before adding it to the turkey",
         "uses": [
           "onion",
           "garlic",
@@ -24971,13 +24971,13 @@ window.COOK_RECIPES = [
           "tomato-puree"
         ],
         "skills": [],
-        "check": "The stated cooling time is complete and the food is cool enough for the next action.",
+        "check": "The onion mixture is cool enough to add to the mince.",
         "tools": [
           "Heatproof surface",
           "Dry oven gloves for hot cookware"
         ],
         "sourceStage": 0,
-        "instructions": "Cool for 10 minutes."
+        "instructions": "Spoon the cooked onion, garlic and tomato mixture onto a clean plate and spread it out. Cool for 10 minutes. Add it to the chilled turkey mince in the next task."
       },
       {
         "title": "Mix turkey, egg, breadcrumbs and cooled onion",
@@ -25043,18 +25043,18 @@ window.COOK_RECIPES = [
         "instructions": "Spread one third of the barbecue sauce over the loaf."
       },
       {
-        "title": "Bake for 30 minutes",
+        "title": "Bake the glazed meatloaf",
         "uses": [],
         "skills": [
           "roast"
         ],
-        "check": "The specific texture and doneness checks in this action are satisfied.",
+        "check": "The meatloaf has had its timed bake and still needs its doneness check before serving.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
         ],
         "sourceStage": 2,
-        "instructions": "Bake for 30 minutes."
+        "instructions": "Put the glazed meatloaf on the middle shelf of the preheated oven and set a timer for 30 minutes. While it bakes, start the bean mixture in the next task. Follow the later thermometer check before serving."
       },
       {
         "title": "Mix both tins of beans, including liquid from one, with…",
@@ -26025,19 +26025,19 @@ window.COOK_RECIPES = [
         "instructions": "Fry burgers for 6–8 minutes per side, turning carefully, until thoroughly cooked. Do not rely on a browned outside: check the centre reaches 75°C for 30 seconds."
       },
       {
-        "title": "Toast the cut sides of buns briefly",
+        "title": "Toast the cut sides of the buns",
         "uses": [
           "ketchup",
           "burger-buns"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The cut faces are lightly crisp and the outside of each bun is still soft.",
         "tools": [
           "Non-slip board and knife",
           "Toaster or dry frying pan"
         ],
         "sourceStage": 3,
-        "instructions": "Toast the cut sides of buns briefly."
+        "instructions": "Split the buns and put their cut sides down in a clean, dry frying pan over medium heat. Check them frequently and lift them out as soon as the cut faces are lightly golden."
       },
       {
         "title": "Fill with lettuce, tomato, cooked burgers and ketchup, using…",
@@ -26357,20 +26357,20 @@ window.COOK_RECIPES = [
         "instructions": "Mix crème fraîche with milk and half the hard cheese."
       },
       {
-        "title": "In a 2.5-litre baking dish layer meat sauce, lasagne and…",
+        "title": "Layer the lasagne",
         "uses": [
           "mozzarella",
           "hard-cheese",
           "lasagne-sheets"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "Every lasagne sheet is covered with sauce, including the corners.",
         "tools": [
           "Baking dish",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "In a 2.5-litre baking dish layer meat sauce, lasagne and creamy mixture, finishing with cream."
+        "instructions": "Spoon a thin layer of meat sauce over the base of a 2.5-litre baking dish. Cover it with a single layer of lasagne sheets and spread over a share of the crème fraîche mixture. Repeat until the components are used and finish with the creamy mixture on top."
       },
       {
         "title": "Scatter with mozzarella and remaining hard cheese",
@@ -26637,7 +26637,7 @@ window.COOK_RECIPES = [
         "instructions": "Add garlic and butter, then mushrooms; cook for 6–8 minutes, stirring now and then, until softened and browned."
       },
       {
-        "title": "Transfer to a plate",
+        "title": "Set the mushrooms and onions aside",
         "uses": [
           "mushrooms",
           "onion",
@@ -26647,12 +26647,12 @@ window.COOK_RECIPES = [
           "rice"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The mushrooms and onions are set aside and the pan is ready for the beef.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Transfer to a plate."
+        "instructions": "Use a spatula to move the browned mushrooms and onions from the pan to a clean plate. Leave the pan free to cook the beef, and keep the vegetables for returning to the sauce."
       },
       {
         "title": "Toss beef with flour",
@@ -27326,7 +27326,7 @@ window.COOK_RECIPES = [
         "instructions": "Brush with remaining melted butter."
       },
       {
-        "title": "Cover tightly and bake for 90 minutes",
+        "title": "Bake the hotpot covered",
         "uses": [
           "diced-lamb",
           "potatoes",
@@ -27335,13 +27335,13 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "The specific texture and doneness checks in this action are satisfied.",
+        "check": "The covered stage is finished and the potatoes are ready for the next stage of baking.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
         ],
         "sourceStage": 2,
-        "instructions": "Cover tightly and bake for 90 minutes."
+        "instructions": "Cover the dish tightly with its lid or foil and put it in the preheated oven for 90 minutes. The cover holds in steam so the lamb and potatoes can soften. Use oven gloves and lift the cover away from you before the next stage."
       },
       {
         "title": "Remove lid, raise oven to 180°C fan and bake for 30–40…",
@@ -27548,18 +27548,18 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Heat oil in a hob-safe casserole",
+        "title": "Heat the casserole for browning",
         "uses": [
           "vegetable-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil lightly shimmers across the base.",
         "tools": [
           "Casserole",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Heat oil in a hob-safe casserole."
+        "instructions": "Put the measured oil into a hob-safe casserole and warm it over medium-high heat. Tilt the casserole slightly so the oil covers the base. Get the first batch of beef ready to add."
       },
       {
         "title": "Brown beef in batches over medium-high heat for 10–12 minutes…",
@@ -27665,18 +27665,18 @@ window.COOK_RECIPES = [
         "instructions": "Cover and simmer very gently for 2–2½ hours until beef is fork-tender, stirring occasionally and adding water if drying."
       },
       {
-        "title": "Remove bay leaves",
+        "title": "Remove the bay leaves",
         "uses": [
           "bay-leaves"
         ],
         "skills": [],
-        "check": "Whole spices or bay leaves that can be found have been removed before serving.",
+        "check": "The bay leaves have been removed from the filling.",
         "tools": [
           "Clean spoon or spatula",
           "Bowl or plate already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Remove bay leaves."
+        "instructions": "Before finishing the gravy, lift out the bay leaves with tongs or a spoon. If they have slipped under the surface, stir gently to find them."
       },
       {
         "title": "Simmer uncovered briefly if the gravy is thin",
@@ -28342,35 +28342,35 @@ window.COOK_RECIPES = [
         "instructions": "Simmer for 3 minutes until thick; add mustard."
       },
       {
-        "title": "Put fish, peas and sweetcorn into a 2-litre baking dish",
+        "title": "Fill the baking dish",
         "uses": [
           "fish-pie-mix",
           "frozen-peas",
           "sweetcorn"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The fish and vegetables are in one even layer in the dish.",
         "tools": [
           "Baking tray or dish named in the action",
           "Dry oven gloves if hot"
         ],
         "sourceStage": 2,
-        "instructions": "Put fish, peas and sweetcorn into a 2-litre baking dish."
+        "instructions": "Check the fish pieces for bones, then spread them evenly across the base of a 2-litre baking dish. Scatter the peas and sweetcorn into the gaps so they are distributed before you pour over the sauce."
       },
       {
-        "title": "Pour over hot sauce, spread mash on top and sprinkle with cheese",
+        "title": "Add the sauce, mash and cheese",
         "uses": [
           "potatoes",
           "cheddar"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The filling is completely covered with mash and the cheese is spread across the top.",
         "tools": [
           "Baking dish",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Pour over hot sauce, spread mash on top and sprinkle with cheese."
+        "instructions": "Pour the hot sauce evenly over the fish and vegetables. Dot spoonfuls of mash across the top, then join them gently with the back of a spoon so the filling stays below it. Sprinkle the cheese evenly over the mash."
       },
       {
         "title": "Bake for 30–40 minutes until bubbling hot throughout and fish…",
@@ -28674,19 +28674,19 @@ window.COOK_RECIPES = [
         "instructions": "Cover and cook gently for 5–8 minutes, turning prawns once, until they are pink, opaque and hot all the way through and peas are cooked. Follow any longer pack cooking time."
       },
       {
-        "title": "Check rice is tender",
+        "title": "Check the rice is tender",
         "uses": [
           "lemon",
           "paella-rice"
         ],
         "skills": [],
-        "check": "Taste a safely cooled grain: it should be tender without a hard, chalky centre.",
+        "check": "The grains are tender with no hard centre.",
         "tools": [
           "Clean spoon or spatula",
           "Bowl or plate already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Check rice is tender."
+        "instructions": "Take a few grains from the middle of the pan with a clean spoon and let them cool enough to taste. Bite through one. If there is a hard centre, add a small splash of hot water, cook a little longer and check again."
       },
       {
         "title": "Rest off the heat for 5 minutes and serve with lemon wedges",
@@ -29779,18 +29779,18 @@ window.COOK_RECIPES = [
         "instructions": "Stir in garlic for 30 seconds."
       },
       {
-        "title": "Return aubergine",
+        "title": "Put the browned aubergine back in the pan",
         "uses": [
           "aubergine"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The aubergine is spread evenly through the vegetables.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Return aubergine."
+        "instructions": "Tip the browned aubergine from its plate into the pan with the softened vegetables and garlic. Turn the pieces with a spoon to mix them through without breaking them up."
       },
       {
         "title": "Add tomatoes, capers, raisins, vinegar, sugar and olives",
@@ -30028,18 +30028,18 @@ window.COOK_RECIPES = [
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Heat oil in a saucepan",
+        "title": "Heat the oil for the tomato sauce",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil has spread across the bottom of the saucepan.",
         "tools": [
           "Saucepan",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Heat oil in a saucepan."
+        "instructions": "Put the measured oil in a saucepan and warm it over medium-low heat. The garlic goes in next and only needs gentle heat."
       },
       {
         "title": "Cook garlic gently for 30 seconds, then add tomatoes and…",
@@ -31333,7 +31333,7 @@ window.COOK_RECIPES = [
         "instructions": "Add lentils, tomatoes and stock; simmer for 30–40 minutes until lentils are tender and filling thick."
       },
       {
-        "title": "Add water if needed",
+        "title": "Loosen the lentils if the filling is drying out",
         "uses": [
           "onion",
           "garlic",
@@ -31343,13 +31343,13 @@ window.COOK_RECIPES = [
           "ground-cinnamon"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The lentils can keep simmering without sticking or sitting in a pool of water.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Add water if needed."
+        "instructions": "If the filling becomes very thick before the lentils are soft, stir in a small splash of hot water. Keep the pan at a gentle simmer. Add a little more only if it starts looking dry again."
       },
       {
         "title": "Lower oven to 180°C fan",
@@ -32251,7 +32251,7 @@ window.COOK_RECIPES = [
         "instructions": "Set pepper halves cut-side up in the sauce and brush with oil."
       },
       {
-        "title": "Bake for 20 minutes",
+        "title": "Soften the empty pepper halves",
         "uses": [
           "red-pepper",
           "passata",
@@ -32261,27 +32261,27 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "The specific texture and doneness checks in this action are satisfied.",
+        "check": "The peppers are starting to soften and can still hold their shape.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
         ],
         "sourceStage": 0,
-        "instructions": "Bake for 20 minutes."
+        "instructions": "Put the dish of pepper halves and tomato sauce into the preheated oven for 20 minutes. Bake the peppers cut-side up so you can fill them easily after this first bake."
       },
       {
-        "title": "Loosen rice in a bowl",
+        "title": "Separate the rice grains",
         "uses": [
           "cooked-rice"
         ],
         "skills": [],
-        "check": "Rice grains are separated with a fork before mixing or heating.",
+        "check": "The rice is loose enough to mix evenly with the filling ingredients.",
         "tools": [
           "Fork",
           "Bowl or pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Loosen rice in a bowl."
+        "instructions": "Put the rice in a mixing bowl. Run a fork lightly through it, lifting from the bottom and breaking up any clumps. Keep the bowl ready for adding the chickpeas, olives, tomatoes and garlic."
       },
       {
         "title": "Mix with chickpeas, olives, tomatoes and remaining garlic",
@@ -33484,7 +33484,7 @@ window.COOK_RECIPES = [
         "instructions": "Cover loosely with foil if the top browns early."
       },
       {
-        "title": "Mix the drizzle sugar with lemon juice",
+        "title": "Make the lemon drizzle",
         "uses": [
           "lemon",
           "caster-sugar"
@@ -33492,14 +33492,14 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The sugar is evenly moistened and the drizzle can be spooned over the cake.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Mix the reserved 85g caster sugar with lemon juice."
+        "instructions": "Put the reserved 85g caster sugar and the lemon juice into a small bowl. Stir with a spoon until all the sugar is wet. A grainy mixture is fine. Keep it ready to spoon on the warm cake in the next task."
       },
       {
         "title": "Prick the warm cake all over with a skewer and spoon the…",
@@ -33679,7 +33679,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat oven to 170°C fan and line two large baking trays."
       },
       {
-        "title": "Beat softened butter with both sugars until creamy",
+        "title": "Cream the butter and both sugars",
         "uses": [
           "butter",
           "brown-sugar",
@@ -33688,14 +33688,14 @@ window.COOK_RECIPES = [
         "skills": [
           "cream"
         ],
-        "check": "Check that creamy.",
+        "check": "The sugars are mixed evenly through the butter with no hard lumps of butter.",
         "tools": [
           "Deep bowl",
           "Electric whisk or wooden spoon",
           "Spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Beat softened butter with both sugars until creamy."
+        "instructions": "Put the softened butter and both sugars into a mixing bowl. Press them together with the back of a wooden spoon, then beat and scrape down the sides until the mixture is lighter and smooth enough to spread."
       },
       {
         "title": "Beat in vanilla and egg",
@@ -33935,18 +33935,18 @@ window.COOK_RECIPES = [
         "instructions": "Mix flour, yeast and salt in a large bowl."
       },
       {
-        "title": "Add the dough portion of oil and 375ml lukewarm water",
+        "title": "Add the water and the first share of oil",
         "uses": [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The measured water and the smaller share of oil are in the dough bowl. The rest of the oil is set aside.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Add two fifths of the measured oil and 375ml lukewarm water."
+        "instructions": "Pour 375ml lukewarm water into the bowl of flour, yeast and salt. Use water that feels slightly warm to the touch. Add two fifths of the measured oil. A simple way to divide it is to pour two equal scoops into the bowl for every three equal scoops you set aside. Keep the larger share for the later tasks."
       },
       {
         "title": "Mix into a sticky dough, then knead for 8–10 minutes until…",
@@ -34283,15 +34283,15 @@ window.COOK_RECIPES = [
         "instructions": "Fold in flour and baking powder, then milk, to make a smooth batter."
       },
       {
-        "title": "Divide between tins and level",
+        "title": "Divide the batter between the tins",
         "uses": [],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The batter is at a similar level in both tins.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Divide between tins and level."
+        "instructions": "Spoon alternating scoops of batter into the two prepared tins so they get roughly the same amount. Smooth the surface with the back of a spoon without pressing the batter down."
       },
       {
         "title": "Bake for 20–25 minutes until golden and springy with a clean…",
@@ -34504,7 +34504,7 @@ window.COOK_RECIPES = [
         "instructions": "Put sliced apples in a baking dish about 20 × 25cm with 30g caster sugar (reserve 110g for the topping), cinnamon and 2 tbsp water."
       },
       {
-        "title": "Toss and spread evenly",
+        "title": "Coat the apple slices evenly",
         "uses": [
           "apples",
           "ground-cinnamon"
@@ -34512,14 +34512,14 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The apples are coated and there is no mound in the middle of the dish.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Toss and spread evenly."
+        "instructions": "Use a large spoon to lift the apples from the base of the baking dish and turn them through the cinnamon, sugar and water. Spread the slices out so there is even coverage across the base before you add the topping."
       },
       {
         "title": "Rub cold butter into flour using fingertips until the mixture…",

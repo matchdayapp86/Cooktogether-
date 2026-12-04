@@ -1053,7 +1053,7 @@
     'Ginger and light soy season the lamb, while a little sesame oil gives it a toasted finish.',
     [['lamb-leg-steak',500],['broccoli',300,'g'],['noodles',260],['garlic',2],['fresh-ginger',18],['soy-sauce',2],['sesame-oil',1,'tsp'],['vegetable-oil',1],['spring-onions',3]],
     'broccoli garlic fresh-ginger spring-onions', [
-      task('Start the noodles','noodles','Cook according to the packet and drain well.','The noodles are just tender and fully drained.',['Saucepan','Colander']),
+      task('Cook and drain the noodles','noodles','Cook the noodles according to their packet. When they are tender, drain them into a colander in the sink and leave them there while you prepare the lamb and broccoli.','The noodles are tender and the excess water has drained away.',['Saucepan','Colander']),
       task('Stir-fry the lamb and broccoli','lamb-leg-steak broccoli garlic fresh-ginger vegetable-oil',rawBoard+' Slice the lamb across the grain into 1 cm strips. '+cleanBoard+' Fry over medium-high heat in the oil for 5 minutes, turning often. Add the broccoli for 3 minutes and the garlic and ginger for 1 minute. '+probe('the thickest strip'),'The lamb is cooked through and the broccoli is bright green.',['Board','Knife','Wok','Tongs','Food thermometer']),
       task('Toss with the noodles and season','soy-sauce sesame-oil spring-onions','Add the cooked noodles, soy sauce and sesame oil and toss over medium heat for 2 minutes. Scatter over the spring onions.','Everything is coated and steaming hot.',['Wok','Tongs'])
     ], {prep:{'lamb-leg-steak':'Keep whole boneless lamb leg steaks chilled until you cut them into strips.'}});

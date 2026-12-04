@@ -48,7 +48,7 @@
   },
   {
     "recipeId": "halloumi-couscous",
-    "instruction": "Chop courgettes and peppers into bite-size pieces.",
+    "instruction": "Chop courgettes and peppers into bite-size pieces. Trim the washed courgettes, cut them in half lengthways, then cut across into pieces about 2 cm thick. Halve the washed peppers and lift out the stalks and seeds. Lay the pepper halves flat, cut them into strips and then cut across the strips into pieces of a similar size.",
     "keys": [
       "courgette-dice",
       "pepper-dice"

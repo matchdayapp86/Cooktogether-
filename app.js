@@ -470,6 +470,18 @@ const TASK_TECHNIQUES = {
    'Look for large bubbles breaking across the surface continuously. A few bubbles around the edge mean it is still heating.',
    'If the next instruction calls for a simmer, turn the heat down until only small bubbles break the surface gently.'
  ]},
+ 'loosen-sauce': {title:'Thin the sauce a splash at a time',actions:[
+   'Stir in a small splash of the liquid named in the task. Sweep the spoon across the bottom so it mixes through.',
+   'Check the texture before adding any more. For a sauce that coats food, stop when it clings lightly but still moves easily.'
+ ]},
+ 'tender-crisp': {title:'Check that the vegetables still have a bite',actions:[
+   'Pick up a piece with a clean utensil. It should be hot and a little flexible, with a fork still meeting some resistance.',
+   'If it is too hard, give the vegetables a little longer and check again before they go soft.'
+ ]},
+ 'warm-bread': {title:'Warm the breads so they are easy to fold',actions:[
+   'Follow the packet for the pan heat or other method named in the task. If using a dry pan, heat one bread at a time and turn it with tongs.',
+   'Take it off the heat once warm and flexible. Keep the warmed breads together under a clean tea towel while you finish the rest.'
+ ]},
  'save-pasta-water': {title:'Save the cooking water before draining',actions:[
    'Before you tip the pasta, noodles or gnocchi into the colander, use a heatproof ladle to scoop the stated amount into a heatproof jug.',
    'Keep the jug beside the hob. Use the reserved water only when the recipe calls for it. The starch in it helps the sauce cling.'
@@ -522,6 +534,10 @@ const TASK_TECHNIQUES = {
 const TASK_TECHNIQUE_MATCHES = [
  ['preheat-oven', /\b(?:preheat|heat)\s+(?:the\s+)?oven\s+(?:to|as directed)/i],
  ['bring-to-boil', /\b(?:bring\b[^.!?]{0,60}\bto (?:a|the) boil|bring to (?:a|the) boil)\b/i],
+ ['simmer', /(?:^|[.!?]\s*|;\s*)\s*(?:simmer\b|bring\b[^.!?]{0,60}\bto a (?:gentle )?simmer\b)/i],
+ ['loosen-sauce', /\b(?:loosen|thin) (?:the )?(?:sauce|gravy) with\b|\badd (?:a little|a small splash of) [^.!?]{0,45}\bif (?:the (?:sauce|gravy) is )?too thick\b/i],
+ ['tender-crisp', /\b(?:vegetables?|peppers?|carrots?|broccoli)\b[^.!?]{0,65}\btender[- ]crisp\b/i],
+ ['warm-bread', /(?:^|[.!?]\s*)\s*warm (?:the )?(?:tortillas?|flatbreads?|pittas?)\b[^.!?]{0,55}\b(?:dry pan|packet|pack)\b/i],
  ['heat-oil', /(?:^|[.!?]\s*)heat\s+(?:the\s+)?(?:(?:half|some|most|one third) of (?:the )?|\d+(?:\.\d+)?\s*(?:tbsp|tsp)\s+(?:of\s+)?)?(?:(?:measured|olive|vegetable|sesame|rapeseed|sunflower)\s+)*oil\b/i],
  ['soften', /\b(?:soften\s+(?:(?:the|finely|diced|sliced)\s+)*(?:onions?|leeks?)|(?:cook|fry)\s+(?:(?:the|finely|diced|chopped|sliced|red)\s+)*onions?\b[^.!?]{0,110}(?:soft|translucent|see-through))\b/i],
  ['brown-mince', /\b(?:brown\s+(?:the\s+)?(?:\w+\s+){0,2}mince|break\s+(?:the\s+)?(?:\w+\s+){0,2}mince\s+(?:up|into))\b/i],
@@ -567,6 +583,9 @@ function taskTechniqueHelp(t,illustrationKeys) {
  const matched = TASK_TECHNIQUE_MATCHES.filter(([,pattern])=>pattern.test(t.instructions)).map(([key])=>key);
  const text=t.instructions;
  const keys = new Set([...tagged,...matched]);
+ if(/\b(?:small bubbles|light bubble|gentle bubbles)\b/i.test(text))keys.delete('simmer');
+ if(/\b(?:a splash at a time|a little at a time|adding a little more only)\b/i.test(text))keys.delete('loosen-sauce');
+ if(/\b(?:one at a time|seconds (?:per|on each) side|bends? easily)\b/i.test(text))keys.delete('warm-bread');
  if(keys.has('brown-mince')||keys.has('mushrooms')||/\bbrown (?:the )?aubergines?\b/i.test(text))keys.delete('brown-pieces');
  if(!/\b(?:pasta|spaghetti|gnocchi|noodles?|macaroni|penne|fusilli)\b/i.test(text))keys.delete('save-pasta-water');
  if(keys.has('slice-onion')&&/\b(?:onions?|leeks?)\b[^.!?]{0,22}\bhalf-moons?\b/i.test(text))keys.delete('half-moons');
@@ -593,6 +612,11 @@ function taskTechniqueHelp(t,illustrationKeys) {
  return [...authored,...extra];
 }
 const CHOPPING_BOARD_TIP = 'If your chopping board slips, lay a clean, damp tea towel flat underneath it. Check the board is steady before you start cutting.';
+const GENERIC_TASK_CHECKS = new Set([
+ 'The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.',
+ 'The food is arranged as this action describes; use the stated next action for any further cooking.',
+ 'The specific texture and doneness checks in this action are satisfied.'
+]);
 function renderBeginnerTask(r,index,showNextTaskHint=true){
  const t=currentBeginnerTask(r,index);if(!t)return '';
  const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=reminderOptions(text);
@@ -609,7 +633,7 @@ function renderBeginnerTask(r,index,showNextTaskHint=true){
  <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
  <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>${CookIllustrations.render(illustrationKeys)}</div>
  ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
- ${t.check?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
+ ${t.check&&!GENERIC_TASK_CHECKS.has(t.check)?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
  ${showNextTaskHint&&t.whileCooking?`<p class="beginner-check beginner-while-cooking"><strong>While you wait</strong> ${esc(t.whileCooking)} Keep an eye on anything that’s still cooking.</p>`:''}
  ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
  ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
