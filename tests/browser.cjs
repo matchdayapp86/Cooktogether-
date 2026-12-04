@@ -31,6 +31,7 @@ const hooks=`window.cookTest={
  assert(await carousel.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
  assert.equal(await page.locator('main').getByText('Cooking School',{exact:false}).count(),0);
  await mobileNav.getByRole('button',{name:'Recipes',exact:true}).click();
+ await page.getByRole('button',{name:'Skip for now',exact:true}).click();
  await page.getByRole('button',{name:'Cooking School',exact:true}).click();
  assert.equal(new URL(page.url()).hash,'#school');
  assert(await page.getByRole('heading',{name:'Cooking School',exact:true}).isVisible());
