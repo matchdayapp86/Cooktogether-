@@ -94,26 +94,42 @@
 .home-diners summary strong { margin-inline-start: 8px; }
 .home-diner-options { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 0 12px 12px; }
 
-.home-welcome { margin-top: clamp(22px, 5vw, 44px); }
+.home-welcome {
+  display: flow-root;
+  max-width: 660px;
+  margin: clamp(20px, 4vw, 38px) auto 0;
+  padding: clamp(20px, 4vw, 36px) 0 0;
+  border-top: 1px solid #dce5d9;
+}
 .home-welcome > h2 {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   color: var(--deep);
-  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-size: clamp(1.8rem, 4vw, 2.45rem);
 }
-.home-welcome > p { max-width: 62ch; color: #506258; }
-.home-welcome-uses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.home-welcome-uses section {
-  padding: clamp(16px, 3vw, 24px);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+.home-welcome > p {
+  margin: 0 0 16px;
+  max-width: 62ch;
+  color: #465951;
+  font-size: 1rem;
+  line-height: 1.65;
 }
-.home-welcome-uses h3 { margin: 0 0 6px; color: var(--deep); font-size: 1.05rem; }
-.home-welcome-uses p { margin: 0; }
-.home-food-waste { margin-top: 16px; background: #f1f4eb; }
-.home-food-waste h2 { margin: 0 0 8px; font-size: 1.15rem; }
-.home-food-waste a { text-decoration: underline; }
-.home-food-waste p:last-child { margin-bottom: 0; }
+.home-welcome > .home-welcome-intro {
+  color: var(--deep);
+  font-size: clamp(1.0625rem, 2.5vw, 1.2rem);
+}
+.home-welcome strong { color: var(--deep); }
+.home-welcome-illustration {
+  float: right;
+  width: clamp(104px, 28%, 164px);
+  height: auto;
+  margin: 3px 0 8px clamp(12px, 3vw, 24px);
+  padding: 4px;
+  border: 1px solid #e4e1d3;
+  border-radius: 12px;
+  background: #fffdf7;
+}
+.home-welcome > .home-food-waste { margin-bottom: 0; }
+.home-food-waste a { color: #215d4b; text-decoration: underline; text-underline-offset: 3px; }
 
 .food-preferences { border-top: 1px solid #d9d6c9; }
 .food-preferences-form { display: grid; gap: 12px; padding: 0 12px 14px; max-width: 440px; }
@@ -123,9 +139,6 @@
 @media (max-width: 880px) {
   .main-shell:has(.home-preview) > main { padding-top: 14px; }
   .main-shell:has(.home-preview) > .topbar { height: 56px; }
-}
-@media (max-width: 540px) {
-  .home-welcome-uses { grid-template-columns: 1fr; }
 }
 @keyframes home-slide-in { from { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .home-slide { animation: none; } }

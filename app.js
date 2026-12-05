@@ -1272,13 +1272,6 @@ function ingredientPreparationHelp(r,i,portions){
     const n=matchedSchoolLessons().length;
     const c=document.getElementById('school-count');if(c)c.textContent=n+' '+(n===1?'lesson':'lessons')+' · Tap one to learn';
   }
-  function renderHomeFoodWaste(){
-    return `<section class="setting-block home-food-waste" aria-labelledby="home-food-waste-title">
-      <h2 id="home-food-waste-title">Why food waste matters</h2>
-      <p>Homes, food services and retailers worldwide generated an estimated <strong>1.05 billion tonnes of food waste</strong> in 2022. Households accounted for <strong>60%</strong> of that total.</p>
-      <p><a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index Report 2024</a></p>
-    </section>`;
-  }
   const recipePreferenceCategories=['Chicken','Lamb','Beef','Pork','Fish','Vegetarian','Vegan'];
   const preferenceTokens=value=>String(value||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const personPrefs=name=>Object.hasOwn(state.foodPreferences||{},name)?state.foodPreferences[name]||{}:{};
@@ -1387,13 +1380,13 @@ function ingredientPreparationHelp(r,i,portions){
       </section>
       <section class="home-welcome" aria-labelledby="home-preview-title">
         <h2 id="home-preview-title">Welcome to It’s Cooking Simple</h2>
-        <p>Discover breakfast, lunch and dinner ideas you might never have thought to try. Our step-by-step recipes show you how to cook them, even if you’re just starting out.</p>
-        <div class="home-welcome-uses">
-          <section><h3>Cook with what you already have</h3><p>Keep your pantry up to date, then tap “See what I can cook” to find meals you can make now or with one or two more ingredients. It helps you use up food before it goes to waste.</p></section>
-          <section><h3>Plan one day or all seven</h3><p>Add meals to Meal Planning to build a shopping list for the days you’ve planned. The app uses your saved pantry amounts to work out what you still need to buy.</p></section>
-        </div>
+        <p class="home-welcome-intro">Wondering what to cook? Start with what you’ve already got. Find a meal you fancy, work out what you still need to buy and follow the recipe one step at a time.</p>
+        <p>Browse breakfast, lunch and dinner ideas, or search for an ingredient you want to use up. Keep your <strong>Pantry</strong> up to date and tap <strong>See what I can cook</strong> to find meals you can make now or with one or two more ingredients.</p>
+        <p>Plan a meal or a whole week and choose your portions. Your <strong>Shopping List</strong> checks the amounts saved in Pantry. If dinner needs three peppers and you already have two, the list shows one to buy. Estimated recipe costs help you budget before you shop.</p>
+        <img class="home-welcome-illustration" src="assets/techniques/slice-onion.webp" alt="Illustrated Cook Along tip for slicing an onion. Halve a peeled onion, flat side down. Use a claw grip to slice thin half moons." width="512" height="512" loading="lazy">
+        <p>When you’re ready, choose <strong>Let’s Cook</strong> from a recipe. <strong>Get Ready</strong> shows what to prep and which equipment to get out. <strong>Cook Along</strong> takes you through each task, with illustrations, timers and tips on what to look for as you cook.</p>
+        <p class="home-food-waste">Using up what you buy helps keep it out of the bin. In 2022, households accounted for 60% of the estimated 1.05 billion tonnes of food waste from homes, food service and retail worldwide, according to the <a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index</a>.</p>
       </section>
-      ${renderHomeFoodWaste()}
     </div>`;
   }
   function updateHomeDiners(names){

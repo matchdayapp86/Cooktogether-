@@ -38,8 +38,10 @@ const hooks=`window.cookTest={
    assert.equal(await tab.getAttribute('aria-current'),'page');
    assert.deepEqual(await mobileNav.getByRole('button').allTextContents(),mobileLabels);
  }
- assert(await page.getByRole('heading',{name:'Welcome to It’s Cooking Simple'}).isVisible());
- assert.match(await page.locator('.home-preview').innerText(),/Plan one day or all seven/);
+ const welcome=page.locator('.home-welcome');
+ assert(await welcome.getByRole('heading',{name:'Welcome to It’s Cooking Simple'}).isVisible());
+ assert.equal(await welcome.getByRole('heading').count(),1);
+ assert.match(await welcome.innerText(),/See what I can cook[\s\S]*three peppers and you already have two, the list shows one to buy[\s\S]*Cook Along/);
  assert.match(await page.locator('.home-food-waste').innerText(),/1\.05 billion tonnes of food waste/);
  assert.equal(await page.locator('main nav, main .beginner-home-choice, main .home-today').count(),0);
  assert(await carousel.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.home-welcome'))&Node.DOCUMENT_POSITION_FOLLOWING)));
