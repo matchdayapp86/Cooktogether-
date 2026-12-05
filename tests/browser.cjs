@@ -21,6 +21,55 @@ const hooks=`window.cookTest={
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try {
  const context=await browser.newContext({viewport:{width:390,height:844}});
+ const shopContext=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Europe/London'});
+ const shopPage=await shopContext.newPage();
+ await shopPage.clock.install({time:new Date('2026-12-05T23:58:00Z')});
+ await shopPage.clock.pauseAt(new Date('2026-12-05T23:59:00Z'));
+ await shopPage.addInitScript(()=>{
+   const key='cook-together-demo-v1';
+   if(localStorage.getItem(key))return;
+   localStorage.setItem(key,JSON.stringify({version:1,
+     plan:{Friday:{id:'tomato-pasta',servings:4,date:'2026-12-04'},
+       Saturday:{id:'chicken-satay-cucumber-rice',servings:4,date:'2026-12-05'},
+       Sunday:{id:'chicken-tikka-masala-rice',servings:4,date:'2026-12-06'}},
+     cooked:{Friday:{id:'tomato-pasta',servings:4,when:'2026-12-04T18:00:00Z'}},
+     inventory:{'rice::g':{id:'rice',name:'Basmati rice',qty:150,unit:'g',aisle:'Cupboard'}}
+   }));
+ });
+ await shopPage.goto(base+'/#shopping');
+ const shopLists=shopPage.locator('.shopping-list-choice');
+ assert.deepEqual(await shopLists.evaluateAll(lists=>lists.map(list=>list.dataset.shoppingList)),['all','Saturday','Sunday']);
+ const fullList=shopLists.first();
+ const satay=shopPage.locator('[data-shopping-list="Saturday"]');
+ const tikka=shopPage.locator('[data-shopping-list="Sunday"]');
+ const rice=list=>list.locator('.shopping-item:has([data-key="rice::g"])');
+ await fullList.locator('summary').click();
+ assert.match(await rice(fullList).innerText(),/450g/);
+ await fullList.locator('summary').click();
+ await satay.locator('summary').click();
+ const pantryCheck=satay.locator('.shopping-pantry-check');
+ assert.match(await pantryCheck.innerText(),/Basmati rice\s+150g from Pantry/);
+ await pantryCheck.getByRole('button',{name:'Edit pantry amount for Basmati rice'}).click();
+ await shopPage.getByLabel('Amount in stock (g)').fill('100');
+ await shopPage.getByRole('button',{name:'Save amount'}).click();
+ assert.match(await pantryCheck.innerText(),/100g from Pantry/);
+ assert.match(await rice(satay).innerText(),/200g/);
+ await tikka.locator('summary').click();
+ assert.match(await rice(tikka).innerText(),/300g/);
+ await rice(tikka).getByRole('checkbox').click();
+ assert.equal(await rice(tikka).count(),0);
+ assert.match(await rice(satay).innerText(),/200g/);
+ await shopPage.reload();
+ assert.equal(await rice(tikka).count(),0);
+ await shopPage.clock.fastForward(61000);
+ assert.equal(await satay.count(),0);
+ assert.equal(await tikka.count(),1);
+ await shopPage.goto(base+'/#planner');
+ assert.equal(await shopPage.getByText('Peanut satay chicken with cucumber rice',{exact:true}).count(),0);
+ await shopPage.clock.fastForward(86400000);
+ assert.equal(await shopPage.getByText('Chicken tikka masala with basmati rice',{exact:true}).count(),0);
+ await shopContext.close();
+ console.log('Per-meal purchases, pantry corrections, shared stock and expiry at local midnight passed.');
  const page=await context.newPage(); page.setDefaultTimeout(7000); const errors=[]; const broken=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)broken.push(r.status()+' '+r.url());});
  await context.route('**/app.js?*',route=>route.fulfill({contentType:'text/javascript',body:source.replace('const initial=location.hash.slice(1);',hooks+'\nconst initial=location.hash.slice(1);')}));
@@ -431,16 +480,18 @@ const hooks=`window.cookTest={
  await page.waitForFunction(()=>cookTest.getState().plan.Monday.servings===3);
  assert.equal(await page.evaluate(()=>history.state?.cookTogetherMealPicker),undefined);
  await page.locator('[data-page="shopping"]:visible').first().click();
- assert(await page.locator('.shopping-item').count()>0);
- const shoppingCount=await page.locator('.shopping-item').count();
- const buyKey=await page.locator('[data-action="tick-ingredient"]').first().getAttribute('data-key');
+ const combinedShopping=page.locator('.shopping-all-list');
+ if(!await combinedShopping.evaluate(list=>list.open))await combinedShopping.locator('summary').click();
+ assert(await combinedShopping.locator('.shopping-item').count()>0);
+ const shoppingCount=await combinedShopping.locator('.shopping-item').count();
+ const buyKey=await combinedShopping.locator('[data-action="tick-ingredient"]').first().getAttribute('data-key');
  const stockBefore=await page.evaluate(key=>cookTest.getState().inventory[key]?.qty||0,buyKey);
- await page.locator('[data-action="tick-ingredient"]').first().click();
+ await combinedShopping.locator('[data-action="tick-ingredient"]').first().click();
  assert(await page.evaluate(key=>cookTest.getState().purchased.some(p=>p.key===key),buyKey));
  await page.locator('[data-action="purchased-to-pantry"]').first().click();
  assert(await page.evaluate(({key,before})=>(cookTest.getState().inventory[key]?.qty||0)>before,{key:buyKey,before:stockBefore}));
  assert(await page.evaluate(()=>Object.keys(cookTest.getState().inventory).length)>0);
- assert((await page.locator('.shopping-item').count())>=shoppingCount-1);
+ assert((await combinedShopping.locator('.shopping-item').count())>=shoppingCount-1);
  await page.locator('[data-page="pantry"]:visible').first().click();
  assert(await page.locator('.pantry-stock-row').count()>0);
  console.log('Portions, prep checkboxes, zoom/focus/Escape, saved progress, prep review, timers, planning, shopping and pantry passed.');

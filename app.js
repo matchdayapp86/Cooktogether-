@@ -673,8 +673,13 @@ function ingredientPreparationHelp(r,i,portions){
 
   const DAYS = window.COOK_DAYS;
   // Present the current weekday first, without altering saved weekday keys.
-  const currentDay=()=>['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+  const currentDay=(date=new Date())=>['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][date.getDay()];
   const orderedDays=()=>{const i=DAYS.indexOf(currentDay());return i<0?[...DAYS]:[...DAYS.slice(i),...DAYS.slice(0,i)]};
+  const localDateKey=(date=new Date())=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  function planDate(day,now=new Date()){
+    const offset=(DAYS.indexOf(day)-DAYS.indexOf(currentDay(now))+7)%7;
+    return localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset));
+  }
   const KEY = 'cook-together-demo-v1';
   const iconPaths = {
     home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
@@ -758,7 +763,8 @@ function ingredientPreparationHelp(r,i,portions){
     return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
   }
   const CATALOGUE=ingredientCatalogue();
-  const catalogByKey=key=>CATALOGUE.find(c=>c.key===key);
+  const sauceCatalogue=new Map(Object.keys(OPTIONAL_SAUCES).flatMap(id=>sauceItemsForPlan({id,servings:4})).map(item=>[item.key,item]));
+  const catalogByKey=key=>CATALOGUE.find(c=>c.key===key)||sauceCatalogue.get(key);
   const defaultState=()=>({version:1,budget:85,servings:4,plan:{},favorites:[],pantry:[],inventory:{},checked:{},purchased:[],manual:[],members:['You'],name:'Our kitchen',retailer:'tesco',feedback:{},votes:{},cooked:{},cookAlong:{},standaloneCooked:{},votePerson:'You',appliances:null,useApplianceFilter:true});
   function cleanInventory(raw){
     const result=Object.create(null);
@@ -776,6 +782,19 @@ function ingredientPreparationHelp(r,i,portions){
   }
   // Purchased groceries are tracked separately from pantry stock until the household puts them away.
   // Quantities are captured at tick time so changing portions doesn't change what was purchased.
+  function cleanMealPurchaseAmounts(value,limit){
+    const amounts={};
+    if(!value||typeof value!=='object'||Array.isArray(value))return amounts;
+    for(const [meal,raw] of Object.entries(value)){
+      if(!/^\d{4}-\d{2}-\d{2}\|[a-z0-9~-]{1,100}$/.test(meal))continue;
+      const amount=Number(raw);
+      if(!Number.isFinite(amount)||amount<=0)continue;
+      const qty=Math.round(Math.min(amount,limit)*100)/100;
+      if(qty>0){amounts[meal]=qty;limit-=qty}
+      if(limit<.005)break;
+    }
+    return amounts;
+  }
   function cleanPurchases(value){
     if(!Array.isArray(value))return [];
     const seen=new Set(),result=new Map();
@@ -785,8 +804,10 @@ function ingredientPreparationHelp(r,i,portions){
       if(seen.has(key)||!Number.isFinite(qty)||qty<=0||qty>100000)continue;
       const measure=savedPantryMeasure(key,qty),item=catalogByKey(measure.key);
       if(!item)continue;
-      const total=(result.get(measure.key)?.qty||0)+measure.qty;
-      result.set(measure.key,{...item,qty:Math.round(total*100)/100});seen.add(key);
+      const previous=result.get(measure.key);
+      const total=(previous?.qty||0)+measure.qty;
+      const mealAmounts=measure.key===key?cleanMealPurchaseAmounts(x.mealAmounts,measure.qty):previous?.mealAmounts;
+      result.set(measure.key,{...item,qty:Math.round(total*100)/100,...(mealAmounts&&Object.keys(mealAmounts).length?{mealAmounts}:{})});seen.add(key);
     }
     return [...result.values()];
   }
@@ -858,12 +879,41 @@ function ingredientPreparationHelp(r,i,portions){
   let recipePreviewKey=null, recipePreviewPortions=null;
   let recipePage=null,guideClosing=false,guideOpener=null,guideAfterClose=null;
   let guideId=null,guideDay=null,guideServings=4,guideShowIngredients=false;
-  let cookReviewDay=null,cookReviewSource='planner',cookReviewItems=[],cookReviewRecipeId=null,cookReviewSession=null,cookReviewPrior=null;
+  let cookReviewDay=null,cookReviewSource='planner',cookReviewItems=[],cookReviewRecipeId=null,cookReviewSession=null,cookReviewPrior=null,cookReviewPlanDate=null,cookReviewPortions=4;
   const selectedPickerTabs=new Set();
   let pickerDay=null,pickerQuery='',pickerServings=4,pickerPreviousFocus=null,pickerClosing=null;
   let pickerNutritionSort='';
   let pantryShowAll=false,pantryShowCovered=false,pantryShowLegacy=false,pantrySearch='',pantryReturnFocus=null,boughtShowAll=false,tonightFilter='all';
+  let openShoppingLists=null;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{toast('Browser storage is unavailable. Changes may not be saved.')}};
+  function reconcilePlanDates(data,now=new Date()){
+    const today=localDateKey(now);
+    let changed=false;
+    for(const day of DAYS){
+      const meal=data.plan[day];
+      if(!meal||typeof meal!=='object')continue;
+      if(typeof meal.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(meal.date)){
+        // Day-only plans are dated to the slot the user can currently see.
+        const cookedOn=new Date(data.cooked[day]?.when||'');
+        meal.date=planDate(day,Number.isFinite(cookedOn.getTime())?cookedOn:now);changed=true;
+      }
+      if(meal.date>=today)continue;
+      delete data.plan[day];
+      delete data.cooked[day];
+      if(data!==state||day!==guideDay||meal.id!==guideId)delete data.cookAlong[`${day}|${meal.id}`];
+      changed=true;
+    }
+    return changed;
+  }
+  let lastPlanDate=localDateKey();
+  if(reconcilePlanDates(state))save();
+  function refreshPlanDate(){
+    const now=new Date(),today=localDateKey(now);
+    if(today===lastPlanDate)return false;
+    lastPlanDate=today;
+    if(reconcilePlanDates(state,now))save();
+    return true;
+  }
   const plannedEntries=()=>DAYS.map(d=>({day:d,...(state.plan[d]||{})})).filter(p=>recipeById(p.id));
   // Optional sauce extras are calculated from each planned meal and its portions.
   function sauceItemsForPlan(p){
@@ -878,10 +928,11 @@ function ingredientPreparationHelp(r,i,portions){
       return {id,key:pantryKey(id,measure.unit),name:match?.name||name,qty:measure.qty,unit:measure.unit,aisle};
     });
   }
-  function shopIngredients(){
+  const mealsToShop=()=>plannedEntries().filter(meal=>!state.cooked?.[meal.day]);
+  function shopIngredients(meals=mealsToShop()){
     const items=new Map();
     const add=item=>{const existing=items.get(item.key);if(existing)existing.qty+=item.qty;else items.set(item.key,{...item})};
-    plannedEntries().filter(p=>!state.cooked?.[p.day]).forEach(p=>{
+    meals.forEach(p=>{
       const r=recipeById(p.id);
       r.ingredients.forEach(ingredient=>{
         const [id,name,,,aisle,optional]=ingredient;
@@ -901,11 +952,35 @@ function ingredientPreparationHelp(r,i,portions){
   const partialStock=()=>needsForPlan().filter(i=>i.have>0&&i.missing>.001);
   const required=()=>needsForPlan().filter(i=>i.missing>.001).map(i=>({...i,qty:i.missing}));
   const purchasedQty=key=>Number(state.purchased.find(p=>p.key===key)?.qty)||0;
-  const toBuyIngredients=()=>required().map(i=>{
-    const outstanding=Math.max(0,Math.round((i.qty-purchasedQty(i.key))*100)/100);
-    const qty=i.unit==='whole'&&onionWeights.has(i.id)?Math.ceil(outstanding):outstanding;
-    return {...i,qty};
-  }).filter(i=>i.qty>.001);
+  function buyQuantity(item,remaining){
+    const qty=Math.max(0,Math.round(remaining*100)/100);
+    return item.unit==='whole'&&onionWeights.has(item.id)?Math.ceil(qty):qty;
+  }
+  const toBuyIngredients=()=>required().map(i=>({...i,qty:buyQuantity(i,i.qty-purchasedQty(i.key))})).filter(i=>i.qty>.001);
+  const shoppingMealKey=meal=>`${meal.date||planDate(meal.day)}|${meal.id}`;
+  function shoppingByMeal(){
+    const dayOrder=orderedDays();
+    const meals=mealsToShop().sort((a,b)=>dayOrder.indexOf(a.day)-dayOrder.indexOf(b.day));
+    const purchases=new Map(state.purchased.map(item=>[item.key,item]));
+    const reserved=new Map();
+    const lists=meals.map(meal=>({meal,items:shopIngredients([meal]).map(item=>{
+      const boughtForMeal=Math.min(item.qty,purchases.get(item.key)?.mealAmounts?.[shoppingMealKey(meal)]||0);
+      reserved.set(item.key,(reserved.get(item.key)||0)+boughtForMeal);
+      return {...item,boughtForMeal};
+    })}));
+    // Apply purchases ticked for a specific meal before sharing the remaining stock in planner order.
+    const available=new Map();
+    return lists.map(({meal,items})=>({meal,items:items.map(item=>{
+      const {key,qty,boughtForMeal}=item;
+      if(!available.has(key))available.set(key,{pantry:stockAmount(key),bought:Math.max(0,(purchases.get(key)?.qty||0)-reserved.get(key))});
+      const stock=available.get(key);
+      const fromPantry=Math.min(stock.pantry,qty-boughtForMeal);
+      const fromBought=Math.min(stock.bought,qty-boughtForMeal-fromPantry);
+      stock.pantry-=fromPantry;
+      stock.bought-=fromBought;
+      return {...item,qty:buyQuantity(item,qty-boughtForMeal-fromPantry-fromBought),fromPantry:Math.round(fromPantry*100)/100};
+    })}));
+  }
   const shoppingTotal=()=>toBuyIngredients().length+state.manual.filter(m=>!m.checked).length;
   const shoppingDone=()=>state.purchased.length+state.manual.filter(m=>m.checked).length;
   function migrateOldShoppingTicks(){
@@ -1051,10 +1126,12 @@ function ingredientPreparationHelp(r,i,portions){
     const plan=day?state.plan[day]:null;
     const recipe=recipeById(plan?.id||id||guideId);
     if(!recipe)return;
+    if(!plan)day=null;
     const session=day?null:(source==='guide'?getGuideCookSession():newCookSessionId());
     const prior=day?state.cooked?.[day]:state.standaloneCooked?.[session];
     const portions=plan?.servings||(source==='guide'?guideServings:state.servings);
     cookReviewDay=day;cookReviewSource=source;cookReviewRecipeId=recipe.id;cookReviewSession=session;cookReviewPrior=prior||null;
+    cookReviewPlanDate=plan?.date;cookReviewPortions=portions;
     const prev=new Map((prior?.used||[]).map(i=>[i.key,i]));
     const priorExtras=new Map((prior?.extras||[]).map(i=>[i.sourceKey,i]));
     cookReviewItems=recipe.ingredients.map(ingredient=>{
@@ -1197,10 +1274,10 @@ function ingredientPreparationHelp(r,i,portions){
     }
     // The original recipe's ingredient list remains complete even when a replacement was used.
     used.sort((a,b)=>cookReviewItems.findIndex(x=>x.key===a.key)-cookReviewItems.findIndex(x=>x.key===b.key));
-    const portionCount=cookReviewDay?state.plan[cookReviewDay].servings:guideServings;
-    const record={id:recipe.id,servings:portionCount,when:cookReviewPrior?.when||new Date().toISOString(),used,extras};
-    if(cookReviewDay){state.cooked=state.cooked||{};state.cooked[cookReviewDay]=record;}
-    else{state.standaloneCooked=state.standaloneCooked||{};state.standaloneCooked[cookReviewSession]=record;}
+    const record={id:recipe.id,servings:cookReviewPortions,when:cookReviewPrior?.when||new Date().toISOString(),used,extras};
+    const plan=state.plan[cookReviewDay];
+    if(plan?.id===recipe.id&&plan.date===cookReviewPlanDate){state.cooked=state.cooked||{};state.cooked[cookReviewDay]=record;}
+    else{state.standaloneCooked=state.standaloneCooked||{};state.standaloneCooked[cookReviewSession||newCookSessionId()]=record;}
     save();dismissCookReview();
     render();toast('Ingredients confirmed · Pantry and shopping list updated');
   }
@@ -1749,28 +1826,54 @@ function ingredientPreparationHelp(r,i,portions){
     }).join('')}</div>
     <p class="footer-note" style="margin-top:17px">Tap a meal to view the recipe, or <strong>Let’s Cook</strong> for guided instructions. When finished, review how much you really used before Pantry is updated.</p>`;
   }
+  function shoppingBuyRow(item,day=''){
+    const id=`shop-${day?day+'-':''}${item.key}`;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} bought"><label for="${esc(id)}">${esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small style="display:block;color:#48775c;font-size:10px">${ingredientAmount(item.have,item.unit)} at home</small>`:''}</span></div>`;
+  }
+  function shoppingGroups(items,day){
+    const groups=[...new Set(items.map(item=>item.aisle))].sort();
+    return groups.map(group=>{
+      const rows=items.filter(item=>item.aisle===group);
+      return `<section class="shopping-group"><h3>${esc(group)} <span>${rows.length} ${rows.length===1?'item':'items'}</span></h3>${rows.map(item=>shoppingBuyRow(item,day)).join('')}</section>`;
+    }).join('');
+  }
+  function renderShoppingMeal({meal,items}){
+    const {day,id}=meal;
+    const toBuy=items.filter(item=>item.qty>0);
+    const pantry=items.filter(item=>item.fromPantry>0);
+    return `<details class="shopping-list-choice shopping-meal-list" data-shopping-list="${esc(day)}"${openShoppingLists?.has(day)?' open':''}>
+      <summary><span>${esc(day)} <strong>${esc(recipeById(id).title)}</strong></span><span class="shopping-list-count">${toBuy.length} to buy</span></summary>
+      <div class="shopping-list-body">
+        ${toBuy.length?shoppingGroups(toBuy,day):'<p class="shopping-list-empty">Nothing left to buy for this meal.</p>'}
+        ${pantry.length?`<div class="shopping-pantry-check"><h3>Double-check your pantry</h3><p>Your saved Pantry covers these amounts for this meal. Check you still have them before you shop.</p>
+          <ul>${pantry.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>${ingredientAmount(item.fromPantry,item.unit)} from Pantry</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul></div>`:''}
+      </div></details>`;
+  }
   function renderShopping(){
     const items=toBuyIngredients(), bought=[...state.purchased].reverse(), manualToBuy=state.manual.filter(m=>!m.checked),manualBought=state.manual.filter(m=>m.checked).reverse();
-    const pending=shoppingTotal(),complete=shoppingDone(),groups=[...new Set(items.map(i=>i.aisle))].sort();
+    const pending=items.length+manualToBuy.length,complete=shoppingDone(),meals=shoppingByMeal();
     const all=pending+complete;
-    const buyRow=i=>`<div class="shopping-item"><input class="check-round" id="shop-${esc(i.key)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(i.key)}" aria-label="Mark ${esc(i.name)} bought"><label for="shop-${esc(i.key)}">${esc(i.name)}</label><span class="item-qty">${ingredientAmount(i.qty,i.unit)}${i.have>0?`<small style="display:block;color:#48775c;font-size:10px">${ingredientAmount(i.have,i.unit)} at home</small>`:''}</span></div>`;
     const boughtRow=i=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(i.name)}</strong><small>${ingredientAmount(i.qty,i.unit)} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="purchased-to-pantry" data-key="${esc(i.key)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-purchase" data-key="${esc(i.key)}">Undo</button></div></div>`;
     const boughtManualRow=m=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(m.name)}</strong><small>${esc(m.qty||'Amount to confirm')} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="manual-to-pantry" data-id="${esc(m.id)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-manual" data-id="${esc(m.id)}">Undo</button></div></div>`;
     return `${pageHead('ALL IN ONE PLACE','Shopping list','Tick what you buy. Put it in your Pantry when you get home.',btn(ic('printer')+' Print list','print','','btn'))}
     <div class="shopping-top"><div class="shop-metric"><strong>${pending}</strong><small>Still to buy</small></div><div class="shop-metric"><strong>${complete}</strong><small>Bought</small></div><div class="shop-metric"><strong>${stocked().length}</strong><small>Covered by pantry</small></div></div>
     <div class="shopping-grid"><div>
-    <div class="shopping-side-actions">${btn(ic('download')+' Copy to-buy list','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div>
+    <div class="shopping-side-actions">${btn(ic('download')+' Copy full shopping list','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div>
+    <details class="shopping-list-choice shopping-all-list" data-shopping-list="all"${(openShoppingLists?.has('all')||(!meals.length&&openShoppingLists===null))?' open':''}>
+      <summary><strong>All ingredients for all meals</strong><span class="shopping-list-count">${pending} to buy</span></summary>
+      <div class="shopping-list-body">
+        ${pending?'':complete?'<p class="shopping-list-empty">Nothing left to buy. Your purchases are under Bought.</p>':meals.length?'<p class="shopping-list-empty">Your Pantry covers the ingredients for your planned meals.</p>':'<p class="shopping-list-empty">Your shopping list is empty. Plan a meal to add its ingredients, or add an item yourself.</p>'}
+        ${shoppingGroups(items)}
+        ${manualToBuy.length?`<section class="shopping-group"><h3>Added by you <span>${manualToBuy.length} item${manualToBuy.length===1?'':'s'}</span></h3>${manualToBuy.map(m=>`<div class="shopping-item"><input class="check-round" id="manual-${esc(m.id)}" type="checkbox" data-action="tick-manual" data-id="${esc(m.id)}"><label for="manual-${esc(m.id)}">${esc(m.name)}</label><span class="item-qty">${esc(m.qty)}</span><button class="icon-btn" data-action="delete-manual" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" style="width:27px;height:27px">${ic('trash')}</button></div>`).join('')}</section>`:''}
+        ${stocked().length||partialStock().length?`<div class="notice" style="margin-top:14px"><strong>Check your pantry:</strong> The list subtracts the amounts saved in Pantry. Confirm you still have them before you shop. ${btn('Update pantry','go-pantry','','btn btn-sm')}</div>`:''}
+      </div></details>
+    ${meals.map(renderShoppingMeal).join('')}
     ${complete?`<section class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><div class="shop-section-kicker" style="margin:0">BOUGHT · READY TO PUT AWAY</div><h2 id="bought-heading">Your basket <span>${complete}</span></h2><p>Ticked items move here. Add them to Pantry when they're home, or undo a mistake.</p></div></div>
       ${(boughtShowAll?[...bought.map(boughtRow),...manualBought.map(boughtManualRow)]:[...bought.map(boughtRow),...manualBought.map(boughtManualRow)].slice(0,3)).join('')}
       ${complete>3?`<button class="bought-more" type="button" data-action="bought-toggle">${boughtShowAll?'Show fewer':'Show all '+complete+' bought items'}</button>`:''}
       <div class="bought-section-foot"><button class="btn btn-sm" type="button" data-action="clear-checks">Put all back on list</button></div>
     </section>`:''}
     ${all?`<div class="progress-track" style="margin-bottom:18px"><div class="progress-fill" style="width:${(complete/all*100).toFixed(1)}%"></div></div>`:''}
-    ${pending?`<div class="shop-section-kicker">TO BUY <span>${pending} left</span></div>`:complete?`<div class="app-status shop-empty-confirm">✓ Nothing left to buy. Check the Bought section above to put purchases in your pantry.</div>`:''}
-    ${groups.map(group=>{const sub=items.filter(i=>i.aisle===group);return `<section class="shopping-group"><h3>${esc(group)} <span>${sub.length} item${sub.length===1?'':'s'}</span></h3>${sub.map(buyRow).join('')}</section>`}).join('')}
-    ${manualToBuy.length?`<section class="shopping-group"><h3>Added by you <span>${manualToBuy.length} item${manualToBuy.length===1?'':'s'}</span></h3>${manualToBuy.map(m=>`<div class="shopping-item"><input class="check-round" id="manual-${esc(m.id)}" type="checkbox" data-action="tick-manual" data-id="${esc(m.id)}"><label for="manual-${esc(m.id)}">${esc(m.name)}</label><span class="item-qty">${esc(m.qty)}</span><button class="icon-btn" data-action="delete-manual" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" style="width:27px;height:27px">${ic('trash')}</button></div>`).join('')}</section>`:''}
-    ${!all?`<div class="empty-state"><div class="big">🛒</div><h3>Your shopping list is empty</h3><p>Plan a meal to add its ingredients, or add an item yourself.</p>${btn('Plan some meals','go-planner','','btn btn-primary')}</div>`:''}
-    ${stocked().length||partialStock().length?`<div class="notice" style="margin-top:14px"><strong>Pantry taken into account:</strong> ${stocked().length} recipe ingredients fully covered${partialStock().length?` and ${partialStock().length} partly covered`:``}. Only confirmed stock amounts are deducted. ${btn('Update pantry →','go-pantry','','btn btn-sm')}</div>`:''}
     </div><aside class="shopping-aside"><section class="retailer-card"><div class="eyebrow">READY TO SHOP?</div><h3>Choose your supermarket</h3><p>Open your chosen supermarket to do your shopping and arrange delivery there.</p><label class="field-label" for="retailer">Preferred retailer</label><select class="select-field" id="retailer"><option value="tesco" ${state.retailer==='tesco'?'selected':''}>Tesco</option><option value="sainsburys" ${state.retailer==='sainsburys'?'selected':''}>Sainsbury’s</option><option value="asda" ${state.retailer==='asda'?'selected':''}>Asda</option><option value="morrisons" ${state.retailer==='morrisons'?'selected':''}>Morrisons</option></select><button class="btn btn-primary" style="width:100%;margin-top:12px" data-action="open-retailer">Open supermarket ${ic('external')}</button><p class="hint" style="margin:11px 0 0"><strong>Demo limitation:</strong> Your basket does not transfer automatically. Copy your list and add products on the retailer's site. Orders and delivery are not processed by this app.</p></section>
     <section class="surface"><h3>Add something extra</h3><p style="font-size:12px">Milk, snacks or anything not part of a recipe.</p><form id="add-item-form"><label class="field-label" for="extra-name">Item</label><input class="text-field" id="extra-name" name="name" required maxlength="65" placeholder="e.g. Milk"><label class="field-label" for="extra-qty" style="margin-top:10px">Quantity (optional)</label><input class="text-field" id="extra-qty" name="qty" maxlength="30" placeholder="e.g. 2 litres"><button class="btn btn-primary" style="margin-top:12px;width:100%" type="submit">${ic('plus')} Add to list</button></form></section></aside></div>`;
   }
@@ -1819,32 +1922,44 @@ function ingredientPreparationHelp(r,i,portions){
     document.getElementById('pantry-product')?.focus();
   }
   function closePantryModal(){const modal=document.getElementById('pantry-backdrop');if(modal)modal.remove();pantryReturnFocus?.focus?.();pantryReturnFocus=null;}
-  function updatePantryStock(key,qty){
-    const item=(state.inventory||{})[key]||catalogByKey(key)||needsForPlan().find(i=>i.key===key);
+  function updatePantryStock(key,qty,purchase){
+    const item=(state.inventory||{})[key]||purchase||catalogByKey(key)||needsForPlan().find(i=>i.key===key);
     if(!item)return;
     if(!state.inventory||typeof state.inventory!=='object')state.inventory={};
     if(qty>0)state.inventory[key]={id:item.id,name:item.name,unit:item.unit,aisle:item.aisle,qty:Math.round(qty*100)/100};
     else delete state.inventory[key];
     // Once the user has explicitly reviewed an old yes/no item, stop asking to verify it.
     state.pantry=state.pantry.filter(id=>id!==item.id);
+    if(purchase)state.purchased=state.purchased.filter(i=>i!==purchase);
     save();render();
   }
-  function purchaseIngredient(key){
-    const i=toBuyIngredients().find(i=>i.key===key);
-    if(!i)return;
-    const existing=state.purchased.find(p=>p.key===key);
-    if(existing)existing.qty=Math.round((existing.qty+i.qty)*100)/100;
-    else state.purchased.push({key:i.key,id:i.id,name:i.name,qty:i.qty,unit:i.unit,aisle:i.aisle});
-    save();render();toast(i.name+' moved to Bought · tap + Pantry when home');
+  function purchaseIngredient(key,day){
+    const list=day?shoppingByMeal().find(entry=>entry.meal.day===day):null;
+    const item=(day?list?.items:toBuyIngredients())?.find(i=>i.key===key&&i.qty>0);
+    if(!item)return;
+    let bought=state.purchased.find(p=>p.key===key);
+    if(!bought){
+      bought={key,id:item.id,name:item.name,qty:0,unit:item.unit,aisle:item.aisle};
+      state.purchased.push(bought);
+    }
+    bought.qty=Math.round((bought.qty+item.qty)*100)/100;
+    if(list){
+      const meal=shoppingMealKey(list.meal);
+      bought.mealAmounts??={};
+      bought.mealAmounts[meal]=Math.round(((bought.mealAmounts[meal]||0)+item.qty)*100)/100;
+    }
+    const fromCheckbox=document.activeElement?.dataset.action==='tick-ingredient';
+    save();render();
+    if(fromCheckbox)document.querySelector(`[data-shopping-list="${day||'all'}"] summary`)?.focus({preventScroll:true});
+    toast(item.name+' moved to Bought · tap + Pantry when home');
   }
   function undoPurchase(key){state.purchased=state.purchased.filter(p=>p.key!==key);save();render();toast('Back on your shopping list')}
   function purchasedToPantry(key){
     const p=state.purchased.find(i=>i.key===key);if(!p)return;
     // We add exactly the amount ticked as bought, not the whole original recipe requirement.
     const total=stockAmount(key)+p.qty;
-    updatePantryStock(key,total);
-    state.purchased=state.purchased.filter(i=>i.key!==key);
-    save();render();toast(p.name+' added to pantry');
+    updatePantryStock(key,total,p);
+    toast(p.name+' added to pantry');
   }
   function renderHousehold(){return `${pageHead('BETTER TOGETHER','Your household','The people you plan and cook with.',btn(ic('settings')+' Settings','go-settings','','btn'))}<div class="setting-block"><div class="section-heading"><h2>${esc(state.name)}</h2><span class="badge-soft">Local demo</span></div><p>You can add names here to personalise this demo. You can vote for meals under “Cook tonight” by selecting a household name. Votes are saved on this phone only. Real invitations, accounts and automatic synchronisation across phones require a future backend.</p><div class="members">${state.members.map((name,i)=>`<div class="member"><div class="member-avatar">${esc(name.trim().slice(0,1).toUpperCase()||'?')}</div><span>${esc(name)}<small>${i===0?'This device':'Demo member'}</small></span>${i>0?`<button class="icon-btn" data-action="remove-member" data-index="${i}" aria-label="Remove ${esc(name)}" style="width:28px;height:28px">${ic('trash')}</button>`:''}</div>`).join('')}</div><form id="add-member-form" style="margin-top:18px;max-width:440px"><label class="field-label" for="member-name">Add a household member (demo)</label><div class="form-row"><input class="text-field" name="name" id="member-name" maxlength="40" required placeholder="First name"> <button class="btn btn-primary" type="submit">${ic('plus')} Add</button></div></form></div><div class="setting-block"><h3>Share your meal plan</h3><p>Copy a plain-text summary and send it in your family's usual messaging app. Edits will not sync automatically between devices.</p>${btn(ic('download')+' Copy weekly plan','copy-plan','','btn btn-primary')} ${btn('♥ Family meal choices','go-tonight','','btn')}</div>${renderFoodPreferences()}`}
   function renderSettings(){
@@ -1885,6 +2000,9 @@ function ingredientPreparationHelp(r,i,portions){
       ${section('privacy','Privacy','<p>No app server receives your data in this demonstration. Links to external supermarkets open their own websites with separate privacy terms.</p>')}`;
   }
   function render(){
+    refreshPlanDate();
+    const shoppingLists=document.querySelectorAll('#app .shopping-list-choice');
+    if(shoppingLists.length)openShoppingLists=new Set([...shoppingLists].filter(list=>list.open).map(list=>list.dataset.shoppingList));
     if(page!=='home')homeFeatureRecipes=null;
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
     queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&page==='recipes'?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];}
@@ -3009,7 +3127,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function planText(){return ['It’s Cooking Simple — Our weekly dinners','',...DAYS.map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return d+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated cost '+planPrice(),'Indicative budget: '+pounds(state.budget)].join('\n')}
   async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
   function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup downloaded')}
-  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=out.pantry.filter(x=>typeof x==='string');out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(DAYS.filter(d=>out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';return out}
+  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=out.pantry.filter(x=>typeof x==='string');out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(DAYS.filter(d=>out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
   const retailerLinks={tesco:'https://www.tesco.com/groceries/',sainsburys:'https://www.sainsburys.co.uk/gol-ui/groceries',asda:'https://groceries.asda.com/',morrisons:'https://groceries.morrisons.com/'};
   document.addEventListener('toggle',(ev)=>{const current=ev.target;if(current.matches?.('details.focus-technique')&&current.open){current.closest('.focus-help')?.querySelectorAll('details.focus-technique[open]').forEach(other=>{if(other!==current)other.open=false})}},true);
   document.addEventListener('input',(ev)=>{
@@ -3188,7 +3306,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
           return;
         }
         const previous=state.plan[day],same=previous?.id===id;
-        state.plan[day]={id,servings:recipe.fixedBatch?recipe.servings:servings,sauceEnabled:same&&!!previous.sauceEnabled};
+        state.plan[day]={id,servings:recipe.fixedBatch?recipe.servings:servings,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)};
         delete state.cooked[day];
         save();
         navigate('planner');
@@ -3212,7 +3330,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(!DAYS.includes(day)||!recipe||recipe.withdrawn)return;
       const portions=recipe.fixedBatch?recipe.servings:Number(document.getElementById('meal-portions').value);
       const previous=state.plan[day],same=previous?.id===id;
-      state.plan[day]={id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled};
+      state.plan[day]={id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)};
       delete state.cooked[day];pendingDay=null;save();
       const showPlan=()=>{
         navigate('planner');
@@ -3351,7 +3469,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(el.id==='picker-portions'){pickerServings=Math.max(1,Math.min(12,Number(el.value)||4));updatePickerResults();return}
-    if(el.dataset.action==='tick-ingredient'){if(el.checked)purchaseIngredient(el.dataset.key);return}
+    if(el.dataset.action==='tick-ingredient'){if(el.checked)purchaseIngredient(el.dataset.key,el.dataset.day);return}
     if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){m.checked=el.checked;save();render();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
     if(el.id==='vote-person'){state.votePerson=state.members.includes(el.value)?el.value:state.members[0];save();render();return}
     if(el.id==='retailer'){state.retailer=el.value;save();return}
@@ -3458,6 +3576,23 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
   });
   window.addEventListener('popstate',syncModalHistory);
+  window.addEventListener('beforeprint',()=>{
+    const list=document.querySelector('.shopping-all-list');
+    if(list&&!list.open){list.dataset.openedForPrint='true';list.open=true;}
+  });
+  window.addEventListener('afterprint',()=>{
+    const list=document.querySelector('.shopping-all-list[data-opened-for-print]');
+    if(list){list.open=false;delete list.dataset.openedForPrint;}
+  });
+  const refreshOpenPlan=()=>{if(!document.hidden&&refreshPlanDate()&&['planner','shopping','pantry','tonight'].includes(page)&&!recipePage)render();};
+  document.addEventListener('visibilitychange',refreshOpenPlan);
+  window.addEventListener('pageshow',refreshOpenPlan);
+  function schedulePlanDateRefresh(){
+    const now=new Date();
+    const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    setTimeout(()=>{refreshOpenPlan();schedulePlanDateRefresh();},midnight-now+10);
+  }
+  schedulePlanDateRefresh();
   window.addEventListener('hashchange',()=>{const id=location.hash.slice(1)||document.body.dataset.appPage||'home';if(id!==page&&navItems.some(n=>n[0]===id)){page=id;render()}});
   const initial=location.hash.slice(1);
   const base=document.querySelector('base');

@@ -685,3 +685,53 @@ body.picker-open{overflow:hidden}
 }
 .settings-section-body > :last-child { margin-bottom: 0; }
 .settings-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.shopping-list-choice {
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+}
+.shopping-list-choice > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 12px;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 14px;
+  color: var(--deep);
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+.shopping-all-list > summary { background: var(--mint); }
+.shopping-meal-list > summary > span:first-child { font-size: .875rem; }
+.shopping-meal-list > summary strong { display: block; font-size: 1rem; }
+.shopping-list-choice > summary::-webkit-details-marker { display: none; }
+.shopping-list-choice > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.shopping-list-choice[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.shopping-list-choice > summary:focus-visible { outline: 3px solid #83bfb1; outline-offset: -3px; }
+.shopping-list-count { font-size: .875rem; color: #465d53; white-space: nowrap; }
+.shopping-list-body { padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.shopping-list-body > :last-child, .shopping-list-empty { margin-bottom: 0; }
+.shopping-list-empty { padding: 4px; color: #465d53; }
+.shopping-pantry-check { padding: 14px; border-radius: 12px; background: var(--mint); }
+.shopping-pantry-check h3, .shopping-pantry-check p { margin-bottom: 6px; }
+.shopping-pantry-check p { color: #465d53; }
+.shopping-pantry-check ul { margin: 0; padding: 0; list-style: none; }
+.shopping-pantry-check li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #d3e1d8; }
+.shopping-pantry-check li:last-child { padding-bottom: 0; }
+.shopping-pantry-check small { display: block; font-size: .875rem; }
+.shopping-pantry-check button { min-height: 44px; }
+@media print {
+  .shopping-meal-list, .shopping-all-list > summary { display: none !important; }
+  .shopping-all-list, .shopping-all-list .shopping-list-body { border: 0; padding: 0; }
+  .shopping-all-list::details-content { content-visibility: visible; }
+}
