@@ -147,6 +147,28 @@
   }
 ];
   const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row.keys]));
+  // These sentences carry the technique even when the object or method is implied.
+  const reviewedActions = {
+    'halloumi-couscous': [
+      ['Trim the washed courgettes', 'courgette-dice'],
+      ['Lay the pepper halves flat', 'pepper-dice']
+    ],
+    'chicken-katsu-rice': [['Once the chicken is cooked through, transfer it', 'chicken-slice-cooked']],
+    'bakery-rosemary-focaccia': [['Mix into a sticky dough', 'knead']],
+    'harissa-beef-chickpea-pittas': [['Drain and rinse the tinned chickpeas', 'beans-drain-rinse']],
+    'beef-mushroom-picado-potatoes': [['Cut the potatoes into', 'potato-prep']],
+    'pork-cabbage-pan-dumplings': [['Knead for', 'knead']],
+    'turkey-broccoli-cheddar-turnovers': [['Stir in flour for', 'whisk']],
+    'turkey-sweetcorn-potato-hash': [['Cut the potatoes into', 'potato-prep']]
+  };
+  illustrations.selectAction = function(instruction, recipeId) {
+    const known = reviewedActions[recipeId.split('~')[0]] || [];
+    const selected = new Set(illustrations.select(instruction));
+    for (const [prefix, key] of known) {
+      if (instruction.startsWith(prefix)) selected.add(key);
+    }
+    return selected;
+  };
   illustrations.selectTask = function(instruction, context = {}) {
     const keys = placements.get(context.recipeId + '\n' + instruction);
     return keys ? [...keys] : illustrations.select(instruction, context);

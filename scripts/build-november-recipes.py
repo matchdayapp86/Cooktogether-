@@ -226,9 +226,30 @@ for r in recipes:
          ['Slow cooker','Food thermometer']),
    ]
    r['references'].append('https://www.bbcgoodfood.com/recipes/slow-cooker-chicken-chasseur')
+ if r['id']=='jerk-chicken-rice-beans':
+  r['firstPrep']=['spring-onions','lime','cucumber']
+  r['prep']['water']='Measure the water shown for the coconut rice.'
+  tasks=r['beginnerTasks']
+  tasks[1]['instructions']=tasks[1]['instructions'].replace('Keep it chilled until the pan is ready.','Keep the whole thighs chilled until the oven and tray are ready.')
+  tasks[2]['whileCooking']='Once the chicken is in the oven and its timer is running, start the coconut rice. It needs about 25 minutes after it reaches a simmer, including the beans and covered rest. Come back to turn the chicken halfway and check it before serving.'
+  tasks[2]['instructions']=tasks[2]['instructions'].replace('turning halfway.','turning halfway. While it roasts, start the coconut rice in the next task.')
+  tasks[5]['instructions']=tasks[5]['instructions'].replace('Squeeze a little lime juice over your portion and taste before adding more.','Spoon a little of the lime juice you prepared over each portion. Taste before adding more.')
+ if r['id'] in {'beef-picadillo-rice','pork-cabbage-rice-pan'}:
+  tasks=r['beginnerTasks']
+  early=next(t for t in tasks if t['title']=='Cook the rice')
+  early.update(title='Measure the rice and check the packet',
+   instructions='Read the rice packet and measure the dry rice and any water it calls for. Set them beside a separate saucepan. Read the next task now. You’ll put the rice on during the final simmer.',
+   check='The rice, water if needed and saucepan are ready for the final simmer.')
+  later=next(t for t in tasks if t['title']=='Simmer')
+  later['instructions']='Use the rice packet to time the separate saucepan so the rice finishes around the end of this simmer. '+later['instructions']
+  if 'rice' not in later['uses']:later['uses'].append('rice')
+ if r['id'] in {'chicken-cashew-lettuce-cups','pork-sweet-sour-pineapple','beef-broccoli-black-bean'}:
+  rice_task=next(t for t in r['beginnerTasks'] if t['title']=='Cook the rice')
+  rice_task['instructions']='Start the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the timer when cooking begins. Once the rice is cooking, move on to the next task. Follow the packet for draining or resting.'
+  rice_task['whileCooking']='Once the rice is cooking and its timer is running, go to the next task. Come back to drain the rice or let it stand as the packet directs.'
  for n,t in enumerate(r['beginnerTasks']):
   t['sourceStage']=n
-  if t['title']=='Prepare the vegetables first' and re.search(r'grate',t['instructions'],re.I):
+  if t['title']=='Prepare the vegetables first' and re.search(r'\bgrate\b',t['instructions'],re.I):
    t['tools'].append('Grater')
  r['steps']=[t['instructions'] for t in r['beginnerTasks']]
 

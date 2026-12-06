@@ -1588,11 +1588,11 @@
     ],
     "steps": [
       "Spring onions: Trim, rinse and finely slice. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Cucumber: Wash and dice. Prepare these before handling raw meat.",
-      "On a separate board, leave the boneless thighs whole and open them out so they lie flat. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "On a separate board, leave the boneless thighs whole and open them out so they lie flat. Keep the whole thighs chilled until the oven and tray are ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. While it roasts, start the coconut rice in the next task. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Rinse the rice. Put in a lidded saucepan with coconut milk, measured water and spring onions. Bring to a simmer, stir once, cover and turn heat very low. Cook for 15 minutes; check packet guidance for your rice and add a little boiling water if still hard and dry.",
       "Drain and rinse the canned beans. Fold through rice, cover and cook gently for 5 minutes until beans are steaming throughout. Turn off heat and stand covered for 5 minutes.",
-      "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Squeeze a little lime juice over your portion and taste before adding more."
+      "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Spoon a little of the lime juice you prepared over each portion. Taste before adding more."
     ],
     "beginnerTasks": [
       {
@@ -1617,7 +1617,7 @@
         "uses": [
           "chicken-thighs"
         ],
-        "instructions": "On a separate board, leave the boneless thighs whole and open them out so they lie flat. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, leave the boneless thighs whole and open them out so they lie flat. Keep the whole thighs chilled until the oven and tray are ready. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -1633,7 +1633,7 @@
           "jerk-paste",
           "vegetable-oil"
         ],
-        "instructions": "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. While it roasts, start the coconut rice in the next task. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Chicken is cooked through; spice coating is not burnt.",
         "skills": [],
         "tools": [
@@ -1643,7 +1643,8 @@
           "Tongs",
           "Food thermometer"
         ],
-        "sourceStage": 2
+        "sourceStage": 2,
+        "whileCooking": "Once the chicken is in the oven and its timer is running, start the coconut rice. It needs about 25 minutes after it reaches a simmer, including the beans and covered rest. Come back to turn the chicken halfway and check it before serving."
       },
       {
         "title": "Cook coconut rice",
@@ -1683,7 +1684,7 @@
           "lime",
           "cucumber"
         ],
-        "instructions": "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Squeeze a little lime juice over your portion and taste before adding more.",
+        "instructions": "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Spoon a little of the lime juice you prepared over each portion. Taste before adding more.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -1699,7 +1700,7 @@
       "vegetable-oil": "Measure the amount shown.",
       "rice": "Measure the amount shown.",
       "coconut-milk": "Measure the amount shown.",
-      "water": "Measure prepared liquid, not dry stock powder; make stock to the packet dilution.",
+      "water": "Measure the water shown for the coconut rice.",
       "kidney-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "spring-onions": "Trim, rinse and finely slice.",
       "lime": "Wash, cut in half and squeeze into a bowl; remove pips.",
@@ -1721,7 +1722,12 @@
     "references": [
       "https://www.bbcgoodfood.com/recipes/jerk-chicken"
     ],
-    "reference": "https://www.bbcgoodfood.com/recipes/jerk-chicken"
+    "reference": "https://www.bbcgoodfood.com/recipes/jerk-chicken",
+    "firstPrep": [
+      "spring-onions",
+      "lime",
+      "cucumber"
+    ]
   },
   {
     "id": "chicken-sweetcorn-chowder",
@@ -2279,7 +2285,7 @@
     "steps": [
       "Carrots: Peel and cut into small 1cm cubes. Spring onions: Trim, rinse and finely slice. Garlic: Peel and crush with a garlic press, or finely chop. Fresh ginger: Peel and finely grate. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Romaine lettuce: Separate leaves, wash and dry thoroughly. Prepare these before handling raw meat.",
       "On a separate board, cut chicken into small 1cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+      "Start the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the timer when cooking begins. Once the rice is cooking, move on to the next task. Follow the packet for draining or resting.",
       "Heat oil in a wide frying pan over medium-high heat. Cook carrots for 4 minutes, stirring often. Add chicken and cook for 8–10 minutes, turning frequently. Add spring onions, garlic and ginger for the final minute. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Stir soy sauce, honey, cashews and a splash of water through the cooked filling. Bubble for 2 minutes until glossy.",
       "Arrange clean dry lettuce leaves on plates. Spoon in the hot chicken mixture, squeeze a little lime juice over the filling and taste before adding more. Serve rice alongside; fold the leaves around the filling to eat."
@@ -2324,7 +2330,7 @@
         "uses": [
           "rice"
         ],
-        "instructions": "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+        "instructions": "Start the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the timer when cooking begins. Once the rice is cooking, move on to the next task. Follow the packet for draining or resting.",
         "check": "Rice is tender with no hard centre. Serve promptly.",
         "skills": [],
         "tools": [
@@ -2332,7 +2338,8 @@
           "Measuring jug",
           "Sieve if needed"
         ],
-        "sourceStage": 2
+        "sourceStage": 2,
+        "whileCooking": "Once the rice is cooking and its timer is running, go to the next task. Come back to drain the rice or let it stand as the packet directs."
       },
       {
         "title": "Cook chicken and vegetables",
@@ -3231,7 +3238,7 @@
     "steps": [
       "Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Onion: Peel and finely dice. Prepare these before handling raw meat.",
       "On a separate board, cut pork into 2cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+      "Start the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the timer when cooking begins. Once the rice is cooking, move on to the next task. Follow the packet for draining or resting.",
       "Mix cornflour with the cold measured water first, then stir in ketchup, vinegar, soy sauce and sugar until smooth.",
       "Heat oil in a wide pan over medium-high heat. Cook pork for 8–10 minutes, turning regularly, in batches if needed. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean plate. Cook onion and peppers in the same pan for 6–8 minutes, stirring often, until softened.",
       "Drain pineapple. Return pork and add pineapple, then stir the prepared sauce again and pour it in. Bubble for 3–4 minutes, stirring, until glossy and hot throughout.",
@@ -3272,7 +3279,7 @@
         "uses": [
           "rice"
         ],
-        "instructions": "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+        "instructions": "Start the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the timer when cooking begins. Once the rice is cooking, move on to the next task. Follow the packet for draining or resting.",
         "check": "Rice is tender with no hard centre. Serve promptly.",
         "skills": [],
         "tools": [
@@ -3280,7 +3287,8 @@
           "Measuring jug",
           "Sieve if needed"
         ],
-        "sourceStage": 2
+        "sourceStage": 2,
+        "whileCooking": "Once the rice is cooking and its timer is running, go to the next task. Come back to drain the rice or let it stand as the packet directs."
       },
       {
         "title": "Mix the sauce",
@@ -4350,10 +4358,10 @@
     ],
     "steps": [
       "White cabbage: Remove the hard core and finely shred the leaves. Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
-      "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+      "Read the rice packet and measure the dry rice and any water it calls for. Set them beside a separate saucepan. Read the next task now. You’ll put the rice on during the final simmer.",
       "Heat oil in a deep frying pan over medium-high heat. Add the pork mince and cook for 8–10 minutes, stirring and pressing any large clumps against the pan with the back of a wooden spoon to break them apart.",
       "Add onion and cabbage. Cook over medium heat for 8 minutes, stirring. Add garlic, caraway and paprika for the final minute.",
-      "Stir in tomatoes and stock. Cover and simmer gently for 15 minutes, stirring occasionally. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Use the rice packet to time the separate saucepan so the rice finishes around the end of this simmer. Stir in tomatoes and stock. Cover and simmer gently for 15 minutes, stirring occasionally. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Serve over rice with sour cream spooned onto each portion."
     ],
     "beginnerTasks": [
@@ -4374,12 +4382,12 @@
         "sourceStage": 0
       },
       {
-        "title": "Cook the rice",
+        "title": "Measure the rice and check the packet",
         "uses": [
           "rice"
         ],
-        "instructions": "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-        "check": "Rice is tender with no hard centre. Serve promptly.",
+        "instructions": "Read the rice packet and measure the dry rice and any water it calls for. Set them beside a separate saucepan. Read the next task now. You’ll put the rice on during the final simmer.",
+        "check": "The rice, water if needed and saucepan are ready for the final simmer.",
         "skills": [],
         "tools": [
           "Saucepan",
@@ -4425,9 +4433,10 @@
         "uses": [
           "pork-mince",
           "chopped-tomatoes",
-          "chicken-stock"
+          "chicken-stock",
+          "rice"
         ],
-        "instructions": "Stir in tomatoes and stock. Cover and simmer gently for 15 minutes, stirring occasionally. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Use the rice packet to time the separate saucepan so the rice finishes around the end of this simmer. Stir in tomatoes and stock. Cover and simmer gently for 15 minutes, stirring occasionally. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Pork is cooked through and cabbage is tender.",
         "skills": [],
         "tools": [
@@ -6513,7 +6522,7 @@
     "steps": [
       "Broccoli: Wash and cut into small florets. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Garlic: Peel and crush with a garlic press, or finely chop. Fresh ginger: Peel and finely grate. Prepare these before handling raw meat.",
       "On a separate board, slice steak across the grain into strips about 5mm thick. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+      "Start the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the timer when cooking begins. Once the rice is cooking, move on to the next task. Follow the packet for draining or resting.",
       "Boil broccoli in a saucepan for 3 minutes, then drain; it will finish in the stir-fry.",
       "Stir cornflour into the cold measured water, then mix in the black bean sauce.",
       "Heat oil in a wide frying pan over high heat. Cook beef in uncrowded batches for 3–5 minutes, turning until cooked throughout. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Transfer to a clean plate.",
@@ -6558,7 +6567,7 @@
         "uses": [
           "rice"
         ],
-        "instructions": "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+        "instructions": "Start the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the timer when cooking begins. Once the rice is cooking, move on to the next task. Follow the packet for draining or resting.",
         "check": "Rice is tender with no hard centre. Serve promptly.",
         "skills": [],
         "tools": [
@@ -6566,7 +6575,8 @@
           "Measuring jug",
           "Sieve if needed"
         ],
-        "sourceStage": 2
+        "sourceStage": 2,
+        "whileCooking": "Once the rice is cooking and its timer is running, go to the next task. Come back to drain the rice or let it stand as the packet directs."
       },
       {
         "title": "Part-cook broccoli",
@@ -7022,10 +7032,10 @@
     ],
     "steps": [
       "Onion: Peel and finely dice. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Garlic: Peel and crush with a garlic press, or finely chop. Prepare these before handling raw meat.",
-      "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
+      "Read the rice packet and measure the dry rice and any water it calls for. Set them beside a separate saucepan. Read the next task now. You’ll put the rice on during the final simmer.",
       "Heat oil in a deep frying pan over medium heat. Soften onion and peppers for 7 minutes, stirring often. Add the beef mince and cook for 8–10 minutes, stirring and pressing large clumps against the pan with the back of a wooden spoon to break them apart. Add garlic for the final minute.",
       "Stir in cumin and cinnamon, then tomatoes, chopped olives, raisins and the measured water.",
-      "Simmer uncovered for 15–20 minutes, stirring occasionally, until thick. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "Use the rice packet to time the separate saucepan so the rice finishes around the end of this simmer. Simmer uncovered for 15–20 minutes, stirring occasionally, until thick. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
       "Taste the cooked sauce first, as the olives may already be salty. Add one small pinch of salt only if needed, then stir and taste again before adding more. Serve over rice."
     ],
     "beginnerTasks": [
@@ -7046,12 +7056,12 @@
         "sourceStage": 0
       },
       {
-        "title": "Cook the rice",
+        "title": "Measure the rice and check the packet",
         "uses": [
           "rice"
         ],
-        "instructions": "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-        "check": "Rice is tender with no hard centre. Serve promptly.",
+        "instructions": "Read the rice packet and measure the dry rice and any water it calls for. Set them beside a separate saucepan. Read the next task now. You’ll put the rice on during the final simmer.",
+        "check": "The rice, water if needed and saucepan are ready for the final simmer.",
         "skills": [],
         "tools": [
           "Saucepan",
@@ -7099,9 +7109,10 @@
       {
         "title": "Simmer",
         "uses": [
-          "beef-mince"
+          "beef-mince",
+          "rice"
         ],
-        "instructions": "Simmer uncovered for 15–20 minutes, stirring occasionally, until thick. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Use the rice packet to time the separate saucepan so the rice finishes around the end of this simmer. Simmer uncovered for 15–20 minutes, stirring occasionally, until thick. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Mince is cooked through and raisins have softened.",
         "skills": [],
         "tools": [

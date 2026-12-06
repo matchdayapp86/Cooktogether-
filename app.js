@@ -35,9 +35,16 @@
     const s=sauceFor(r);if(!s)return '';
     return '<section class="optional-sauce-prompt"><h3>🍋 Fancy a sauce with that?</h3><p>'+esc(s.name)+' — '+esc(s.why)+'</p><label class="optional-sauce-label"><input type="checkbox" data-action="guide-sauce-toggle" '+(p.sauceEnabled?'checked':'')+'> Yes, show an extra guided sauce stage</label><p class="optional-sauce-small">The existing cooking times are unchanged. When part of a planned meal, sauce ingredients are included in your shopping list.</p>'+(p.sauceEnabled?sauceEquipmentHtml(s)+sauceIngredientsHtml(s,guideServings)+(guideDay?'<p class="optional-sauce-small">These extras are included in your planned shopping list.</p>':sauceShopButton(r,guideServings)):'')+'<p class="optional-sauce-status">Optional development add-on, not yet kitchen-tested. Planned sauce extras are recorded when you review what you used after cooking.</p></section>';
   }
+  function guideSauceTask(sauce,portions){
+    return {title:sauce.name,uses:[],instructions:scaledInstruction(sauce.steps.join(' '),{servings:4},portions)};
+  }
   function renderGuideSauceStage(r,portions){
     const s=sauceFor(r);if(!s)return '';
-    return '<section class="optional-sauce-card" id="guide-current-instruction"><div class="eyebrow">OPTIONAL SAUCE · EXTRA STAGE</div><h3>Make '+esc(s.name)+'</h3><p>'+esc(s.why)+'</p><p class="optional-sauce-small">About '+s.minutes+' minutes extra. Make this sauce at the indicated point, following the original recipe timers and doneness checks. Continue with the main cooking steps afterwards.</p><p class="optional-sauce-small"><strong>When to make it:</strong> '+esc(s.timingCue||'Prepare the sauce separately before the next main task.')+'</p><h4>Extra ingredients for '+portions+' people</h4>'+sauceIngredientsHtml(s,portions)+(guideDay?'':sauceShopButton(r,portions))+'<h4>Do this, in order</h4><ol class="optional-sauce-steps">'+s.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><div class="beginner-check"><strong>Check before serving</strong><p>'+esc(s.check)+'</p></div><p class="optional-sauce-small"><strong>Safety and allergens:</strong> '+esc(s.safety)+'</p><details><summary>Research references</summary>'+s.sources.map(url=>'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">View pairing reference</a></p>').join('')+'</details><p class="optional-sauce-status">Research-informed, not kitchen-tested. Planned sauce ingredients are included in your final Pantry usage review.</p></section>';
+    const task=guideSauceTask(s,portions);
+    const reminders=reminderOptions(task.instructions);
+    const actions=renderGuideActions(task.instructions.split(GUIDE_ACTION_BREAK),actionIndex=>
+      renderTaskReminders(r,task,'sauce',reminders.filter(option=>option.actionIndex===actionIndex)));
+    return '<section class="optional-sauce-card" id="guide-current-instruction"><div class="eyebrow">OPTIONAL SAUCE · EXTRA STAGE</div><h3>Make '+esc(s.name)+'</h3><p>'+esc(s.why)+'</p><p class="optional-sauce-small">About '+s.minutes+' minutes extra. Make this sauce at the indicated point, following the original recipe timers and doneness checks. Continue with the main cooking steps afterwards.</p><p class="optional-sauce-small"><strong>When to make it:</strong> '+esc(s.timingCue||'Prepare the sauce separately before the next main task.')+'</p><h4>Extra ingredients for '+portions+' people</h4>'+sauceIngredientsHtml(s,portions)+(guideDay?'':sauceShopButton(r,portions))+'<h4>Do this, in order</h4>'+actions+'<div class="beginner-check"><strong>Check before serving</strong><p>'+esc(s.check)+'</p></div><p class="optional-sauce-small"><strong>Safety and allergens:</strong> '+esc(s.safety)+'</p><details><summary>Research references</summary>'+s.sources.map(url=>'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">View pairing reference</a></p>').join('')+'</details><p class="optional-sauce-status">Research-informed, not kitchen-tested. Planned sauce ingredients are included in your final Pantry usage review.</p></section>';
   }
   const BEGINNER_TECHNIQUES={"dice": {"title": "Finely dice an onion", "actions": ["Trim the pointed top, halve through the root and peel. Put a half flat-side down on a stable board.", "Keep the root end intact. Cut lengthways towards it, stopping short, with fingertips tucked back.", "Cut across those strips into small cubes, about 5mm for a fine dice. Stop before the root and discard it."], "check": "Pieces are small and fairly even; the hard root and papery skin are removed.", "tools": ["Non-slip board", "Sharp knife"], "source": "https://www.bbcgoodfood.com/howto/guide/how-cut-onion"}, "slice-onion": {"title": "Slice an onion", "actions": ["Trim the pointed top, halve through the root and remove the skin.", "Rest each half on its flat side. Slice across into thin half-moons, keeping fingers curled away from the blade.", "Discard the root. Use the thickness in the recipe if it specifies one."], "check": "Slices are similar in thickness so they soften together.", "tools": ["Non-slip board", "Sharp knife"], "source": "https://www.bbcgoodfood.com/howto/guide/how-cut-onion"}, "garlic": {"title": "Peel and crush garlic", "actions": ["Separate the cloves and peel off the papery skin.", "Put peeled cloves into a garlic press and squeeze into a small bowl. Scrape the crushed garlic off with a spoon.", "Without a press, hold a peeled clove on a board and chop into very small pieces, keeping fingers away from the blade."], "check": "No skin remains; the garlic is a soft paste or very fine pieces.", "tools": ["Garlic press or knife", "Board", "Small bowl"], "source": null}, "pepper": {"title": "Deseed a pepper", "actions": ["Wash the pepper and place it on a stable board.", "Cut it into quarters around the centre. Remove the stalk, seeds and pale inner ribs.", "Lay each piece flat. Cut into the strips or cubes stated in the recipe."], "check": "No stalk or seeds remain; pieces are evenly cut.", "tools": ["Non-slip board", "Knife"], "source": null}, "potato-prep": {"title": "Prepare potato pieces", "actions": ["Wash the potatoes. Remove peel with a vegetable peeler if the recipe says to peel.", "Cut a small flat face so each potato rests securely on the board.", "Cut into the size stated in this action. Similar-size pieces cook more evenly; keep fingers tucked back."], "check": "Pieces match the stated size, without large chunks mixed with tiny ones.", "tools": ["Peeler", "Board", "Knife"], "source": "https://www.bbcgoodfood.com/recipes/best-ever-creamy-mashed-potatoes"}, "potato-boil": {"title": "Boil potatoes", "actions": ["Use a saucepan large enough for the potatoes and water without filling it to the rim.", "For raw potato chunks, start in cold water covering them by about 2cm. Bring to a boil, then lower the heat to a steady, gentle bubble.", "Start the cooking reminder when the water is simmering. At the stated time, lift out a piece with a spoon and test it with a fork."], "check": "For mash, a fork should slide into the centre easily. If it meets firm resistance, cook longer and check again.", "tools": ["Saucepan", "Spoon", "Fork"], "source": "https://www.bbcgoodfood.com/recipes/best-ever-creamy-mashed-potatoes"}, "mash": {"title": "Mash cooked potatoes", "actions": ["Drain fully and return potatoes to the warm pan off the heat. Let excess steam escape for the time stated.", "Press down repeatedly with a potato masher, moving around the pan until lumps break up.", "Work in the butter or milk specified by this recipe. Do not use a blade blender, which can make potatoes gluey."], "check": "There are no firm potato lumps and no pool of cooking water.", "tools": ["Colander", "Potato masher", "Heatproof spoon"], "source": "https://www.bbcgoodfood.com/recipes/best-ever-creamy-mashed-potatoes"}, "drain": {"title": "Drain hot food", "actions": ["Put a heat-safe colander securely in the sink and clear the area first.", "Use dry oven gloves if handles are hot. Carry the pan with both hands and pour slowly, keeping your face and hands away from the steam.", "Let excess water drain. If this action asks for cooking water to be saved, scoop it into a heatproof jug before draining."], "check": "The food is drained; any cooking water needed later has been saved.", "tools": ["Heat-safe colander", "Dry oven gloves", "Heatproof jug if needed"], "source": null}, "pasta": {"title": "Boil pasta", "actions": ["Use a large saucepan with enough water for the pasta to move freely and space below the rim. Bring water to a full boil before adding dry pasta.", "Stir after adding it so the pieces separate. Start the cooking time on the packet; use a shorter time only where this recipe says so.", "Lift out one piece carefully, cool it before tasting and check the centre. Save water before draining if the recipe needs it."], "check": "The pasta has the texture asked for and no hard, chalky centre.", "tools": ["Large saucepan", "Spoon", "Colander"], "source": "https://www.bbcgoodfood.com/howto/guide/how-cook-pasta"}, "rice": {"title": "Cook plain rice from its packet", "actions": ["Read the packet for the rice type you have: measure the listed water for your scaled dry rice amount. Do not guess the water from the number of people.", "Use the lid position and heat in those instructions. If it says absorption method, bring to the boil, cover and reduce heat as directed.", "At the packet time, test a cooled grain. Drain or rest exactly as the packet says. This plain-rice method is not for rice already cooking in this recipe’s sauce."], "check": "A grain is tender with no hard centre; any required resting time is complete.", "tools": ["Saucepan and lid", "Measuring jug", "Fork"], "source": "https://www.bbcgoodfood.com/howto/guide/how-make-sticky-rice"}, "soften": {"title": "Soften vegetables in a pan", "actions": ["After adding the vegetables, spread them across the pan with a heatproof spoon.", "Stir across the bottom regularly so the same pieces do not stay against the hot surface.", "Onions soften when the pieces look more see-through and bend easily. If the edges darken before the pieces soften, lower the heat a little."], "check": "Onion looks more translucent and bends easily; other vegetables have softened as this action describes.", "tools": ["Pan named in the action", "Heatproof spoon"], "source": null}, "brown-mince": {"title": "Brown mince", "actions": ["Spread mince across the pan and break big clumps with a wooden spoon or spatula.", "Leave it briefly against the pan to colour, then turn and break it up again. Repeat until no large raw clumps remain.", "Browning develops flavour; continue with the full recipe and its final cooking check."], "check": "There are browned patches and small separated pieces. Colour alone does not establish safe cooking.", "tools": ["Frying pan or casserole", "Wooden spoon or spatula"], "source": null}, "brown-pieces": {"title": "Brown meat in batches", "actions": ["Place meat carefully in the heated pan in a single layer. If pieces overlap heavily, cook in batches.", "Let the underside colour before turning with tongs. Do not continually shuffle the pieces or crowd the pan.", "Transfer only where this action directs. A browned outside does not mean the centre is cooked."], "check": "Pieces have browned surfaces. They still need the recipe’s remaining cooking and doneness check.", "tools": ["Pan named in the action", "Tongs", "Plate"], "source": null}, "mushrooms": {"title": "Brown mushrooms", "actions": ["Spread mushrooms in a wide pan in one layer; use batches if crowded.", "Let released moisture evaporate. Turn the mushrooms so another side touches the pan.", "If they are swimming in liquid, keep cooking until it reduces before expecting browning."], "check": "Mushrooms have golden edges rather than sitting in a puddle.", "tools": ["Wide frying pan", "Heatproof spoon"], "source": null}, "simmer": {"title": "Keep a gentle simmer", "actions": ["Once the liquid starts bubbling, lower the hob heat.", "Look for small bubbles breaking the surface slowly, rather than a violent rolling boil.", "Keep the lid on or off as this action states. Stir along the bottom when asked so thick sauce does not stick."], "check": "The liquid bubbles gently. It is not spitting vigorously or catching on the pan base.", "tools": ["Saucepan or casserole", "Heatproof spoon"], "source": null}, "reduce": {"title": "Thicken by reducing", "actions": ["Leave the lid off when the action says to reduce uncovered.", "Keep a gentle bubble and stir across the base and corners as liquid evaporates.", "Stop at the consistency described; lower heat if the sauce starts sticking before it thickens evenly."], "check": "The sauce is thicker and clings as the recipe describes, without burnt patches.", "tools": ["Pan named in the action", "Heatproof spoon"], "source": null}, "roux": {"title": "Cook flour into a sauce base", "actions": ["Stir the flour into the melted butter or fat with a spoon, reaching the edges of the pan.", "Keep stirring for the stated time until the flour is moistened and forms a smooth paste.", "For a white sauce, keep it pale: lower heat if it starts to brown. Add liquid only at the next instructed stage."], "check": "There are no patches of dry flour in the paste.", "tools": ["Saucepan", "Heatproof spoon"], "source": "https://www.bbcgoodfood.com/recipes/white-sauce"}, "milk-sauce": {"title": "Add liquid without lumps", "actions": ["Add a small splash of the measured milk or stock first.", "Whisk that splash into the mixture until smooth before pouring in more. Keep adding small splashes until you have used the amount given in the step.", "Sweep the whisk around the base and sides to catch any dry flour or lumps."], "check": "The sauce is smooth, with no visible flour lumps.", "tools": ["Saucepan", "Whisk", "Measuring jug"], "source": "https://www.bbcgoodfood.com/recipes/white-sauce"}, "spinach": {"title": "Wilt spinach", "actions": ["Add washed, drained leaves in handfuls if they do not fit at once.", "Turn the leaves through the hot sauce or pan with a spoon until they shrink, then add the next handful.", "Wilted leaves look soft and take up much less room in the pan. Follow the time and other checks in the task before moving on."], "check": "Leaves have collapsed and are tender, with no stiff raw clumps.", "tools": ["Pan named in the action", "Spoon"], "source": null}, "scramble": {"title": "Fold eggs gently as they set", "actions": ["Keep the heat low enough that the eggs do not sizzle hard.", "Use a spatula to sweep the pan base and fold the setting egg from the edges towards the middle.", "Repeat slowly. For the fully set result in this recipe, stop once no liquid egg remains; serve promptly."], "check": "Soft curds have formed and there is no pool of liquid egg.", "tools": ["Non-stick frying pan", "Silicone spatula"], "source": "https://www.bbcgoodfood.com/howto/guide/how-make-scrambled-eggs"}, "whisk": {"title": "Whisk together", "actions": ["Hold the bowl steady on a non-slip surface.", "Move a fork or whisk briskly through the mixture, reaching the edges of the bowl.", "Pause to check for unmixed streaks, then continue until the consistency stated in the action is reached."], "check": "Ingredients are evenly combined, without separate streaks.", "tools": ["Bowl or jug", "Whisk or fork"], "source": null}, "fold": {"title": "Fold without knocking out the air", "actions": ["Use a large spoon or flexible spatula and keep the bowl steady.", "Cut down through the middle, sweep along the bottom and lift the mixture over itself.", "Turn the bowl slightly and repeat just until the dry streaks disappear. Avoid vigorous beating."], "check": "The mixture is combined without pockets of dry flour.", "tools": ["Mixing bowl", "Large spoon or spatula"], "source": "https://www.bbcgoodfood.com/howto/guide/guide-successful-cakes"}, "cream": {"title": "Cream butter and sugar", "actions": ["Use softened butter, not melted butter, in a deep bowl.", "Beat with sugar using an electric whisk, starting slowly to avoid scattering it.", "Stop and scrape the bowl sides with a spatula, then beat again until paler and fluffier."], "check": "The mixture is lighter in colour and texture, rather than dense lumps of butter.", "tools": ["Deep bowl", "Electric whisk or wooden spoon", "Spatula"], "source": "https://www.bbcgoodfood.com/technique/how-cream-butter-and-sugar"}, "rub": {"title": "Rub cold butter into flour", "actions": ["Put cold butter cubes into the flour in a wide bowl.", "Lift small amounts between your fingertips and rub gently, letting the mixture fall back into the bowl.", "Continue until the large butter pieces disappear. Do not squeeze into a dough unless the next action asks you to."], "check": "The mixture resembles the crumb texture stated in the recipe.", "tools": ["Mixing bowl", "Clean, dry hands"], "source": null}, "knead": {"title": "Knead yeast dough", "actions": ["Put the dough on the work surface prepared as the recipe states.", "Hold one end, stretch the other away with the heel of your hand, then fold it back over itself.", "Turn and repeat for the time stated. Keep the dough workable rather than adding lots of extra flour."], "check": "Dough feels smoother and more elastic. Use this for yeast bread, not scone or soda-bread dough.", "tools": ["Clean work surface", "Mixing bowl"], "source": "https://www.bbcgoodfood.com/videos/knead-dough"}, "prove": {"title": "Let yeast dough rise", "actions": ["Cover the bowl or tin as directed so the dough surface does not dry out.", "Leave it in a comfortably warm place, away from direct heat. A hot oven can damage the yeast.", "Check its size as well as the time: a cool kitchen can make the rise slower."], "check": "The dough has expanded to the size described, usually about doubled for its first rise.", "tools": ["Bowl or tin", "Clean cover"], "source": "https://www.bbcgoodfood.com/howto/guide/how-knead-dough"}, "coat": {"title": "Coat with flour, egg and crumbs", "actions": ["Set the coating bowls side by side in the order named in the action.", "Lift each piece through the coatings, allowing loose flour or extra egg to fall back before the next coating.", "Press crumbs gently onto the surface. Keep raw-food utensils separate and discard coatings that have touched raw meat."], "check": "The pieces are evenly coated; coatings used on raw food are not reused.", "tools": ["Shallow bowls", "Tongs", "Separate raw-food area"], "source": null}, "shape": {"title": "Shape evenly sized pieces", "actions": ["Divide the mixture into equal portions so one piece is not much thicker than another.", "Shape with clean hands or utensils as the action describes; keep the stated thickness.", "If the recipe asks for chilling, complete that stage before cooking rather than adding extra flour by guesswork."], "check": "Pieces are a similar size and thickness.", "tools": ["Board or tray", "Clean hands or utensils"], "source": null}, "roast": {"title": "Use the oven safely", "actions": ["Use the oven setting printed in this action. Let it finish preheating before the food goes in.", "Arrange the dish or tray on a suitable shelf with space around it for hot air.", "Use dry oven gloves to turn or remove hot cookware. Check the centre as instructed; a brown surface alone is insufficient."], "check": "The specific texture and doneness checks in this action are satisfied.", "tools": ["Oven-safe tray or dish", "Dry oven gloves"], "source": null}, "blend": {"title": "Blend hot soup carefully", "actions": ["Take the pan off the heat and set it on a stable surface.", "For a stick blender, keep the blade head submerged before switching on. Move slowly; switch off before lifting it out.", "If using a jug blender instead, follow its hot-liquid instructions and capacity limit; do not seal hot soup in an unsuitable closed blender."], "check": "The soup has the smoothness described, without large unblended pieces.", "tools": ["Stick blender or suitable jug blender", "Stable pan"], "source": null}, "probe": {"title": "Check the centre with a thermometer", "actions": ["Insert a clean food probe into the thickest part or centre, avoiding the pan and any bone.", "For food requiring thorough cooking, check the temperature-and-time combination stated here, such as 75°C maintained for 30 seconds.", "If it is below the requirement, cook longer. Clean the probe before checking again."], "check": "The required centre temperature has been maintained for the full stated time.", "tools": ["Clean food thermometer"], "source": "https://www.food.gov.uk/safety-hygiene/cooking-your-food"}, "marinate": {"title": "Keep raw marinade separate", "actions": ["Coat the raw food in the measured marinade and cover it.", "Keep it refrigerated during the stated standing time. Use clean utensils for salad and cooked food.", "A sauce portion meant for serving must be reserved before raw meat touches the marinade. Discard raw marinade unless the recipe explicitly cooks it safely."], "check": "The marinade time is complete and serving sauce has not contacted raw food.", "tools": ["Covered container", "Fridge", "Separate utensils"], "source": "https://www.food.gov.uk/safety-hygiene/cooking-your-food"}, "mix": {"title": "Combine without crushing", "actions": ["Use a bowl or pan large enough for the ingredients to move without spilling.", "Lift the mixture from the bottom and turn it over gently with a spoon.", "Repeat until evenly distributed; avoid pressing soft beans, fish or cooked vegetables into a paste unless instructed."], "check": "Ingredients are evenly distributed or coated.", "tools": ["Bowl or pan", "Large spoon"], "source": null}, "chill": {"title": "Chill until the stated stage", "actions": ["Cover the food or container as this action specifies.", "Put it in the fridge for the stated time, leaving it there until needed.", "For dough or patties, check that they have firmed enough to handle; keep chilled foods refrigerated rather than on the counter."], "check": "The stated chilling time and texture check are complete.", "tools": ["Covered container or tray", "Fridge"], "source": null}, "taste": {"title": "Adjust seasoning at the end", "actions": ["Only taste when the food is cooked and safe to eat; use a clean spoon.", "Start with one small pinch of salt or ground black pepper. If the step calls for lemon or lime, start with a small squeeze.", "Stir and taste again after each addition. It’s easy to add a little more and hard to take out once it’s mixed in.", "If a sauce is thin, let it thicken as the recipe directs before adjusting the flavour."], "check": "The flavour is balanced to your taste and the food is safely cooked.", "tools": ["Clean tasting spoon"], "source": null}, "cool": {"title": "Cool before the next action", "actions": ["Put the tin, tray or food on a heat-safe surface or rack as directed.", "Wait for the stated time and texture; a warm cake may melt its filling, and hot mash can be difficult to shape.", "Do not rush by handling a hot tin or sealing a steaming bake in a storage container."], "check": "The food is cool enough for the next action, not merely cool on the surface.", "tools": ["Cooling rack or heat-safe surface"], "source": null}, "grate": {"title": "Grate safely", "actions": ["Put the grater on a stable board and hold its handle firmly.", "Use the fine or coarse face specified in the ingredient note.", "Move the food against the grater with fingers clear of its teeth; stop before the remaining piece becomes too small to hold."], "check": "The grated pieces match the texture requested.", "tools": ["Grater", "Board", "Bowl"], "source": null}, "canned-beans": {"title": "Drain and rinse canned beans", "actions": ["Put a sieve over the sink and open the listed commercially canned, ready-cooked beans.", "Tip them into the sieve, let the liquid drain and rinse with cold running water.", "Shake gently until most water has drained. Keep any liquid only if this recipe explicitly asks for it."], "check": "The beans are rinsed and drained, without changing the listed number of tins.", "tools": ["Sieve", "Can opener"], "source": null}, "couscous": {"title": "Hydrate instant couscous", "actions": ["Weigh the couscous into a heatproof bowl. Read its packet for the liquid-to-couscous ratio and standing time.", "Measure that amount of freshly boiled water or the stock this recipe specifies. Pour carefully over the grains and cover the bowl.", "When the standing time ends, lift the cover away from your face and use a fork to separate the grains."], "check": "Grains are fluffy and tender, without a hard centre or a pool of unabsorbed liquid.", "tools": ["Heatproof bowl", "Measuring jug", "Cover", "Fork"], "source": "https://www.bbcgoodfood.com/videos/techniques/how-cook-couscous-video"}, "peas": {"title": "Cook frozen peas", "actions": ["Read the pea packet for its cooking method and time.", "If boiling, bring water to the boil first, add the measured peas and cook for the packet time; if this recipe cooks them in sauce, keep them in that sauce for the required time.", "Check peas are hot through. Drain separately boiled peas using a colander before serving or adding to the dish."], "check": "The peas have completed their packet cooking time and are hot through.", "tools": ["Saucepan or sauce pan already in use", "Colander if boiling separately"], "source": null}, "noodles": {"title": "Cook noodles using their own packet", "actions": ["Read the packet: some noodles need boiling, others soaking, and ready-to-wok types are different.", "Use the water temperature, method and time printed for your type. Separate gently with a fork or tongs as they soften.", "Check a cooled strand for the requested texture and drain if the packet says to. Reserve water first if this recipe needs it."], "check": "Noodles are tender with no hard middle and are not breaking into mush.", "tools": ["Saucepan or heatproof bowl", "Tongs", "Colander if required"], "source": null}, "gnocchi": {"title": "Cook gnocchi", "actions": ["Use the packet method for the gnocchi you have; do not assume chilled, dried and frozen types behave the same.", "For boiled gnocchi, add them carefully to simmering water and use the packet time and floating cue together.", "Save cooking water first if required, then lift out or drain gently so the dumplings keep their shape."], "check": "Gnocchi have completed their pack method and are tender at the centre.", "tools": ["Saucepan", "Slotted spoon or colander", "Heatproof jug"], "source": null}, "line-tin": {"title": "Grease or line a baking tin", "actions": ["Use the size and type of tin stated in the recipe.", "Where greasing is requested, wipe a thin coating of the measured butter or oil over the base and sides.", "Cut baking paper to fit the base or to cover the tin as directed. Use baking parchment, not ordinary writing paper."], "check": "The tin matches the stated dimensions and the required surfaces are lined or greased.", "tools": ["Baking tin", "Baking parchment", "Scissors"], "source": null}, "pat-dry": {"title": "Blot the surface dry", "actions": ["Keep raw food on its separate preparation surface.", "Press clean kitchen paper lightly against the wet surface, lifting it away rather than rubbing aggressively.", "Discard used paper and wash hands before touching ready-to-eat foods. Do not wash raw meat or poultry."], "check": "Visible surface moisture has been blotted away without contaminating clean food or equipment.", "tools": ["Kitchen paper", "Separate raw-food surface"], "source": "https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination"}, "seal-pastry": {"title": "Seal a pastry edge", "actions": ["Leave the pastry border clear of filling.", "Brush the border with the egg wash listed in the recipe, then lay the lid over it without trapping a large pocket of air.", "Press the edges together with a fork. Make a steam slit only where the recipe requests one."], "check": "Pastry edges are joined, the filling is enclosed and the stated steam vent is open.", "tools": ["Pastry brush", "Fork", "Baking tray"], "source": null}, "shred": {"title": "Shred cooked chicken", "actions": ["Use a clean board and two clean forks after the chicken has been cooked through.", "Hold a piece steady with one fork and pull with the other along the grain to separate thin strands.", "Keep fingers clear of hot meat. Return it to the hot broth or dish when the next action says to."], "check": "Chicken is in bite-size shreds; clean utensils have been used.", "tools": ["Clean board", "Two forks"], "source": null}};
 Object.assign(BEGINNER_TECHNIQUES,{
@@ -80,10 +87,14 @@ function nextTaskTiming(recipe,index,nextIsSauce=false){
    return 'After frying this batch, move on to check it’s cooked through before lifting it out of the pan.';
   }
   if(task.title==='Check each batch of chicken is cooked'){
-   return 'If any strips are still waiting to be fried, go back to the frying task. Move on once you’ve cooked and checked every batch.';
+   return 'If strips are still waiting to be fried, go back to the frying task. Once you’ve cooked and checked every batch and the rice is ready, move on to warm the sauce.';
   }
  }
  if(task.whileCooking)return task.whileCooking+' Keep an eye on anything that’s still cooking.';
+ if(/^While the main dish finishes, cook the measured rice\b/i.test(nextText)&&
+    /\b(?:cook|simmer|braise)\b/i.test(text)){
+   return 'Check the rice packet now. Start the rice in the next task when the main dish has roughly that much cooking time left. Return for any remaining checks.';
+ }
 
  const cool=text.match(/\bCool for (\d+) minutes?\. Add it to the chilled turkey mince in the next task\./i);
  if(cool)return 'Wait '+cool[1]+' minutes, then move on once the onion mixture is cool enough to mix into the turkey.';
@@ -92,9 +103,9 @@ function nextTaskTiming(recipe,index,nextIsSauce=false){
 
  // These instructions already tell the cook to start both jobs together.
  const overlap=text.split(GUIDE_ACTION_BREAK).find(action=>
-   /^(?:(?:Continue with the next tasks?|Move on|Start the next task|Start the filling|Begin the meat filling|Prepare the sauce|Cook the meat) while\b|Move straight on once\b|While it bakes, start the bean mixture\b|Start (?:the timer|the reminder) .*? then go straight to (?:the rice step|the next task)\b)/i.test(action));
+   /^(?:(?:Continue with the next tasks?|Move on|Start the next task|Start the filling|Begin the meat filling|Prepare the sauce|Cook the meat|Make the mash|Move straight on to .+?) while\b|Move straight on once\b|While it (?:bakes|roasts), start .+|Start (?:the timer|the reminder) .*? then go straight to (?:the rice step|the next task)\b)/i.test(action));
  if(overlap)return overlap+' Keep any cooking timers running.';
- if(/^(?:Meanwhile\b|While .*? (?:is cooking|is in the oven|bakes?|cooks?|simmers?|roasts?|rests?|boils?|soaks?),)/i.test(nextText)
+ if(/^(?:Meanwhile\b|While .*? (?:is cooking|is in the oven|bakes?|cooks?|simmers?|roasts?|rests?|boils?|soaks?|finishes),)/i.test(nextText)
     && /\b(?:cook|roast|simmer|bake|boil|rest|soak)\b/i.test(text)){
    return 'You can open the next task while this is cooking. Follow its timing and come back for any checks still due in this task.';
  }
@@ -147,24 +158,29 @@ function taskInternalTemperature(text){
  return null;
 }
 function reminderOptions(text){
- const s=String(text).replace(/(\d+)½/g,(_,n)=>String(Number(n)+.5)).replace(/½/g,'0.5');const out=[];
+ const s=String(text).replace(/(\d+)½/g,(_,n)=>String(Number(n)+.5)).replace(/½/g,'0.5')
+   .replace(/\b(\d+)\s+hours?\s+(\d+)\s+minutes?(?:\s+to\s+(\d+(?:\.\d+)?)\s+hours?)?\b/gi,
+     (_,hours,minutes,end)=>String(Number(hours)*60+Number(minutes))+(end?'–'+Number(end)*60:'')+' minutes');
+ const out=[];
  const re=/\b(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(minutes?|mins?|seconds?|secs?|hours?|hrs?)\b/gi;
- for(const m of s.matchAll(re)){
-  const before=s.slice(Math.max(0,m.index-28),m.index),after=s.slice(m.index+m[0].length,m.index+m[0].length+24);
-  if(/less|short(?:er)?|before/i.test(after)||/°C\s*(?:for|held for|maintained for)?\s*$/i.test(before))continue;
-  const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
-  if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
-  if(!out.some(x=>x.seconds===seconds)){
-   const sentences=s.slice(0,m.index).split(/[.!?](?!\d)/);
-   const beforeTime=sentences.pop();
-   const previous=sentences.at(-1)||'';
-   const simmer=/\bsimmer\b/i.test(beforeTime)
-     || (/^\s*(?:cook|cover and cook)\b/i.test(beforeTime)&&/\bsimmer\b/i.test(previous))
-     || /^\s+of (?:a )?(?:gentle )?simmer\b/i.test(after);
-   const actionIndex=s.slice(0,m.index+1).split(GUIDE_ACTION_BREAK).length-1;
-   out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer,actionIndex});
+ const actions=s.split(GUIDE_ACTION_BREAK);
+ for(const [actionIndex,action] of actions.entries()){
+  for(const m of action.matchAll(re)){
+   const before=action.slice(0,m.index),after=action.slice(m.index+m[0].length);
+   const clause=before.split(/;|,?\s*\bthen\b/i).at(-1);
+   const resting=/\b(?:rest|stand|cool|chill|refrigerate)\b/i.test(clause);
+   if(/^\s*(?:less|shorter|left|remaining)\b/i.test(after)||
+      /^\s*before\b/i.test(after)&&!resting||
+      /(?:°C\s*(?:for|held for|maintained for)?|\b(?:every|final|last|checking from)|\b(?:turn(?:ing)?|shake|stir)\s+after|\buse within)\s*$/i.test(before))continue;
+   const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
+   if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
+   const simmer=!resting&&(/\bsimmer\b/i.test(clause)
+     || (/^\s*(?:cook|cover and cook)\b/i.test(before)&&/\bsimmer\b/i.test(actions[actionIndex-1]||''))
+     || /^\s+of (?:a )?(?:gentle )?simmer\b/i.test(after));
+   out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer,resting,actionIndex,optionIndex:out.length});
   }
- }return out;
+ }
+ return out;
 }
 // The traybake has two roasting stages. Use the first doneness-check time
 // for a range, rather than implying that the upper limit guarantees cooked food.
@@ -174,10 +190,11 @@ function vegetableTurnReminder(r,task,seconds){
  if(!cooking||seconds!==cooking.seconds)return null;
  return {seconds:Math.round(seconds/2),title:'Turn the vegetables'};
 }
-function taskTurnReminders(r,task,seconds){
+function taskTurnReminders(r,task,seconds,selected){
+ if(selected?.resting)return [];
  const tray=vegetableTurnReminder(r,task,seconds);if(tray)return [tray];
  if(r.breakfast?.method==='bacon-oven'&&task.uses.includes('back-bacon')){
-  const option=reminderOptions(task.instructions).find(option=>option.seconds===seconds);
+  const option=selected||reminderOptions(task.instructions).find(option=>option.seconds===seconds);
   const action=task.instructions.split(GUIDE_ACTION_BREAK)[option?.actionIndex];
   return /\b(?:thinner|thicker) rashers\b/.test(action||'')?[{seconds:Math.round(seconds/2),title:'Turn the bacon'}]:[];
  }
@@ -185,11 +202,13 @@ function taskTurnReminders(r,task,seconds){
   const first=reminderOptions(task.instructions)[0];
   if(first&&first.seconds===seconds)return [3,6,9].filter(min=>min*60<seconds).map(min=>({seconds:min*60,title:'Turn koftas ('+min+' minutes)'}));
  }
- // Only attach action reminders to the first full cooking duration, not a
- // second short time embedded in the same instruction (or a thermometer check).
- const first=reminderOptions(task.instructions)[0];
- if(!first||first.seconds!==seconds)return [];
- const text=task.instructions;
+ const option=selected||reminderOptions(task.instructions).find(candidate=>candidate.seconds===seconds);
+ if(!option||option.resting||option.packet)return [];
+ const actions=task.instructions.split(GUIDE_ACTION_BREAK);
+ const following=actions[option.actionIndex+1]||'';
+ const text=actions[option.actionIndex]+(/^\s*(?:Turn|Stir|Shake|Toss)\b[^.!?]{0,45}\bhalfway\b/i.test(following)?' '+following:'');
+ const turnAfter=text.match(/\bturn(?:ing)?\s+after (\d+) minutes?\b/i);
+ if(turnAfter&&Number(turnAfter[1])*60<seconds)return [{seconds:Number(turnAfter[1])*60,title:'Turn the food'}];
  if(/\b(?:turn(?:ing)?|stir(?:ring)?|shake|shaking|toss(?:ing)?)\b[^.!?]{0,35}\b(?:halfway|half.way|once)\b/i.test(text)){
    return [{seconds:Math.round(seconds/2),title:/\bstir/i.test(text)?(/\bturn/i.test(text)?'Stir and turn halfway through':'Stir halfway through'):/\bshak/i.test(text)?'Shake halfway through':'Turn halfway through'}];
  }
@@ -211,20 +230,24 @@ function simmerStirAllowed(r,task,option){
  // Plain potatoes, absorption rice and delicate poached meatballs have their own checks.
  return !/\b(?:boil potatoes|simmer (?:the )?potatoes|make the mash|choose mash|coconut rice)\b/i.test(task.title)
    && !/\bsimmer (?:the )?potatoes\b|\bpeel sweet potatoes, cut evenly and simmer\b|\bwithout frequent stirring\b|\bturning them gently once\b/i.test(text)
+   && !/\bcover (?:the prepared |the |halved )?potatoes with water\b/i.test(text)
+   && !/\b(?:stir(?:ring)? (?:gently )?(?:once|halfway)|stir(?:ring)? every \d+ minutes?)\b/i.test(text)
+   && !(/\bdumplings?\b/i.test(text)&&/\b(?:cover|lid)\b/i.test(text))
+   && !(/\b(?:rice|pilaf)\b/i.test(text)&&/\b(?:rest covered|simmer covered|cover and cook on low)\b/i.test(text))
    && !['chicken-biryani-one-pan','chicken-chorizo-jambalaya'].includes(r.id);
 }
 function taskTimerActions(r,task,option){
- const actions=taskTurnReminders(r,task,option.seconds);
+ const actions=taskTurnReminders(r,task,option.seconds,option);
  return simmerStirAllowed(r,task,option)?actions.filter(action=>!/^((check and )?stir)\b/i.test(action.title)):actions;
 }
 function renderTaskReminders(r,task,index,options){
  if(!options.length)return '';
  const buttons=options.map(option=>{
    const actions=taskTimerActions(r,task,option);
-   const label=option.range?'Check at '+option.label:'Start timer · '+option.label;
+   const label=option.range?'Check at '+option.label:(option.resting?'Start rest timer · ':'Start timer · ')+option.label;
    const turns=actions.length?' + '+actions.length+' action reminder'+(actions.length===1?'':'s'):'';
    const stir=simmerStirAllowed(r,task,option)?' + stir every 3 min':'';
-   return `<button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="${option.seconds}" data-task-index="${index}">⏱ ${esc(label)}${option.range?' (range '+esc(option.rangeLabel)+')':''}${turns}${stir}</button>`;
+   return `<button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="${option.seconds}" data-timer-option="${option.optionIndex}" data-task-index="${index}">⏱ ${esc(label)}${option.range?' (range '+esc(option.rangeLabel)+')':''}${turns}${stir}</button>`;
  }).join('');
  const actions=taskTimerActions(r,task,options[0]);
  const timedActions=actions.length?`<p class="beginner-turn-help">Starting the cooking timer also sets: ${actions.map(a=>esc(a.title)+' at '+count(a.seconds/60)+' minutes').join('; ')}. Follow any other stirring or turning in the step. The main timer keeps running.</p>`:'';
@@ -232,9 +255,10 @@ function renderTaskReminders(r,task,index,options){
 }
 function packetTimerActionIndex(text,actions){
  const packet=/pack(?:et)?|according to/i;
- if(!packet.test(text)||!/cook|boil|noodle|pasta|rice|pea|gnocchi/i.test(text))return -1;
- const timing=actions.findIndex(action=>packet.test(action)&&/\b(?:times?|minutes?|standing|cook(?:s|ing)?|boil(?:s|ing)?|simmer(?:s|ing)?)\b/i.test(action));
- return timing>=0?timing:actions.findIndex(action=>packet.test(action));
+ if(!packet.test(text))return -1;
+ return actions.findIndex(action=>packet.test(action)&&
+   /\b(?:cook|boil|simmer|heat|warm|roast|bake|microwave)\b/i.test(action)&&
+   !/^\s*(?:read|check)\b/i.test(action));
 }
 function renderPacketTimer(index,action){
  const rice=/\brice\b(?![\s-]+noodles?\b)/i.test(action);
@@ -342,11 +366,13 @@ function scheduleSimmerStir(parent,now){
  if(beginnerTimers.some(t=>t.id===id))return;
  beginnerTimers.push({id,recipeId:parent.recipeId,recipeTitle:parent.recipeTitle,title:'Stir the simmering dish',deadline,simmerTimerId:parent.id});
 }
-function startBeginnerTimer(r,task,index,seconds,option={seconds}){
+function startBeginnerTimer(r,task,index,seconds,option=reminderOptions(task.instructions).find(timer=>timer.seconds===seconds)||{seconds}){
  if(!Number.isFinite(seconds)||seconds<1||seconds>86400)return;
  armBeginnerAudio();
  const now=Date.now(),turns=taskTimerActions(r,task,option),tray=r.id==='chicken-roast'&&turns.length;
- const id=r.id+'|'+index+'|'+seconds,stir=simmerStirAllowed(r,task,option);
+ const sameDuration=reminderOptions(task.instructions).filter(timer=>timer.seconds===seconds);
+ const suffix=option.packet?'|packet':sameDuration.length>1?'|action-'+option.optionIndex:'';
+ const id=r.id+'|'+index+'|'+seconds+suffix,stir=simmerStirAllowed(r,task,option);
  removeBeginnerTimer(id+'|stir');
  const add=(id,title,duration)=>{
   removeBeginnerTimer(id);
@@ -354,7 +380,7 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
   beginnerTimers.push(timer);
   return timer;
  };
- const main=add(id,tray?'Check the traybake — continue cooking if needed':r.id==='lamb-koftas'&&turns.length?'Check koftas are cooked through':task.title,seconds);
+ const main=add(id,tray?'Check the traybake — continue cooking if needed':r.id==='lamb-koftas'&&turns.length?'Check koftas are cooked through':option.resting?task.title+' · Rest or stand':option.packet?task.title+' · Packet time':task.title,seconds);
  if(stir){
   main.simmerStartedAt=now;
   scheduleSimmerStir(main,now);
@@ -475,19 +501,60 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 window.addEventListener('pageshow',()=>{if(beginnerTimers.some(t=>t.deadline<=Date.now())){beginnerLastAlarmAt=0;tickBeginnerTimers();}});
+const writtenShares=new Map([
+ ['half',1/2],['a third',1/3],['one third',1/3],['two thirds',2/3],
+ ['a quarter',1/4],['one quarter',1/4],['three quarters',3/4],['one fifth',1/5]
+]);
+const shareAliases=ingredient=>{
+ const [id,name]=ingredient;
+ const terms=[id.replace(/-/g,' '),name.toLowerCase().split(/,| \(/)[0]];
+ if(id.endsWith('-oil'))terms.push('oil');
+ if(id.endsWith('-stock'))terms.push('stock');
+ if(/cheddar|parmesan|hard-cheese/.test(id))terms.push('cheese');
+ if(id==='plain-flour')terms.push('flour');
+ return [...new Set(terms)];
+};
+function writtenIngredientShare(task,ingredient,recipe){
+ const aliases=shareAliases(ingredient).filter(alias=>
+   !recipe.ingredients.some(other=>other!==ingredient&&shareAliases(other).includes(alias)));
+ if(!aliases.length)return null;
+ const names=aliases.map(alias=>alias.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')).sort((a,b)=>b.length-a.length);
+ const pattern=new RegExp('\\b(remaining half|remaining|'+[...writtenShares.keys()].join('|')+') (?:of )?(?:the )?(?:(?:measured|grated|crushed|prepared) )?(?:'+names.join('|')+')\\b','gi');
+ const matches=[...task.instructions.matchAll(pattern)].filter(match=>{
+   const before=task.instructions.slice(0,match.index),after=task.instructions.slice(match.index+match[0].length);
+   return !/\b(?:reserve|set aside|save|up to)\s+(?:the )?$/i.test(before)&&
+     !(/\bset\s*$/i.test(before)&&/^\s+aside\b/i.test(after));
+ });
+ if(matches.length!==1)return null;
+ const wording=matches[0][1].toLowerCase();
+ return wording==='remaining half'?1/2:writtenShares.get(wording)||wording;
+}
+function stepIngredientAmount(recipe,task,ingredient){
+ if(Object.hasOwn(task.ingredientAmounts||{},ingredient[0]))return task.ingredientAmounts[ingredient[0]];
+ const share=writtenIngredientShare(task,ingredient,recipe);
+ if(typeof share==='number')return ingredient[2]*share;
+ if(share!=='remaining')return null;
+ const previous=guideTasks(recipe).slice(0,guideTasks(recipe).indexOf(task))
+   .filter(stage=>stage.uses.includes(ingredient[0]))
+   .map(stage=>writtenIngredientShare(stage,ingredient,recipe)).filter(Boolean);
+ return previous.length===1&&typeof previous[0]==='number'?ingredient[2]*(1-previous[0]):null;
+}
 function beginnerIngredientRows(r,task,portions){
  const keys=task.uses||[];const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
  if(!items.length)return '';
  const notes=task.ingredientNotes;
- const amounts=task.ingredientAmounts;
- const heading=notes||amounts?'Amounts for this task':'Measured recipe amounts';
- const explanation=notes?'Use the amount shown for this task. The lemon and garlic come from the recipe’s ingredient list.':
-   amounts?'Use the amounts shown here for this task.':
-   `These are recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. If this step gives a specific amount, use that amount. Only add ingredients when the step tells you to.`;
- return `<section class="beginner-amounts" id="guide-task-amounts" tabindex="-1" aria-label="Ingredient amounts for this task"><h4>${heading}</h4><p>${explanation}</p><ul>${items.map(i=>{
-   const note=notes?.[i[0]];
-   const measured=Object.hasOwn(amounts||{},i[0])?[i[0],i[1],amounts[i[0]],i[3]]:i;
-   return `<li><strong>${esc(i[1])}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,measured,portions)}</span></li>`;
+ const rows=items.map(ingredient=>({ingredient,note:notes?.[ingredient[0]],amount:stepIngredientAmount(r,task,ingredient)}));
+ const hasStepAmounts=rows.some(row=>row.note||row.amount!==null);
+ const heading=hasStepAmounts?'Amounts for this task':'Measured recipe amounts';
+ const explanation=hasStepAmounts
+   ? 'Use the amounts marked for this task. Recipe totals are there for reference.'
+   : 'These are recipe totals. Follow the instruction for how much to add now.';
+ return `<section class="beginner-amounts" id="guide-task-amounts" tabindex="-1" aria-label="Ingredient amounts for this task"><h4>${heading}</h4><p>${explanation}</p><ul>${rows.map(({ingredient,note,amount})=>{
+   const [,name,quantity]=ingredient;
+   const measure=recipeItemMeasure(r,ingredient,portions);
+   if(amount!==null)measure.qty*=amount/quantity;
+   const label=note?'':amount!==null?' for this task':hasStepAmounts?' recipe total':'';
+   return `<li><strong>${esc(name)}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):formatRecipeItemAmount(ingredient,measure)+label}</span></li>`;
  }).join('')}</ul></section>`;
 }
 function renderGlobalBeginnerTimers(){const root=document.getElementById('beginner-global-timers');if(root)root.innerHTML=guideId?'':renderBeginnerTimers();}
@@ -693,11 +760,11 @@ function renderBeginnerTask(r,index){
  const actions=text.trim().split(GUIDE_ACTION_BREAK);
  const actionIllustrations=actions.map(()=>[]);
  const taskIllustrations=new Set(illustrationKeys);
- if(actions.length>1&&taskIllustrations.size){
-   // Retain the task's reviewed selection, then place each picture at the first sentence it illustrates.
-   // Context-dependent selections stay with the whole task if no sentence matches on its own.
+ if(actions.length===1){
+   actionIllustrations[0]=illustrationKeys;
+ }else if(taskIllustrations.size){
    actions.forEach((action,actionIndex)=>{
-     for(const key of CookIllustrations.select(action)){
+     for(const key of CookIllustrations.selectAction(action,r.id)){
        if(taskIllustrations.delete(key))actionIllustrations[actionIndex].push(key);
      }
    });
@@ -712,9 +779,10 @@ function renderBeginnerTask(r,index){
    (checkAction===actionIndex?renderThermometerAlternative(alternative):'')+
    CookIllustrations.render(actionIllustrations[actionIndex]));
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
+ ${t.title==='Prepare the vegetables first'?'<p class="guide-step-hint">If you’ve prepared these in Get Ready, check them here and move on.</p>':''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
- <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>${CookIllustrations.render([...taskIllustrations])}</div>
+ <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div></div>
  ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
  ${t.check&&!GENERIC_TASK_CHECKS.has(t.check)?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
  ${checkAction<0?renderThermometerAlternative(alternative):''}
@@ -782,7 +850,9 @@ function ingredientPreparationHelp(r,i,portions){
   const mobileLabels={home:'Home',recipes:'Recipes',planner:'Meal Planning',shopping:'Shopping',pantry:'Pantry',settings:'Settings'};
   const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pounds=n=>'£'+Number(n||0).toFixed(2);
-  const recipeDuration=r=>r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min';
+  const recipeDuration=r=>r.id.endsWith('overnight-oats')&&r.time<60
+    ? r.time+' min prep + overnight chill'
+    : r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min';
   function recipePrice(recipe, portions = recipe.servings, sauce) {
     const cost = recipeCost(recipe, portions, sauce);
     return cost > 0 ? 'Estimated cost ' + pounds(cost) : 'Estimated cost unavailable';
@@ -2791,7 +2861,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function prepNoteForStart(recipe,i){
     const baseId = recipe.id.split('~')[0];
     const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
+    if(i[0]==='water'&&explicit==='Measure prepared liquid, not dry stock powder; make stock to the packet dilution.'){
+      return 'Measure the amount of water shown and set it aside for the cooking step.';
+    }
     if(explicit){
+      if(i[0].startsWith('frozen-')&&/^Measure the amount shown(?: in your ingredients list| and set it aside until the task that uses it)?\.?$/i.test(explicit)){
+        return 'Measure the amount shown and keep it frozen until its cooking step. Follow the packet cooking instructions.';
+      }
       if(explicit==='Keep chilled until needed; grate cheese, dice ham or bacon, or unroll pastry when instructed.'){
         return 'Keep chilled until the cooking step that uses it.';
       }
@@ -3407,8 +3483,19 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='home-diners-me'||act==='home-diners-all'){updateHomeDiners(act.endsWith('all')?state.members:state.members.slice(0,1));return}
     if(act==='home-food-preferences'){navigate('household');document.getElementById('food-preferences-title')?.scrollIntoView();return}
     if(act.startsWith('go-')){closeModal();navigate(({ 'go-planner':'planner','go-recipes':'recipes','go-shopping':'shopping','go-settings':'settings','go-pantry':'pantry','go-tonight':'tonight','go-school':'school' })[act]||'home');return}
-    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=reminderOptions(scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds);if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
-    if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}startBeginnerTimer(r,task,index,minutes*60);return}
+    if(act==='beginner-start-timer'){
+      if(!guideId)return;
+      const r=recipeById(guideId),p=guideProgress(),key=el.dataset.taskIndex;
+      const index=guideTaskIndexForStep(r,p);
+      const isSauce=key==='sauce'&&guideHasSauce(r,p)&&p.step===sauceInsertStep(r);
+      const task=isSauce?guideSauceTask(sauceFor(r),guideServings):key!=='sauce'&&Number(key)===index?currentBeginnerTask(r,index):null;
+      if(!task)return;
+      const text=isSauce?task.instructions:scaledInstruction(task.instructions,r,guideServings);
+      const option=reminderOptions(text)[Number(el.dataset.timerOption)];
+      if(option?.seconds===Number(el.dataset.seconds))startBeginnerTimer(r,task,isSauce?'sauce':index,option.seconds,option);
+      return;
+    }
+    if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}startBeginnerTimer(r,task,index,minutes*60,{seconds:minutes*60,packet:true});return}
     if(act==='beginner-toggle-timers'){setBeginnerTimersExpanded(!beginnerTimersExpanded);refreshBeginnerTimerPanels();return}
     if(act==='beginner-toggle-alarm-settings'){beginnerAlarmSettingsExpanded=!beginnerAlarmSettingsExpanded;refreshBeginnerTimerPanels();return}
     if(act==='beginner-stop-timer'){dismissBeginnerTimer(el.dataset.timerId);return}

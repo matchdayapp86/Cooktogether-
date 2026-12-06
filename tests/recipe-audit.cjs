@@ -144,12 +144,20 @@ for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
  assert(tools.includes('Mixing bowl')&&tools.includes('Saucepan and lid')&&tools.includes('Sieve'));
  assert.doesNotMatch(a.render(jerk,0),/Garlic press or grater/);
  assert.match(a.render(jerk,2),/<strong>No food thermometer\?<\/strong>/);
- const beans=a.render(jerk,a.tasks(jerk).findIndex(task=>task.title==='Warm the beans in the rice'));
+ const beanIndex=a.tasks(jerk).findIndex(task=>task.title==='Warm the beans in the rice');
+ const beanTask=a.tasks(jerk)[beanIndex];
+ const beans=a.render(jerk,beanIndex);
  const actions=[...beans.matchAll(/<li>([\s\S]*?)<\/li>/g)];
  assert.match(actions[0][1],/^Drain and rinse the canned beans\.[\s\S]*data-illustration="beans-drain-rinse"/);
  assert.match(actions[1][1],/^Fold through rice,[\s\S]*data-seconds="300"/);
- assert.match(actions[2][1],/^Turn off heat and stand covered for 5 minutes\./);
+ assert.match(actions[2][1],/^Turn off heat and stand covered for 5 minutes\.[\s\S]*Start rest timer/);
  assert.equal([...beans.matchAll(/data-illustration="beans-drain-rinse"/g)].length,1);
+ for(const timer of a.reminders(beanTask.instructions))a.start(jerk,beanTask,beanIndex,timer.seconds,timer);
+ const beanTimers=a.timers().filter(timer=>timer.recipeId===id);
+ assert.equal(beanTimers.length,2);
+ assert.equal(new Set(beanTimers.map(timer=>timer.id)).size,2);
+ for(const timer of beanTimers)a.dismiss(timer.id);
+ assert.match(a.handoff(jerk,2),/start the coconut rice/);
 }
 assert(prepEquipment(a.resolve('chicken-coconut-lime-soup')).includes('Grater'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
@@ -159,6 +167,8 @@ for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (on
  assert(satayTools.includes(item),item+' missing from satay prep');
 }
 assert.match(a.prep(satay,4,[]),/Wash the bowl you mixed the sauce in before using it for the cucumber/);
+assert.match(a.render(satay,4),/covered and chilled separately/);
+assert.match(a.render(satay,9),/data-seconds="300"/);
 assert(!prepEquipment(a.resolve('pesto-chicken')).some(item=>['Fridge','Clean spoon','Clean chopping board'].includes(item)));
 
 assert.deepEqual(Array.from(a.tasks(satay)[5].uses),['cucumber','rice-vinegar']);
@@ -170,6 +180,13 @@ a.setPortions(3);
 assert.match(a.render(a.resolve('lamb-koftas'),4),/Plan on two koftas per person/);
 a.setPortions(4);
 const riceStep=a.render(a.resolve('chicken-katsu-rice'),8);
+const katsu=a.resolve('chicken-katsu-rice');
+assert.match(a.render(katsu,2),/Plain white flour<\/strong><span>20g for this task/);
+assert.match(a.render(katsu,5),/Plain white flour<\/strong><span>60g for this task/);
+a.setPortions(2);
+assert.match(a.render(katsu,2),/Plain white flour<\/strong><span>10g for this task/);
+assert.match(a.render(katsu,5),/Plain white flour<\/strong><span>30g for this task/);
+a.setPortions(4);
 assert.match(riceStep,/Cook rice following pack instructions while chicken bakes\.<\/p><div class="beginner-packet-timer"/);
 const pastaStep=a.render(a.resolve('beef-meatballs-spaghetti'),7);
 assert.match(pastaStep,/Cook spaghetti following pack instructions\.<div class="beginner-packet-timer".*<\/div><\/li><li>Check a thick meatball/);
@@ -182,6 +199,9 @@ assert.equal(a.actions(lamb,kofta,600).map(c=>c.seconds).join(','),'180,360,540'
 assert.equal(a.actions(r,{instructions:'Bake for 30 minutes without turning.'},1800).length,0);
 assert.equal(a.actions(r,{instructions:'Fry for 15 minutes, turning every 5 minutes.'},900).map(c=>c.seconds).join(','),'300,600');
 assert.equal(a.reminders('Check the centre is 75°C for 30 seconds.').length,0);
+assert.equal(a.reminders('Cook for 1 hour 45 minutes to 2 hours.')[0].seconds,6300);
+assert.equal(a.reminders('Cook for 1 hour 45 minutes to 2 hours.').length,1);
+assert.equal(a.reminders('Rest for 5 minutes before serving.')[0].seconds,300);
 // Starting a replacement duration for the same action must not leave stale cues.
 a.start(r,task,4,1320);assert.equal(a.timers().length,2);
 a.start(r,task,4,1320);assert.equal(a.timers().length,2);
@@ -219,7 +239,7 @@ for(const [id,index,expected] of [
  ['chicken-satay-cucumber-rice',7,/check it’s cooked through/],
  ['chicken-satay-cucumber-rice',8,/cooked and checked every batch/],
  ['lamb-koftas',3,/finished this task/],
- ['slow-beef-black-bean',5,/finished this task/],
+ ['slow-beef-black-bean',5,/Start the rice in the next task when the main dish has roughly that much cooking time left/],
  ['sausage-mash-beans~hob',2,/finished this task/]
 ]){
  assert.match(a.handoff(a.resolve(id),index),expected,id);
@@ -234,7 +254,7 @@ for(const [id,expected] of [
  ['pork-chops',/juices are clear/],
  ['beef-burgers-wedges',/centre of the thickest piece/],
  ['beef-chilli',/largest clumps of mince/],
- ['rosemary-lamb-steaks-mash',/Sear every exposed outside surface/],
+ ['rosemary-lamb-steaks-mash',/cut into the thickest part.*centre is steaming hot/],
  ['turkey-bbq-meatloaf',/steaming hot with no pink/],
  ['beef-paprika-goulash',/largest pieces of meat/],
  ['lunch-bacon-sweetcorn-cheddar-toasties',/thickest rasher/]

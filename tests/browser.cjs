@@ -331,7 +331,34 @@ const hooks=`window.cookTest={
  await page.locator('[data-action="beginner-start-timer"][data-seconds="1500"]').click();
  await nextCookTask.click();
  assert.match(await page.locator('.beginner-task-heading h3').innerText(),/Season and fry the chicken/);
- assert.equal(await page.evaluate(()=>cookTest.getTimers().length),1);
+ assert.equal(await page.evaluate(()=>cookTest.getTimers().length),2);
+ await page.locator('[data-action="beginner-toggle-timers"]').click();
+ await page.locator('[data-action="beginner-stop-timer"]').first().click();
+ await page.locator('[data-action="beginner-stop-timer"]').click();
+ // The equally long cooking and rest timers stay with their instructions and can run independently.
+ await page.setViewportSize({width:320,height:640});
+ await page.evaluate(()=>cookTest.open('jerk-chicken-rice-beans',4));
+ const beanActions=page.locator('#guide-current-instruction .guide-action-list > li');
+ const beanPicture=beanActions.nth(0).locator('[data-illustration="beans-drain-rinse"]');
+ const beanCookTimer=beanActions.nth(1).getByRole('button',{name:/Start timer/});
+ const beanRestTimer=beanActions.nth(2).getByRole('button',{name:/Start rest timer/});
+ assert.equal(await beanPicture.count(),1);
+ assert(await beanPicture.evaluate((button)=>button.closest('li').getBoundingClientRect().bottom<=button.closest('li').nextElementSibling.getBoundingClientRect().top));
+ await beanCookTimer.click();
+ await beanRestTimer.click();
+ const beanTimers=await page.evaluate(()=>cookTest.getTimers());
+ assert.equal(beanTimers.length,2);
+ assert.notEqual(beanTimers[0].id,beanTimers[1].id);
+ assert(await nextCookTask.isVisible());
+ await page.locator('[data-action="beginner-toggle-timers"]').click();
+ await page.locator('[data-action="beginner-stop-timer"]').first().click();
+ await page.locator('[data-action="beginner-stop-timer"]').click();
+ await page.evaluate(()=>cookTest.open('chicken-roast',-1));
+ await page.locator('[data-action="guide-sauce-toggle"]').check();
+ await page.evaluate(()=>cookTest.open('chicken-roast',10));
+ const optionalSauceTimer=page.locator('#guide-current-instruction [data-task-index="sauce"][data-seconds="120"]');
+ await optionalSauceTimer.click();
+ assert(await page.evaluate(()=>cookTest.getTimers().some(timer=>timer.id.includes('|sauce|'))));
  await page.locator('[data-action="beginner-toggle-timers"]').click();
  await page.locator('[data-action="beginner-stop-timer"]').click();
  // Named timers, compact bar, expiry, extensions, and stop.
