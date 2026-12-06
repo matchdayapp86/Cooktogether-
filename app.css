@@ -265,9 +265,10 @@ body.picker-open{overflow:hidden}
 .guide-note strong{color:#514830}
 .guide-tools{display:flex;gap:8px;margin-top:17px;flex-wrap:wrap}
 .guide-soft-button{background:#f0f5ed;border:1px solid #dce9dc;padding:10px 13px;font-size:12px;font-weight:750;color:#38654c;border-radius:11px}
-.guide-footer{background:#fff;border-top:1px solid #e3e8e2;padding:14px 22px calc(14px + env(safe-area-inset-bottom));display:flex;gap:11px;flex-shrink:0}
-.guide-footer .btn{min-height:50px;font-size:14px;flex:1}
-.guide-footer .btn-primary{flex:1.7}
+.guide-footer{background:#fff;border-top:1px solid #e3e8e2;padding:14px 22px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px 11px;flex-shrink:0}
+.guide-footer .guide-handoff{grid-column:1/-1;margin:0;color:#24483c;font-size:.875rem;line-height:1.4}
+.guide-footer .guide-handoff strong{display:block;margin-bottom:2px;color:#153f34}
+.guide-footer .btn{min-height:50px;font-size:14px}
 .guide-finish-actions{display:grid;gap:10px;margin-top:20px}
 .guide-finish-actions .btn{white-space:normal;min-height:49px}
 /* v0.10: step-by-step teaching prompts, visible by default and easy to hide. */

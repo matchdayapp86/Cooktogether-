@@ -49,6 +49,54 @@ function guideTasks(r){
 }
 function guideTaskCount(r){return guideTasks(r).length;}
 function currentBeginnerTask(r,index){return guideTasks(r)[index];}
+function nextTaskTiming(recipe,index,nextIsSauce=false){
+ const task=currentBeginnerTask(recipe,index),next=currentBeginnerTask(recipe,index+1);
+ if(!task)return '';
+ if(nextIsSauce)return sauceFor(recipe)?.timingCue||'Read the optional sauce task for when to start it. Keep following this task’s timers and checks.';
+ if(!next)return 'Finish this task and follow any final checks, then finish the guide.';
+
+ // Use timing written in the recipe. A cooking duration alone never authorises a handoff.
+ const text=task.instructions,nextText=next.instructions;
+ const glaze=nextText.match(/^During the last (\d+) minutes before the roasting timer ends\b/i);
+ if(glaze)return 'Wait until '+glaze[1]+' minutes are left on the roast timer, then move on to brush on the glaze.';
+ const chipTurn=/^After turning the chips\b/i.test(nextText)&&text.match(/\bturning after (\d+) minutes/i);
+ if(chipTurn)return 'After '+chipTurn[1]+' minutes, turn the chips, then move on to start the chicken. Keep the chips roasting.';
+ const roastSide=recipe.sundayRoast&&nextText.match(/^Start about (\d+(?:[–-]\d+)?) minutes before the meat is due out\b/i);
+ if(roastSide)return 'Start the next task when the meat has about '+roastSide[1]+' minutes left on its timer.';
+ const timerCheck=nextText.match(/^When the ([a-z]+(?: [a-z]+)?) timer (?:ends|goes off|sounds)\b/i);
+ if(timerCheck)return 'Wait for the '+timerCheck[1]+' timer, then use the cooking checks in the next task.';
+
+ if(recipe.id==='chicken-satay-cucumber-rice'){
+  if(task.title==='Marinate the chicken for 20 minutes'&&/^Add coconut milk to the serving sauce/.test(next.title)){
+   return 'Once the chicken is in the fridge, you can prep the reserved sauce with clean utensils. Give the chicken its full 20 minutes to marinate before frying.';
+  }
+  if(task.title==='Cook rice following pack instructions'&&next.title==='Fry the chicken strips in batches'){
+   return 'Follow the rice packet. If you cook the rice and chicken together, keep track of both pans and allow 8–12 minutes for each chicken batch.';
+  }
+  if(task.title==='Fry the chicken strips in batches'&&next.title==='Check each batch of chicken is cooked'){
+   return 'After frying this batch, move on to check it’s cooked through before lifting it out of the pan.';
+  }
+  if(task.title==='Check each batch of chicken is cooked'){
+   return 'If any strips are still waiting to be fried, go back to the frying task. Move on once you’ve cooked and checked every batch.';
+  }
+ }
+ if(task.whileCooking)return task.whileCooking+' Keep an eye on anything that’s still cooking.';
+
+ const cool=text.match(/\bCool for (\d+) minutes?\. Add it to the chilled turkey mince in the next task\./i);
+ if(cool)return 'Wait '+cool[1]+' minutes, then move on once the onion mixture is cool enough to mix into the turkey.';
+ const rest=text.match(/\bRest (?:chicken )?(?:for )?(\d+) minutes?\./i);
+ if(rest&&/\bResting means leaving it undisturbed\b/i.test(text))return 'Let it rest for '+rest[1]+' minutes before moving on.';
+
+ // These instructions already tell the cook to start both jobs together.
+ const overlap=text.split(GUIDE_ACTION_BREAK).find(action=>
+   /^(?:(?:Continue with the next tasks?|Move on|Start the next task|Start the filling|Begin the meat filling|Prepare the sauce|Cook the meat) while\b|Move straight on once\b|While it bakes, start the bean mixture\b|Start (?:the timer|the reminder) .*? then go straight to (?:the rice step|the next task)\b)/i.test(action));
+ if(overlap)return overlap+' Keep any cooking timers running.';
+ if(/^(?:Meanwhile\b|While .*? (?:is cooking|is in the oven|bakes?|cooks?|simmers?|roasts?|rests?|boils?|soaks?),)/i.test(nextText)
+    && /\b(?:cook|roast|simmer|bake|boil|rest|soak)\b/i.test(text)){
+   return 'You can open the next task while this is cooking. Follow its timing and come back for any checks still due in this task.';
+ }
+ return 'Move on as soon as you’ve finished this task and any checks it asks for.';
+}
 function scaledInstruction(text,r,portions){
  let s=String(text||'');if(r.fixedBatch||portions===r.servings)return s;
  const ratio=portions/r.servings,words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,both:2};
@@ -633,7 +681,7 @@ const GENERIC_TASK_CHECKS = new Set([
  'Check that serving.',
  'Check that assembling.'
 ]);
-function renderBeginnerTask(r,index,showNextTaskHint=true){
+function renderBeginnerTask(r,index){
  const t=currentBeginnerTask(r,index);if(!t)return '';
  const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=reminderOptions(text);
  const illustrationKeys=CookIllustrations.selectTask(t.instructions,{recipeId:r.id,taskIndex:index,skills:t.skills});
@@ -655,7 +703,6 @@ function renderBeginnerTask(r,index,showNextTaskHint=true){
  ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
  ${t.check&&!GENERIC_TASK_CHECKS.has(t.check)?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
  ${checkAction<0?renderThermometerAlternative(alternative):''}
- ${showNextTaskHint&&t.whileCooking?`<p class="beginner-check beginner-while-cooking"><strong>While you wait</strong> ${esc(t.whileCooking)} Keep an eye on anything that’s still cooking.</p>`:''}
  ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
  ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
  ${amounts}
@@ -2907,11 +2954,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     renderGlobalBeginnerTimers();
     const r=recipeById(guideId);if(!r)return;
     const p=guideProgress(),n=guideTaskCount(r),reviewing=isReviewingGuidePrep(),hasSauce=guideHasSauce(r,p),sauceSlot=sauceInsertStep(r),lastStep=n+(hasSauce?1:0);const step=reviewing?0:p.step,sauceStage=!reviewing&&hasSauce&&step===sauceSlot,finished=!reviewing&&step===guideFinalStep(r,p),taskIndex=guideTaskIndexForStep(r,{...p,step}),currentSauce=sauceFor(r);
+    const handoff=step>0&&!reviewing&&!finished
+      ? (sauceStage?'Once the sauce is ready, go back to the main recipe.':nextTaskTiming(r,taskIndex,hasSauce&&step+1===sauceSlot))
+      : '';
     const progress=finished?100:Math.min(99,Math.round(Math.max(0,p.step-1)/lastStep*100));
     const completed=p.checked.filter(i=>i>=0&&i<r.ingredients.length).length;
     const checklist=`<section class="guide-ingredients" aria-labelledby="guide-ingredients-title"><h4 id="guide-ingredients-title" tabindex="-1">Ingredient quantities (${completed}/${r.ingredients.length} checked)</h4><p>Check amounts whenever needed. Tick items to keep track; Pantry stock will not change.</p><div class="guide-checklist">${r.ingredients.map((i,k)=>{const yes=p.checked.includes(k);return `<label class="guide-check ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span><b>${esc(i[1])}</b><small>${recipeItemAmount(r,i,guideServings)}</small></span></label>`}).join('')}</div></section>`;
     const content=step===0?prepDisplay(r,guideServings,p.checked)+renderGuideSauceChoice(r,p):sauceStage?renderGuideSauceStage(r,guideServings):finished?`<div class="guide-stage-label">YOU'VE REACHED THE FINAL STEP</div><div class="guide-step-card"><span class="guide-step-icon" aria-hidden="true">🎉</span><h3>Your recipe is ready to check!</h3><p class="guide-step-text">Review your dish, check it's fully cooked and safe to serve, and enjoy it together.</p><p class="guide-step-hint">You've completed the instructions. Now review what you really used so Pantry can update accurately.</p></div><div class="guide-finish-actions"><button type="button" class="btn btn-primary" data-action="guide-mark-cooked">✓ ${(guideDay&&state.cooked?.[guideDay])||(!guideDay&&state.standaloneCooked?.[guideProgress().sessionId])?'Review or correct amounts':'Review ingredients &amp; update Pantry'}</button><button class="btn" type="button" data-action="guide-back-recipe">Leave feedback or view the full recipe</button><button type="button" class="guide-soft-button" data-action="guide-restart">Cook it again from the start</button></div>`
-      :`${renderBeginnerTask(r,taskIndex,!hasSauce||step+1!==sauceSlot)}${step===lastStep?`<div class="guide-safety-final"><strong>Before serving:</strong> ${esc(r.safety?.cooking||'Check this food is cooked through before serving.')}${renderThermometerAlternative(thermometerAlternative(r,r.safety?.cooking||''))}</div>`:''}${hasSauce&&step+1===sauceSlot?`<div class="guide-sauce-timing"><strong>🍋 Up next: ${esc(currentSauce.name)}</strong><p>${esc(currentSauce.timingCue||'Make this optional sauce now, before the next main task.')}</p></div>`:''}<div class="guide-tools"><button type="button" class="guide-soft-button" data-action="guide-toggle-ingredients" aria-expanded="${guideShowIngredients}">${guideShowIngredients?'Hide':'Show'} all ingredients &amp; amounts</button></div>${guideShowIngredients?checklist:''}`;
+      :`${renderBeginnerTask(r,taskIndex)}${step===lastStep?`<div class="guide-safety-final"><strong>Before serving:</strong> ${esc(r.safety?.cooking||'Check this food is cooked through before serving.')}${renderThermometerAlternative(thermometerAlternative(r,r.safety?.cooking||''))}</div>`:''}${hasSauce&&step+1===sauceSlot?`<div class="guide-sauce-timing"><strong>🍋 Up next: ${esc(currentSauce.name)}</strong><p>${esc(currentSauce.timingCue||'Make this optional sauce now, before the next main task.')}</p></div>`:''}<div class="guide-tools"><button type="button" class="guide-soft-button" data-action="guide-toggle-ingredients" aria-expanded="${guideShowIngredients}">${guideShowIngredients?'Hide':'Show'} all ingredients &amp; amounts</button></div>${guideShowIngredients?checklist:''}`;
     document.getElementById('modal-root').innerHTML=`<div class="modal-overlay guide-overlay" id="guide-backdrop"><section class="guide-shell" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="guide-scroller" id="guide-scroller">
         <header class="guide-header"><div class="guide-header-main"><button class="guide-back" type="button" data-action="guide-back-recipe">← Recipe</button><button class="guide-close" type="button" data-action="guide-close" aria-label="Close cooking guide">×</button></div><div class="guide-kicker">IT’S COOKING SIMPLE · GUIDED COOKING</div><h2 id="guide-title">${r.emoji} ${esc(r.title)}</h2><div class="guide-meta"><span>⏱ About ${recipeDuration(r)} total</span><span>${guideServings} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}</span>${guideDay?`<span>${esc(guideDay)}'s planned recipe</span>`:''}</div><div class="guide-track" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="guide-fill" style="width:${progress}%"></div></div><div class="guide-progress-label" aria-live="polite">${reviewing?`Reviewing prep · task ${p.step} saved`:finished?'All steps viewed':step===0?'Get ready':sauceStage?'Optional sauce · extra stage':`Task ${taskIndex+1} of ${n}`}${reviewing?` <button type="button" class="guide-prep-shortcut" data-action="guide-resume-prep">Return to task ${p.step}</button>`:step>=1&&!finished?' <button type="button" class="guide-prep-shortcut" data-action="guide-prep">Review prep</button>':''}</div></header>
@@ -2919,7 +2969,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       </div>
       <div id="guide-timer-rack">${renderBeginnerTimers()}</div>
       <p id="guide-timer-volume-hint" class="guide-timer-volume-hint" role="status" aria-atomic="true"></p>
-      <footer class="guide-footer">${reviewing?`<button type="button" class="btn btn-primary" style="width:100%;grid-column:1 / -1" data-action="guide-resume-prep">← Return to task ${p.step}</button>`:`<button type="button" class="btn" data-action="guide-previous" ${step===0?'disabled':''}>← Back</button>${finished?`<button type="button" class="btn btn-primary" data-action="guide-back-recipe">✓ Back to recipe</button>`:`<button type="button" class="btn btn-primary" data-action="guide-next">${step===0?'Start first task →':sauceStage?'Back to main recipe →':hasSauce&&step+1===sauceSlot?'Make optional sauce →':step===lastStep?'Finish guide →':'Next task →'}</button>`}`}</footer></section></div>`;
+      <footer class="guide-footer">${handoff?`<p class="guide-handoff" id="guide-handoff"><strong>When to move on</strong>${esc(handoff)}</p>`:''}${reviewing?`<button type="button" class="btn btn-primary" style="width:100%;grid-column:1 / -1" data-action="guide-resume-prep">← Return to task ${p.step}</button>`:`<button type="button" class="btn" data-action="guide-previous" ${step===0?'disabled':''}>← Back</button>${finished?`<button type="button" class="btn btn-primary" data-action="guide-back-recipe">✓ Back to recipe</button>`:`<button type="button" class="btn btn-primary" data-action="guide-next" ${handoff?'aria-describedby="guide-handoff"':''}>${step===0?'Start first task →':sauceStage?'Back to main recipe →':hasSauce&&step+1===sauceSlot?'Make optional sauce →':step===lastStep?'Finish guide →':'Next task →'}</button>`}`}</footer></section></div>`;
     document.getElementById('guide-title')?.setAttribute('tabindex','-1');document.getElementById('guide-title')?.focus({preventScroll:true});
   }
   function guideMove(offset){

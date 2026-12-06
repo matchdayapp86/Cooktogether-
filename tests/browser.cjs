@@ -322,6 +322,18 @@ const hooks=`window.cookTest={
  await page.evaluate(()=>cookTest.open('shepherds-pie',9));
  assert.equal(await page.locator('.beginner-task [data-illustration="soften"]').count(),0); // SVGs deliberately no longer appear
  assert.equal(await page.locator('.beginner-task [data-illustration="dice"]').count(),0);
+ // The timing cue sits by Next Task, and advancing preserves the cooking timer.
+ await page.evaluate(()=>cookTest.open('paprika-chicken-chips-beans',0));
+ const handoff=page.locator('.guide-footer #guide-handoff');
+ assert.match(await handoff.innerText(),/After 15 minutes, turn the chips/);
+ const nextCookTask=page.locator('.guide-footer [data-action="guide-next"]');
+ assert.equal(await nextCookTask.getAttribute('aria-describedby'),'guide-handoff');
+ await page.locator('[data-action="beginner-start-timer"][data-seconds="1500"]').click();
+ await nextCookTask.click();
+ assert.match(await page.locator('.beginner-task-heading h3').innerText(),/Season and fry the chicken/);
+ assert.equal(await page.evaluate(()=>cookTest.getTimers().length),1);
+ await page.locator('[data-action="beginner-toggle-timers"]').click();
+ await page.locator('[data-action="beginner-stop-timer"]').click();
  // Named timers, compact bar, expiry, extensions, and stop.
  await page.setViewportSize({width:390,height:640});
  await page.evaluate(()=>cookTest.open('shepherds-pie',3));
