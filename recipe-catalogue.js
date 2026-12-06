@@ -2103,9 +2103,8 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Spoon"
         ],
         "sourceStage": 1,
         "instructions": "Meanwhile mix wholegrain mustard, honey, crushed garlic, lemon juice and the remaining oil."
@@ -2122,8 +2121,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Half of the honey-mustard glaze is in a separate clean bowl for the final 5 minutes. The other half remains in the original bowl to coat raw chicken.",
         "tools": [
-          "Pastry brush",
-          "Cookware already in use"
+          "Second small bowl for the clean glaze",
+          "Spoon"
         ],
         "sourceStage": 2,
         "instructions": "Before touching the raw chicken, transfer half the honey-mustard glaze into a separate clean bowl and keep it aside for the final 5 minutes of roasting. Leave the other half in the original mixing bowl to coat the raw chicken; do not put a brush used on raw chicken into the reserved glaze."
@@ -5002,7 +5001,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The bottom of the pan has a light, even layer of oil.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Wide non-stick frying pan"
         ],
         "sourceStage": 0,
         "instructions": "Put 1 tbsp olive oil in a wide non-stick pan over medium heat. Tilt the pan carefully to spread the oil. Keep the pan on the hob and have the ingredients for the next task beside you."
@@ -14267,11 +14266,9 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly combined, without separate streaks.",
         "tools": [
-          "Saucepan",
+          "Mixing bowl",
           "Whisk",
-          "Measuring jug",
-          "Bowl or jug",
-          "Whisk or fork"
+          "Measuring jug"
         ],
         "sourceStage": 0,
         "instructions": "Make a well, add two eggs and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil."
@@ -15363,11 +15360,9 @@ window.COOK_RECIPES = [
         ],
         "check": "The required centre temperature has been maintained for the full stated time.",
         "tools": [
-          "Clean food thermometer",
-          "Dry oven gloves",
-          "Baking tin",
-          "Baking parchment",
-          "Scissors"
+          "Oven gloves",
+          "12-hole muffin tin",
+          "Paper muffin cases"
         ],
         "sourceStage": 0,
         "instructions": "Heat oven to 170°C fan and line a 12-hole muffin tin with paper cases."
@@ -15413,8 +15408,9 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food has the cut and size stated here and is ready for the next action.",
         "tools": [
-          "Non-slip board and knife",
-          "Kitchen scales or measuring jug"
+          "Kitchen scales",
+          "Bowl",
+          "Fork"
         ],
         "sourceStage": 1,
         "instructions": "Peel the ripe bananas and weigh 220g of the fruit without the skins. Put the banana in a bowl and press it against the bottom with the back of a fork until no large chunks remain."
@@ -15430,7 +15426,7 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly combined, without separate streaks.",
         "tools": [
-          "Bowl or jug",
+          "Another mixing bowl",
           "Whisk or fork"
         ],
         "sourceStage": 2,
@@ -18914,7 +18910,7 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly combined, without separate streaks.",
         "tools": [
-          "Bowl or jug",
+          "Mixing bowl",
           "Whisk or fork"
         ],
         "sourceStage": 0,
@@ -18972,8 +18968,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Baking tray",
+          "Oven gloves"
         ],
         "sourceStage": 2,
         "instructions": "Repeat in batches with the remaining butter, oil and bread. Keep cooked slices warm on a tray at 100°C fan while finishing."
@@ -24942,8 +24938,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Frying pan",
+          "Heatproof spoon"
         ],
         "sourceStage": 0,
         "instructions": "Cook onion in oil over medium heat for 8–10 minutes, stirring often."
@@ -24993,9 +24989,8 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Spoon"
         ],
         "sourceStage": 1,
         "instructions": "Mix turkey, egg, breadcrumbs and cooled onion."
@@ -25069,9 +25064,8 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Bowl",
+          "Spoon"
         ],
         "sourceStage": 3,
         "instructions": "Mix both tins of beans, including liquid from one, with remaining barbecue sauce and tomato purée."
@@ -31294,7 +31288,7 @@ window.COOK_RECIPES = [
         ],
         "check": "Onion looks more translucent and bends easily; other vegetables have softened as this action describes.",
         "tools": [
-          "Saucepan or frying pan already in use",
+          "Deep frying pan",
           "Heatproof spoon"
         ],
         "sourceStage": 1,

@@ -21,6 +21,9 @@
   function sauceIngredientsHtml(s,portions){
     return '<ul class="optional-sauce-ingredients">'+s.ingredients.map(i=>'<li><span>'+esc(i[0])+'</span><strong>'+ingredientAmount(i[1]*portions/4,i[2])+'</strong></li>').join('')+'</ul>';
   }
+  function sauceEquipmentHtml(s){
+    return '<p><strong>Equipment for the sauce</strong> '+s.equipment.map(esc).join(', ')+'.</p>';
+  }
   function sauceShopButton(r,portions){
     return '<button class="btn btn-sm" type="button" data-action="sauce-add-shopping" data-id="'+esc(r.id)+'" data-portions="'+portions+'">Add sauce extras to shopping list</button>';
   }
@@ -30,7 +33,7 @@
   }
   function renderGuideSauceChoice(r,p){
     const s=sauceFor(r);if(!s)return '';
-    return '<section class="optional-sauce-prompt"><h3>🍋 Fancy a sauce with that?</h3><p>'+esc(s.name)+' — '+esc(s.why)+'</p><label class="optional-sauce-label"><input type="checkbox" data-action="guide-sauce-toggle" '+(p.sauceEnabled?'checked':'')+'> Yes, show an extra guided sauce stage</label><p class="optional-sauce-small">The existing cooking times are unchanged. When part of a planned meal, sauce ingredients are included in your shopping list.</p>'+(p.sauceEnabled?sauceIngredientsHtml(s,guideServings)+(guideDay?'<p class="optional-sauce-small">These extras are included in your planned shopping list.</p>':sauceShopButton(r,guideServings)):'')+'<p class="optional-sauce-status">Optional development add-on, not yet kitchen-tested. Planned sauce extras are recorded when you review what you used after cooking.</p></section>';
+    return '<section class="optional-sauce-prompt"><h3>🍋 Fancy a sauce with that?</h3><p>'+esc(s.name)+' — '+esc(s.why)+'</p><label class="optional-sauce-label"><input type="checkbox" data-action="guide-sauce-toggle" '+(p.sauceEnabled?'checked':'')+'> Yes, show an extra guided sauce stage</label><p class="optional-sauce-small">The existing cooking times are unchanged. When part of a planned meal, sauce ingredients are included in your shopping list.</p>'+(p.sauceEnabled?sauceEquipmentHtml(s)+sauceIngredientsHtml(s,guideServings)+(guideDay?'<p class="optional-sauce-small">These extras are included in your planned shopping list.</p>':sauceShopButton(r,guideServings)):'')+'<p class="optional-sauce-status">Optional development add-on, not yet kitchen-tested. Planned sauce extras are recorded when you review what you used after cooking.</p></section>';
   }
   function renderGuideSauceStage(r,portions){
     const s=sauceFor(r);if(!s)return '';
@@ -706,7 +709,7 @@ function renderBeginnerTask(r,index){
  ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
  ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
  ${amounts}
- <section class="beginner-equipment"><h4>Equipment for this task</h4><ul>${t.tools.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul></section>
+ ${taskEquipmentSection(t)}
  ${instructions.some(i=>i.source)?`<details class="beginner-sources"><summary>Technique references</summary>${[...new Set(instructions.map(i=>i.source).filter(Boolean))].map(url=>`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Published technique ↗</a></p>`).join('')}</details>`:''}</section>`;
 }
 function ingredientPreparationHelp(r,i,portions){
@@ -2777,6 +2780,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const baseId = recipe.id.split('~')[0];
     const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
     if(explicit){
+      if(explicit==='Keep chilled until needed; grate cheese, dice ham or bacon, or unroll pastry when instructed.'){
+        return 'Keep chilled until the cooking step that uses it.';
+      }
       if(/onion/.test(i[0])){
         const onionNote=explicit.replace(/\b(?:one|two|three|four|\d+)\s+(?=(?:red |spring )?onions?\b)/gi,'the ').replace(/\bslice (?:one|two|three|four|\d+)(?=[.,]|$)/gi,'slice the amount shown');
         if(/spring/.test(i[0]))return 'Wash the spring onions, trim the roots and any tired tops. '+onionNote;
@@ -2807,12 +2813,18 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ['non-slip board', 'Chopping board'],
     ['clean board', 'Chopping board'],
     ['clean chopping board', 'Chopping board'],
+    ['stable board', 'Chopping board'],
     ['separate board', 'Separate chopping board for raw meat or fish'],
+    ['separate raw-chicken board', 'Separate chopping board for raw meat or fish'],
+    ['separate raw-food board and utensils', 'Separate chopping board for raw meat or fish'],
     ['sharp knife', 'Knife'],
     ['clean knife', 'Knife'],
     ['clean bowl', 'Bowl'],
     ['clean mixing bowl', 'Mixing bowl'],
+    ['large bowl', 'Mixing bowl'],
     ['clean plate', 'Plate'],
+    ['slow cooker and its manual', 'Slow cooker'],
+    ['slow cooker and manual', 'Slow cooker'],
     ['turner', 'Spatula (turner)'],
     ['dry oven gloves', 'Oven gloves'],
     ['dry oven gloves for hot cookware', 'Oven gloves'],
@@ -2823,16 +2835,102 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ['food thermometer if available', 'Food thermometer'],
     ['potato masher', 'Masher'],
     ['heat-safe colander', 'Colander'],
+    ['baking parchment', 'Baking paper'],
+    ['kitchen foil', 'Foil'],
     ['clean spoon', 'Spoon'],
     ['clean tasting spoon', 'Spoon'],
-    ['clean serving spoon', 'Serving spoon'],
+    ['clean serving spoon', 'Spoon'],
+    ['serving spoon', 'Spoon'],
+    ['large spoon', 'Spoon'],
     ['clean spoon or spatula', 'Spoon or spatula'],
     ['clean tongs', 'Tongs (clean before handling cooked food)']
   ]);
-  const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
+  const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|timer|clean utensils for the action described|clean hands or utensils|clean, dry hands|soap and running water|clean worktop|clean work surface|separate raw-food area|cookware already in use|pan from the previous step|baking tray or dish named in the action|oven-safe tray or dish|garlic press or grater where needed)$|\balready in use$/i;
+  const GRATING_ACTION = /\b(?:grate|grater|grating|zester)\b|\b(?:finely grated (?:lemon|lime|ginger)|grated (?:lemon|lime) zest)\b/i;
+  const HOT_COOKWARE = /\b(?:oven|bake|roast|grill|air fry|microwave|hot (?:plate|tray|tin|dish|pan|basket))\b/i;
+  const SERVING_ONLY = /^(?:clean serving utensils|plates|plates or bowls)$/i;
+  const NAMED_TASK_EQUIPMENT = [
+    ['Chopping board', /\b(?:chopping|cutting|clean|stable|non-slip) board\b/i, /board/i],
+    ['Separate chopping board for raw meat or fish', /\b(?:separate board|board for (?:the )?raw (?:meat|chicken|fish))\b/i, /separate.*(?:board|surface)/i],
+    ['Knife', /\bknife\b|\b(?:cut|slice|chop|dice|halve|quarter)\s+(?:the |into )/i, /knife/i],
+    ['Grater', GRATING_ACTION, /grater|zester/i],
+    ['Food thermometer', /\b(?:thermometer|probe)\b|\b(?:centre|thickest part)\b[^.!?]{0,75}\b(?:63|65|70|72|74|75|80)\s*°C/i, /thermometer/i],
+    ['Saucepan and lid', /\b(?:lidded saucepan|saucepan with (?:a |its )?lid)\b/i, /saucepan.*lid/i],
+    ['Saucepan', /\bsaucepans?\b|\b(?:fill|put|use|in) (?:a |one |another )?(?:large |separate )?pan (?:of |with )?(?:cold |boiling )?water\b/i, /saucepan/i],
+    ['Heavy pot with lid', /\bheavy (?:pan|pot)\b/i, /(?:pan|pot|casserole)/i],
+    ['Deep pan with lid', /\b(?:lidded pan|pan with a lid)\b/i, /(?:pan|pot|casserole)/i],
+    ['Deep pan', /\bdeep pan\b/i, /(?:pan|pot|casserole)/i],
+    ['Wide pan', /\bwide pan\b/i, /(?:pan|pot|casserole)/i],
+    ['Frying pan', /\b(?:frying[ -]pan|non-stick pan)\b|\bheat (?:the |remaining |a little )?oil in a pan\b/i, /frying pan|wok or/i],
+    ['Baking tray', /\b(?:(?:baking|lined|rimmed|hot|roasting) tray|baking sheet|(?:roast|warm) on (?:a |the )?tray|roast the (?:vegetables|potatoes).*\btray)\b/i, /(?:baking|rimmed|roasting|oven).*tray|roasting tin|grill tray/i],
+    ['Baking dish', /\b(?:baking dish|roasting dish|pie dish|ovenproof dish|oven-safe dish)\b/i, /(?:baking|pie|roasting|ovenproof|oven-safe).*dish|casserole/i],
+    ['Mixing bowl', /\b(?:into|in|over|use|using) (?:a |the |another )?(?:clean |small |large |mixing )?bowl\b/i, /bowl|cup/i],
+    ['Plate', /\b(?:on|onto|to) (?:a |the )?(?:clean |spare |separate )?plate\b/i, /plate/i],
+    ['Cup', /\b(?:into|in) (?:a |the )?(?:small |clean )?cup\b/i, /cup|mug/i],
+    ['Heatproof mug', /\b(?:a|the) mug of (?:the )?(?:starchy |hot |reserved )?(?:pasta )?water\b/i, /mug|heatproof jug$/i],
+    ['Whisk', /\bwhisk\b/i, /whisk/i],
+    ['Fork', /\bforks?\b/i, /fork/i],
+    ['Tongs', /\btongs\b/i, /tongs/i],
+    ['Spatula', /\bspatula\b/i, /spatula|turner/i],
+    ['Spoon', /\b(?:with|use|using) (?:a |the )?(?:small |large |clean |wooden )?spoon\b/i, /spoon/i],
+    ['Sieve', /\b(?:sieve|sift)\b|\b(?:rinse|drain)\b[^.!?]{0,45}\b(?:canned beans|the rice|kidney beans|chickpeas)\b/i, /sieve|colander/i],
+    ['Colander', /\bcolander\b|\bdrain\s+(?:off |the )?(?:pasta|potatoes|noodles)\b/i, /sieve|colander/i],
+    ['Masher', /\b(?:mash in|mash (?:with|the potatoes)|potato masher)\b/i, /masher|fork/i],
+    ['Oven gloves', /\b(?:oven gloves|bake|roast)\b/i, /oven gloves/i],
+    ['Baking paper', /\b(?:baking paper|baking parchment|parchment)\b/i, /baking paper|parchment/i],
+    ['Paper muffin cases', /\b(?:paper cases|muffin cases|cupcake cases)\b/i, /cases/i],
+    ['Cooling rack', /\b(?:wire rack|cooling rack|transfer to a rack)\b/i, /(?:wire|cooling) rack/i],
+    ['Skewer', /\b(?:clean skewer|a skewer into|a skewer goes)\b/i, /skewer/i],
+    ['Kitchen paper', /\b(?:kitchen paper|paper towels?)\b/i, /kitchen paper|paper towel/i],
+    ['Foil', /\bfoil\b/i, /foil/i],
+    ['Rolling pin', /\brolling pin\b|\broll out (?:the )?(?:dough|pastry)\b/i, /rolling pin/i]
+  ];
+  function equipmentForTask(task){
+    // Keeping food warm in the oven is an option in the breakfast builders.
+    const text=task.instructions.replace(/If you need to keep food hot while you finish, set the oven to 100°C fan\. Keep fully cooked food at or above 63°C in a covered ovenproof dish\./g,'');
+    const equipment=new Set();
+    for(const entry of task.tools){
+      const key=entry.trim().toLowerCase();
+      if(!key||PREP_TOOL_PLACEHOLDERS.test(key)||SERVING_ONLY.test(key))continue;
+      if(key==='bowl or pan'||key==='bowl or jug'||key==='saucepan or casserole')continue;
+      if(key==='optional oven')continue;
+      if(key==='toaster or dry frying pan'&&!/\b(?:toaster|toast the|toast in)\b/i.test(text))continue;
+      if(key==='covered ovenproof dish'&&!/\bovenproof dish\b/i.test(text))continue;
+      if(key==='saucepan'&&/\bwhisk\b/i.test(text)&&!/\b(?:boil|heat|simmer|saucepan|hob)\b/i.test(text))continue;
+      if(key==='covered container'&&!/\b(?:cover|overnight|marinade|marinate)\b/i.test(text))continue;
+      if(key==='scissors'&&!/\b(?:snip|scissors)\b/i.test(text))continue;
+      if(key==='clean spoon or spatula'&&/^(?:wash|rinse)\b/i.test(text)&&!/\b(?:spoon|spatula|mix|stir|fold|heat)\b/i.test(text))continue;
+      if(key==='baking tin'&&/\bbaking (?:sheet|trays?)\b/i.test(text))continue;
+      if(/parchment/.test(key)&&/\bpaper cases\b/i.test(text))continue;
+      if(/thermometer/i.test(key)&&!thermometerCheck.test(text)&&!task.optionalTemperatureCheck)continue;
+      if(/oven gloves|heatproof surface/i.test(key)&&!HOT_COOKWARE.test(text))continue;
+      if(/garlic press/.test(key)){
+        if(/\bgarlic\b/i.test(text))equipment.add('Knife');
+        continue;
+      }
+      if(/^(?:non-slip board and knife|knife and (?:stable |chopping )?board)$/.test(key)){
+        equipment.add('Chopping board');
+        equipment.add('Knife');
+        continue;
+      }
+      equipment.add(PREP_TOOL_NAMES.get(key)||entry.trim());
+    }
+    for(const [label,mentioned,covered] of NAMED_TASK_EQUIPMENT){
+      if(mentioned.test(text)&&![...equipment].some(tool=>covered.test(tool)))equipment.add(label);
+    }
+    if(/\b900g\/2lb loaf tin\b/i.test(text)&&equipment.delete('Baking tin'))equipment.add('900g (2lb) loaf tin');
+    if(/\btwo 20cm round sandwich tins\b/i.test(text)&&equipment.delete('Baking tin'))equipment.add('2 round 20cm cake tins');
+    if(/\b20cm square (?:metal |baking )?tin\b/i.test(text)&&equipment.delete('Baking tin'))equipment.add('20cm square baking tin');
+    return [...equipment];
+  }
+  function taskEquipmentSection(task){
+    const tools=equipmentForTask(task);
+    return tools.length?`<section class="beginner-equipment"><h4>Equipment for this task</h4><ul>${tools.map(tool=>`<li>${esc(tool==='Food thermometer'?'Food thermometer (optional)':tool)}</li>`).join('')}</ul></section>`:'';
+  }
   const PREP_EQUIPMENT_OVERRIDES = {
     'chicken-satay-cucumber-rice': {
       tools: [
+        'Hob',
         '2 bowls (one with a cover for the chicken)',
         '2 saucepans (one with a lid for the rice, one for the satay sauce)',
         'Frying pan',
@@ -2858,50 +2956,97 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard){
     const override=PREP_EQUIPMENT_OVERRIDES[recipe.id];
     if(override)return prepEquipmentSection(override.tools,override.note);
-    const equipment = new Map();
-    const add = value => {
-      const key = value.trim().toLowerCase();
-      if(!key||PREP_TOOL_PLACEHOLDERS.test(key))return;
-      const name = PREP_TOOL_NAMES.get(key)||value.trim();
-      const nameKey = name.toLowerCase();
-      if(!equipment.has(nameKey))equipment.set(nameKey,name);
-    };
+    const equipment = new Set();
     if(needsChoppingBoard){
-      add('Chopping board');
-      add('Knife');
+      equipment.add('Chopping board');
+      equipment.add('Knife');
     }
-    if(recipe.ingredients.some(([, , , unit])=>unit==='g'||unit==='kg'))add('Kitchen scales');
-    if(recipe.ingredients.some(([, , , unit])=>unit==='tsp'||unit==='tbsp'))add('Measuring spoons');
-    if(recipe.ingredients.some(([, , , unit])=>unit==='ml'||unit==='l'))add('Measuring jug');
-    if(prepNotes.some(note=>/\b(?:grate|grater|grating)\b/i.test(note)))add('Grater');
-
+    const units=new Set(recipe.ingredients.map(ingredient=>recipeItemMeasure(recipe,ingredient,recipe.servings).unit));
+    if(units.has('g')||units.has('kg'))equipment.add('Kitchen scales');
+    if(units.has('tsp')||units.has('tbsp'))equipment.add('Measuring spoons');
+    if(['ml','l','litre'].some(unit=>units.has(unit)))equipment.add('Measuring jug');
+    const optionalTools=new Set();
     for(const task of tasks){
-      for(const tool of task.tools){
-        if(/^non-slip board and knife$/i.test(tool)){
-          add('Chopping board');
-          add('Knife');
-          continue;
-        }
-        if(/^clean food thermometer$/i.test(tool)&&/^\s*(?:heat|preheat) (?:the )?oven\b/i.test(task.instructions)
-           && !/\b(?:probe|thermometer)\b/i.test(task.instructions))continue;
-        add(tool);
+      const target=/^Optional: brown\b/i.test(task.title)?optionalTools:equipment;
+      for(const tool of equipmentForTask(task))target.add(tool);
+    }
+    for(const tool of optionalTools){
+      if(!equipment.has(tool))equipment.add(tool+' (if browning the chicken)');
+    }
+    if(prepNotes.some(note=>GRATING_ACTION.test(note))&&![...equipment].some(tool=>/grater|zester/i.test(tool))){
+      equipment.add('Grater');
+    }
+    if(prepNotes.some(note=>/\bdrain and rinse\b/i.test(note))&&![...equipment].some(tool=>/^sieve$|^colander$/i.test(tool))){
+      equipment.add('Sieve');
+    }
+    const methodOptions=applianceProfile?.needsFor(recipe)||[];
+    for(const [id,label] of applianceProfile?.options||[]){
+      if(methodOptions.length&&methodOptions.every(method=>method.includes(id))&&
+        ![...equipment].some(tool=>tool.toLowerCase()===label.toLowerCase()||id==='pressure'&&tool==='Instant Pot')){
+        equipment.add(label);
       }
     }
-    if(equipment.has('saucepan and lid'))equipment.delete('saucepan');
-    if(equipment.has('tongs (clean before handling cooked food)'))equipment.delete('tongs');
-    if(equipment.has('kitchen scales')&&equipment.has('measuring jug'))equipment.delete('kitchen scales or measuring jug');
-    if(equipment.has('mixing bowl'))equipment.delete('bowl');
-    if(equipment.has('heatproof spoon or spatula'))equipment.delete('spoon or spatula');
+    const directions=tasks.map(task=>task.instructions).join(' ');
+    if(equipment.has('Saucepan and lid')&&equipment.has('Saucepan')){
+      equipment.delete('Saucepan');
+      if(/\b(?:second|separate|another|two) (?:large |small )?saucepans?\b/i.test(directions)){
+        equipment.delete('Saucepan and lid');
+        equipment.add('2 saucepans (one with a lid)');
+      }
+    }
+    if(equipment.has('Tongs (clean before handling cooked food)'))equipment.delete('Tongs');
+    if(equipment.has('Kitchen scales')||equipment.has('Measuring jug'))equipment.delete('Kitchen scales or measuring jug');
+    if(equipment.has('Mixing bowl'))equipment.delete('Bowl');
+    if(equipment.has('Mixing bowl')&&equipment.delete('Another mixing bowl')){
+      equipment.delete('Mixing bowl');
+      equipment.add('2 mixing bowls');
+    }
+    if(equipment.has('Box grater')&&equipment.delete('Fine grater or zester')){
+      equipment.delete('Box grater');
+      equipment.add('Box grater with fine and coarse sides');
+    }
+    if(equipment.has('Chopping board'))equipment.delete('Clean carving board');
+    if(equipment.has('Measuring spoons')){
+      for(const spoon of ['Teaspoon','Tablespoon','Measuring teaspoon'])equipment.delete(spoon);
+    }
+    for(const [generic,specific] of [
+      ['Frying pan',/^(?:large|deep|wide|heavy|non-stick|ovenproof|large lidded).*frying pan\b|^Frying pan with lid$/i],
+      ['Baking tray',/^(?:large|two lined|rimmed) baking trays?$/i],
+      ['Baking dish',/^(?:oven-safe baking|ovenproof|oven-safe) dish$/i],
+      ['Spatula',/^Spatula \(turner\)$/i]
+    ]){
+      if([...equipment].some(tool=>specific.test(tool)))equipment.delete(generic);
+    }
+    if(equipment.has('Grater')&&[...equipment].some(tool=>/^(?:box|fine) grater\b/i.test(tool)))equipment.delete('Grater');
+    if(equipment.has('Sieve')||equipment.has('Colander')){
+      equipment.delete('Sieve if needed');
+      equipment.delete('Colander if required');
+    }
+    if(equipment.has('Whisk'))equipment.delete('Whisk or fork');
+    if(equipment.has('Wooden spoon')||equipment.has('Heatproof spoon')){
+      equipment.delete('Heatproof spoon or spatula');
+      equipment.delete('Spoon or spatula');
+      equipment.delete('Spoon');
+    }
+    if(equipment.has('Heatproof spoon or spatula')){
+      equipment.delete('Spoon or spatula');
+    }
+    if(/\b(?:cover (?:and|then) (?:simmer|cook)|simmer (?:partly )?covered)\b/i.test(directions)&&
+      equipment.has('Hob')&&![...equipment].some(tool=>/lid|lidded/i.test(tool))){
+      equipment.add('Lid for the pan');
+    }
+    if(equipment.has('Oven')&&!([...equipment].some(tool=>/\b(?:tray|tin|dish|ovenproof|ramekins)\b/i.test(tool)))&&
+      tasks.some(task=>task.tools.some(tool=>/^(?:baking tray or dish named in the action|oven-safe tray or dish)$/i.test(tool)))){
+      equipment.add('Oven-safe tray or dish');
+    }
     if(!equipment.size)return '';
-    return prepEquipmentSection([...equipment.values()]);
+    return prepEquipmentSection([...equipment]);
   }
   function prepDisplay(recipe,portions,checked){
     const prepNotes = recipe.ingredients.map(i=>prepNoteForStart(recipe,i));
     const tasks = guideTasks(recipe);
     const needsChoppingBoard = prepNotes.some(note=>/\b(?:chop|cut|dice|halve|quarter|slice|trim)\b/i.test(note)) ||
-      tasks.some(({instructions,tools}) =>
-      /\b(?:chopping|cutting|stable|non-slip) board\b/i.test(instructions) ||
-      tools.some(tool=>/\bboard\b/i.test(tool)));
+      tasks.some(task=>equipmentForTask(task).some(tool=>/\bboard\b/i.test(tool)));
     const meatFoods=recipe.ingredients.filter(i=>i[4]==='Meat & fish');
     const fishOnly=meatFoods.length>0&&meatFoods.every(i=>/fish|salmon|cod/i.test(i[1]));
     const meatHelpTitle=fishOnly?'Should fish be left out to warm up before cooking?':'Should this meat be brought to room temperature before cooking?';

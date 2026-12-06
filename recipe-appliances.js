@@ -48,7 +48,7 @@
     'chicken-roast', 'salmon-traybake', 'greek-lamb-traybake', 'sweet-potato-enchiladas',
     'crunchy-fish-tacos', 'dinner-sausage-veg-traybake', 'bakery-plain-scones', 'bakery-banana-muffins',
     'bakery-soda-bread', 'bakery-cheddar-chive-scones', 'breakfast-granola-yoghurt-pots',
-    'chicken-souvlaki-pittas', 'bakery-lemon-drizzle', 'bakery-chocolate-chip-cookies',
+    'chicken-souvlaki-pittas', 'rice-chickpea-stuffed-peppers', 'bakery-lemon-drizzle', 'bakery-chocolate-chip-cookies',
     'bakery-rosemary-focaccia', 'bakery-victoria-sponge', 'bakery-apple-crumble', 'pork-pulled-sliders'
   ]) requirements.set(id, ['oven']);
 
@@ -60,7 +60,7 @@
     'turkey-bbq-meatloaf', 'chicken-parmesan-spaghetti', 'beef-burgers-wedges', 'beef-lasagne',
     'lamb-lancashire-hotpot', 'beef-ale-puff-pie', 'beef-meatballs-spaghetti', 'fish-pie-cheddar-mash',
     'pork-schnitzel-potatoes', 'spinach-ricotta-cannelloni', 'lentil-cottage-pie',
-    'lentil-aubergine-moussaka', 'mushroom-spinach-wellingtons', 'rice-chickpea-stuffed-peppers',
+    'lentil-aubergine-moussaka', 'mushroom-spinach-wellingtons',
     'broccoli-cheddar-pasta-bake', 'bakery-chocolate-brownies', 'chicken-black-bean-enchiladas',
     'chicken-caesar-salad', 'jerk-chicken-rice-beans', 'pork-toad-hole', 'pork-balsamic-roast',
     'ham-potato-gratin', 'pork-stuffed-courgettes', 'beef-baked-empanadas'
@@ -93,6 +93,7 @@
 
   function needsFor(recipe) {
     if (recipe.requiredAppliances) return [recipe.requiredAppliances];
+    if (recipe.applianceAlternatives) return recipe.applianceAlternatives;
     const method = recipe.cookingMethod;
     if (method?.base === 'sausage-mash-beans') {
       const appliances = ['hob'];

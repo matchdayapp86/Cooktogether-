@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,sauceChoice:renderGuideSauceChoice,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -71,10 +71,43 @@ function prepEquipment(recipe) {
  assert(items.length>0,recipe.id+' has an empty equipment list');
  assert.equal(new Set(items.map(item=>item.toLowerCase())).size,items.length,recipe.id+' repeats equipment');
  assert(items.filter(item=>/thermometer/i.test(item)).length<=1,recipe.id+' repeats the thermometer');
- assert(!items.includes('Garlic press or grater where needed'),recipe.id+' shows generic vegetable prep equipment');
+ assert(!items.some(item=>/where needed|already in use|named in the action|^fridge$|^timer$/i.test(item)),recipe.id+' shows a generic equipment placeholder');
+ if(items.includes('Hob')){
+  assert(items.some(item=>/\b(?:pan|saucepans?|wok|casserole|pot|skillet)\b/i.test(item)),recipe.id+' is missing hob cookware');
+ }
+ if(items.includes('Oven')){
+  assert(items.some(item=>/\b(?:trays?|tins?|dish(?:es)?|pan|ramekins|skillet|baking sheet|casserole)\b/i.test(item)),recipe.id+' is missing oven cookware');
+ }
  return items;
 }
-for(const recipe of a.recipes)prepEquipment(recipe);
+const equipmentRecipes=new Map([...a.recipes,...sandbox.window.COOK_LEGACY_RECIPES].map(recipe=>[recipe.id,recipe]));
+for(const recipe of equipmentRecipes.values()){
+ if(recipe.id.includes('~'))continue;
+ const id=recipe.id;
+ const variants=[id+'~breast',...sandbox.window.CookMethods.jacketChoices(recipe).map(method=>id+'~'+method)];
+ if(recipe.cookingMethod?.base==='sausage-mash-beans'){
+  for(const method of ['oven','air','hob'])variants.push(id+'~'+method,id+'~'+method+'~gravy');
+ }
+ if(recipe.breakfast?.base==='breakfast-steel-cut-oats')variants.push(id+'~pressure');
+ else if(recipe.breakfast){
+  // Quantities above one use the same equipment. Check each combination of selected items and appliance.
+  for(let flags=0;flags<8;flags++){
+   for(const method of ['oven','bacon-oven','air','hob']){
+    variants.push([id,flags&1,(flags>>1)&1,flags>>2,method].join('~'));
+   }
+  }
+ }
+ if(recipe.sundayRoast){
+  const count=[...sandbox.window.CookSunday.controls(recipe).matchAll(/data-sunday-choice=/g)].length;
+  for(let mask=0;mask<2**count;mask++)variants.push(id+'~'+mask.toString(36));
+ }
+ for(const variantID of variants){
+  const variant=a.resolve(variantID);
+  if(variant)equipmentRecipes.set(variant.id,variant);
+ }
+}
+for(const recipe of equipmentRecipes.values())prepEquipment(recipe);
+console.log('Checked Get Ready equipment for '+equipmentRecipes.size+' recipes and method combinations.');
 const ovenTools=prepEquipment(a.resolve('sausage-mash-beans'));
 const airFryerTools=prepEquipment(a.resolve('sausage-mash-beans~air'));
 assert(ovenTools.includes('Rimmed baking tray'));
@@ -82,6 +115,28 @@ assert(airFryerTools.includes('Air fryer'));
 assert(!airFryerTools.includes('Rimmed baking tray'));
 const bakingTools=prepEquipment(a.resolve('bakery-banana-muffins'));
 assert(!bakingTools.some(item=>/thermometer/i.test(item)));
+for(const tool of ['12-hole muffin tin','Paper muffin cases','Cooling rack','Skewer'])assert(bakingTools.includes(tool),tool);
+assert(!bakingTools.some(item=>/baking paper|baking tray|garlic press/i.test(item)));
+const pancakeTools=prepEquipment(a.resolve('breakfast-lemon-pancakes'));
+assert(pancakeTools.includes('Non-stick frying pan')&&pancakeTools.includes('Whisk'));
+assert(!pancakeTools.some(item=>/tray|saucepan|oven gloves/i.test(item)));
+assert.doesNotMatch(a.render(a.resolve('breakfast-lemon-pancakes'),3),/Equipment for this task/);
+const hummusTools=prepEquipment(a.resolve('lunch-hummus-crunch-pittas'));
+assert(hummusTools.includes('Grater')&&hummusTools.includes('Kitchen paper'));
+assert(!hummusTools.some(item=>/oven|tray|saucepan/i.test(item)));
+assert(prepEquipment(a.resolve('beef-stew')).includes('Heavy pot with lid'));
+assert(!prepEquipment(a.resolve('chicken-olive-cacciatore')).includes('Grater'));
+const microwaveJacket=prepEquipment(a.resolve('lunch-jackets-beans-cheese~microwave'));
+assert(microwaveJacket.includes('Saucepan')&&microwaveJacket.includes('Microwave-safe plate'));
+assert(!microwaveJacket.includes('Oven')&&!microwaveJacket.includes('Baking tray'));
+const roastBase=a.resolve('sunday-roast-chicken~0');
+const roastWithGravy=sandbox.window.CookSunday.changed(roastBase,'gravy',true);
+assert(!prepEquipment(roastBase).includes('Kettle or saucepan'));
+assert(prepEquipment(roastWithGravy).includes('Kettle or saucepan'));
+assert(!prepEquipment(roastWithGravy).includes('Hob'));
+assert(!prepEquipment(a.resolve('rice-chickpea-stuffed-peppers')).includes('Hob'));
+assert.match(a.sauceChoice(a.resolve('chicken-roast'),{sauceEnabled:true}),/Equipment for the sauce/);
+assert.doesNotMatch(a.sauceChoice(a.resolve('chicken-roast'),{sauceEnabled:false}),/Equipment for the sauce/);
 for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
  const jerk=a.resolve(id);
  const tools=prepEquipment(jerk);
@@ -93,7 +148,7 @@ for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
 assert(prepEquipment(a.resolve('chicken-coconut-lime-soup')).includes('Grater'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
 const satayTools=prepEquipment(satay);
-assert.equal(satayTools.length,9);
+assert.equal(satayTools.length,10);
 for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer (optional)']){
  assert(satayTools.includes(item),item+' missing from satay prep');
 }
