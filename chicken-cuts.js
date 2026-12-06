@@ -134,7 +134,7 @@
       edits: {
         1: task('Get the whole chicken breasts ready', whole, 'The breasts are ready to coat.'),
         2: task('Coat and roast the chicken breasts',
-          'Heat the oven to 190°C fan / 210°C conventional. Mix the jerk paste with the measured oil. Coat both sides of the breasts and spread them on a lined tray. Discard any coating left in the raw-chicken bowl and wash the utensils. Roast for about 20–30 minutes, turning halfway. ' + checkBreast,
+          'Heat the oven to 190°C fan / 210°C conventional. Mix the jerk paste with the measured oil. Coat both sides of the breasts and spread them on a lined tray. Discard any coating left in the raw-chicken bowl and wash the utensils. Roast for about 20–30 minutes, turning halfway. While it roasts, start the coconut rice in the next task. ' + checkBreast,
           cookedCheck, true)
       }
     },

@@ -59,7 +59,8 @@
     ingredient('black-pepper', 'Ground black pepper', 0.25, 'tsp', 'Herbs & spices', 'Measure the amount shown to season the roast.');
 
     const trimmings = mask !== 0;
-    const hob = ['roastPotatoes', 'mash', 'peas', 'broccoli', 'gravy', 'stuffing'].some(picked);
+    const hob = ['roastPotatoes', 'mash', 'peas', 'broccoli'].some(picked);
+    const needsBoilingWater = picked('gravy') || picked('stuffing');
     task('Set up for the roast', [],
       'Read the meat pack and preheat the oven to its stated temperature. Use the cooking time for the actual weight. ' +
       (chicken ? 'If cooking more than one bird, use similar-sized birds in separate trays with room for hot air to circulate. Plan for separate batches if they won’t fit comfortably.' :
@@ -128,7 +129,7 @@
       task('Bake the stuffing separately', ['sage-onion-stuffing'],
         'Aim to finish the stuffing shortly after the meat comes out. Use the pack to work backwards from that time. Mix with the amount of boiling water the pack gives for the dry mix you measured. Let it stand as directed. Shape or spread it in a separate ovenproof dish and bake following the pack.',
         'The stuffing is baking in its own dish. Check it is steaming hot in the middle at the end.',
-        ['Mixing bowl', 'Measuring jug', 'Ovenproof dish', 'Oven gloves']);
+        ['Kettle or saucepan', 'Mixing bowl', 'Measuring jug', 'Ovenproof dish', 'Oven gloves']);
     }
     if (picked('pigs')) {
       ingredient('pigs-in-blankets', 'Pigs in blankets (chilled)', 8, 'whole', 'Meat & fish', 'Keep chilled and count them out just before roasting.');
@@ -201,7 +202,9 @@
       firstPrep:['potatoes', ...roots, 'broccoli'].filter(id => ingredients.has(id)),
       nutritionUnrounded: chicken ? ['whole-roast-chicken'] : undefined,
       ingredientRoundUp: chicken ? {'whole-roast-chicken':1} : undefined,
-      requiredAppliances:['oven', ...(hob ? ['hob'] : [])],
+      ...(needsBoilingWater && !hob
+        ? {applianceAlternatives:[['oven','kettle'],['oven','hob']]}
+        : {requiredAppliances:['oven', ...(hob ? ['hob'] : [])]}),
       beginnerTasks, steps:beginnerTasks.map(({instructions}) => instructions),
       flavour: chicken ? 'Rosemary seasons the chicken while the skin browns in the oven.' : 'A little rosemary and black pepper season the beef as it roasts.',
       family:'Tick any trimmings you want. When cooking a large batch, give the trays room and allow time to cook in batches if needed.',

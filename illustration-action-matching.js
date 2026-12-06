@@ -71,7 +71,7 @@
       else if(act('dice|cube','cucumbers?')||(act('cut','cucumbers?')&&fmt('cubes?|diced')))add('cucumber-dice');
       else if(act('quarter|cut','cucumbers?')&&fmt('quarter|quarters?|quarter.circles?'))add('cucumber-quarter');
       if(act('peel','(?:boiled |hard.boiled )?eggs?')&&has(clause+' '+ingredient,'boiled|hard.boiled'))add('boiled-egg-peel');
-      if(/\bcream\b[^.;]{0,35}\b(?:butter|sugar)\b/.test(clause)||/\bbeat\b[^.;]{0,35}\bbutter\b[^.;]{0,35}\bsugar\b/.test(clause)&&fmt('pale|fluffy'))add('cream-butter-sugar');
+      if(/\bcream\b[^.;]{0,25}\bbutter\b[^.;]{0,25}\bsugar\b/.test(clause)||/\bbeat\b[^.;]{0,35}\bbutter\b[^.;]{0,35}\bsugar\b/.test(clause)&&fmt('pale|fluffy'))add('cream-butter-sugar');
       if(/\brub\b[^.;]{0,25}\bbutter\b[^.;]{0,35}\b(?:into|with)\b[^.;]{0,12}\bflour\b/.test(clause))add('rub-butter-into-flour');
       if(/\bline\b[^.;]{0,32}\b(?:baking |cake |loaf |muffin )?tins?\b/.test(clause)||/\bline\b[^.;]{0,25}\b(?:tray|tin|pan)\b[^.;]{0,25}\b(?:parchment|baking paper|greaseproof)\b/.test(clause))add('line-baking-tin');
       if(act('dice|chop','mushrooms?')||(act('cut','mushrooms?')&&fmt('dice|cubes?|small pieces'))){add('dice-mushrooms');drop('mushroom-slice');}

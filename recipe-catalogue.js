@@ -2103,9 +2103,8 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Spoon"
         ],
         "sourceStage": 1,
         "instructions": "Meanwhile mix wholegrain mustard, honey, crushed garlic, lemon juice and the remaining oil."
@@ -2122,8 +2121,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Half of the honey-mustard glaze is in a separate clean bowl for the final 5 minutes. The other half remains in the original bowl to coat raw chicken.",
         "tools": [
-          "Pastry brush",
-          "Cookware already in use"
+          "Second small bowl for the clean glaze",
+          "Spoon"
         ],
         "sourceStage": 2,
         "instructions": "Before touching the raw chicken, transfer half the honey-mustard glaze into a separate clean bowl and keep it aside for the final 5 minutes of roasting. Leave the other half in the original mixing bowl to coat the raw chicken; do not put a brush used on raw chicken into the reserved glaze."
@@ -2497,7 +2496,8 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Add 100 ml water, bring to a gentle simmer and cook uncovered for 20–25 minutes, stirring occasionally."
+        "instructions": "Add 100 ml water, bring to a gentle simmer and cook uncovered for 20–25 minutes, stirring occasionally.",
+        "whileCooking": "Start the rice in the next task when the chilli has about the packet’s cooking time left. Keep the chilli gently simmering and return to stir it."
       },
       {
         "title": "Cook rice according to the packet",
@@ -2799,7 +2799,8 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Partly cover and simmer gently for 30–35 minutes, stirring occasionally; add a splash of water if needed. The sauce should be thick, not watery."
+        "instructions": "Partly cover and simmer gently for 30–35 minutes, stirring occasionally; add a splash of water if needed. The sauce should be thick, not watery.",
+        "whileCooking": "Check the spaghetti packet. Start the pasta in the next task when the sauce has about the packet’s cooking time left, or earlier if the water still needs to come to the boil. Keep the sauce timer running."
       },
       {
         "title": "Cook spaghetti in salted water and save half a mug of cooking…",
@@ -5002,7 +5003,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The bottom of the pan has a light, even layer of oil.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Wide non-stick frying pan"
         ],
         "sourceStage": 0,
         "instructions": "Put 1 tbsp olive oil in a wide non-stick pan over medium heat. Tilt the pan carefully to spread the oil. Keep the pan on the hob and have the ingredients for the next task beside you."
@@ -5899,7 +5900,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook the basmati rice according to the packet while making the curry."
+        "instructions": "Cook the basmati rice according to the packet while making the curry.",
+        "whileCooking": "When the rice starts cooking and its timer is running, start the curry. Follow the rice packet for draining or resting and keep it covered if it finishes first."
       },
       {
         "title": "Heat oil in a deep pan over medium heat",
@@ -6296,7 +6298,8 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "While the sauce simmers, stir it about every three minutes. Run the spoon along the bottom and edges of the pan and turn the lentils back through the sauce."
+        "instructions": "While the sauce simmers, stir it about every three minutes. Run the spoon along the bottom and edges of the pan and turn the lentils back through the sauce.",
+        "whileCooking": "Start boiling the pasta water now. Time the spaghetti so it finishes around the end of the sauce simmer. Return to stir the sauce when reminded."
       },
       {
         "title": "Meanwhile cook spaghetti in salted water according to the…",
@@ -6494,7 +6497,7 @@ window.COOK_RECIPES = [
       "Add tomato purée, cumin, smoked paprika and half the chilli powder. Stir for 1 minute until fragrant; taste later before deciding whether to add the remaining chilli powder.",
       "Add chopped tomatoes and vegetable stock. Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken.",
       "Add the drained beans and simmer for another 10–12 minutes until piping hot throughout and the sauce coats them. If too thick add a little water; if too thin simmer uncovered longer. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
-      "Meanwhile cook rice according to its packet instructions. Serve the chilli over rice, squeeze lime over the top and add extra chilli only at the table for those who want it."
+      "Start the rice during the bean simmer. Time it using the rice packet so it is ready at about the same time as the chilli. Serve the chilli over the rice, add a squeeze of lime and offer extra chilli at the table."
     ],
     "flavour": "Soften peppers thoroughly, briefly toast the spices and let the tomato sauce reduce before adding the beans. Lime wakes up the finished dish.",
     "family": "Serve the chilli mild and let each person add extra heat at the table. Leftovers should be cooled and chilled promptly; follow the stricter rice rules for any rice left over.",
@@ -6678,14 +6681,16 @@ window.COOK_RECIPES = [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken."
+        "instructions": "Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken.",
+        "whileCooking": "Check how long the rice packet says it takes and start heating the rice water if needed. Aim to cook the rice while the beans finish simmering."
       },
       {
         "title": "Add the drained beans and simmer for another 10–12 minutes…",
         "uses": [
           "kidney-beans",
           "black-beans",
-          "cannellini-beans"
+          "cannellini-beans",
+          "rice"
         ],
         "skills": [
           "simmer",
@@ -6696,10 +6701,11 @@ window.COOK_RECIPES = [
           "Saucepan or casserole",
           "Heatproof spoon",
           "Sieve",
-          "Can opener"
+          "Can opener",
+          "Separate saucepan for rice"
         ],
         "sourceStage": 4,
-        "instructions": "Add the drained beans and simmer for another 10–12 minutes until piping hot throughout and the sauce coats them. If too thick add a little water; if too thin simmer uncovered longer."
+        "instructions": "Add the drained beans and simmer for another 10–12 minutes until piping hot throughout and the sauce coats them. If too thick add a little water; if too thin simmer uncovered longer. Start the rice in a separate saucepan when the chilli has about the packet’s cooking time left. If the rice needs longer, start it just before adding the beans."
       },
       {
         "title": "Taste and adjust the salt or pepper",
@@ -6719,21 +6725,21 @@ window.COOK_RECIPES = [
         "instructions": "Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
       },
       {
-        "title": "Meanwhile cook rice according to its packet instructions",
+        "title": "Check and finish the rice",
         "uses": [
           "rice"
         ],
         "skills": [
           "rice"
         ],
-        "check": "A grain is tender with no hard centre; any required resting time is complete.",
+        "check": "The rice is tender and hot, ready to serve.",
         "tools": [
           "Saucepan and lid",
           "Measuring jug",
           "Fork"
         ],
         "sourceStage": 5,
-        "instructions": "Meanwhile cook rice according to its packet instructions."
+        "instructions": "Follow the rice packet for draining or covered standing. Check a cooled grain is tender all the way through. Keep the rice covered if it finishes just before the chilli."
       },
       {
         "title": "Serve the chilli over rice, squeeze lime over the top and add…",
@@ -8256,7 +8262,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook rice using the packet instructions."
+        "instructions": "Cook rice using the packet instructions.",
+        "whileCooking": "Once the rice is cooking and its timer is running, start preparing the chicken and broccoli. Follow the rice packet for draining or resting."
       },
       {
         "title": "Slice chicken into even bite-sized strips on a separate board…",
@@ -9139,7 +9146,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook rice following packet guidance."
+        "instructions": "Cook rice following packet guidance.",
+        "whileCooking": "Once the rice is cooking and its timer is running, prepare the vegetables for the mince. Follow the rice packet for draining or resting."
       },
       {
         "title": "Wash and finely shred the carrots",
@@ -10575,7 +10583,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook rice following its packet instructions."
+        "instructions": "Cook rice following its packet instructions.",
+        "whileCooking": "Once the rice is cooking, move on to the masala. Follow the rice packet for draining or resting."
       },
       {
         "title": "Finely dice onion, crush garlic and grate ginger",
@@ -11510,7 +11519,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook rice following packet instructions."
+        "instructions": "Cook rice following packet instructions.",
+        "whileCooking": "Once the rice is cooking and its timer is running, move on to prepare the cucumber and the salmon. Follow the rice packet for draining or resting."
       },
       {
         "title": "Slice cucumber into thin ribbons and spring onions into rings",
@@ -14267,11 +14277,9 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly combined, without separate streaks.",
         "tools": [
-          "Saucepan",
+          "Mixing bowl",
           "Whisk",
-          "Measuring jug",
-          "Bowl or jug",
-          "Whisk or fork"
+          "Measuring jug"
         ],
         "sourceStage": 0,
         "instructions": "Make a well, add two eggs and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil."
@@ -15363,11 +15371,9 @@ window.COOK_RECIPES = [
         ],
         "check": "The required centre temperature has been maintained for the full stated time.",
         "tools": [
-          "Clean food thermometer",
-          "Dry oven gloves",
-          "Baking tin",
-          "Baking parchment",
-          "Scissors"
+          "Oven gloves",
+          "12-hole muffin tin",
+          "Paper muffin cases"
         ],
         "sourceStage": 0,
         "instructions": "Heat oven to 170°C fan and line a 12-hole muffin tin with paper cases."
@@ -15413,8 +15419,9 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food has the cut and size stated here and is ready for the next action.",
         "tools": [
-          "Non-slip board and knife",
-          "Kitchen scales or measuring jug"
+          "Kitchen scales",
+          "Bowl",
+          "Fork"
         ],
         "sourceStage": 1,
         "instructions": "Peel the ripe bananas and weigh 220g of the fruit without the skins. Put the banana in a bowl and press it against the bottom with the back of a fork until no large chunks remain."
@@ -15430,7 +15437,7 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly combined, without separate streaks.",
         "tools": [
-          "Bowl or jug",
+          "Another mixing bowl",
           "Whisk or fork"
         ],
         "sourceStage": 2,
@@ -18914,7 +18921,7 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly combined, without separate streaks.",
         "tools": [
-          "Bowl or jug",
+          "Mixing bowl",
           "Whisk or fork"
         ],
         "sourceStage": 0,
@@ -18972,8 +18979,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Baking tray",
+          "Oven gloves"
         ],
         "sourceStage": 2,
         "instructions": "Repeat in batches with the remaining butter, oil and bread. Keep cooked slices warm on a tray at 100°C fan while finishing."
@@ -23276,9 +23283,9 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Heat oven to 200°C fan. Soften onion and carrot in one third of the oil for 8 minutes, stirring often. Add garlic, ginger and curry powder for 1 minute, then stir in one quarter of the measured flour (reserve the other three quarters for coating) for 1 minute.",
+      "Heat oven to 200°C fan. Soften onion and carrot in one third of the oil for 8 minutes, stirring often. Stir the garlic, ginger and curry powder for 1 minute. Stir in one quarter of the measured flour for 1 minute. Set three quarters of the flour aside for the chicken coating.",
       "Add a small splash of the measured stock and stir until smooth. Add the rest a little at a time, stirring between additions. Stir in the measured soy sauce and honey. Simmer for 15–20 minutes until carrot is tender; blend with a stick blender off the heat if you want a smooth sauce. For a creamier sauce, stir in up to 60ml canned coconut milk a little at a time, tasting as you go. Warm gently if needed.",
-      "Dip each whole chicken breast in the coating flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken. Brush with remaining oil and lay on a lined tray.",
+      "Dip each whole chicken breast in the remaining flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken. Brush with remaining oil and lay on a lined tray.",
       "Bake for 20–25 minutes, turning halfway, until the coating is crisp. Check the thickest part of each breast with a clean probe: 75°C for 30 seconds. Thicker breasts may need longer. If the chicken is below the temperature, keep baking and check again. Cook rice following pack instructions while chicken bakes.",
       "Once the chicken is cooked through, transfer it to a clean board and slice it into strips with a clean knife. Serve over rice with the hot curry sauce alongside to keep the coating crisp."
     ],
@@ -23324,9 +23331,9 @@ window.COOK_RECIPES = [
       "https://www.bbcgoodfood.com/recipes/chicken-katsu-curry"
     ],
     "methodBeforeBeginner": [
-      "Heat oven to 200°C fan. Soften onion and carrot in one third of the oil for 8 minutes, stirring often. Add garlic, ginger and curry powder for 1 minute, then stir in one quarter of the measured flour (reserve the other three quarters for coating) for 1 minute.",
+      "Heat oven to 200°C fan. Soften onion and carrot in one third of the oil for 8 minutes, stirring often. Stir the garlic, ginger and curry powder for 1 minute. Stir in one quarter of the measured flour for 1 minute. Set three quarters of the flour aside for the chicken coating.",
       "Add a small splash of the measured stock and stir until smooth. Add the rest a little at a time, stirring between additions. Stir in the measured soy sauce and honey. Simmer for 15–20 minutes until carrot is tender; blend with a stick blender off the heat if you want a smooth sauce. For a creamier sauce, stir in up to 60ml canned coconut milk a little at a time, tasting as you go. Warm gently if needed.",
-      "Dip each whole chicken breast in the coating flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken. Brush with remaining oil and lay on a lined tray.",
+      "Dip each whole chicken breast in the remaining flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken. Brush with remaining oil and lay on a lined tray.",
       "Bake for 20–25 minutes, turning halfway, until the coating is crisp. Check the thickest part of each breast with a clean probe: 75°C for 30 seconds. Thicker breasts may need longer. If the chicken is below the temperature, keep baking and check again. Cook rice following pack instructions while chicken bakes.",
       "Once the chicken is cooked through, transfer it to a clean board and slice it into strips with a clean knife. Serve over rice with the hot curry sauce alongside to keep the coating crisp."
     ],
@@ -23375,7 +23382,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Add garlic, ginger and curry powder for 1 minute, then stir in one quarter of the measured flour (reserve the other three quarters for coating) for 1 minute."
+        "instructions": "Stir the garlic, ginger and curry powder for 1 minute. Stir in one quarter of the measured flour for 1 minute. Set three quarters of the flour aside for the chicken coating."
       },
       {
         "title": "Stir the stock into the katsu sauce",
@@ -23431,7 +23438,7 @@ window.COOK_RECIPES = [
           "Separate raw-food area"
         ],
         "sourceStage": 2,
-        "instructions": "Dip each whole chicken breast in the coating flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken."
+        "instructions": "Dip each whole chicken breast in the remaining flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken."
       },
       {
         "title": "Brush with remaining oil and lay on a lined tray",
@@ -23621,11 +23628,11 @@ window.COOK_RECIPES = [
     ],
     "steps": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
-      "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
+      "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Cover and refrigerate the reserved sauce separately from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
+      "Pour the measured coconut milk into the clean saucepan of peanut mixture. Stir with a clean spoon until the coconut milk and peanut mixture are evenly combined. Return it, covered, to the fridge. Put the thinly sliced cucumber into a clean bowl away from the raw chicken and its utensils. Pour over the measured rice vinegar and use a clean spoon to lift and turn the cucumber until the slices are lightly coated.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
       "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
-      "Serve chicken with rice, warm satay sauce and cucumber."
+      "When the chicken and rice are ready, cover them to keep them hot. Heat the reserved sauce over low heat for about 5 minutes, stirring across the bottom, until steaming hot throughout. If it is too thick to pour, stir in a small splash of water at a time. Spoon the rice onto plates, top with chicken and pour over the hot satay sauce. Serve the dressed cucumber on the side."
     ],
     "prep": {
       "chicken-breast": "Keep chilled until Task 2. You will slice it on a separate board after setting the serving sauce aside.",
@@ -23666,11 +23673,11 @@ window.COOK_RECIPES = [
     ],
     "methodBeforeBeginner": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
-      "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
+      "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Cover and refrigerate the reserved sauce separately from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
+      "Pour the measured coconut milk into the clean saucepan of peanut mixture. Stir with a clean spoon until the coconut milk and peanut mixture are evenly combined. Return it, covered, to the fridge. Put the thinly sliced cucumber into a clean bowl away from the raw chicken and its utensils. Pour over the measured rice vinegar and use a clean spoon to lift and turn the cucumber until the slices are lightly coated.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
       "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
-      "Serve chicken with rice, warm satay sauce and cucumber."
+      "When the chicken and rice are ready, cover them to keep them hot. Heat the reserved sauce over low heat for about 5 minutes, stirring across the bottom, until steaming hot throughout. If it is too thick to pour, stir in a small splash of water at a time. Spoon the rice onto plates, top with chicken and pour over the hot satay sauce. Serve the dressed cucumber on the side."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -23726,7 +23733,7 @@ window.COOK_RECIPES = [
           "Fridge"
         ],
         "sourceStage": 0,
-        "instructions": "Cover the bowl of coated chicken and refrigerate for 20 minutes. Leave the saucepan of reserved peanut mixture separate so you can use it for the serving sauce."
+        "instructions": "Cover the bowl of coated chicken and refrigerate for 20 minutes. Cover the saucepan of reserved peanut mixture and refrigerate it separately from the raw chicken."
       },
       {
         "title": "Add coconut milk to the serving sauce",
@@ -23743,16 +23750,15 @@ window.COOK_RECIPES = [
         "instructions": "Pour the measured coconut milk into the clean saucepan of peanut mixture you set aside in Task 2. Stir with a clean spoon until the coconut milk and peanut mixture are evenly combined."
       },
       {
-        "title": "Warm the satay sauce",
+        "title": "Chill the reserved satay sauce",
         "uses": [],
         "skills": [],
-        "check": "The sauce is warm and smooth and pours from a spoon.",
+        "check": "The reserved sauce is covered and chilled separately.",
         "tools": [
-          "Saucepan",
-          "Heatproof spoon or spatula"
+          "Saucepan and lid"
         ],
         "sourceStage": 1,
-        "instructions": "Set the saucepan over low heat for 5 minutes, stirring often and scraping along the bottom to stop the sauce sticking. If it is too thick to pour, stir in a small splash of water at a time until it pours easily from the spoon."
+        "instructions": "Cover the saucepan and put it back in the fridge until the chicken and rice are nearly ready. Keep the sauce away from the raw chicken."
       },
       {
         "title": "Dress the cucumber in a separate bowl",
@@ -23820,7 +23826,7 @@ window.COOK_RECIPES = [
         "instructions": "Insert a clean food thermometer into the middle of one of the thickest strips, going in from the side. Check that the centre stays at or above 75°C for 30 seconds. If it falls short, keep cooking and check again with a clean probe. Use clean tongs to move the cooked strips to a clean plate. If there are more strips to cook, return to the frying task for each batch. Once all the chicken is cooked, discard the marinade left in the raw chicken bowl."
       },
       {
-        "title": "Serve the chicken, satay sauce and cucumber",
+        "title": "Warm the satay sauce and serve",
         "uses": [
           "chicken-breast",
           "rice",
@@ -23829,10 +23835,11 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Each plate has rice, cooked chicken, warm satay sauce and a share of the dressed cucumber.",
         "tools": [
-          "Clean serving spoon"
+          "Saucepan",
+          "Heatproof spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Spoon the cooked rice onto plates. Put the chicken on the rice and spoon the warm satay sauce from the saucepan over it. Serve the dressed cucumber on the side."
+        "instructions": "When the chicken and rice are ready, cover them to keep them hot. Heat the reserved sauce over low heat for about 5 minutes, stirring across the bottom, until steaming hot throughout. If it is too thick to pour, stir in a small splash of water at a time. Spoon the rice onto plates, top with chicken and pour over the hot satay sauce. Serve the dressed cucumber on the side."
       }
     ]
   },
@@ -24736,7 +24743,8 @@ window.COOK_RECIPES = [
           "Dry oven gloves"
         ],
         "sourceStage": 3,
-        "instructions": "Bake for 25–30 minutes until puffed, golden and filling piping hot at the centre."
+        "instructions": "Bake for 25–30 minutes until puffed, golden and filling piping hot at the centre.",
+        "whileCooking": "Check the pea packet. Put the peas on when there is about that much time left on the pie, or cook them while the pie rests. Check the filling before serving."
       },
       {
         "title": "Cook peas following pack instructions near the end",
@@ -24942,8 +24950,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Frying pan",
+          "Heatproof spoon"
         ],
         "sourceStage": 0,
         "instructions": "Cook onion in oil over medium heat for 8–10 minutes, stirring often."
@@ -24993,9 +25001,8 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Spoon"
         ],
         "sourceStage": 1,
         "instructions": "Mix turkey, egg, breadcrumbs and cooled onion."
@@ -25069,9 +25076,8 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Bowl",
+          "Spoon"
         ],
         "sourceStage": 3,
         "instructions": "Mix both tins of beans, including liquid from one, with remaining barbecue sauce and tomato purée."
@@ -25643,6 +25649,10 @@ window.COOK_RECIPES = [
         "ingredientNotes": {
           "lemon": "Juice saved in Task 1",
           "garlic": "Garlic saved in Task 1"
+        },
+        "ingredientAmounts": {
+          "cucumber": 0.5,
+          "greek-yoghurt": 200
         }
       },
       {
@@ -25938,7 +25948,8 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Toss potatoes with half the oil and paprika; spread on a tray and roast for 35–45 minutes, turning halfway, until tender and golden."
+        "instructions": "Toss potatoes with half the oil and paprika; spread on a tray and roast for 35–45 minutes, turning halfway, until tender and golden.",
+        "whileCooking": "Once the wedges are in the oven and their timer is running, shape the burgers and let them chill for their full time. Turn the wedges halfway and check them before serving."
       },
       {
         "title": "Mix beef, finely diced onion and egg briefly",
@@ -27749,7 +27760,8 @@ window.COOK_RECIPES = [
           "Dry oven gloves"
         ],
         "sourceStage": 4,
-        "instructions": "Bake 30–35 minutes until pastry is risen and golden and filling is piping hot throughout."
+        "instructions": "Bake 30–35 minutes until pastry is risen and golden and filling is piping hot throughout.",
+        "whileCooking": "Check the pea packet and cook the peas toward the end of the bake or while the pie rests. Return to make sure the filling is piping hot."
       },
       {
         "title": "Cook peas following pack instructions",
@@ -31294,7 +31306,7 @@ window.COOK_RECIPES = [
         ],
         "check": "Onion looks more translucent and bends easily; other vegetables have softened as this action describes.",
         "tools": [
-          "Saucepan or frying pan already in use",
+          "Deep frying pan",
           "Heatproof spoon"
         ],
         "sourceStage": 1,

@@ -318,12 +318,12 @@ async function verifyChickenCuts(){
   assert.doesNotMatch(a.render(souvlaki,2),/<strong>Lemon<\/strong>/);
   const yoghurtTask=a.render(souvlaki,3);
   assert.match(yoghurtTask,/Lemon<\/strong><span class="ingredient-usage">Juice saved in Task 1/);
-  assert.match(yoghurtTask,/Cucumber<\/strong><span>½<\/span>/);
+  assert.match(yoghurtTask,/Cucumber<\/strong><span>½ for this task<\/span>/);
   assert.match(yoghurtTask,/large holes of a box grater.*With clean hands, squeeze the grated cucumber a small handful at a time over the sink.*Stir the cucumber shreds into the yoghurt/);
   assert.doesNotMatch(yoghurtTask,/tea towel/i);
   assert.doesNotMatch(souvlaki.prep.cucumber,/tea towel/i);
   a.setPortions(8);
-  assert.match(a.render(souvlaki,3),/Cucumber<\/strong><span>1<\/span>/);
+  assert.match(a.render(souvlaki,3),/Cucumber<\/strong><span>1 for this task<\/span>/);
   a.setPortions(3);
   assert.match(a.render(souvlaki,1),/class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="1800"/);
   assert.match(a.render(souvlaki,5),/Heat: <strong>200°C fan<\/strong>/);

@@ -42,7 +42,7 @@
     mince: 'Break open the largest clumps of mince. Check that they are browned and steaming in the middle. Keep cooking and stir before checking again if any clumps are still pink or cool.',
     bacon: 'Follow the packet’s cooking directions. Check the thickest rasher is steaming through the centre before serving. Cook longer and check again if needed.',
     stew: 'With a clean knife, open one of the largest pieces of meat and check the middle is steaming hot. Check more than one piece if their sizes differ. Keep cooking if the middle is cool or the meat still needs time to become tender.',
-    wholeRed: 'Sear every exposed outside surface. For the fully cooked result in this recipe, cut into the thickest part with a clean knife and check that the centre is steaming hot. Cook longer and check again if needed.',
+    wholeRed: 'For the fully cooked result in this recipe, cut into the thickest part with a clean knife and check that the centre is steaming hot. Cook longer and check again if needed.',
     pinkRed: 'Sear every exposed outside surface of the intact, unrolled cut. Use a thermometer if you need to confirm a particular centre temperature.',
     dish: 'Use a clean knife or spoon to open up the thickest part of the dish. Check that steam comes out of the centre as well as the edges. For a large dish, check several places and cook longer if any part is still cool.',
     fish: 'Open the thickest part with a clean fork. The flesh should be opaque and separate easily into flakes. Cook longer and check again if needed.',
@@ -50,6 +50,7 @@
   };
   function meatKind(id){
     if(id==='back-bacon')return 'bacon';
+    if(/(?:stock|gravy|broth)|^(?:veggie|vegetarian|vegan)-/i.test(id))return '';
     if(/^(?:cooked-|corned-|bacon|ham|tinned-|tuna$|chorizo$|pepperoni$|frankfurter)/i.test(id))return '';
     if(/mince/.test(id))return 'mince';
     if(/sausages?|pigs-in-blankets/.test(id))return 'formed';
