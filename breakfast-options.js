@@ -58,7 +58,7 @@ function cooked(id,s,c){
  if(hold){
   setup.push(`${oven?`After cooking the ${ovenMeats}, turn the oven down to 100°C fan.`:'If you need to keep food hot while you finish, set the oven to 100°C fan.'} Keep fully cooked food at or above 63°C in a covered ovenproof dish.`);
   if(!oven)equipment.push('Optional oven');
-  equipment.push('Covered ovenproof dish');
+  equipment.push('Optional covered ovenproof dish');
  }
  if((c.sausage&&!veg)||c.bacon)setup.push('Wash your hands after handling raw meat.');
  if(c.eggs)setup.push('Wash your hands after handling egg shells.');
@@ -66,7 +66,7 @@ function cooked(id,s,c){
  const cookedPlate=hold?'the covered dish in the oven, or a clean serving plate if serving straight away':'a clean plate';
  if(baconInOven&&c.sausage){
   const instructions=`Space out the sausages on a rimmed baking tray. Lay the bacon in one layer on a separate rimmed baking tray. Use oven gloves to handle the hot trays. If the packets give different oven settings or both trays will not fit, bake each tray separately and follow its own packet. If cooking both at the same setting, put the sausage tray in by itself for 15 minutes. Turn the sausages and slide the bacon tray onto a separate shelf. ${ovenBaconTiming} Start the bacon timer when its tray goes in and follow the bacon packet if it gives a different time. Use the sausage packet to time the sausages from when their tray went in. ${meatCheck} Check that the bacon is cooked through and steaming hot. Use clean tongs to move each meat to a clean plate as it finishes. Once both trays are out, turn the oven down to 100°C fan and transfer the cooked meats to the covered ovenproof dish to keep them hot while you finish.`;
-  tasks.push(task('Bake the sausages and bacon',[sausageId,'back-bacon'],instructions,'The sausages and bacon are cooked through and steaming hot.', ['Oven','Two rimmed baking trays','Oven gloves','Tongs','Food thermometer','Covered ovenproof dish']));
+  tasks.push(task('Bake the sausages and bacon',[sausageId,'back-bacon'],instructions,'The sausages and bacon are cooked through and steaming hot.', ['Oven','Two rimmed baking trays','Oven gloves','Tongs','Food thermometer','Optional covered ovenproof dish']));
  }else{
   if(c.sausage){
    const cookSausages=sausageOnHob?'Arrange the pork sausages in one layer in a non-stick frying pan over medium heat. Fry for about 15–20 minutes, turning every few minutes. Lower the heat if the skins brown too fast and cook in batches if the pan is full.':`Arrange the sausages in a single layer ${air?'in the air-fryer basket. Cook at 180°C for about 10–15 minutes; turn with tongs every 5 minutes.':'on a roasting tray. Put in the preheated oven at 180°C fan / 200°C conventional for about 25–30 minutes, turning halfway through.'}`;
@@ -92,6 +92,11 @@ function cooked(id,s,c){
   ?`Split the ${breadName} in half and toast the cut sides under a medium grill, watching constantly. ${s.cheese?'Slice or grate the cheddar and put it on the hot muffin bases. ':''}Divide the ${fillings} between the ${breadName} and put the tops back on.`
   :'Lay out the bread. Divide the cooked bacon evenly over half the slices and top with the remaining slices.';
  tasks.push(task(s.sides?'Toast and serve':'Fill and serve',[breadId,...(s.cheese?['cheddar']:[])],`${serve} Serve straight away. Switch off the appliances you used.`,'The breakfast is ready to serve.',['Plates',...(s.sides?['Toaster']:[]),...(s.roll||s.muffin?['Grill']:[]),...(s.cheese?['Knife or grater']:[])]));
+ if(s.sides&&c.eggs){
+  for(const t of tasks.filter(t=>['Soften the mushrooms and tomatoes','Fry the eggs'].includes(t.title))){
+   t.ingredientShares={'olive-oil':[1,2]};
+  }
+ }
  const references=[c.sausage?(air?sausageReference:sausageCookingReference):null,c.bacon?(air?baconAirReference:baconReference):null].filter(Boolean);
  if(baconInOven)references.push(thickBaconReference);
  const safetyNotes=[];
@@ -150,7 +155,7 @@ function controls(r,portions){
  const c=r.breakfast;if(!c)return '';
  const s=specs[c.base];const select=(key,label,values)=>`<label>${label}<select class="select-field" data-breakfast-choice="${key}">${values.map(([v,t])=>`<option value="${v}" ${String(c[key])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
  const methods=s?methodChoices(s,c):[['hob','Hob'],['pressure','Instant Pot (electric pressure cooker)']];
- return `<section class="breakfast-options"><h3>Make this breakfast yours</h3><div class="breakfast-fields">${s?['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>select(k,({sausage:s.veggie?'Vegetarian sausages per person':'Sausages per person',bacon:'Bacon rashers per person',eggs:'Eggs per person'})[k],Array.from({length:5},(_,n)=>[n,n]))).join(''):''}${select('method','How are you cooking?',methods)}</div><p>${s?`For ${portions} people: ${['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>`${c[k]*portions} ${k==='sausage'?'sausages':k==='bacon'?'bacon rashers':'eggs'}`).join(', ')}. Choose 0 to leave an item out.`:'Fixed batch: four portions. Pressure cooking includes time to build and release pressure.'}</p><p>Only your chosen method appears in the cook-along. Choose before starting. Each combination keeps its own cook-along progress.</p></section>`;
+ return `<section class="breakfast-options"><h3>Make this breakfast yours</h3><div class="breakfast-fields">${s?['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>select(k,({sausage:s.veggie?'Vegetarian sausages per person':'Sausages per person',bacon:'Bacon rashers per person',eggs:'Eggs per person'})[k],Array.from({length:5},(_,n)=>[n,n]).filter(([n])=>n||s.sides||['sausage','bacon','eggs'].some(other=>other!==k&&c[other])))).join(''):''}${select('method','How are you cooking?',methods)}</div><p>${s?`For ${portions} people: ${['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>`${c[k]*portions} ${k==='sausage'?'sausages':k==='bacon'?'bacon rashers':'eggs'}`).join(', ')}. Choose 0 to leave an item out.`:'Fixed batch: four portions. Pressure cooking includes time to build and release pressure.'}</p><p>Only your chosen method appears in the cook-along. Choose before starting. Each combination keeps its own cook-along progress.</p></section>`;
 }
 for(const [id,s] of Object.entries(specs))window.COOK_RECIPES.push(cooked(id,s,{sausage:s.sausage||0,bacon:s.bacon||0,eggs:s.eggs||0,method:'oven'}));
 window.COOK_RECIPES.push(...simple,oats('breakfast-steel-cut-oats','hob'));

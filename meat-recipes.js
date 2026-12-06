@@ -681,7 +681,7 @@
   add('Beef','slow-beef-massaman-style','Slow-cooker beef and potato massaman-style curry',500,
     'A mild coconut curry with fork-tender beef, potatoes and peanuts.',
     'Peanut butter and a hint of cinnamon turn the coconut stock into a rich sauce.',
-    [['diced-beef',650],['onion',1],['potatoes',550],['olive-oil',1],['curry-paste',2],['ground-cinnamon',0.5],['coconut-milk',1,'tin'],['beef-stock',150],['peanut-butter',2],['peanuts',30],['lime',1]],
+    [['diced-beef',650],['onion',1],['potatoes',550],['olive-oil',1],['curry-paste',2],['ground-cinnamon',0.5],['coconut-milk',1,'tin'],['beef-stock',150],['peanut-butter',2,'tbsp'],['peanuts',30],['lime',1]],
     'onion potatoes', [
       task('Prepare the cooker and brown the beef','diced-beef onion olive-oil',slowSetup+' In a frying pan, heat the oil over medium-high heat. Brown the beef in batches for 5 minutes per batch. Soften the onion in the same pan for 5 minutes.','The manual fill limits are checked and the beef is browned.',['Slow cooker and manual','Frying pan','Tongs']),
       task('Load and slow-cook the curry','potatoes curry-paste ground-cinnamon coconut-milk beef-stock peanut-butter diced-beef','Stir the curry paste and cinnamon into the onion for 1 minute. Whisk the coconut milk, stock and peanut butter into the pan. Put the potatoes in the cooker, then add the beef and sauce. Cover and cook on LOW for 7–8 hours. '+probe('the largest piece of beef'),'The potatoes are tender and the beef pulls apart with a fork.',['Frying pan','Slow cooker','Spoon','Food thermometer']),
@@ -751,10 +751,10 @@
   add('Beef','beef-pepper-peanut-satay-rice','Peanut satay beef and peppers with rice',35,
     'Pan-seared beef and peppers tossed in a lime and peanut sauce.',
     'Peanut butter gives body to the sauce and a touch of lime cuts through it.',
-    [['beef-strips',500],['peppers',2],['rice',260],['peanut-butter',3],['soy-sauce',1],['lime',1],['water',120],['fresh-ginger',15],['vegetable-oil',1]],
+    [['beef-strips',500],['peppers',2],['rice',260],['peanut-butter',3,'tbsp'],['soy-sauce',1],['lime',1],['water',120],['fresh-ginger',15],['vegetable-oil',1]],
     'peppers fresh-ginger', [
-      task('Start the rice and mix the sauce','rice peanut-butter soy-sauce lime water','Cook the rice following the packet. In a jug, whisk the peanut butter with soy sauce, measured warm water and 1 tsp of lime juice until smooth.','The sauce is smooth and easily poured.',['Saucepan','Jug','Whisk']),
-      task('Stir-fry the beef and peppers','beef-strips peppers fresh-ginger vegetable-oil','Heat the oil over medium-high heat. Cook the beef in batches for 4–5 minutes, turning often. Add the peppers and ginger and stir for 3 minutes.','The peppers still have a little crunch.',['Wok or frying pan','Tongs']),
+      task('Start the rice and mix the sauce','rice peanut-butter soy-sauce lime water','Cook the rice following the packet. In a jug, whisk the peanut butter with soy sauce, measured warm water and 1 tsp of lime juice until smooth.','The sauce is smooth and easily poured.',['Saucepan with lid','Measuring jug','Whisk']),
+      task('Stir-fry the beef and peppers','beef-strips peppers fresh-ginger vegetable-oil','Heat the oil in a wok or large frying pan over medium-high heat. Fry the beef in uncrowded batches for 4–5 minutes per batch, turning often. Transfer each batch to a plate. Stir the peppers and ginger in the same pan for 3 minutes, then return all the beef.','The peppers still have a little crunch.',['Wok or frying pan','Tongs','Plate']),
       task('Coat the beef with satay sauce','beef-strips','Pour in the peanut sauce, stir and simmer for 2–3 minutes. '+probe('the thickest strip of beef')+' If the sauce looks too thick, stir in water a tablespoon at a time. Serve over the rice.','The beef is fully cooked and the sauce clings to the strips.',['Frying pan','Wooden spoon','Food thermometer'])
     ]);
 
@@ -1251,7 +1251,7 @@
   add('Turkey','turkey-ginger-peanut-lettuce-cups','Ginger and peanut turkey lettuce cups',30,
     'Turkey mince and rice noodles with a ginger-peanut sauce, tucked into crisp lettuce leaves.',
     'Peanut butter coats the mince while fresh cucumber keeps the lettuce cups crisp.',
-    [['turkey-mince',450],['lettuce',200],['rice-noodles',180],['cucumber',0.5],['fresh-ginger',20],['soy-sauce',1],['peanut-butter',2],['rice-vinegar',1],['vegetable-oil',1]],
+    [['turkey-mince',450],['lettuce',200],['rice-noodles',180],['cucumber',0.5],['fresh-ginger',20],['soy-sauce',1],['peanut-butter',2,'tbsp'],['rice-vinegar',1],['vegetable-oil',1]],
     'lettuce cucumber fresh-ginger', [
       task('Prepare the lettuce and cook the noodles','lettuce rice-noodles cucumber','Separate, wash and dry the lettuce leaves. Dice the cucumber. Cook the noodles as directed on the pack and drain well.','The leaves are dry and can hold the filling.',['Board','Knife','Saucepan','Colander']),
       task('Cook and sauce the turkey','turkey-mince fresh-ginger soy-sauce peanut-butter rice-vinegar vegetable-oil','Heat the oil and brown turkey over medium-high heat for 8–10 minutes, pressing the mince apart. Add the ginger for 1 minute. Mix the peanut butter with the soy, vinegar and 2 tbsp of hot water, then stir it in for 2 minutes. '+probe('a mound of mince, keeping the probe off the pan'),'The turkey is cooked through and the peanut sauce holds to it.',['Frying pan','Wooden spoon','Bowl','Food thermometer']),

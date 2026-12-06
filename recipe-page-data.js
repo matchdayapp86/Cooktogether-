@@ -19,6 +19,7 @@
   function ingredientAmount(qty,unit){
     const amount=Number(qty||0),whole=Math.floor(amount);
     const fraction=['g','kg','ml','litre'].includes(unit)?null:kitchenFractions.find(([value])=>Math.abs(amount-whole-value)<0.005);
+    if(unit==='tins'&&qty<=1)unit='tin';
     const formatted=fraction?(whole?count(whole)+' ':'')+fraction[1]:count(amount);
     return unit==='whole'?formatted:formatted+(['g','ml'].includes(unit)?'':' ')+unit;
   }
@@ -44,6 +45,7 @@
     stew: 'With a clean knife, open one of the largest pieces of meat and check the middle is steaming hot. Check more than one piece if their sizes differ. Keep cooking if the middle is cool or the meat still needs time to become tender.',
     wholeRed: 'Sear every exposed outside surface. For the fully cooked result in this recipe, cut into the thickest part with a clean knife and check that the centre is steaming hot. Cook longer and check again if needed.',
     pinkRed: 'Sear every exposed outside surface of the intact, unrolled cut. Use a thermometer if you need to confirm a particular centre temperature.',
+    eggs: 'Cut into the middle with a clean knife. The egg should be fully set, including in the centre. Cook longer and check again if any liquid egg remains.',
     dish: 'Use a clean knife or spoon to open up the thickest part of the dish. Check that steam comes out of the centre as well as the edges. For a large dish, check several places and cook longer if any part is still cool.',
     fish: 'Open the thickest part with a clean fork. The flesh should be opaque and separate easily into flakes. Cook longer and check again if needed.',
     shellfish: 'Check the thickest pieces are firm and opaque in the centre. Cook longer and check again if needed.'
@@ -70,6 +72,7 @@
     const kinds=list=>list.map(([id])=>meatKind(id)).filter(Boolean);
     const available=kinds(targets);
     const recipeKinds=available.length?available:kinds(ingredients);
+    if(/\b(?:frittata|omelette|scrambled eggs?)\b/i.test(text+' '+recipe.title))return doneness.eggs;
     if(!recipeKinds.length)return doneness.dish;
     if(/\b(?:frittata|lasagne|pastry|filling|batter)\b/i.test(text)&&/\b(?:centre of (?:the )?(?:dish|frittata|filling|pie|batter)|pastry|the dish is)\b/i.test(text))return doneness.dish;
     if(recipeKinds.includes('bird'))return doneness.bird;

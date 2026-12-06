@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,visibleRecipes:recipesInSelectedTabs,options:reminderOptions,scale:scaledInstruction,measure:recipeItemMeasure,taskAmount:taskIngredientAmount,sauce:sauceFor,sauceMarkup:renderGuideSauceStage,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -83,7 +83,7 @@ assert(!bakingTools.includes('Food thermometer'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
 const satayTools=prepEquipment(satay);
 assert.equal(satayTools.length,9);
-for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer']){
+for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer (optional)']){
  assert(satayTools.includes(item),item+' missing from satay prep');
 }
 assert.match(a.prep(satay,4,[]),/Wash the bowl you mixed the sauce in before using it for the cucumber/);
@@ -183,3 +183,131 @@ for(const recipe of a.recipes){
 }
 console.log('Verified visual doneness advice for '+cookChecks+' temperature-check tasks.');
 console.log(`PASS: ${a.recipes.length} recipes, ${taskCount} tasks rendered; all ingredients linked; ${actionSteps} timed action steps; kofta schedules, halfway deadlines and independent dismissal.`);
+
+const twoActions = {
+ title:'Rest the bread, then warm the sauce', uses:[], tools:[],
+ instructions:'Let the bread rest for 5 minutes. Warm the sauce for 5 minutes, stirring halfway through.'
+};
+const repeatedTimes=a.options(twoActions.instructions);
+assert.deepEqual(Array.from(repeatedTimes,option=>[option.actionIndex,option.seconds]),[[0,300],[1,300]]);
+for(const option of repeatedTimes)a.start(satay,twoActions,99,option.seconds,option);
+assert.deepEqual(Array.from(a.timers().filter(item=>item.id.includes('|99|')),item=>item.id),[
+ satay.id+'|99|300',satay.id+'|99|300|action-1',satay.id+'|99|300|action-1|turn-0'
+]);
+assert.equal(a.options('The meat must reach 75°C and stay there for 30 seconds.').length,0);
+assert.deepEqual(Array.from(a.options('Roast for 10 minutes. Turn after 5 minutes.')),[
+ a.options('Roast for 10 minutes.')[0]
+]);
+assert.match(a.scale('Measure 1½ tsp salt.',{servings:4},2),/¾ tsp/);
+
+const threeBeans=a.resolve('three-bean-chilli');
+const threeBeansPrep=a.prep(threeBeans,4,[]);
+assert.match(a.render(threeBeans,1),/Drain and rinse the canned beans[^<]*<aside[^>]+action-illustrations[\s\S]*?data-illustration="beans-drain-rinse"/);
+assert.doesNotMatch(a.render(threeBeans,9),/data-illustration="beans-drain-rinse"/);
+assert.match(a.render(threeBeans,9),/cook the rice according to its packet in a separate saucepan\.<div class="beginner-packet-timer"/);
+assert.match(threeBeansPrep,/⅛ tsp for Task 6 and ⅛ tsp for Task 13|¼ tsp for Task 6 and ¼ tsp for Task 13/);
+assert.doesNotMatch(a.render(satay,4),/data-action="beginner-start-timer"/);
+assert.match(a.render(satay,9),/Set the reserved serving sauce over low heat for 5 minutes\.<div class="beginner-reminder-buttons"/);
+assert.match(a.render(satay,6),/For one batch, cook the rice[^<]*<div class="beginner-packet-timer"/);
+assert(prepEquipment(a.resolve('sausage-mash-beans~air')).some(item=>item.startsWith('2 saucepans')));
+assert(!prepEquipment(a.resolve('sausage-mash-beans~air~gravy')).some(item=>item.startsWith('2 saucepans')));
+
+const visible=Array.from(a.visibleRecipes(new Set()),recipe=>recipe);
+const batchSize=30;
+const batches=Array.from({length:Math.ceil(visible.length/batchSize)},(_,number)=>visible.slice(number*batchSize,(number+1)*batchSize));
+const activeChoices=new Map();
+function addChoice(recipe,category){
+ if(recipe&&!activeChoices.has(recipe.id))activeChoices.set(recipe.id,{recipe,category});
+}
+for(const base of visible){
+ if(base.sundayRoast){
+  const flags=Array.from(sandbox.window.CookSunday.controls(base,false).matchAll(/data-sunday-choice="([^"]+)"/g),match=>match[1]);
+  for(let mask=0;mask<2**flags.length;mask++){
+   addChoice(a.resolve(base.id+'~'+mask.toString(36)),'Sunday roast');
+  }
+ }
+ if(base.breakfast?.base==='breakfast-steel-cut-oats'){
+  addChoice(b.changed(base,'method','pressure'),'Steel-cut oats');
+ }
+ if(base.breakfast&&base.breakfast.base!=='breakfast-steel-cut-oats'){
+  for(let sausage=0;sausage<=4;sausage++)for(let bacon=0;bacon<=4;bacon++)for(let eggs=0;eggs<=4;eggs++){
+   for(const method of ['oven','bacon-oven','hob','air']){
+    const id=[base.id,sausage,bacon,eggs,method].join('~');
+    const choice=a.resolve(id);
+    if(!choice)continue;
+    const keys=['sausage','bacon','eggs','method'];
+    addChoice(keys.every(key=>base.breakfast[key]===choice.breakfast[key])?base:choice,'Breakfast builder');
+   }
+  }
+ }
+ const method=sandbox.window.CookMethods;
+ for(const choice of method.jacketChoices(base))addChoice(method.change(base,choice),'Jacket potato');
+ if(base.cookingMethod?.base==='sausage-mash-beans'){
+  for(const side of ['beans','gravy'])for(const choice of ['oven','air','hob'])addChoice(method.change(base,choice,side),'Sausage dinner');
+ }
+ const chicken=sandbox.window.CookChickenCuts;
+ if(chicken.supports(base))addChoice(chicken.change(base,'breast'),'Chicken breast');
+}
+
+let portionsChecked=0,variantsChecked=0;
+const choiceCounts={};
+const currentIds=new Set(visible.map(({id})=>id));
+const checklist=[];
+function checkPortions(recipe,sizes){
+ const {id,ingredients}=recipe;
+ const keys=new Set(ingredients.map(([key])=>key));
+ const used=new Set();
+ for(const task of a.tasks(recipe)){
+  for(const item of task.uses){assert(keys.has(item),id+' unknown ingredient '+item);used.add(item);}
+  for(const [item,share] of Object.entries(task.ingredientShares||{})){
+   assert(task.uses.includes(item),id+' unused ingredient share '+item);
+   assert(share.length===2&&share.every(Number.isInteger)&&share[0]>0&&share[1]>=share[0],id+' invalid share for '+item);
+  }
+  for(const option of a.options(task.instructions)){
+   for(const cue of a.actions(recipe,task,option.seconds,option.actionIndex)){
+    assert(cue.seconds>0&&cue.seconds<option.seconds,id+' invalid cue for '+task.title);
+   }
+  }
+ }
+ for(const item of ingredients)assert(used.has(item[0]),id+' skipped ingredient '+item[0]);
+ for(const portions of sizes){
+  for(const item of ingredients){
+   const {qty,unit}=a.measure(recipe,item,portions);
+   assert(Number.isFinite(qty)&&qty>0&&unit,id+' ambiguous quantity for '+item[0]);
+  }
+  portionsChecked++;
+ }
+}
+for(const [index,batch] of batches.entries()){
+ for(const [position,recipe] of batch.entries()){
+  checkPortions(recipe,recipe.fixedBatch?[recipe.servings]:Array.from({length:12},(_,index)=>index+1));
+  const sauce=a.sauce(recipe);
+  if(sauce){
+   for(const portions of [1,4,12]){
+    const html=a.sauceMarkup(recipe,portions);
+    assert.match(html,/Equipment for the sauce/);
+    assert.doesNotMatch(html,/undefined|NaN/);
+   }
+  }
+  checklist.push({order:index*batchSize+position+1,batch:index+1,id:recipe.id,title:recipe.title,tasks:a.tasks(recipe).length,
+   portions:recipe.fixedBatch?'Fixed '+recipe.servings:'1–12',sauce:sauce?.name||'',testStatus:recipe.reviewStatus});
+ }
+ console.log('Catalogue batch '+(index+1)+' passed ('+batch.length+' base recipes).');
+}
+for(const {recipe,category} of activeChoices.values()){
+ if(currentIds.has(recipe.id))continue;
+ assert.equal(a.resolve(recipe.id)?.id,recipe.id);
+ checkPortions(recipe,recipe.fixedBatch?[recipe.servings]:[1,4,12]);
+ const prep=a.prep(recipe,4,[]);
+ assert.match(prep,/id="prep-equipment-title"/,recipe.id);
+ const tasks=a.tasks(recipe);
+ for(const [index,task] of tasks.entries()){
+  const amountMarkup=task.uses.map(id=>a.taskAmount(recipe,task,recipe.ingredients.find(item=>item[0]===id),4)).join(' ');
+  assert.doesNotMatch(amountMarkup,/NaN|undefined/);
+  assert(task.title&&task.check&&task.instructions&&task.tools.length,recipe.id+' incomplete task '+(index+1));
+ }
+ choiceCounts[category]=(choiceCounts[category]||0)+1;
+ variantsChecked++;
+}
+if(process.env.COOK_AUDIT_EXPORT)fs.writeFileSync(process.env.COOK_AUDIT_EXPORT,JSON.stringify({checklist,choiceCounts,variantsChecked,portionsChecked}));
+console.log('Checked '+variantsChecked+' additional recipe variants and '+portionsChecked+' recipe/portion combinations.',choiceCounts);
