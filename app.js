@@ -2818,7 +2818,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ['dry oven gloves for hot cookware', 'Oven gloves'],
     ['dry oven gloves if hot', 'Oven gloves'],
     ['saucepan with lid', 'Saucepan and lid'],
+    ['thermometer', 'Food thermometer'],
     ['clean food thermometer', 'Food thermometer'],
+    ['food thermometer if available', 'Food thermometer'],
     ['potato masher', 'Masher'],
     ['heat-safe colander', 'Colander'],
     ['clean spoon', 'Spoon'],
@@ -2845,10 +2847,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
   };
   function prepEquipmentSection(tools,note=''){
+    const hasThermometer=tools.some(tool=>tool.toLowerCase()==='food thermometer');
     return `<section class="beginner-equipment ready-equipment" aria-labelledby="prep-equipment-title">
       <h4 id="prep-equipment-title">Equipment for this recipe</h4>
-      <ul>${tools.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul>
-      ${tools.some(tool=>/thermometer|probe/i.test(tool))?'<p>Use a food thermometer if you have one. The cooking steps also explain what to check without one.</p>':''}
+      <ul>${tools.map(tool=>`<li>${esc(tool.toLowerCase()==='food thermometer'?'Food thermometer (optional)':tool)}</li>`).join('')}</ul>
+      ${hasThermometer?'<p>The cooking steps also explain what to check without one.</p>':''}
       ${note?`<p>${esc(note)}</p>`:''}
     </section>`;
   }

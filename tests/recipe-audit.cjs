@@ -70,6 +70,8 @@ function prepEquipment(recipe) {
  const items=Array.from(match[1].matchAll(/<li>([^<]+)<\/li>/g),entry=>entry[1]);
  assert(items.length>0,recipe.id+' has an empty equipment list');
  assert.equal(new Set(items.map(item=>item.toLowerCase())).size,items.length,recipe.id+' repeats equipment');
+ assert(items.filter(item=>/thermometer/i.test(item)).length<=1,recipe.id+' repeats the thermometer');
+ assert(!items.includes('Garlic press or grater where needed'),recipe.id+' shows generic vegetable prep equipment');
  return items;
 }
 for(const recipe of a.recipes)prepEquipment(recipe);
@@ -79,11 +81,20 @@ assert(ovenTools.includes('Rimmed baking tray'));
 assert(airFryerTools.includes('Air fryer'));
 assert(!airFryerTools.includes('Rimmed baking tray'));
 const bakingTools=prepEquipment(a.resolve('bakery-banana-muffins'));
-assert(!bakingTools.includes('Food thermometer'));
+assert(!bakingTools.some(item=>/thermometer/i.test(item)));
+for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
+ const jerk=a.resolve(id);
+ const tools=prepEquipment(jerk);
+ assert.deepEqual(tools.filter(item=>/thermometer|garlic press|grater/i.test(item)),['Food thermometer (optional)']);
+ assert(tools.includes('Mixing bowl')&&tools.includes('Saucepan and lid')&&tools.includes('Sieve'));
+ assert.doesNotMatch(a.render(jerk,0),/Garlic press or grater/);
+ assert.match(a.render(jerk,2),/<strong>No food thermometer\?<\/strong>/);
+}
+assert(prepEquipment(a.resolve('chicken-coconut-lime-soup')).includes('Grater'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
 const satayTools=prepEquipment(satay);
 assert.equal(satayTools.length,9);
-for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer']){
+for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer (optional)']){
  assert(satayTools.includes(item),item+' missing from satay prep');
 }
 assert.match(a.prep(satay,4,[]),/Wash the bowl you mixed the sauce in before using it for the cucumber/);
