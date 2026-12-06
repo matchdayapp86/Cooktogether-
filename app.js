@@ -691,6 +691,17 @@ function renderBeginnerTask(r,index){
  const instructions=taskTechniqueHelp(t,illustrationKeys);
  const amounts=beginnerIngredientRows(r,t,guideServings);
  const actions=text.trim().split(GUIDE_ACTION_BREAK);
+ const actionIllustrations=actions.map(()=>[]);
+ const taskIllustrations=new Set(illustrationKeys);
+ if(actions.length>1&&taskIllustrations.size){
+   // Retain the task's reviewed selection, then place each picture at the first sentence it illustrates.
+   // Context-dependent selections stay with the whole task if no sentence matches on its own.
+   actions.forEach((action,actionIndex)=>{
+     for(const key of CookIllustrations.select(action)){
+       if(taskIllustrations.delete(key))actionIllustrations[actionIndex].push(key);
+     }
+   });
+ }
  const packetAction=packetTimerActionIndex(text,actions);
  const checkText=[t.instructions,t.check].filter(Boolean).join(' ');
  const alternative=thermometerAlternative(r,checkText,t.uses);
@@ -698,11 +709,12 @@ function renderBeginnerTask(r,index){
  const actionMarkup=renderGuideActions(actions,actionIndex=>
    renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
    (actionIndex===packetAction?renderPacketTimer(index,actions[actionIndex]):'')+
-   (checkAction===actionIndex?renderThermometerAlternative(alternative):''));
+   (checkAction===actionIndex?renderThermometerAlternative(alternative):'')+
+   CookIllustrations.render(actionIllustrations[actionIndex]));
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-amounts-reminder"><span>${amounts?'Ingredient amounts are further down this page.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
- <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>${CookIllustrations.render(illustrationKeys)}</div>
+ <div class="illustrated-action"><div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>${CookIllustrations.render([...taskIllustrations])}</div>
  ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
  ${t.check&&!GENERIC_TASK_CHECKS.has(t.check)?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
  ${checkAction<0?renderThermometerAlternative(alternative):''}

@@ -144,6 +144,12 @@ for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
  assert(tools.includes('Mixing bowl')&&tools.includes('Saucepan and lid')&&tools.includes('Sieve'));
  assert.doesNotMatch(a.render(jerk,0),/Garlic press or grater/);
  assert.match(a.render(jerk,2),/<strong>No food thermometer\?<\/strong>/);
+ const beans=a.render(jerk,a.tasks(jerk).findIndex(task=>task.title==='Warm the beans in the rice'));
+ const actions=[...beans.matchAll(/<li>([\s\S]*?)<\/li>/g)];
+ assert.match(actions[0][1],/^Drain and rinse the canned beans\.[\s\S]*data-illustration="beans-drain-rinse"/);
+ assert.match(actions[1][1],/^Fold through rice,[\s\S]*data-seconds="300"/);
+ assert.match(actions[2][1],/^Turn off heat and stand covered for 5 minutes\./);
+ assert.equal([...beans.matchAll(/data-illustration="beans-drain-rinse"/g)].length,1);
 }
 assert(prepEquipment(a.resolve('chicken-coconut-lime-soup')).includes('Grater'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
