@@ -62,7 +62,13 @@ function recipePage(recipe, savedOnly) {
   });
   const ingredientMarkup = recipe.ingredients.map(i =>
     '<li><strong>'+escape(i[1])+'</strong> · '+escape(data.recipeItemAmount(recipe,i,recipe.servings))+'</li>').join('\n');
-  const method = recipe.steps.map(step => '<li>'+escape(step)+'</li>').join('\n');
+  const method = recipe.steps.map(step => {
+    const alternative = data.thermometerAlternative(recipe,step);
+    const note = alternative
+      ? '<div class="beginner-check thermometer-alternative"><strong>No food thermometer?</strong><p>'+escape(alternative)+'</p><a href="'+escape(data.cookingSafetyUrl)+'">Food Standards Agency cooking guidance</a></div>'
+      : '';
+    return '<li>'+escape(step)+note+'</li>';
+  }).join('\n');
   const description = recipe.title+'. '+recipe.description;
   const schema = photo && !savedOnly ? {
     '@context':'https://schema.org',

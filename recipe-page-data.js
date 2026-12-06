@@ -32,8 +32,61 @@
     return [amount,size,onion].filter(Boolean).join(' ');
   }
   const homePhotos={'ginger-chicken-rice':'ginger-chicken-rice.webp','chicken-roast':'chicken-roast.webp'};
+  const cookingSafetyUrl = 'https://www.gov.uk/government/publications/cooking-your-food/cooking-your-food';
+  const thermometerCheck = /\b(?:thermometer|probe)\b|\b(?:60|65|70|71|72|74|75|80)\s*°C(?!\w)/i;
+  const noThermometer = /\b(?:without|if you don['’]t have|if you have no)\s+(?:a\s+)?(?:food\s+)?(?:probe|thermometer)\b/i;
+  const doneness = {
+    bird: 'With a clean knife, cut into the thickest part of the leg between the drumstick and breast. Look for steam in the middle, fully cooked meat with no pink patches, and clear juices. Roast longer and check again if any check fails.',
+    poultryOrPork: 'Use a clean knife to cut through the thickest piece. Check that steam comes from the centre, the meat has no pink patches and the juices are clear. Cook longer and check again if any check fails.',
+    formed: 'Cut into the centre of the thickest piece with a clean knife. It should be steaming hot with no pink meat, and any juices should be clear. Cook longer and check again if needed.',
+    mince: 'Break open the largest clumps of mince. Check that they are browned and steaming in the middle. Keep cooking and stir before checking again if any clumps are still pink or cool.',
+    bacon: 'Follow the packet’s cooking directions. Check the thickest rasher is steaming through the centre before serving. Cook longer and check again if needed.',
+    stew: 'With a clean knife, open one of the largest pieces of meat and check the middle is steaming hot. Check more than one piece if their sizes differ. Keep cooking if the middle is cool or the meat still needs time to become tender.',
+    wholeRed: 'Sear every exposed outside surface. For the fully cooked result in this recipe, cut into the thickest part with a clean knife and check that the centre is steaming hot. Cook longer and check again if needed.',
+    pinkRed: 'Sear every exposed outside surface of the intact, unrolled cut. Use a thermometer if you need to confirm a particular centre temperature.',
+    dish: 'Use a clean knife or spoon to open up the thickest part of the dish. Check that steam comes out of the centre as well as the edges. For a large dish, check several places and cook longer if any part is still cool.',
+    fish: 'Open the thickest part with a clean fork. The flesh should be opaque and separate easily into flakes. Cook longer and check again if needed.',
+    shellfish: 'Check the thickest pieces are firm and opaque in the centre. Cook longer and check again if needed.'
+  };
+  function meatKind(id){
+    if(id==='back-bacon')return 'bacon';
+    if(/^(?:cooked-|corned-|bacon|ham|tinned-|tuna$|chorizo$|pepperoni$|frankfurter)/i.test(id))return '';
+    if(/mince/.test(id))return 'mince';
+    if(/sausages?|pigs-in-blankets/.test(id))return 'formed';
+    if(/whole-roast-chicken|whole-turkey/.test(id))return 'bird';
+    if(/chicken|turkey|duck|pork/.test(id)&&!/(?:stock|gravy)/.test(id))return 'poultryOrPork';
+    if(/beef|lamb/.test(id)&&!/(?:stock|gravy)/.test(id))return 'wholeRed';
+    if(/prawns?|scallops?|crab|lobster/.test(id))return 'shellfish';
+    if(/^(?:cod|salmon|white-fish|fish-pie-mix|breaded-fish-fillets)/.test(id))return 'fish';
+    return '';
+  }
+  function thermometerAlternative(recipe, text, uses){
+    if(!thermometerCheck.test(text)||noThermometer.test(text))return '';
+    // Explicit references take priority in mixed dishes, such as sausages served with a beef roast.
+    if(/\b(?:pigs in blankets|sausages?|burgers?|patties|koftas?|meatballs?|rissoles?|meatloaf|kebabs?|rolled joint|dumpling filling)\b/i.test(text))return doneness.formed;
+    if(/\ba mound of mince\b/i.test(text))return doneness.mince;
+    const ingredients=recipe.ingredients||[];
+    const targets=uses?.length?ingredients.filter(([id])=>uses.includes(id)):[];
+    const kinds=list=>list.map(([id])=>meatKind(id)).filter(Boolean);
+    const available=kinds(targets);
+    const recipeKinds=available.length?available:kinds(ingredients);
+    if(!recipeKinds.length)return doneness.dish;
+    if(/\b(?:frittata|lasagne|pastry|filling|batter)\b/i.test(text)&&/\b(?:centre of (?:the )?(?:dish|frittata|filling|pie|batter)|pastry|the dish is)\b/i.test(text))return doneness.dish;
+    if(recipeKinds.includes('bird'))return doneness.bird;
+    if(recipeKinds.includes('poultryOrPork'))return doneness.poultryOrPork;
+    if(recipeKinds.includes('formed')||recipeKinds.includes('mince')&&/\b(?:shape|skewers?|liver|rolled|dough|fritter|loaf)\b/i.test(text))return doneness.formed;
+    if(recipeKinds.includes('mince'))return doneness.mince;
+    if(recipeKinds.includes('wholeRed')){
+      if(/\b(?:skewers?|kebabs?|rolled|stuffed|offal|liver|kidney)\b/i.test(recipe.title+' '+text))return doneness.formed;
+      if(/\b(?:simmer|stew|slow[- ]cook|braise|casserole)\w*\b/i.test(text))return doneness.stew;
+      const pinkAllowed=/\bmedium[- ]rare\b|\b(?:serve|prefer|want)\b[^.]{0,35}\b(?:rare|pink in the middle)\b/i.test(text);
+      return pinkAllowed?doneness.pinkRed:doneness.wholeRed;
+    }
+    return doneness[recipeKinds[0]];
+  }
   window.CookRecipePageData = {count, onionWeights, isWeight, inGrams, recipeItemMeasure,
-    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, homePhotos};
+    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, homePhotos, cookingSafetyUrl,
+    thermometerCheck, thermometerAlternative};
 })();
 
 /* Estimated ingredient costs from typical UK grocery pack prices.

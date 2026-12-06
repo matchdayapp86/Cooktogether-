@@ -144,4 +144,31 @@ for(const [id,index] of [['lamb-koftas',3],['slow-beef-black-bean',5],['sausage-
 assert.match(a.resolve('chicken-roast').beginnerTasks[7].instructions,/finished their first roast/);
 assert.match(a.resolve('cod-parcels').beginnerTasks[9].instructions,/opaque and flakes easily/);
 assert.match(a.resolve('chicken-katsu-rice').beginnerTasks[8].check,/75°C for 30 seconds before slicing/);
+const {thermometerAlternative,thermometerCheck}=sandbox.window.CookRecipePageData;
+for(const [id,expected] of [
+ ['sunday-roast-chicken',/drumstick and breast/],
+ ['chicken-fajitas',/steam comes from the centre/],
+ ['pork-chops',/juices are clear/],
+ ['beef-burgers-wedges',/centre of the thickest piece/],
+ ['beef-chilli',/largest clumps of mince/],
+ ['rosemary-lamb-steaks-mash',/Sear every exposed outside surface/],
+ ['turkey-bbq-meatloaf',/steaming hot with no pink/],
+ ['beef-paprika-goulash',/largest pieces of meat/],
+ ['lunch-bacon-sweetcorn-cheddar-toasties',/thickest rasher/]
+]){
+ const recipe=a.resolve(id);
+ const notes=a.tasks(recipe).map(task=>thermometerAlternative(recipe,task.instructions+' '+(task.check||''),task.uses));
+ assert.match(notes.join(' '),expected,id);
+}
+let cookChecks=0;
+for(const recipe of a.recipes){
+ for(const [index,task] of a.tasks(recipe).entries()){
+  const text=[task.instructions,task.check].filter(Boolean).join(' ');
+  if(!thermometerCheck.test(text))continue;
+  cookChecks++;
+  const existing=/\b(?:without|if you don['’]t have|if you have no)\s+(?:a\s+)?(?:food\s+)?(?:probe|thermometer)\b/i.test(text);
+  if(!existing)assert.match(a.render(recipe,index),/thermometer-alternative/,recipe.id);
+ }
+}
+console.log('Verified visual doneness advice for '+cookChecks+' temperature-check tasks.');
 console.log(`PASS: ${a.recipes.length} recipes, ${taskCount} tasks rendered; all ingredients linked; ${actionSteps} timed action steps; kofta schedules, halfway deadlines and independent dismissal.`);
