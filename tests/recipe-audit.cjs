@@ -72,7 +72,21 @@ function prepEquipment(recipe) {
  assert.equal(new Set(items.map(item=>item.toLowerCase())).size,items.length,recipe.id+' repeats equipment');
  return items;
 }
-for(const recipe of a.recipes)prepEquipment(recipe);
+for(const recipe of a.recipes){
+ assert(!prepEquipment(recipe).includes('Garlic press or grater where needed'),recipe.id+' shows generic prep equipment');
+}
+for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
+ const recipe=a.resolve(id);
+ const tools=prepEquipment(recipe);
+ assert(!tools.some(item=>/garlic press|grater/i.test(item)),id+' needs neither garlic equipment nor a grater');
+ assert.deepEqual(tools.filter(item=>/thermometer/i.test(item)),['Food thermometer (optional)']);
+ for(const item of ['Small bowl','Mixing bowl','Baking tray','Oven gloves','Saucepan and lid','Sieve']){
+  assert(tools.includes(item),item+' missing from '+id+' prep');
+ }
+ assert.doesNotMatch(a.render(recipe,0),/garlic press|grater/i);
+ assert.match(a.render(recipe,2),/<li>Food thermometer \(optional\)<\/li>/);
+}
+assert(prepEquipment(a.resolve('chicken-cashew-lettuce-cups')).includes('Grater'));
 const ovenTools=prepEquipment(a.resolve('sausage-mash-beans'));
 const airFryerTools=prepEquipment(a.resolve('sausage-mash-beans~air'));
 assert(ovenTools.includes('Rimmed baking tray'));

@@ -706,7 +706,7 @@ function renderBeginnerTask(r,index){
  ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
  ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
  ${amounts}
- <section class="beginner-equipment"><h4>Equipment for this task</h4><ul>${t.tools.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul></section>
+ ${t.tools.length?`<section class="beginner-equipment"><h4>Equipment for this task</h4><ul>${t.tools.map(tool=>`<li>${esc(equipmentLabel(tool,alternative||t.optionalTemperatureCheck))}</li>`).join('')}</ul></section>`:''}
  ${instructions.some(i=>i.source)?`<details class="beginner-sources"><summary>Technique references</summary>${[...new Set(instructions.map(i=>i.source).filter(Boolean))].map(url=>`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Published technique ↗</a></p>`).join('')}</details>`:''}</section>`;
 }
 function ingredientPreparationHelp(r,i,portions){
@@ -2819,6 +2819,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ['dry oven gloves if hot', 'Oven gloves'],
     ['saucepan with lid', 'Saucepan and lid'],
     ['clean food thermometer', 'Food thermometer'],
+    ['thermometer', 'Food thermometer'],
+    ['food thermometer if available', 'Food thermometer'],
     ['potato masher', 'Masher'],
     ['heat-safe colander', 'Colander'],
     ['clean spoon', 'Spoon'],
@@ -2844,10 +2846,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       note: 'Wash the bowl you mixed the sauce in before using it for the cucumber. Keep the covered chicken bowl separate. Wash the knife and tongs thoroughly after they touch raw chicken, before using them for cooked or ready-to-eat food.'
     }
   };
-  function prepEquipmentSection(tools,note=''){
+  function equipmentLabel(tool,optionalThermometer){
+    return optionalThermometer&&/^(?:clean )?(?:food )?thermometer$/i.test(tool)?
+      'Food thermometer (optional)':tool;
+  }
+  function prepEquipmentSection(tools,note='',optionalThermometer=false){
     return `<section class="beginner-equipment ready-equipment" aria-labelledby="prep-equipment-title">
       <h4 id="prep-equipment-title">Equipment for this recipe</h4>
-      <ul>${tools.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul>
+      <ul>${tools.map(tool=>`<li>${esc(equipmentLabel(tool,optionalThermometer))}</li>`).join('')}</ul>
       ${tools.some(tool=>/thermometer|probe/i.test(tool))?'<p>Use a food thermometer if you have one. The cooking steps also explain what to check without one.</p>':''}
       ${note?`<p>${esc(note)}</p>`:''}
     </section>`;
@@ -2890,7 +2896,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(equipment.has('mixing bowl'))equipment.delete('bowl');
     if(equipment.has('heatproof spoon or spatula'))equipment.delete('spoon or spatula');
     if(!equipment.size)return '';
-    return prepEquipmentSection([...equipment.values()]);
+    const optionalThermometer=equipment.has('food thermometer')&&tasks.some(task=>
+      task.optionalTemperatureCheck||thermometerAlternative(recipe,[task.instructions,task.check].filter(Boolean).join(' '),task.uses));
+    return prepEquipmentSection([...equipment.values()],'',optionalThermometer);
   }
   function prepDisplay(recipe,portions,checked){
     const prepNotes = recipe.ingredients.map(i=>prepNoteForStart(recipe,i));

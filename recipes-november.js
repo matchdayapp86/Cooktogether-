@@ -130,8 +130,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -383,8 +382,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -653,7 +651,8 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Grater",
+          "Small bowl"
         ],
         "sourceStage": 0
       },
@@ -899,8 +898,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -1133,7 +1131,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Small bowl"
         ],
         "sourceStage": 0
       },
@@ -1370,8 +1368,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -1613,7 +1610,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Small bowl"
         ],
         "sourceStage": 0
       },
@@ -1642,9 +1639,12 @@
         "check": "Chicken is cooked through; spice coating is not burnt.",
         "skills": [],
         "tools": [
+          "Mixing bowl",
           "Baking tray",
+          "Baking paper",
+          "Oven gloves",
           "Tongs",
-          "Thermometer"
+          "Food thermometer"
         ],
         "sourceStage": 2
       },
@@ -1660,7 +1660,8 @@
         "check": "Rice has absorbed most liquid and is nearly tender.",
         "skills": [],
         "tools": [
-          "Saucepan",
+          "Sieve",
+          "Saucepan and lid",
           "Heatproof spoon"
         ],
         "sourceStage": 3
@@ -1674,7 +1675,9 @@
         "check": "Beans are hot and rice is tender.",
         "skills": [],
         "tools": [
-          "Clean utensils for the action described"
+          "Sieve",
+          "Saucepan and lid",
+          "Heatproof spoon"
         ],
         "sourceStage": 4
       },
@@ -1830,8 +1833,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -2047,8 +2049,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -2304,7 +2305,8 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Grater",
+          "Small bowl"
         ],
         "sourceStage": 0
       },
@@ -2543,7 +2545,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Grater"
         ],
         "sourceStage": 0
       },
@@ -2764,8 +2766,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -3014,7 +3015,8 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Grater",
+          "Small bowl"
         ],
         "sourceStage": 0
       },
@@ -3253,8 +3255,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -3493,8 +3494,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -3715,8 +3715,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -3938,8 +3937,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -4140,8 +4138,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -4378,8 +4375,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -4598,8 +4594,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -4840,8 +4835,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -5105,7 +5099,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Grater"
         ],
         "sourceStage": 0
       },
@@ -5368,8 +5362,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -5622,8 +5615,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -5847,7 +5839,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Small bowl"
         ],
         "sourceStage": 0
       },
@@ -6090,8 +6082,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -6333,8 +6324,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -6552,7 +6542,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Grater"
         ],
         "sourceStage": 0
       },
@@ -6821,7 +6811,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Small bowl"
         ],
         "sourceStage": 0
       },
@@ -7059,8 +7049,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 0
       },
@@ -7313,7 +7302,7 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press or grater where needed"
+          "Small bowl"
         ],
         "sourceStage": 1
       },
@@ -7596,8 +7585,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -8439,8 +8427,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -8717,8 +8704,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -8993,8 +8979,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -9267,8 +9252,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -9532,8 +9516,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -9812,8 +9795,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -10084,8 +10066,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -10360,8 +10341,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -10621,8 +10601,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -10881,8 +10860,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },
@@ -11143,8 +11121,7 @@
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife",
-          "Garlic press or grater where needed"
+          "Knife"
         ],
         "sourceStage": 1
       },

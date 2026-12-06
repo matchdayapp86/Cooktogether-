@@ -40,7 +40,8 @@ def add(slug,title,cat,time,items,steps,flavour,source=None,allergens=()):
  keys=[i[0] for i in ing]
  vegetables=[k for k in keys if D[k][2]=='Fresh produce']
  prept=[]
- if vegetables:prept.append(task('Prepare the vegetables first',' '.join(vegetables),' '.join(D[k][0]+': '+D[k][3] for k in vegetables)+' Prepare these before handling raw meat.','The vegetables are prepared and kept separate from raw meat.',['Non-slip board','Knife','Garlic press or grater where needed']))
+ if vegetables:
+  prept.append(task('Prepare the vegetables first',' '.join(vegetables),' '.join(D[k][0]+': '+D[k][3] for k in vegetables)+' Prepare these before handling raw meat.','The vegetables are prepared and kept separate from raw meat.',[]))
  ts=prept+steps
  for n,t in enumerate(ts):t['sourceStage']=n
  r=dict(id=slug,title=title,category=cat,mealType='Dinner',emoji={'Chicken':'🍗','Pork':'🍖','Beef':'🥩'}[cat],theme={'Chicken':'golden','Pork':'peach','Beef':'warm'}[cat],time=time,servings=4,cost=0,description=flavour+' A development recipe with ingredient amounts for four people; use the portion selector to adjust.',tags=[cat,'New to test'],allergens=list(allergens),ingredients=ing,steps=[t['instructions'] for t in ts],beginnerTasks=ts,prep={k:D[k][3] for k in keys},flavour=flavour,family='Serve hot. Use mild versions of sauces if preferred. Larger quantities may need batches and extra time; do not crowd pans. Check product labels and use-by dates.',reviewStatus='Research-informed development recipe — not kitchen-tested by CookTogether',instructionVersion=31,safety={'recipeAllergens':list(allergens),'checkLabels':['Read every sauce, stock, bread and seasoning label; brands and substitutions can change allergens.'],'cooking':SAFE+' Keep raw meat and its utensils separate from ready-to-eat food.'},references=[source] if source else [],reference=source or 'https://www.food.gov.uk/safety-hygiene/cooking-your-food')
@@ -222,7 +223,21 @@ for r in recipes:
          ['Slow cooker','Food thermometer']),
    ]
    r['references'].append('https://www.bbcgoodfood.com/recipes/slow-cooker-chicken-chasseur')
- for n,t in enumerate(r['beginnerTasks']):t['sourceStage']=n
+ for n,t in enumerate(r['beginnerTasks']):
+  t['sourceStage']=n
+  if t['title']=='Prepare the vegetables first':
+   instruction=t['instructions']
+   if re.search(r'\b(?:cut|dice|slice|chop|shred|trim)\b',instruction,re.I):
+    t['tools'].extend(['Non-slip board','Knife'])
+   if re.search(r'\bgrate\b',instruction,re.I):t['tools'].append('Grater')
+   if re.search(r'\bsqueeze into a bowl\b',instruction,re.I):t['tools'].append('Small bowl')
+  if r['id']=='jerk-chicken-rice-beans':
+   if t['title']=='Coat and roast':
+    t['tools']=['Mixing bowl','Baking tray','Baking paper','Oven gloves','Tongs','Food thermometer']
+   if t['title']=='Cook coconut rice':
+    t['tools']=['Sieve','Saucepan and lid','Heatproof spoon']
+   if t['title']=='Warm the beans in the rice':
+    t['tools']=['Sieve','Saucepan and lid','Heatproof spoon']
  r['steps']=[t['instructions'] for t in r['beginnerTasks']]
 
 for recipe in recipes:
