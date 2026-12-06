@@ -151,4 +151,15 @@
     const keys = placements.get(context.recipeId + '\n' + instruction);
     return keys ? [...keys] : illustrations.select(instruction, context);
   };
+  illustrations.placeTaskImages = function(instruction, actions, context) {
+    const remaining = new Set(illustrations.selectTask(instruction, context));
+    const {skills} = context;
+    const positions = actions.map(action => illustrations.select(action, {skills})
+      .filter(key => remaining.delete(key)));
+    // A reviewed action may refer to an ingredient by name in an earlier task.
+    if (actions.length === 1 || placements.has(context.recipeId + '\n' + instruction)) {
+      positions[0].push(...remaining);
+    }
+    return positions;
+  };
 })();

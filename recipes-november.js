@@ -7281,7 +7281,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Add the browned meat and its juices, onion and garlic. Drain and rinse the canned cannellini beans. Add the measured mixed peppers, canned cannellini beans, ground cumin, chilli flakes and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Switch off the cooker, then stir in the measured sour cream. Do not boil after adding it. Just before serving, stir in a little of the measured lime juice and taste. Add more a little at a time if you want more lime flavour.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
@@ -7358,12 +7358,13 @@
           "chilli-flakes",
           "chicken-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Add the browned meat and its juices, onion and garlic. Drain and rinse the canned cannellini beans. Add the measured mixed peppers, canned cannellini beans, ground cumin, chilli flakes and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Spoon"
+          "Spoon",
+          "Sieve or colander"
         ],
         "sourceStage": 4
       },
@@ -7566,7 +7567,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured reduced-salt soy sauce, honey, cider vinegar and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
@@ -7642,7 +7643,7 @@
           "cider-vinegar",
           "chicken-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured reduced-salt soy sauce, honey, cider vinegar and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -7848,7 +7849,7 @@
       "Set out the prepared chicken stock, pitted olives and dried oregano in the amounts shown. Put the onion, garlic, potatoes and carrots from Get Ready next to them so everything is within reach when it’s time to load the slow cooker.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared potatoes and carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured pitted olives, dried oregano and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Just before serving, wash the lemon, cut it in half and squeeze the juice into a small bowl. Remove any pips. Measure 1 teaspoon of lemon juice and stir it into the sauce in the slow cooker. Taste the sauce. If you want more lemon flavour, add ½ teaspoon of juice at a time, stirring and tasting after each addition.",
       "Slice the bread or split the rolls just before serving.",
@@ -7922,7 +7923,7 @@
           "dried-oregano",
           "chicken-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared potatoes and carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured pitted olives, dried oregano and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -8407,7 +8408,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Pears: Wash, core and cut into 2cm chunks. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured pears, dried thyme, cider vinegar and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened.",
       "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
@@ -8485,7 +8486,7 @@
           "cider-vinegar",
           "chicken-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured pears, dried thyme, cider vinegar and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -8688,7 +8689,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Add the browned meat and its juices, onion and garlic. Add the measured mixed peppers, ground cumin, smoked paprika, tomato purée, orange juice and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Use two clean forks to pull the cooked pork into small strands. Moisten with its hot sauce, fill the split rolls and serve immediately."
@@ -8764,7 +8765,7 @@
           "orange",
           "chicken-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Add the browned meat and its juices, onion and garlic. Add the measured mixed peppers, ground cumin, smoked paprika, tomato purée, orange juice and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -8961,7 +8962,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mushrooms: Wipe clean and cut into thin slices. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured mushrooms, dijon mustard, dried thyme and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened. Switch off the cooker, then stir in the measured double cream. Do not boil after adding it.",
       "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
@@ -9039,7 +9040,7 @@
           "dried-thyme",
           "chicken-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured mushrooms, dijon mustard, dried thyme and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -9238,7 +9239,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut each sausage into chunky pieces. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Add the browned meat and its juices, onion and garlic. Drain and rinse the canned cannellini beans. Add the measured mixed peppers, canned cannellini beans, smoked paprika, tinned chopped tomatoes and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -9313,12 +9314,13 @@
           "chopped-tomatoes",
           "chicken-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Add the browned meat and its juices, onion and garlic. Drain and rinse the canned cannellini beans. Add the measured mixed peppers, canned cannellini beans, smoked paprika, tinned chopped tomatoes and prepared chicken stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Spoon"
+          "Spoon",
+          "Sieve or colander"
         ],
         "sourceStage": 4
       },
@@ -9501,7 +9503,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured tomato purée, worcestershire sauce, dried thyme and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened.",
       "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
@@ -9578,7 +9580,7 @@
           "dried-thyme",
           "beef-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured tomato purée, worcestershire sauce, dried thyme and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -9782,7 +9784,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots and parsnips at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured tomato purée, dried thyme, stout beer and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -9859,7 +9861,7 @@
           "stout",
           "beef-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots and parsnips at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured tomato purée, dried thyme, stout beer and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -10055,7 +10057,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Add the browned meat and its juices, onion and garlic. Drain and rinse the canned black beans. Add the measured mixed peppers, canned black beans, ground cumin, smoked paprika, chilli flakes, tinned chopped tomatoes and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
@@ -10132,12 +10134,13 @@
           "chopped-tomatoes",
           "beef-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Add the browned meat and its juices, onion and garlic. Drain and rinse the canned black beans. Add the measured mixed peppers, canned black beans, ground cumin, smoked paprika, chilli flakes, tinned chopped tomatoes and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Spoon"
+          "Spoon",
+          "Sieve or colander"
         ],
         "sourceStage": 4
       },
@@ -10329,7 +10332,7 @@
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Mushrooms: Wipe clean and cut into thin slices. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured mushrooms, pitted olives, tomato purée, dried oregano, red wine and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -10408,7 +10411,7 @@
           "red-wine",
           "beef-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots at the bottom of the cooker. Add the browned meat and its juices, onion and garlic. Add the measured mushrooms, pitted olives, tomato purée, dried oregano, red wine and prepared beef stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -10590,7 +10593,7 @@
       "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Sweet potatoes: Scrub and cut into 2cm chunks. Baby spinach: Wash and drain. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared sweet potatoes at the bottom of the cooker. Add the softened onion and the garlic. Drain and rinse the canned chickpeas. Add the measured canned chickpeas, mild curry paste, coconut milk and prepared vegetable stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check that the vegetables are completely tender and the dish is steaming hot throughout. Continue cooking if still firm.",
       "Stir in the washed spinach, cover on HIGH for 10 minutes until wilted and the dish is steaming throughout.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
@@ -10652,12 +10655,13 @@
           "coconut-milk",
           "veg-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared sweet potatoes at the bottom of the cooker. Add the softened onion and the garlic. Drain and rinse the canned chickpeas. Add the measured canned chickpeas, mild curry paste, coconut milk and prepared vegetable stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Spoon"
+          "Spoon",
+          "Sieve or colander"
         ],
         "sourceStage": 3
       },
@@ -10851,7 +10855,7 @@
       "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots and parsnips at the bottom of the cooker. Add the softened onion and the garlic. Add the measured dried red split lentils, ground cumin, smoked paprika, tinned chopped tomatoes and prepared vegetable stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check that the vegetables and red lentils are completely tender and the dish is steaming hot throughout. Continue cooking if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -10914,7 +10918,7 @@
           "chopped-tomatoes",
           "veg-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots and parsnips at the bottom of the cooker. Add the softened onion and the garlic. Add the measured dried red split lentils, ground cumin, smoked paprika, tinned chopped tomatoes and prepared vegetable stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
@@ -11113,7 +11117,7 @@
       "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
       "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Carrots: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
       "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "Put the prepared carrots at the bottom of the cooker. Add the softened onion and the garlic. Drain and rinse the canned kidney beans, canned black beans and canned cannellini beans. Add the measured canned kidney beans, canned black beans, canned cannellini beans, mixed peppers, smoked paprika, ground cumin, tinned chopped tomatoes and prepared vegetable stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check that the vegetables are completely tender and the dish is steaming hot throughout. Continue cooking if still firm.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
@@ -11178,12 +11182,13 @@
           "chopped-tomatoes",
           "veg-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Put the prepared carrots at the bottom of the cooker. Add the softened onion and the garlic. Drain and rinse the canned kidney beans, canned black beans and canned cannellini beans. Add the measured canned kidney beans, canned black beans, canned cannellini beans, mixed peppers, smoked paprika, ground cumin, tinned chopped tomatoes and prepared vegetable stock. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Spoon"
+          "Spoon",
+          "Sieve or colander"
         ],
         "sourceStage": 3
       },

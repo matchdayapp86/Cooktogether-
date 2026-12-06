@@ -231,7 +231,13 @@ window.COOK_RECIPES = [
           "Wooden spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Heat the olive oil in a large frying pan over medium-high heat. Add half the lamb mince in a single layer, pressing any large clumps against the pan with the back of a wooden spoon to break them apart. Leave briefly to develop brown patches, then turn and stir for 5–7 minutes."
+        "instructions": "Heat the olive oil in a large frying pan over medium-high heat. Add half the lamb mince in a single layer, pressing any large clumps against the pan with the back of a wooden spoon to break them apart. Leave briefly to develop brown patches, then turn and stir for 5–7 minutes.",
+        "ingredientShares": {
+          "lamb-mince": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Brown the remaining lamb",
@@ -248,7 +254,13 @@ window.COOK_RECIPES = [
           "Plate"
         ],
         "sourceStage": 1,
-        "instructions": "Transfer the browned mince to a plate. Repeat with the rest of the lamb for 5–7 minutes, then transfer it to the same plate. Keep the raw-meat utensils separate from ready-to-eat food."
+        "instructions": "Transfer the browned mince to a plate. Repeat with the rest of the lamb for 5–7 minutes, then transfer it to the same plate. Keep the raw-meat utensils separate from ready-to-eat food.",
+        "ingredientShares": {
+          "lamb-mince": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Check and drain the potatoes",
@@ -568,7 +580,13 @@ window.COOK_RECIPES = [
               "Use clean utensils and keep this ready-to-eat sauce away from raw lamb."
             ]
           }
-        ]
+        ],
+        "ingredientShares": {
+          "garlic": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Season, cover and chill the yoghurt sauce",
@@ -631,7 +649,13 @@ window.COOK_RECIPES = [
               "Wash your hands and clean equipment after handling the raw lamb before preparing the ready-to-eat salad."
             ]
           }
-        ]
+        ],
+        "ingredientShares": {
+          "garlic": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Shape the koftas",
@@ -955,7 +979,13 @@ window.COOK_RECIPES = [
           "Plate"
         ],
         "sourceStage": 0,
-        "instructions": "Heat 1 tbsp oil in a heavy pan and brown lamb in batches, 3–4 minutes per batch; set aside. Do not crowd the pan."
+        "instructions": "Heat 1 tbsp oil in a heavy pan and brown lamb in batches, 3–4 minutes per batch; set aside. Do not crowd the pan.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Add remaining oil, finely diced onion and sliced carrots",
@@ -973,7 +1003,13 @@ window.COOK_RECIPES = [
           "Sharp knife"
         ],
         "sourceStage": 1,
-        "instructions": "Add remaining oil, finely diced onion and sliced carrots."
+        "instructions": "Add remaining oil, finely diced onion and sliced carrots.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Cook on medium for 7–8 minutes until softened",
@@ -1273,7 +1309,17 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Mix the measured smoked paprika and cumin with half the fajita seasoning and half the measured olive oil in a bowl. Reserve the remaining seasoning and oil for the vegetables."
+        "instructions": "Mix the measured smoked paprika and cumin with half the fajita seasoning and half the measured olive oil in a bowl. Reserve the remaining seasoning and oil for the vegetables.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ],
+          "fajita-spice": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Slice and coat the chicken",
@@ -1368,7 +1414,17 @@ window.COOK_RECIPES = [
           "Large frying pan"
         ],
         "sourceStage": 3,
-        "instructions": "Add the remaining half of the measured oil, the sliced peppers and onion, and the reserved half of the fajita seasoning to the pan."
+        "instructions": "Add the remaining half of the measured oil, the sliced peppers and onion, and the reserved half of the fajita seasoning to the pan.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ],
+          "fajita-spice": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Fry 6–8 minutes, stirring occasionally, until softened with…",
@@ -2069,7 +2125,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Toss with half the oil, thyme and a pinch of salt; spread on a large tray."
+        "instructions": "Toss with half the oil, thyme and a pinch of salt; spread on a large tray.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Start roasting the vegetables",
@@ -2108,7 +2170,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Meanwhile mix wholegrain mustard, honey, crushed garlic, lemon juice and the remaining oil."
+        "instructions": "Meanwhile mix wholegrain mustard, honey, crushed garlic, lemon juice and the remaining oil.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Reserve half the honey-mustard glaze in a clean bowl",
@@ -2497,7 +2565,8 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Add 100 ml water, bring to a gentle simmer and cook uncovered for 20–25 minutes, stirring occasionally."
+        "instructions": "Add 100 ml water, bring to a gentle simmer and cook uncovered for 20–25 minutes, stirring occasionally.",
+        "whileCooking": "Once the chilli is bubbling gently, look at the next task. Start the rice when the chilli has about the rice packet’s cooking and resting time left."
       },
       {
         "title": "Cook rice according to the packet",
@@ -2528,7 +2597,13 @@ window.COOK_RECIPES = [
           "Bowl or plate already in use"
         ],
         "sourceStage": 4,
-        "instructions": "Finish with half the lime juice."
+        "instructions": "Finish with half the lime juice.",
+        "ingredientShares": {
+          "lime": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Check the chilli and season it before serving",
@@ -2547,7 +2622,13 @@ window.COOK_RECIPES = [
           "Serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Gather a mound of mince with a spoon. Insert a clean food thermometer into its middle, clear of the pan, and check it reaches 75°C for 30 seconds. Keep cooking and check again if needed. Then taste the chilli with a clean spoon. If it needs more seasoning, add a small pinch of salt or ground black pepper, stir and taste again. Serve over the rice with the remaining lime."
+        "instructions": "Gather a mound of mince with a spoon. Insert a clean food thermometer into its middle, clear of the pan, and check it reaches 75°C for 30 seconds. Keep cooking and check again if needed. Then taste the chilli with a clean spoon. If it needs more seasoning, add a small pinch of salt or ground black pepper, stir and taste again. Serve over the rice with the remaining lime.",
+        "ingredientShares": {
+          "lime": [
+            1,
+            2
+          ]
+        }
       }
     ]
   },
@@ -3255,9 +3336,9 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Bring a large pan of salted water to the boil. Cook pasta 1 minute less than packet instructions; save a mug of pasta water before draining.",
+      "Bring a large pan of salted water to the boil and check the packet time. Wait to add the pasta until the passata is simmering.",
       "Meanwhile heat oil over medium-low heat. Cook finely diced onion for 8 minutes, stirring often, until sweet and translucent; add crushed garlic for the last minute so it does not burn.",
-      "Stir in tomato purée and dried basil, frying for 1 minute. Add passata, simmer uncovered for 10–12 minutes until richer and thicker, stirring occasionally.",
+      "Stir in tomato purée and dried basil, frying for 1 minute. Add passata, simmer uncovered for 10–12 minutes until richer and thicker, stirring occasionally. At the same time, bring the pasta water back to the boil, add the pasta and cook it for one minute less than its packet time. Save a mug of cooking water and drain.",
       "Turn down heat and stir in cream cheese until smooth. Add spinach and stir until just wilted.",
       "Add drained pasta and a few tablespoons of pasta water. Toss for 1–2 minutes until the sauce coats every piece. Squeeze in a little lemon juice, toss and taste. Add another small squeeze if you want more lemon flavour. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
     ],
@@ -3283,43 +3364,41 @@ window.COOK_RECIPES = [
       "lemon": "Wash, halve and squeeze a little juice into the finished sauce to taste."
     },
     "methodBeforeBeginner": [
-      "Bring a large pan of salted water to the boil. Cook pasta 1 minute less than packet instructions; save a mug of pasta water before draining.",
+      "Bring a large pan of salted water to the boil and check the packet time. Wait to add the pasta until the passata is simmering.",
       "Meanwhile heat oil over medium-low heat. Cook finely diced onion for 8 minutes, stirring often, until sweet and translucent; add crushed garlic for the last minute so it does not burn.",
-      "Stir in tomato purée and dried basil, frying for 1 minute. Add passata, simmer uncovered for 10–12 minutes until richer and thicker, stirring occasionally.",
+      "Stir in tomato purée and dried basil, frying for 1 minute. Add passata, simmer uncovered for 10–12 minutes until richer and thicker, stirring occasionally. At the same time, bring the pasta water back to the boil, add the pasta and cook it for one minute less than its packet time. Save a mug of cooking water and drain.",
       "Turn down heat and stir in cream cheese until smooth. Add spinach and stir until just wilted.",
       "Add drained pasta and a few tablespoons of pasta water. Toss for 1–2 minutes until the sauce coats every piece. Squeeze in a little lemon juice, toss and taste. Add another small squeeze if you want more lemon flavour. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Bring a large pan of salted water to the boil",
+        "title": "Put the pasta water on",
         "uses": [
           "pasta"
         ],
         "skills": [],
-        "check": "Water is bubbling across the surface and there is space below the pan rim.",
+        "check": "There is enough water for the pasta to move freely and space below the rim.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Large saucepan with lid"
         ],
         "sourceStage": 0,
-        "instructions": "Bring a large pan of salted water to the boil."
+        "instructions": "Put a lid on a large saucepan of salted water and bring it to the boil. Once it boils, lower the heat so the water bubbles gently while you start the sauce.",
+        "whileCooking": "Once the water is heating, check the pasta packet and start the sauce. Turn the heat down when the water boils."
       },
       {
-        "title": "Cook pasta 1 minute less than packet instructions",
+        "title": "Check the pasta cooking time",
         "uses": [
           "pasta"
         ],
-        "skills": [
-          "pasta"
-        ],
-        "check": "The pasta has the texture asked for and no hard, chalky centre.",
+        "skills": [],
+        "check": "You know the packet time and the mug and colander are ready.",
         "tools": [
-          "Large saucepan",
-          "Spoon",
+          "Heatproof mug",
           "Colander"
         ],
         "sourceStage": 0,
-        "instructions": "Cook pasta 1 minute less than packet instructions; save a mug of pasta water before draining."
+        "instructions": "Read the cooking time on the pasta packet. You will add it to the boiling water as the sauce simmers. Set out a heatproof mug for saving cooking water and a colander for draining."
       },
       {
         "title": "Meanwhile heat oil over medium-low heat",
@@ -3329,11 +3408,10 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Deep frying pan"
         ],
         "sourceStage": 1,
-        "instructions": "Meanwhile heat oil over medium-low heat."
+        "instructions": "Heat the measured oil in a deep frying pan over medium-low heat."
       },
       {
         "title": "Cook finely diced onion for 8 minutes until sweet and translucent",
@@ -3370,9 +3448,10 @@ window.COOK_RECIPES = [
         "instructions": "Stir in tomato purée and dried basil, frying for 1 minute."
       },
       {
-        "title": "Add passata, simmer uncovered for 10–12 minutes until richer…",
+        "title": "Simmer the sauce and put the pasta on",
         "uses": [
-          "passata"
+          "passata",
+          "pasta"
         ],
         "skills": [
           "simmer",
@@ -3380,12 +3459,15 @@ window.COOK_RECIPES = [
         ],
         "check": "Check that richer and thicker, stirring occasionally.",
         "tools": [
-          "Saucepan or casserole",
+          "Deep frying pan",
+          "Large saucepan",
           "Heatproof spoon",
-          "Saucepan or frying pan already in use"
+          "Heatproof mug",
+          "Colander"
         ],
         "sourceStage": 2,
-        "instructions": "Add passata, simmer uncovered for 10–12 minutes until richer and thicker, stirring occasionally."
+        "instructions": "Add the passata and simmer uncovered for 10–12 minutes, stirring occasionally. Bring the water back to a full boil and add the pasta. Cook for 1 minute less than the packet time. Before draining, scoop out a mug of pasta water in a heatproof mug.",
+        "whileCooking": "Keep both pans going until the sauce thickens and the pasta is tender with a slight bite. Save a mug of pasta water before draining."
       },
       {
         "title": "Stir the cream cheese into the tomato sauce",
@@ -3450,7 +3532,8 @@ window.COOK_RECIPES = [
         "sourceStage": 4,
         "instructions": "Toss for 1–2 minutes until the sauce coats every piece. Squeeze in a little lemon juice, toss and taste. Add another small squeeze if you want more lemon flavour. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
       }
-    ]
+    ],
+    "guideRevision": 30
   },
   {
     "id": "mushroom-risotto",
@@ -3628,7 +3711,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Lower the heat and add half the measured butter to the pan the mushrooms came out of. Once it melts, add the diced onion and cook for 6–7 minutes. Stir often with a wooden spoon so the onion softens evenly."
+        "instructions": "Lower the heat and add half the measured butter to the pan the mushrooms came out of. Once it melts, add the diced onion and cook for 6–7 minutes. Stir often with a wooden spoon so the onion softens evenly.",
+        "ingredientShares": {
+          "butter": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Add garlic and thyme for the last 30 seconds",
@@ -3717,7 +3806,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Fold in mushrooms, remaining butter and grated vegetarian hard cheese off the heat."
+        "instructions": "Fold in mushrooms, remaining butter and grated vegetarian hard cheese off the heat.",
+        "ingredientShares": {
+          "butter": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Add a squeeze of lemon, season, cover for 2 minutes and serve…",
@@ -4198,7 +4293,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Cut potatoes into 2 cm pieces; toss with half the olive oil and a little salt and spread on a large tray."
+        "instructions": "Cut potatoes into 2 cm pieces; toss with half the olive oil and a little salt and spread on a large tray.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Give the potatoes a head start",
@@ -4233,7 +4334,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Cut broccoli into small florets; toss with the remaining oil and add to the tray."
+        "instructions": "Cut broccoli into small florets; toss with the remaining oil and add to the tray.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Season and roast the salmon",
@@ -5849,10 +5956,10 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Cook the basmati rice according to the packet while making the curry.",
+      "Weigh the rice and read its packet. Time it to finish while the curry simmers, including any resting time on the packet.",
       "Heat oil in a deep pan over medium heat. Fry finely chopped onion for 8–10 minutes, stirring often, until soft and lightly golden, not just translucent.",
       "Add crushed garlic, grated ginger, curry powder and tomato purée. Stir for 60–90 seconds until fragrant, adding a splash of water if the spices begin to catch.",
-      "Add chopped tomatoes and simmer 5 minutes to reduce. Stir in coconut milk and drained chickpeas; bubble gently without a lid for 12–15 minutes until the sauce coats a spoon.",
+      "Add chopped tomatoes and simmer 5 minutes to reduce. Stir in coconut milk and drained chickpeas; bubble gently without a lid for 12–15 minutes until the sauce coats a spoon. Put the rice on now if you have not started it.",
       "Fold in spinach and cook 2 minutes until wilted. Stir in a small squeeze of lime juice and taste. Add another small squeeze if you want more lime flavour. Add one small pinch of salt only if needed, then stir and taste again before adding more. Serve over fluffy rice."
     ],
     "category": "Vegan",
@@ -5872,34 +5979,32 @@ window.COOK_RECIPES = [
       "fresh-ginger": "Scrape or peel ginger and grate finely for the curry base.",
       "chickpeas": "Drain and rinse canned, ready-cooked chickpeas before adding to the coconut sauce.",
       "spinach": "Check for grit, wash if needed and drain; add at the end to wilt.",
-      "rice": "Measure rice dry; cook separately using packet instructions.",
+      "rice": "Weigh the dry rice. Check the packet for water, cooking and resting times. Get a separate small saucepan and its lid ready.",
       "lime": "Wash, halve and squeeze juice into the curry only once the spinach has wilted."
     },
     "methodBeforeBeginner": [
-      "Cook the basmati rice according to the packet while making the curry.",
+      "Weigh the rice and read its packet. Time it to finish while the curry simmers, including any resting time on the packet.",
       "Heat oil in a deep pan over medium heat. Fry finely chopped onion for 8–10 minutes, stirring often, until soft and lightly golden, not just translucent.",
       "Add crushed garlic, grated ginger, curry powder and tomato purée. Stir for 60–90 seconds until fragrant, adding a splash of water if the spices begin to catch.",
-      "Add chopped tomatoes and simmer 5 minutes to reduce. Stir in coconut milk and drained chickpeas; bubble gently without a lid for 12–15 minutes until the sauce coats a spoon.",
+      "Add chopped tomatoes and simmer 5 minutes to reduce. Stir in coconut milk and drained chickpeas; bubble gently without a lid for 12–15 minutes until the sauce coats a spoon. Put the rice on now if you have not started it.",
       "Fold in spinach and cook 2 minutes until wilted. Stir in a small squeeze of lime juice and taste. Add another small squeeze if you want more lime flavour. Add one small pinch of salt only if needed, then stir and taste again before adding more. Serve over fluffy rice."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Cook the basmati rice according to the packet while making…",
+        "title": "Measure the rice and check the packet",
         "uses": [
           "rice"
         ],
-        "skills": [
-          "rice"
-        ],
-        "check": "A grain is tender with no hard centre; any required resting time is complete.",
+        "skills": [],
+        "check": "The rice and saucepan are ready.",
         "tools": [
           "Saucepan and lid",
           "Measuring jug",
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook the basmati rice according to the packet while making the curry."
+        "instructions": "Measure the rice and read its packet for the amount of water and the cooking and resting time. Set up a separate saucepan with its lid. Start the rice as the curry simmers unless your packet calls for more time."
       },
       {
         "title": "Heat oil in a deep pan over medium heat",
@@ -5909,7 +6014,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Deep sauté pan with lid"
         ],
         "sourceStage": 1,
         "instructions": "Heat oil in a deep pan over medium heat."
@@ -5925,9 +6030,6 @@ window.COOK_RECIPES = [
         ],
         "check": "Check that soft and lightly golden, not just translucent.",
         "tools": [
-          "Non-slip board",
-          "Sharp knife",
-          "Saucepan or frying pan already in use",
           "Heatproof spoon"
         ],
         "sourceStage": 1,
@@ -5959,7 +6061,7 @@ window.COOK_RECIPES = [
           "tomato-puree"
         ],
         "skills": [],
-        "check": "Check that fragrant, adding a splash of water if the spices begin to catch.",
+        "check": "The spices smell fragrant. If the mixture sticks, stir in a splash of water.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
@@ -5977,31 +6079,33 @@ window.COOK_RECIPES = [
         ],
         "check": "The sauce is thicker and clings as the recipe describes, without burnt patches.",
         "tools": [
-          "Saucepan or casserole",
-          "Heatproof spoon",
-          "Saucepan or frying pan already in use"
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Add chopped tomatoes and simmer 5 minutes to reduce."
+        "instructions": "Add chopped tomatoes and simmer 5 minutes to reduce.",
+        "whileCooking": "Keep the tomato timer running. If your rice needs more than about 15 minutes including resting, start it now. Otherwise get it ready to start in the next task."
       },
       {
         "title": "Stir in coconut milk and drained chickpeas",
         "uses": [
           "chickpeas",
-          "coconut-milk"
+          "coconut-milk",
+          "rice"
         ],
         "skills": [
           "canned-beans"
         ],
-        "check": "Check that the sauce coats a spoon.",
+        "check": "The curry is bubbling gently. Leave it on the hob and keep its timer running while the rice cooks.",
         "tools": [
           "Heatproof spoon or spatula",
           "Clean serving spoon",
           "Sieve",
-          "Can opener"
+          "Can opener",
+          "Saucepan and lid"
         ],
         "sourceStage": 3,
-        "instructions": "Stir in coconut milk and drained chickpeas; bubble gently without a lid for 12–15 minutes until the sauce coats a spoon."
+        "instructions": "Stir in the coconut milk and drained chickpeas. Simmer without a lid for 12–15 minutes until the sauce coats the back of a spoon. Cook the rice following its packet in the separate saucepan if you haven’t started it yet.",
+        "whileCooking": "Keep both timers running. When the chickpeas are steaming hot and the curry coats the spoon, move on to add the spinach."
       },
       {
         "title": "Wilt the spinach into the curry",
@@ -6014,11 +6118,8 @@ window.COOK_RECIPES = [
         ],
         "check": "The spinach is soft and evenly mixed through the curry.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Spoon",
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Deep sauté pan with lid",
+          "Heatproof spoon"
         ],
         "sourceStage": 4,
         "instructions": "Add the spinach a handful at a time and turn it through the sauce with a spoon. Cook for 2 minutes while it softens and shrinks. If it is sitting on top of a very thick sauce, add a small splash of water and cover briefly so the steam can reach the leaves."
@@ -6033,7 +6134,7 @@ window.COOK_RECIPES = [
         ],
         "check": "The flavour is balanced to your taste and the food is safely cooked.",
         "tools": [
-          "Clean tasting spoon"
+          "Tasting spoon"
         ],
         "sourceStage": 4,
         "instructions": "Stir in a small squeeze of lime juice and taste. Add another small squeeze if you want more lime flavour. Add one small pinch of salt only if needed, then stir and taste again before adding more."
@@ -6044,14 +6145,15 @@ window.COOK_RECIPES = [
           "rice"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The rice is tender and the curry is steaming hot.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
         "instructions": "Serve over fluffy rice."
       }
-    ]
+    ],
+    "guideRevision": 30
   },
   {
     "id": "lentil-bolognese",
@@ -6365,6 +6467,7 @@ window.COOK_RECIPES = [
   },
   {
     "id": "three-bean-chilli",
+    "guideRevision": 30,
     "title": "Smoky three-bean chilli with lime rice",
     "category": "Vegetarian",
     "emoji": "🫘",
@@ -6492,9 +6595,9 @@ window.COOK_RECIPES = [
       "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic. Drain and rinse all three tins of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans.",
       "Heat rapeseed oil in a deep pan over medium heat. Cook the onion and peppers for 7–9 minutes, stirring until softened and beginning to take on colour. Add garlic for the final minute without letting it burn.",
       "Add tomato purée, cumin, smoked paprika and half the chilli powder. Stir for 1 minute until fragrant; taste later before deciding whether to add the remaining chilli powder.",
-      "Add chopped tomatoes and vegetable stock. Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken.",
-      "Add the drained beans and simmer for another 10–12 minutes until piping hot throughout and the sauce coats them. If too thick add a little water; if too thin simmer uncovered longer. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
-      "Meanwhile cook rice according to its packet instructions. Serve the chilli over rice, squeeze lime over the top and add extra chilli only at the table for those who want it."
+      "Add the tomatoes and stock and simmer uncovered for 12 minutes, stirring occasionally. Check the rice packet and start the rice early if it needs more than 12 minutes including resting.",
+      "Add the drained beans and simmer for 10–12 minutes. If you have not started it yet, cook the rice in a separate saucepan following its packet. Stir a splash of water into the chilli if it thickens too much before the rice is ready. Taste and add a small pinch of salt or pepper if needed.",
+      "Check the rice is tender, drain or rest as the packet directs and serve hot with the chilli. Squeeze over the lime and offer the reserved chilli powder at the table."
     ],
     "flavour": "Soften peppers thoroughly, briefly toast the spices and let the tomato sauce reduce before adding the beans. Lime wakes up the finished dish.",
     "family": "Serve the chilli mild and let each person add extra heat at the table. Leftovers should be cooled and chilled promptly; follow the stricter rice rules for any rice left over.",
@@ -6515,16 +6618,16 @@ window.COOK_RECIPES = [
       "onion": "Peel and finely dice the onion for the chilli base.",
       "peppers": "Wash, remove stems, seeds and white ribs, and dice the flesh into small even pieces.",
       "garlic": "Peel and crush the garlic; add near the end of softening the onion and peppers.",
-      "lime": "Wash, halve and squeeze over the finished chilli.",
-      "rice": "Measure dry rice; cook as the chilli finishes simmering, following the rice packet."
+      "lime": "Wash the lime and cut the amount shown into wedges for serving.",
+      "rice": "Weigh the rice and read the cooking and resting time on its packet. Set out a separate lidded saucepan so it can cook while the chilli simmers."
     },
     "methodBeforeBeginner": [
       "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic. Drain and rinse all three tins of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans.",
       "Heat rapeseed oil in a deep pan over medium heat. Cook the onion and peppers for 7–9 minutes, stirring until softened and beginning to take on colour. Add garlic for the final minute without letting it burn.",
       "Add tomato purée, cumin, smoked paprika and half the chilli powder. Stir for 1 minute until fragrant; taste later before deciding whether to add the remaining chilli powder.",
-      "Add chopped tomatoes and vegetable stock. Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken.",
-      "Add the drained beans and simmer for another 10–12 minutes until piping hot throughout and the sauce coats them. If too thick add a little water; if too thin simmer uncovered longer. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
-      "Meanwhile cook rice according to its packet instructions. Serve the chilli over rice, squeeze lime over the top and add extra chilli only at the table for those who want it."
+      "Add the tomatoes and stock and simmer uncovered for 12 minutes, stirring occasionally. Check the rice packet and start the rice early if it needs more than 12 minutes including resting.",
+      "Add the drained beans and simmer for 10–12 minutes. If you have not started it yet, cook the rice in a separate saucepan following its packet. Stir a splash of water into the chilli if it thickens too much before the rice is ready. Taste and add a small pinch of salt or pepper if needed.",
+      "Check the rice is tender, drain or rest as the packet directs and serve hot with the chilli. Squeeze over the lime and offer the reserved chilli powder at the table."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -6542,19 +6645,16 @@ window.COOK_RECIPES = [
         ],
         "check": "No stalk or seeds remain; pieces are evenly cut.",
         "tools": [
-          "Non-slip board",
-          "Sharp knife",
-          "Garlic press or knife",
-          "Board",
-          "Small bowl",
+          "Chopping board",
           "Knife",
-          "Non-slip board and knife"
+          "Small bowl",
+          "Garlic press (optional)"
         ],
         "sourceStage": 0,
         "instructions": "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic."
       },
       {
-        "title": "Drain and rinse all three tins of cooked beans under cold…",
+        "title": "Drain and rinse the canned beans",
         "uses": [
           "kidney-beans",
           "black-beans",
@@ -6565,11 +6665,11 @@ window.COOK_RECIPES = [
         ],
         "check": "The beans are rinsed and drained, without changing the listed number of tins.",
         "tools": [
-          "Sieve",
-          "Can opener"
+          "Sieve or colander",
+          "Can opener (if needed)"
         ],
         "sourceStage": 0,
-        "instructions": "Drain and rinse all three tins of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans."
+        "instructions": "Drain and rinse the canned beans under cold running water, then let them drain in the sink. Use ready-cooked canned kidney beans, black beans and cannellini beans."
       },
       {
         "title": "Heat rapeseed oil in a deep pan over medium heat",
@@ -6579,7 +6679,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Deep sauté pan or casserole"
         ],
         "sourceStage": 1,
         "instructions": "Heat rapeseed oil in a deep pan over medium heat."
@@ -6593,8 +6693,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Check that softened and beginning to take on colour.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Deep sauté pan or casserole",
+          "Heatproof spoon"
         ],
         "sourceStage": 1,
         "instructions": "Cook the onion and peppers for 7–9 minutes, stirring until softened and beginning to take on colour."
@@ -6611,7 +6711,7 @@ window.COOK_RECIPES = [
           "Bowl or plate already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Add the crushed garlic to the softened onion for the final minute. Stir it into the onion and keep the spoon moving. If the garlic starts to brown, lower the heat."
+        "instructions": "When the onion and peppers are almost soft, add the crushed garlic. Stir for 1 minute so it does not burn."
       },
       {
         "title": "Add tomato purée, cumin, smoked paprika and half the chilli…",
@@ -6624,27 +6724,30 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Covered container",
-          "Fridge"
+          "Measuring spoons",
+          "Heatproof spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Add tomato purée, cumin, smoked paprika and half the chilli powder."
+        "instructions": "Add tomato purée, cumin, smoked paprika and half the chilli powder.",
+        "ingredientShares": {
+          "chilli-powder": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Stir for 1 minute until fragrant",
-        "uses": [
-          "chilli-powder"
-        ],
+        "uses": [],
         "skills": [
           "taste"
         ],
-        "check": "Check that fragrant.",
+        "check": "The spices smell fragrant. Lower the heat if the paste starts sticking.",
         "tools": [
-          "Clean tasting spoon",
-          "Heatproof spoon or spatula"
+          "Heatproof spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Stir for 1 minute until fragrant; taste later before deciding whether to add the remaining chilli powder."
+        "instructions": "Stir for 1 minute until the spices smell fragrant."
       },
       {
         "title": "Add chopped tomatoes and vegetable stock",
@@ -6655,14 +6758,14 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Measuring jug",
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
         "instructions": "Add chopped tomatoes and vegetable stock."
       },
       {
-        "title": "Simmer uncovered for 12 minutes, stirring occasionally, until…",
+        "title": "Simmer the tomato sauce",
         "uses": [
           "chopped-tomatoes",
           "veg-stock"
@@ -6673,19 +6776,19 @@ window.COOK_RECIPES = [
         ],
         "check": "Check that the tomato sauce starts to thicken.",
         "tools": [
-          "Saucepan or casserole",
-          "Heatproof spoon",
-          "Saucepan or frying pan already in use"
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken."
+        "instructions": "Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken. Check the packet now for the rice cooking and resting time. For a longer time, cook the rice according to its packet in a separate saucepan before the tomato simmer ends so it finishes with the beans.",
+        "whileCooking": "Start the rice early if the packet calls for a longer cooking or resting time. Return to add the beans when the tomato simmer timer sounds."
       },
       {
-        "title": "Add the drained beans and simmer for another 10–12 minutes…",
+        "title": "Simmer the beans and put the rice on",
         "uses": [
           "kidney-beans",
           "black-beans",
-          "cannellini-beans"
+          "cannellini-beans",
+          "rice"
         ],
         "skills": [
           "simmer",
@@ -6693,13 +6796,15 @@ window.COOK_RECIPES = [
         ],
         "check": "The liquid bubbles gently. It is not spitting vigorously or catching on the pan base.",
         "tools": [
-          "Saucepan or casserole",
+          "Deep sauté pan or casserole",
+          "Saucepan and lid",
+          "Measuring jug",
           "Heatproof spoon",
-          "Sieve",
-          "Can opener"
+          "Fork"
         ],
         "sourceStage": 4,
-        "instructions": "Add the drained beans and simmer for another 10–12 minutes until piping hot throughout and the sauce coats them. If too thick add a little water; if too thin simmer uncovered longer."
+        "instructions": "Add the drained beans and simmer for 10–12 minutes until steaming hot and coated in sauce. If the rice is still dry, cook the rice according to its packet in a separate saucepan. If the chilli thickens before the rice is done, lower the heat and stir in a small splash of water.",
+        "whileCooking": "Keep the bean simmer and rice timers running. Move on to taste the chilli when the beans are steaming hot."
       },
       {
         "title": "Taste and adjust the salt or pepper",
@@ -6719,7 +6824,7 @@ window.COOK_RECIPES = [
         "instructions": "Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
       },
       {
-        "title": "Meanwhile cook rice according to its packet instructions",
+        "title": "Check the rice is ready",
         "uses": [
           "rice"
         ],
@@ -6728,18 +6833,18 @@ window.COOK_RECIPES = [
         ],
         "check": "A grain is tender with no hard centre; any required resting time is complete.",
         "tools": [
-          "Saucepan and lid",
-          "Measuring jug",
-          "Fork"
+          "Fork",
+          "Spoon"
         ],
         "sourceStage": 5,
-        "instructions": "Meanwhile cook rice according to its packet instructions."
+        "instructions": "At the end of the rice timer, lift out a grain with a clean spoon and let it cool. It should be tender all the way through. Drain or rest the rice as the packet directs."
       },
       {
         "title": "Serve the chilli over rice, squeeze lime over the top and add…",
         "uses": [
           "rice",
-          "lime"
+          "lime",
+          "chilli-powder"
         ],
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
@@ -6747,7 +6852,13 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 5,
-        "instructions": "Serve the chilli over rice, squeeze lime over the top and add extra chilli only at the table for those who want it."
+        "instructions": "Spoon the chilli over the hot rice and squeeze over lime. Put the reserved mild chilli powder on the table so anyone who wants more heat can add a small pinch.",
+        "ingredientShares": {
+          "chilli-powder": [
+            1,
+            2
+          ]
+        }
       }
     ]
   },
@@ -7995,7 +8106,13 @@ window.COOK_RECIPES = [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat half the oil in a large pan."
+        "instructions": "Heat half the oil in a large pan.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Fry aubergine in batches until golden and softened, about 10…",
@@ -8025,7 +8142,13 @@ window.COOK_RECIPES = [
           "Wooden spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Add remaining oil and brown the lamb mince over medium-high heat. Use the back of a wooden spoon to press large clumps against the bottom of the pan. Stir and repeat until the pieces are small and loose."
+        "instructions": "Add remaining oil and brown the lamb mince over medium-high heat. Use the back of a wooden spoon to press large clumps against the bottom of the pan. Stir and repeat until the pieces are small and loose.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Soften the onion and add the spices",
@@ -8256,7 +8379,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook rice using the packet instructions."
+        "instructions": "Cook rice using the packet instructions.",
+        "whileCooking": "Start the rice timer as directed on the packet, then move on while it cooks. Have the sauce mixed and the broccoli ready before frying the chicken."
       },
       {
         "title": "Slice chicken into even bite-sized strips on a separate board…",
@@ -9139,7 +9263,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 0,
-        "instructions": "Cook rice following packet guidance."
+        "instructions": "Cook rice following packet guidance.",
+        "whileCooking": "Start the rice timer and move on to the carrots and ginger while the rice cooks. Fluff the rice after any resting time on the packet."
       },
       {
         "title": "Wash and finely shred the carrots",
@@ -9592,7 +9717,13 @@ window.COOK_RECIPES = [
           "Large wok"
         ],
         "sourceStage": 1,
-        "instructions": "Heat about half the rapeseed oil in a large wok or frying pan over medium-high to high heat."
+        "instructions": "Heat about half the rapeseed oil in a large wok or frying pan over medium-high to high heat.",
+        "ingredientShares": {
+          "rapeseed-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Cook the beef in small batches, turning so the strips brown…",
@@ -9652,7 +9783,13 @@ window.COOK_RECIPES = [
           "Large wok"
         ],
         "sourceStage": 2,
-        "instructions": "Add the remaining rapeseed oil to the same hot pan."
+        "instructions": "Add the remaining rapeseed oil to the same hot pan.",
+        "ingredientShares": {
+          "rapeseed-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Add the sliced peppers and red onion and stir-fry for 4–5…",
@@ -12146,7 +12283,13 @@ window.COOK_RECIPES = [
           "Food thermometer"
         ],
         "sourceStage": 1,
-        "instructions": "Heat half the measured sesame oil in a hot wok. Spread a small batch of pork strips out in a single layer and turn them with tongs as they brown. Slide a clean food thermometer into the thickest strip from the side, keeping the tip in the centre. Check that it reaches 75°C for 30 seconds before taking the batch out of the pan. Cook longer and check again if needed. Lift the cooked strips onto a clean plate using clean tongs. Repeat with the rest."
+        "instructions": "Heat half the measured sesame oil in a hot wok. Spread a small batch of pork strips out in a single layer and turn them with tongs as they brown. Slide a clean food thermometer into the thickest strip from the side, keeping the tip in the centre. Check that it reaches 75°C for 30 seconds before taking the batch out of the pan. Cook longer and check again if needed. Lift the cooked strips onto a clean plate using clean tongs. Repeat with the rest.",
+        "ingredientShares": {
+          "sesame-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Set aside the cooked pork",
@@ -12175,7 +12318,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Add remaining sesame oil, then stir-fry vegetables for 4–5 minutes until tender-crisp."
+        "instructions": "Add remaining sesame oil, then stir-fry vegetables for 4–5 minutes until tender-crisp.",
+        "ingredientShares": {
+          "sesame-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Add ginger and garlic for the final minute",
@@ -12449,7 +12598,17 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Mix pork mince with grated apple, sage, breadcrumbs and half the onion."
+        "instructions": "Mix pork mince with grated apple, sage, breadcrumbs and half the onion.",
+        "ingredientShares": {
+          "onion": [
+            1,
+            2
+          ],
+          "apples": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Shape into 16 similarly sized meatballs, using clean utensils",
@@ -12500,7 +12659,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Brown the meatballs all over in batches, then set them aside. Soften the remaining onion in the pan for 5 minutes, stirring often. As the onion starts to soften, put the saucepan of potatoes and cold water on the hob over high heat."
+        "instructions": "Brown the meatballs all over in batches, then set them aside. Soften the remaining onion in the pan for 5 minutes, stirring often. As the onion starts to soften, put the saucepan of potatoes and cold water on the hob over high heat.",
+        "ingredientShares": {
+          "onion": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Return the meatballs and simmer the potatoes",
@@ -12548,7 +12713,13 @@ window.COOK_RECIPES = [
         ],
         "sourceStage": 4,
         "instructions": "Cut the apple reserved for the gravy into roughly 1 cm cubes. When the first 11-minute meatball simmer ends, stir in the apple, cover the pan and simmer for 4 minutes.",
-        "whileCooking": "Once you’ve added the apple and started its timer, you can tap Next task to check the potatoes. Mash them if they’re tender and check the meatballs when their timer sounds."
+        "whileCooking": "Once you’ve added the apple and started its timer, you can tap Next task to check the potatoes. Mash them if they’re tender and check the meatballs when their timer sounds.",
+        "ingredientShares": {
+          "apples": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Mash the potatoes, taste the gravy and serve",
@@ -13075,7 +13246,13 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Wash cauliflower and divide into small florets; toss with half the oil and roast on a tray 25 minutes until golden and tender."
+        "instructions": "Wash cauliflower and divide into small florets; toss with half the oil and roast on a tray 25 minutes until golden and tender.",
+        "ingredientShares": {
+          "rapeseed-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Finely dice onion, crush garlic and grate ginger",
@@ -13122,7 +13299,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Heat remaining oil in a deep pan; soften onion for 6 minutes, stirring often, then stir in garlic, ginger and curry powder for 1 minute."
+        "instructions": "Heat remaining oil in a deep pan; soften onion for 6 minutes, stirring often, then stir in garlic, ginger and curry powder for 1 minute.",
+        "ingredientShares": {
+          "rapeseed-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Rinse dried red lentils according to the packet and add with…",
@@ -14506,7 +14689,13 @@ window.COOK_RECIPES = [
           "Dry oven gloves"
         ],
         "sourceStage": 0,
-        "instructions": "Spread over a large roasting tray with 1 tbsp of the oil and the thyme."
+        "instructions": "Spread over a large roasting tray with 1 tbsp of the oil and the thyme.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Roast the potatoes for 15 minutes",
@@ -14591,7 +14780,13 @@ window.COOK_RECIPES = [
           "Bowl or plate already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Turn the potatoes, add the peppers and onion with the remaining 1 tbsp oil, then arrange the eight sausages on top in a single layer."
+        "instructions": "Turn the potatoes, add the peppers and onion with the remaining 1 tbsp oil, then arrange the eight sausages on top in a single layer.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Return to the oven",
@@ -19697,7 +19892,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Mix half the cheese into the eggs."
+        "instructions": "Mix half the cheese into the eggs.",
+        "ingredientShares": {
+          "cheddar": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Pour over the potatoes, gently distribute the filling and…",
@@ -19728,7 +19929,13 @@ window.COOK_RECIPES = [
           "Dry oven gloves"
         ],
         "sourceStage": 3,
-        "instructions": "Sprinkle remaining cheese on top and bake for 12–18 minutes until the centre is firm with no runny egg."
+        "instructions": "Sprinkle remaining cheese on top and bake for 12–18 minutes until the centre is firm with no runny egg.",
+        "ingredientShares": {
+          "cheddar": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Rest 3 minutes",
@@ -21587,7 +21794,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Cook onion in half the oil for 6 minutes over medium heat, stirring often; add garlic for 1 minute."
+        "instructions": "Cook onion in half the oil for 6 minutes over medium heat, stirring often; add garlic for 1 minute.",
+        "ingredientShares": {
+          "vegetable-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Cool the onion and garlic",
@@ -21660,7 +21873,13 @@ window.COOK_RECIPES = [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Heat remaining oil in a non-stick pan over medium heat."
+        "instructions": "Heat remaining oil in a non-stick pan over medium heat.",
+        "ingredientShares": {
+          "vegetable-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Fry patties in batches for 4–5 minutes each side until…",
@@ -23359,7 +23578,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Soften onion and carrot in one third of the oil for 8 minutes, stirring often."
+        "instructions": "Soften onion and carrot in one third of the oil for 8 minutes, stirring often.",
+        "ingredientShares": {
+          "vegetable-oil": [
+            1,
+            3
+          ]
+        }
       },
       {
         "title": "Add garlic, ginger and curry powder for 1 minute, then stir…",
@@ -23375,7 +23600,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Add garlic, ginger and curry powder for 1 minute, then stir in one quarter of the measured flour (reserve the other three quarters for coating) for 1 minute."
+        "instructions": "Add garlic, ginger and curry powder for 1 minute, then stir in one quarter of the measured flour (reserve the other three quarters for coating) for 1 minute.",
+        "ingredientShares": {
+          "plain-flour": [
+            1,
+            4
+          ]
+        }
       },
       {
         "title": "Stir the stock into the katsu sauce",
@@ -23431,7 +23662,13 @@ window.COOK_RECIPES = [
           "Separate raw-food area"
         ],
         "sourceStage": 2,
-        "instructions": "Dip each whole chicken breast in the coating flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken."
+        "instructions": "Dip each whole chicken breast in the coating flour, then the beaten egg, then the breadcrumbs. Discard any leftover coating that touched raw chicken.",
+        "ingredientShares": {
+          "plain-flour": [
+            3,
+            4
+          ]
+        }
       },
       {
         "title": "Brush with remaining oil and lay on a lined tray",
@@ -23445,7 +23682,13 @@ window.COOK_RECIPES = [
           "Cookware already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Brush with remaining oil and lay on a lined tray."
+        "instructions": "Brush with remaining oil and lay on a lined tray.",
+        "ingredientShares": {
+          "vegetable-oil": [
+            2,
+            3
+          ]
+        }
       },
       {
         "title": "Bake the chicken until crisp and cooked through",
@@ -23505,6 +23748,7 @@ window.COOK_RECIPES = [
   },
   {
     "id": "chicken-satay-cucumber-rice",
+    "guideRevision": 30,
     "title": "Peanut satay chicken with cucumber rice",
     "mealType": "Dinner",
     "category": "Chicken",
@@ -23622,10 +23866,10 @@ window.COOK_RECIPES = [
     "steps": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
       "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
-      "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
+      "Stir the coconut milk into the reserved peanut mixture with a clean spoon. Cover and refrigerate until the final step. Dress the sliced cucumber with the measured rice vinegar in a separate clean bowl.",
+      "Read the packet and time the rice to finish with the chicken and sauce. Fry one uncrowded batch of chicken strips at a time for about 8–12 minutes per batch, turning as they cook.",
       "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
-      "Serve chicken with rice, warm satay sauce and cucumber."
+      "Warm the reserved sauce over low heat for 5 minutes, stirring often. Add water a teaspoon at a time if it is too thick to pour. Serve over the chicken and rice with the dressed cucumber alongside."
     ],
     "prep": {
       "chicken-breast": "Keep chilled until Task 2. You will slice it on a separate board after setting the serving sauce aside.",
@@ -23638,7 +23882,7 @@ window.COOK_RECIPES = [
       "garlic": "Peel and crush.",
       "fresh-ginger": "Peel and grate.",
       "vegetable-oil": "Measure the amount shown in your ingredients list.",
-      "rice": "Measure the amount shown in your ingredients list.",
+      "rice": "Weigh the rice and check the packet’s cooking and resting time. It should finish as you warm the satay sauce.",
       "cucumber": "Wash and thinly slice on a clean board.",
       "rice-vinegar": "Measure the amount shown in your ingredients list."
     },
@@ -23667,10 +23911,10 @@ window.COOK_RECIPES = [
     "methodBeforeBeginner": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
       "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
-      "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
+      "Stir the coconut milk into the reserved peanut mixture with a clean spoon. Cover and refrigerate until the final step. Dress the sliced cucumber with the measured rice vinegar in a separate clean bowl.",
+      "Read the packet and time the rice to finish with the chicken and sauce. Fry one uncrowded batch of chicken strips at a time for about 8–12 minutes per batch, turning as they cook.",
       "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
-      "Serve chicken with rice, warm satay sauce and cucumber."
+      "Warm the reserved sauce over low heat for 5 minutes, stirring often. Add water a teaspoon at a time if it is too thick to pour. Serve over the chicken and rice with the dressed cucumber alongside."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -23743,16 +23987,15 @@ window.COOK_RECIPES = [
         "instructions": "Pour the measured coconut milk into the clean saucepan of peanut mixture you set aside in Task 2. Stir with a clean spoon until the coconut milk and peanut mixture are evenly combined."
       },
       {
-        "title": "Warm the satay sauce",
+        "title": "Cover and chill the serving sauce",
         "uses": [],
         "skills": [],
-        "check": "The sauce is warm and smooth and pours from a spoon.",
+        "check": "The serving sauce and its spoon are separate from the raw chicken.",
         "tools": [
-          "Saucepan",
-          "Heatproof spoon or spatula"
+          "Saucepan lid or clean cover"
         ],
         "sourceStage": 1,
-        "instructions": "Set the saucepan over low heat for 5 minutes, stirring often and scraping along the bottom to stop the sauce sticking. If it is too thick to pour, stir in a small splash of water at a time until it pours easily from the spoon."
+        "instructions": "Cover the clean saucepan and keep it in the fridge while you cook the rice and chicken. Warm the sauce at the final task."
       },
       {
         "title": "Dress the cucumber in a separate bowl",
@@ -23784,7 +24027,8 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 2,
-        "instructions": "Cook rice following pack instructions."
+        "instructions": "Read the rice packet, including any resting time. Allow about 8–12 minutes per batch of chicken and another 5 minutes to warm the sauce. For one batch, cook the rice following the packet so it finishes as you warm the sauce. For several batches, get your rice and water ready and start cooking the rice when there is about its packet time left before serving.",
+        "whileCooking": "Go to the frying task when the rice is on or ready to start alongside a later batch. Keep the rice timer running once it starts."
       },
       {
         "title": "Fry the chicken strips in batches",
@@ -23810,7 +24054,7 @@ window.COOK_RECIPES = [
         "skills": [
           "probe"
         ],
-        "check": "Each batch has passed the temperature check, and the cooked strips are on a clean plate away from the raw marinade.",
+        "check": "The thickest strips in each batch have passed the doneness check. The cooked chicken is on a clean plate away from the raw marinade.",
         "tools": [
           "Clean food thermometer",
           "Clean tongs",
@@ -23829,10 +24073,12 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Each plate has rice, cooked chicken, warm satay sauce and a share of the dressed cucumber.",
         "tools": [
-          "Clean serving spoon"
+          "Saucepan",
+          "Heatproof spoon",
+          "Plates"
         ],
         "sourceStage": 4,
-        "instructions": "Spoon the cooked rice onto plates. Put the chicken on the rice and spoon the warm satay sauce from the saucepan over it. Serve the dressed cucumber on the side."
+        "instructions": "Set the reserved serving sauce over low heat for 5 minutes. Stir often and scrape along the bottom. If it is too thick to pour, add water 1 teaspoon at a time. When the sauce is smooth and steaming and the rice is tender, spoon the rice onto plates, add the chicken and pour over the sauce. Serve the dressed cucumber alongside."
       }
     ]
   },
@@ -25041,7 +25287,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Spread one third of the barbecue sauce over the loaf."
+        "instructions": "Spread one third of the barbecue sauce over the loaf.",
+        "ingredientShares": {
+          "bbq-sauce": [
+            1,
+            3
+          ]
+        }
       },
       {
         "title": "Bake the glazed meatloaf",
@@ -25074,7 +25326,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Mix both tins of beans, including liquid from one, with remaining barbecue sauce and tomato purée."
+        "instructions": "Mix both tins of beans, including liquid from one, with remaining barbecue sauce and tomato purée.",
+        "ingredientShares": {
+          "bbq-sauce": [
+            2,
+            3
+          ]
+        }
       },
       {
         "title": "Spoon around the loaf and bake for 15–25 minutes more, until…",
@@ -25309,7 +25567,13 @@ window.COOK_RECIPES = [
           "Clean food thermometer"
         ],
         "sourceStage": 1,
-        "instructions": "Arrange cutlets on a lined tray, brush with half the oil and bake for 20–25 minutes, turning halfway, until crisp and cooked through; check for 75°C for 30 seconds at the thickest part."
+        "instructions": "Arrange cutlets on a lined tray, brush with half the oil and bake for 20–25 minutes, turning halfway, until crisp and cooked through; check for 75°C for 30 seconds at the thickest part.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Meanwhile warm remaining oil in a saucepan",
@@ -25323,7 +25587,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Meanwhile warm remaining oil in a saucepan."
+        "instructions": "Meanwhile warm remaining oil in a saucepan.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Cook garlic for 30 seconds, add passata and oregano and…",
@@ -25938,7 +26208,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Toss potatoes with half the oil and paprika; spread on a tray and roast for 35–45 minutes, turning halfway, until tender and golden."
+        "instructions": "Toss potatoes with half the oil and paprika; spread on a tray and roast for 35–45 minutes, turning halfway, until tender and golden.",
+        "ingredientShares": {
+          "vegetable-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Mix beef, finely diced onion and egg briefly",
@@ -26007,7 +26283,13 @@ window.COOK_RECIPES = [
           "Frying pan"
         ],
         "sourceStage": 2,
-        "instructions": "Heat remaining oil in a frying pan over medium heat."
+        "instructions": "Heat remaining oil in a frying pan over medium heat.",
+        "ingredientShares": {
+          "vegetable-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Fry burgers for 6–8 minutes per side, turning carefully,…",
@@ -26355,7 +26637,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Mix crème fraîche with milk and half the hard cheese."
+        "instructions": "Mix crème fraîche with milk and half the hard cheese.",
+        "ingredientShares": {
+          "hard-cheese": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Layer the lasagne",
@@ -26386,7 +26674,13 @@ window.COOK_RECIPES = [
           "Bowl or plate already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Scatter with mozzarella and remaining hard cheese."
+        "instructions": "Scatter with mozzarella and remaining hard cheese.",
+        "ingredientShares": {
+          "hard-cheese": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Bake for 40–45 minutes, or the pasta pack time, until pasta…",
@@ -27221,7 +27515,13 @@ window.COOK_RECIPES = [
           "Bowl or plate already in use"
         ],
         "sourceStage": 0,
-        "instructions": "Melt half the butter in a shallow hob-safe casserole."
+        "instructions": "Melt half the butter in a shallow hob-safe casserole.",
+        "ingredientShares": {
+          "butter": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Brown lamb in batches over medium-high heat for 8–10 minutes…",
@@ -27324,7 +27624,13 @@ window.COOK_RECIPES = [
           "Cookware already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Brush with remaining melted butter."
+        "instructions": "Brush with remaining melted butter.",
+        "ingredientShares": {
+          "butter": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Bake the hotpot covered",
@@ -28006,7 +28312,13 @@ window.COOK_RECIPES = [
         ],
         "sourceStage": 1,
         "instructions": "Arrange on a lined tray, drizzle with half the oil and roast for 20–25 minutes, turning once, until browned and cooked through.",
-        "whileCooking": "You can tap Next task to start the tomato sauce while the meatballs roast. Turn them when reminded and check they’re cooked through before adding them to the sauce."
+        "whileCooking": "You can tap Next task to start the tomato sauce while the meatballs roast. Turn them when reminded and check they’re cooked through before adding them to the sauce.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Meanwhile cook garlic in remaining oil over medium heat for…",
@@ -28021,7 +28333,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Meanwhile cook garlic in remaining oil over medium heat for 30 seconds."
+        "instructions": "Meanwhile cook garlic in remaining oil over medium heat for 30 seconds.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Add tomatoes and oregano",
@@ -28038,7 +28356,8 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Add tomatoes and oregano; simmer for 20 minutes, stirring occasionally."
+        "instructions": "Add tomatoes and oregano; simmer for 20 minutes, stirring occasionally.",
+        "whileCooking": "Once the sauce is gently simmering, move on to the spaghetti. If the pasta cooks quickly, wait to add it until the sauce has about its packet time left."
       },
       {
         "title": "Cook spaghetti following pack instructions",
@@ -28267,7 +28586,17 @@ window.COOK_RECIPES = [
           "Heatproof jug if needed"
         ],
         "sourceStage": 0,
-        "instructions": "Drain, steam-dry and mash with half the butter and one fifth of the measured milk. Steam-dry means leave the drained potatoes in the warm pan off the heat, uncovered, so surface water can evaporate."
+        "instructions": "Drain, steam-dry and mash with half the butter and one fifth of the measured milk. Steam-dry means leave the drained potatoes in the warm pan off the heat, uncovered, so surface water can evaporate.",
+        "ingredientShares": {
+          "butter": [
+            1,
+            2
+          ],
+          "milk": [
+            1,
+            5
+          ]
+        }
       },
       {
         "title": "Melt remaining butter in a saucepan over medium-low heat",
@@ -28281,7 +28610,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Melt remaining butter in a saucepan over medium-low heat."
+        "instructions": "Melt remaining butter in a saucepan over medium-low heat.",
+        "ingredientShares": {
+          "butter": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Soften spring onions for 3 minutes",
@@ -28318,7 +28653,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Stir in flour for 1 minute, then gradually whisk in the remaining four fifths of the milk."
+        "instructions": "Stir in flour for 1 minute, then gradually whisk in the remaining four fifths of the milk.",
+        "ingredientShares": {
+          "milk": [
+            4,
+            5
+          ]
+        }
       },
       {
         "title": "Thicken the white sauce and add the mustard",
@@ -29527,7 +29868,13 @@ window.COOK_RECIPES = [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 2,
-        "instructions": "Heat two thirds of the measured oil (reserve the final third for the salad) in a non-stick pan over medium heat."
+        "instructions": "Heat two thirds of the measured oil (reserve the final third for the salad) in a non-stick pan over medium heat.",
+        "ingredientShares": {
+          "olive-oil": [
+            2,
+            3
+          ]
+        }
       },
       {
         "title": "Fry in uncrowded batches for 4–5 minutes per side until crisp…",
@@ -29558,7 +29905,13 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Toss leaves and tomatoes with remaining oil and serve alongside."
+        "instructions": "Toss leaves and tomatoes with remaining oil and serve alongside.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            3
+          ]
+        }
       }
     ]
   },
@@ -29731,7 +30084,13 @@ window.COOK_RECIPES = [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 0,
-        "instructions": "Heat two thirds of the oil in a wide pan over medium-high heat."
+        "instructions": "Heat two thirds of the oil in a wide pan over medium-high heat.",
+        "ingredientShares": {
+          "olive-oil": [
+            2,
+            3
+          ]
+        }
       },
       {
         "title": "Brown aubergine in batches for 10–12 minutes total",
@@ -29764,7 +30123,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Add remaining oil, onion and celery and cook over medium heat for 8 minutes, stirring often, until softened."
+        "instructions": "Add remaining oil, onion and celery and cook over medium heat for 8 minutes, stirring often, until softened.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            3
+          ]
+        }
       },
       {
         "title": "Stir in garlic for 30 seconds",
@@ -30119,7 +30484,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Mix with ricotta, nutmeg and half the hard cheese."
+        "instructions": "Mix with ricotta, nutmeg and half the hard cheese.",
+        "ingredientShares": {
+          "vegetarian-cheese": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Spoon tomato sauce into a 2-litre baking dish",
@@ -30181,7 +30552,13 @@ window.COOK_RECIPES = [
           "Bowl or plate already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Add mozzarella and remaining hard cheese."
+        "instructions": "Add mozzarella and remaining hard cheese.",
+        "ingredientShares": {
+          "vegetarian-cheese": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Cover loosely with foil and bake for 25 minutes, then uncover…",
@@ -31281,7 +31658,13 @@ window.COOK_RECIPES = [
           "Oven gloves"
         ],
         "sourceStage": 0,
-        "instructions": "Spread the aubergine slices in a single layer across the two lined trays. Brush them with half the measured oil. Roast for 20–25 minutes, turning the slices once with a spatula so both sides cook evenly."
+        "instructions": "Spread the aubergine slices in a single layer across the two lined trays. Brush them with half the measured oil. Roast for 20–25 minutes, turning the slices once with a spatula so both sides cook evenly.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Meanwhile soften onion in remaining oil over medium heat for…",
@@ -31298,7 +31681,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Meanwhile soften onion in remaining oil over medium heat for 7 minutes, stirring often."
+        "instructions": "Meanwhile soften onion in remaining oil over medium heat for 7 minutes, stirring often.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Add garlic, oregano and cinnamon for 1 minute",
@@ -31387,7 +31776,13 @@ window.COOK_RECIPES = [
           "Spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Put the measured yoghurt, eggs and flour in a mixing bowl. Whisk until the egg is blended in and there are no patches of dry flour. Stir in half the grated cheese and keep the rest for the top."
+        "instructions": "Put the measured yoghurt, eggs and flour in a mixing bowl. Whisk until the egg is blended in and there are no patches of dry flour. Stir in half the grated cheese and keep the rest for the top.",
+        "ingredientShares": {
+          "cheddar": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Layer aubergine and lentil filling in a 2-litre baking dish",
@@ -31416,7 +31811,13 @@ window.COOK_RECIPES = [
           "Spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Spread yoghurt mixture over the top and scatter with remaining cheese."
+        "instructions": "Spread yoghurt mixture over the top and scatter with remaining cheese.",
+        "ingredientShares": {
+          "cheddar": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Bake for 30–35 minutes until golden and the topping is set at…",
@@ -31902,7 +32303,13 @@ window.COOK_RECIPES = [
           "Dry oven gloves"
         ],
         "sourceStage": 0,
-        "instructions": "Brush mushroom caps with half the oil and roast gill-side up for 15 minutes; drain off liquid and cool for 15 minutes."
+        "instructions": "Brush mushroom caps with half the oil and roast gill-side up for 15 minutes; drain off liquid and cool for 15 minutes.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Heat remaining oil in a pan",
@@ -31915,7 +32322,13 @@ window.COOK_RECIPES = [
           "Saucepan or frying pan already in use"
         ],
         "sourceStage": 1,
-        "instructions": "Heat remaining oil in a pan."
+        "instructions": "Heat remaining oil in a pan.",
+        "ingredientShares": {
+          "olive-oil": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Fry chopped stalks, garlic and thyme for 3 minutes",
@@ -32236,7 +32649,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Mix passata, half the garlic and oregano in a large roasting dish."
+        "instructions": "Mix passata, half the garlic and oregano in a large roasting dish.",
+        "ingredientShares": {
+          "garlic": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Set pepper halves cut-side up in the sauce and brush with oil",
@@ -32303,7 +32722,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Mix with chickpeas, olives, tomatoes and remaining garlic."
+        "instructions": "Mix with chickpeas, olives, tomatoes and remaining garlic.",
+        "ingredientShares": {
+          "garlic": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Spoon filling into the softened peppers",
@@ -32923,7 +33348,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Remove from heat; stir in mustard and two thirds of the cheese."
+        "instructions": "Remove from heat; stir in mustard and two thirds of the cheese.",
+        "ingredientShares": {
+          "cheddar": [
+            2,
+            3
+          ]
+        }
       },
       {
         "title": "Mix sauce with pasta and broccoli in a 2-litre baking dish",
@@ -32955,7 +33386,13 @@ window.COOK_RECIPES = [
           "Bowl or plate already in use"
         ],
         "sourceStage": 3,
-        "instructions": "Scatter remaining cheese over the top."
+        "instructions": "Scatter remaining cheese over the top.",
+        "ingredientShares": {
+          "cheddar": [
+            1,
+            3
+          ]
+        }
       },
       {
         "title": "Bake for 15–20 minutes until golden, bubbling and the pasta…",
@@ -34828,7 +35265,13 @@ window.COOK_RECIPES = [
           "Heatproof spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Turn the heat down to low. Stir in half the measured black pepper, all the ground coriander, cumin and turmeric, then immediately stir in the chopped tomatoes. Raise to medium heat and cook for 4 minutes, stirring regularly, until the tomatoes soften."
+        "instructions": "Turn the heat down to low. Stir in half the measured black pepper, all the ground coriander, cumin and turmeric, then immediately stir in the chopped tomatoes. Raise to medium heat and cook for 4 minutes, stirring regularly, until the tomatoes soften.",
+        "ingredientShares": {
+          "ground-black-pepper": [
+            1,
+            2
+          ]
+        }
       },
       {
         "title": "Simmer the chicken",
@@ -34896,7 +35339,13 @@ window.COOK_RECIPES = [
           "Serving spoon"
         ],
         "sourceStage": 6,
-        "instructions": "Once the chicken is cooked, taste the gravy with a clean spoon. Sprinkle in more of the reserved black pepper a little at a time if you want extra warmth. If the gravy is thick, stir in a splash of hot water. If it is watery, simmer uncovered for a few minutes. Spoon the chicken and tamarind gravy over the fluffed rice."
+        "instructions": "Once the chicken is cooked, taste the gravy with a clean spoon. Sprinkle in more of the reserved black pepper a little at a time if you want extra warmth. If the gravy is thick, stir in a splash of hot water. If it is watery, simmer uncovered for a few minutes. Spoon the chicken and tamarind gravy over the fluffed rice.",
+        "ingredientShares": {
+          "ground-black-pepper": [
+            1,
+            2
+          ]
+        }
       }
     ]
   }

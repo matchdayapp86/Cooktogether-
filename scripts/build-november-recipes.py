@@ -114,7 +114,18 @@ def slow(slug,title,cat,protein,extra,liquid,finishes,side,flavour,source):
   steps.append(brown(protein))
  else:steps.append(task('Soften the onion','onion olive-oil','Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.','Onion has softened.',['Frying pan','Spoon']))
  loadkeys=['onion','garlic']+[k for k,q in extra]+[k for k,q in liquid]
- steps.append(task('Load the cooker',' '.join(loadkeys),'Put the prepared firm root vegetables at the bottom of the cooker where present. '+('Add browned meat and juices, onion and garlic. ' if meat else 'Add the softened onion and garlic. ')+'Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.','The listed ingredients are in the pot, within its fill limits.',['Slow cooker','Spoon']))
+ roots=[key for key in loadkeys if key in {'carrots','potatoes','sweet-potatoes','parsnips'}]
+ canned=[key for key in loadkeys if key in {'chickpeas','black-beans','kidney-beans','cannellini-beans'}]
+ def names(keys):
+  labels=[D[key][0].lower().split(',')[0] for key in keys]
+  return ' and '.join(labels) if len(labels)<3 else ', '.join(labels[:-1])+' and '+labels[-1]
+ load=('Put the prepared '+names(roots)+' at the bottom of the cooker. ' if roots else '')
+ load+=('Add the browned meat and its juices, onion and garlic. ' if meat else 'Add the softened onion and the garlic. ')
+ load+=('Drain and rinse the '+names(canned)+'. ' if canned else '')
+ extras=[key for key in loadkeys if key not in ['onion','garlic',*roots]]
+ if extras:load+='Add the measured '+names(extras)+'. '
+ load+='Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.'
+ steps.append(task('Load the cooker',' '.join(loadkeys),load,'The ingredients are in the pot, within its fill limits.',['Slow cooker','Spoon']+(['Sieve or colander'] if canned else [])))
  steps.append(task('Cook on LOW',protein or '',f'Set the slow cooker to LOW and cook for {hours} hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check '+('the meat and the centre of the dish. '+SAFE+' Meat must also be tender to a fork; continue on LOW and check again if still firm.' if meat else 'that all roots and lentils, where present, are completely tender and the dish is steaming hot throughout. Continue cooking if still firm.'),'The dish is hot throughout and its meat or vegetables are fully tender.',['Slow cooker','Food thermometer' if meat else 'Fork']))
  fkeys=[k for k,q in finishes]
  if fkeys:

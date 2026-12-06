@@ -93,6 +93,7 @@
       description: 'Pork sausages and buttery mash. Pick baked beans or quick onion gravy, then choose how to cook the sausages.',
       time: selected.time, servings: 4, cost: 0, tags: ['Dinner', 'Pork'],
       ingredients: [...baseIngredients, topping.ingredient], allergens,
+      ...(gravy ? {} : {prepSaucepans:'2 saucepans with lids (one for the potatoes and one for the beans)'}),
       prep: {
         'pork-sausages': 'Keep refrigerated until it’s time to cook them. Check the packet for cooking instructions and allergens.',
         potatoes: 'Peel and cut into even chunks about 2 cm across.',
@@ -160,7 +161,7 @@
         ' Space the whole potatoes apart on a baking tray and bake uncovered for 105–120 minutes. Check the biggest one with a small knife at 105 minutes. It should slide easily to the centre, with crisp skin outside. If the centre is firm, leave the potatoes in and check again in 10 minutes.',
         'The skins are crisp and the centres are soft all the way through.', ['Oven', 'Baking tray', 'Fork', 'Knife', 'Oven gloves'])
       : task('Microwave the jacket potatoes', [potato],
-        wash+' Put a potato on a microwave-safe plate. Microwave for 5 minutes at 800 W, turn with tongs and cook for 3 minutes. Check the middle with a small knife. Continue in short bursts if the middle is firm. Let it stand for 2 minutes and repeat in batches of one for the other potatoes. Use oven gloves to lift the hot plate.',
+        wash+' Put a potato on a microwave-safe plate. Microwave for 5 minutes at 800 W. Turn the potato with tongs and microwave for 3 more minutes at the same power. Check the middle with a small knife. Continue in short bursts if the middle is firm. Let it stand for 2 minutes and repeat in batches of one for the other potatoes. Use oven gloves to lift the hot plate.',
         'A knife slides into the centre easily.', ['Microwave', 'Microwave-safe plate', 'Fork', 'Knife', 'Tongs', 'Oven gloves']);
     if (slow) bake.whileCooking = 'Keep the oven timer running. Start the filling close to serving and keep chilled ingredients in the fridge until needed.';
     else bake.whileCooking = 'If you are cooking several portions, prepare the filling during the last batches. Keep cooked potatoes on a warm plate while the later batches cook.';
@@ -194,6 +195,10 @@
     const prep = {...base.prep, [potato]: 'Choose similarly sized baking potatoes, scrub and dry them, then prick the skins all over with a fork.'};
     let ingredients = extraOil ? [...base.ingredients, extraOil] : base.ingredients;
     if (potatoOil) prep[potatoOil[0]] = 'Measure the oil for rubbing a light coat over the potato skins.';
+    if (slow && spec.shareOil && potatoOil) {
+      bake.ingredientShares = {[potatoOil[0]]:[1,2]};
+      filling[0] = {...filling[0],ingredientShares:{...filling[0].ingredientShares,[potatoOil[0]]:[1,2]}};
+    }
     if (oil && !slow && !spec.shareOil) {
       ingredients = ingredients.filter(([key]) => key !== oil[0]);
       delete prep[oil[0]];

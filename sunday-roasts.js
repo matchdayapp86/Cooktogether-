@@ -59,15 +59,16 @@
     ingredient('black-pepper', 'Ground black pepper', 0.25, 'tsp', 'Herbs & spices', 'Measure the amount shown to season the roast.');
 
     const trimmings = mask !== 0;
-    const hob = ['roastPotatoes', 'mash', 'peas', 'broccoli', 'gravy', 'stuffing'].some(picked);
+    const hob = ['roastPotatoes', 'mash', 'peas', 'broccoli'].some(picked);
+    const twoSaucepans = picked('mash') && (picked('peas') || picked('broccoli'));
     task('Set up for the roast', [],
       'Read the meat pack and preheat the oven to its stated temperature. Use the cooking time for the actual weight. ' +
       (chicken ? 'If cooking more than one bird, use similar-sized birds in separate trays with room for hot air to circulate. Plan for separate batches if they won’t fit comfortably.' :
         'For larger portions, use two smaller joints if they fit with space around them, and check each joint separately.') +
-      (trimmings ? ' Read the cooking times on your chosen sides now so you know when each needs to go in. The oven sides here are based on 180°C fan or 200°C conventional. Choose packs that can cook at the same temperature as the meat, or make room to finish them in a separate batch. Set out a timer, clean plate and food thermometer.' :
-        ' Set out a timer, clean plate and food thermometer.'),
+      (trimmings ? ' Read the cooking times on your chosen sides now so you know when each needs to go in. The oven sides here are based on 180°C fan or 200°C conventional. Choose packs that can cook at the same temperature as the meat, or make room to finish them in a separate batch. Set out a clean plate and a food thermometer if you have one.' :
+        ' Set out a clean plate and a food thermometer if you have one.'),
       'The oven is heating and you know when to first check the meat.',
-      ['Oven', 'Roasting tin', 'Oven gloves', 'Timer', 'Food thermometer']);
+      ['Oven', 'Roasting tin', 'Oven gloves', 'Food thermometer']);
     task('Get the ' + category.toLowerCase() + ' roasting', [meatId, 'dried-rosemary', 'salt', 'black-pepper'],
       (chicken
         ? 'Remove the packaging and any giblet bag. Put the chicken breast-side up in a roasting tin. Leave the cavity empty and do not wash the bird.'
@@ -76,7 +77,7 @@
       (chicken ? '' : ' Use the timing given for fully cooked beef.') +
       ' Wash your hands and clean anything that touched the raw meat.',
       'The roast is in the oven, the timer is running and the raw-meat area is clean.',
-      ['Roasting tin', 'Oven gloves', 'Timer'], trimmings ? {whileCooking:'Start the next task at the point it gives on the roast timer. Check the timings on your packs first.'} : {});
+      ['Roasting tin', 'Oven gloves'], trimmings ? {whileCooking:'Start the next task at the point it gives on the roast timer. Check the timings on your packs first.'} : {});
 
     if (picked('roastPotatoes') || picked('mash')) {
       const both = picked('roastPotatoes') && picked('mash');
@@ -126,9 +127,9 @@
       ingredient('sage-onion-stuffing', 'Sage and onion stuffing mix (dry)', 85, 'g', 'Tins & jars', 'Measure the dry mix. Read the pack for the amount of boiling water it needs.');
       allergens.add('Wheat (stuffing)');
       task('Bake the stuffing separately', ['sage-onion-stuffing'],
-        'Aim to finish the stuffing shortly after the meat comes out. Use the pack to work backwards from that time. Mix with the amount of boiling water the pack gives for the dry mix you measured. Let it stand as directed. Shape or spread it in a separate ovenproof dish and bake following the pack.',
+        'Aim to finish the stuffing shortly after the meat comes out. Use the pack to work backwards from that time. Boil water in a kettle and measure the amount on the pack for the dry mix you are using. Stir it in. Let it stand as directed. Shape or spread it in a separate ovenproof dish and bake following the pack.',
         'The stuffing is baking in its own dish. Check it is steaming hot in the middle at the end.',
-        ['Mixing bowl', 'Measuring jug', 'Ovenproof dish', 'Oven gloves']);
+        ['Kettle', 'Mixing bowl', 'Measuring jug', 'Ovenproof dish', 'Oven gloves']);
     }
     if (picked('pigs')) {
       ingredient('pigs-in-blankets', 'Pigs in blankets (chilled)', 8, 'whole', 'Meat & fish', 'Keep chilled and count them out just before roasting.');
@@ -154,7 +155,8 @@
       'When it is cooked through, move it onto a clean carving board with a groove or onto a warm plate. Cover loosely with foil and leave it for 15–20 minutes before carving.' +
       (trimmings ? ' Use that time to finish the trimmings.' : ''),
       'The roast has passed its temperature check and is resting loosely covered.',
-      ['Food thermometer', 'Oven gloves', 'Clean carving board', 'Foil']);
+      ['Food thermometer', 'Oven gloves', 'Clean carving board', 'Foil'],
+      trimmings ? {whileCooking:'Start the resting timer, then move on to finish your sides while the meat rests.'}:{});
 
     if (picked('yorkshires')) {
       ingredient('yorkshire-puddings', 'Frozen Yorkshire puddings', 4, 'whole', 'Frozen', 'Count one per person and keep frozen until the final few minutes.');
@@ -181,7 +183,7 @@
       allergens.add('Check gravy granules for wheat and other allergens');
       task('Make the gravy', ['gravy-granules'],
         'Put the measured granules into a heatproof jug. Check the pack for the amount of boiling water, then pour it in gradually while stirring. If you want it thinner, stir in a tablespoon of extra hot water and check the consistency again.',
-        'The gravy is smooth and pours easily from a spoon.', ['Kettle or saucepan', 'Heatproof jug', 'Spoon']);
+        'The gravy is smooth and pours easily from a spoon.', ['Kettle', 'Heatproof jug', 'Spoon']);
     }
     task('Carve and serve', [meatId],
       (trimmings ? 'Check each of your chosen sides is hot and ready before carving. ' : '') +
@@ -202,6 +204,9 @@
       nutritionUnrounded: chicken ? ['whole-roast-chicken'] : undefined,
       ingredientRoundUp: chicken ? {'whole-roast-chicken':1} : undefined,
       requiredAppliances:['oven', ...(hob ? ['hob'] : [])],
+      ...(twoSaucepans ? {prepSaucepans:'2 saucepans (one for mash and one for the green vegetables)'} : {}),
+      ...(picked('roastPotatoes') && roots.length ? {prepRoastingTrays:'2 roasting trays (one for potatoes, one for root vegetables)'} : {}),
+      ...(picked('cheese') && picked('stuffing') ? {prepOvenproofDishes:'2 ovenproof dishes (one for cauliflower cheese, one for stuffing)'} : {}),
       beginnerTasks, steps:beginnerTasks.map(({instructions}) => instructions),
       flavour: chicken ? 'Rosemary seasons the chicken while the skin browns in the oven.' : 'A little rosemary and black pepper season the beef as it roasts.',
       family:'Tick any trimmings you want. When cooking a large batch, give the trays room and allow time to cook in batches if needed.',

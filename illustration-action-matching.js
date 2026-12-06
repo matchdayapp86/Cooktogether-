@@ -46,7 +46,7 @@
       if (act('break|divide','broccoli') && fmt('florets?')) add('broccoli-florets');
       if(act('slice|cut','potato(?:es)?') && fmt('slices?|rounds?')&&!fmt('wedges?|cubes?|batons?')) add('potato-slices');
       if(act('dice|cube','aubergines?|eggplants?')||(act('cut','aubergines?|eggplants?')&&fmt('cubes?|chunks?'))) add('aubergine-cube');
-      if (act('drain|rinse','(?:canned |tinned )?(?:beans?|chickpeas?|cannellini|kidney beans?|black beans?)') && !fmt('dried|uncooked|raw')) add('beans-drain-rinse');
+      if ((act('drain|rinse','(?:canned |tinned )?(?:beans?|chickpeas?|cannellini|kidney beans?|black beans?)') || /\bdrain and rinse\b[^.;]{0,55}\b(?:beans|chickpeas)\b/.test(clause)) && !fmt('dried|uncooked|raw|do not|never|tomato sauce')) add('beans-drain-rinse');
       if(act('peel|cube|dice|cut|prepare','(?:butternut )?squash') && !fmt('roasted|cooked')) add('butternut-squash');
       if(act('cut|separate|break','cauliflower')&&fmt('florets?')) add('cauliflower-florets');
       const chickenCut = act('slice|cut','chicken(?: breasts?| fillets?| thighs?)?');
