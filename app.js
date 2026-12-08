@@ -768,11 +768,12 @@ function ingredientPreparationHelp(r,i,portions){
   const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pounds=n=>'£'+Number(n||0).toFixed(2);
   const recipeDuration=r=>r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min';
+  const BUDGET_LIMIT_PER_PERSON = 2.50;
   // Budget uses the same penny-rounded per-person estimate shown on recipe details.
   function isBudgetRecipe(recipe) {
     if(!recipe || recipe.withdrawn || !(recipe.servings > 0))return false;
     const cost=recipeCost(recipe,recipe.servings);
-    return Number.isFinite(cost)&&cost>0&&Number((cost/recipe.servings).toFixed(2))<1.50;
+    return Number.isFinite(cost)&&cost>0&&Number((cost/recipe.servings).toFixed(2))<BUDGET_LIMIT_PER_PERSON;
   }
   function displayRecipeTags(recipe) {
     const tags=recipe.tags.filter(tag=>tag!=='Budget');
@@ -1590,7 +1591,7 @@ function ingredientPreparationHelp(r,i,portions){
   ];
   const RECIPE_ALTERNATIVE_TABS=[RECIPE_MEAL_TABS,RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
   function recipeTabLabel(tab){
-    return {Curry:'Curries',Family:'Family picks',Budget:'Budget (under £1.50 per person)'}[tab]||tab;
+    return {Curry:'Curries',Family:'Family picks',Budget:`Budget (under £${BUDGET_LIMIT_PER_PERSON.toFixed(2)} per person)`}[tab]||tab;
   }
   function mealSection(r){return r.mealType||'Dinner';}
   function categoryMatch(r,category){
