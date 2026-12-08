@@ -3,6 +3,21 @@
    Quantities are extras for 4 diners and are scaled in the UI. Original recipes/timings stay unchanged.
    sources are pairing references, NOT imported/copyrighted instructions. */
 window.COOK_OPTIONAL_SAUCES = Object.freeze({
+  "crispy-garlic-chicken-crushed-potatoes": {
+    name:"Quick lemon-garlic butter sauce", minutes:5, afterTask:4,
+    timingCue:"After the smashed potatoes have had their halfway garlic-butter baste, make this sauce in a clean small saucepan while the chicken and potatoes finish roasting. You can warm it again over low heat when the peas are cooking.",
+    why:"A little warm, pourable garlic-and-lemon sauce adds moisture without making the crispy chicken crumb or smashed potatoes soggy.",
+    ingredients:[["Prepared chicken or vegetable stock (extra)",150,"ml"],["Unsalted butter (extra)",30,"g"],["Garlic clove (extra)",1,"cloves"],["Lemon juice (extra)",10,"ml"]],
+    steps:[
+      "After the potato halfway baste, peel and finely crush the extra garlic clove. In a clean SMALL saucepan, combine the measured prepared stock and garlic. Do not use a utensil or roasting juices that have touched raw chicken.",
+      "Bring to a gentle bubble over medium heat, then lower the heat and simmer for 2 minutes to soften the garlic. Stir with a clean spoon.",
+      "Turn OFF the heat. Add the measured extra butter in small pieces and stir until melted and glossy. Stir in the measured lemon juice. Taste with a clean teaspoon. If you want it less sharp, add a splash of warm stock or water.",
+      "Keep covered off the heat until serving. If it cools, rewarm gently over LOW heat while the peas cook, without boiling hard. Pour into a small jug and offer beside the fully cooked chicken and potatoes, not over their crispy tops."
+    ],
+    check:"A warm, pourable sauce that coats a spoon lightly, with mellow garlic and a little lemon. The chicken coating stays crisp when the sauce is served separately.",
+    safety:"Contains milk from butter. Check stock labels for celery and other allergens. Use clean sauce utensils, and never add juices or butter that have touched raw chicken.",
+    sources:[]
+  },
   "chicken-roast": {
     name:"Lemon, honey & mustard sauce", minutes:5, afterTask:10, timingCue:"Make this 5-minute sauce during the chicken's final glazing period, before resting and serving. Keep raw-chicken marinade out of the saucepan.",
     why:"The original honey glaze caramelises on the chicken; make a separate pourable sauce for the plate.",
