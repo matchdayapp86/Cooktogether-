@@ -772,7 +772,7 @@ function ingredientPreparationHelp(r,i,portions){
   function isBudgetRecipe(recipe) {
     if(!recipe || recipe.withdrawn || !(recipe.servings > 0))return false;
     const cost=recipeCost(recipe,recipe.servings);
-    return Number.isFinite(cost)&&cost>0&&Number((cost/recipe.servings).toFixed(2))<2.50;
+    return Number.isFinite(cost)&&cost>0&&Number((cost/recipe.servings).toFixed(2))<1.50;
   }
   function displayRecipeTags(recipe) {
     const tags=recipe.tags.filter(tag=>tag!=='Budget');
@@ -1590,7 +1590,7 @@ function ingredientPreparationHelp(r,i,portions){
   ];
   const RECIPE_ALTERNATIVE_TABS=[RECIPE_MEAL_TABS,RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
   function recipeTabLabel(tab){
-    return {Curry:'Curries',Family:'Family picks',Budget:'Budget (under £2.50 per person)'}[tab]||tab;
+    return {Curry:'Curries',Family:'Family picks',Budget:'Budget (under £1.50 per person)'}[tab]||tab;
   }
   function mealSection(r){return r.mealType||'Dinner';}
   function categoryMatch(r,category){
