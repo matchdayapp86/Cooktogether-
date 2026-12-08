@@ -208,6 +208,46 @@
     "source": "https://commons.wikimedia.org/wiki/File:Potato_Leek_Soup_(4258747258).jpg",
     "checked": "2026-12-08",
     "changes": "No edits by this app"
+  },
+  "bakery-rosemary-focaccia": {
+    "title": "A homemade rosemary focaccia baked in the United States.jpg",
+    "author": "Gatorfan252525",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/A_homemade_rosemary_focaccia_baked_in_the_United_States.jpg/960px-A_homemade_rosemary_focaccia_baked_in_the_United_States.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:A_homemade_rosemary_focaccia_baked_in_the_United_States.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "bakery-soda-bread": {
+    "title": "Soda bread.jpg",
+    "author": "Heather \"Moria\"",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Soda_bread.jpg/960px-Soda_bread.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Soda_bread.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "bakery-lemon-drizzle": {
+    "title": "-2010-01-31 Lemon drizzel cake, Trimingham, Norfolk (1).JPG",
+    "author": "Kolforn (Wikimedia)",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/-2010-01-31_Lemon_drizzel_cake%2C_Trimingham%2C_Norfolk_%281%29.JPG/960px--2010-01-31_Lemon_drizzel_cake%2C_Trimingham%2C_Norfolk_%281%29.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:-2010-01-31_Lemon_drizzel_cake%2C_Trimingham%2C_Norfolk_(1).JPG",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "lamb-lancashire-hotpot": {
+    "title": "Lancashire Hotpot square.jpg",
+    "author": "Mike Fleming",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Lancashire_Hotpot_square.jpg/500px-Lancashire_Hotpot_square.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lancashire_Hotpot_square.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
   }
 });
   function stockPhoto(id,card=false){
