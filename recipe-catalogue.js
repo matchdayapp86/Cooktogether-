@@ -16441,7 +16441,7 @@ window.COOK_RECIPES = [
     ],
     "steps": [
       "Grate 160g cheddar. Wash and dry both tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
-      "Lay out eight bread slices. Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use 30g softened butter to spread a thin layer on the outside of all four sandwiches.",
+      "Lay out eight bread slices. Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of all four sandwiches.",
       "Heat a large non-stick frying pan over a medium-low heat. Place in one or two sandwiches, depending on pan size. Cook for about 3–4 minutes on the first side; lift an edge to check the bread is golden rather than dark brown.",
       "Turn carefully with a wide spatula. Cook the second side for about 3–4 minutes until golden and the cheddar is melted all the way through. Reduce the heat if the bread colours before the cheese melts. Repeat with the other sandwiches.",
       "Rest each toastie for about a minute so hot cheese is less likely to burn, then slice and serve."
@@ -16450,7 +16450,7 @@ window.COOK_RECIPES = [
       "bread-slices": "Count eight similarly sized bread slices; four are bases and four are lids.",
       "mature-cheddar": "Weigh and coarsely grate 160g cheddar; divide into four even piles.",
       "tomatoes": "Wash, dry and remove stalk ends; slice thinly about 3–4 mm and pat dry.",
-      "butter": "Weigh 30g and soften slightly so it spreads easily on the outside of the bread."
+      "butter": "Weigh 30g, cut into small cubes and leave in a small bowl at room temperature while preparing the cheese and tomatoes. It should spread easily without tearing the bread. Do not heat or melt it."
     },
     "safety": {
       "recipeAllergens": [
@@ -16469,7 +16469,7 @@ window.COOK_RECIPES = [
     "fixedBatch": false,
     "methodBeforeBeginner": [
       "Grate 160g cheddar. Wash and dry both tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
-      "Lay out eight bread slices. Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use 30g softened butter to spread a thin layer on the outside of all four sandwiches.",
+      "Lay out eight bread slices. Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of all four sandwiches.",
       "Heat a large non-stick frying pan over a medium-low heat. Place in one or two sandwiches, depending on pan size. Cook for about 3–4 minutes on the first side; lift an edge to check the bread is golden rather than dark brown.",
       "Turn carefully with a wide spatula. Cook the second side for about 3–4 minutes until golden and the cheddar is melted all the way through. Reduce the heat if the bread colours before the cheese melts. Repeat with the other sandwiches.",
       "Rest each toastie for about a minute so hot cheese is less likely to burn, then slice and serve."
@@ -16532,7 +16532,7 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use 30g softened butter to spread a thin layer on the outside of all four sandwiches."
+        "instructions": "Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of all four sandwiches."
       },
       {
         "title": "Heat a large non-stick frying pan over a medium-low heat",
@@ -33623,7 +33623,7 @@ window.COOK_RECIPES = [
       "Leave on trays for 10 minutes, then transfer carefully to a rack to finish cooling. Do not eat raw dough."
     ],
     "prep": {
-      "butter": "Soften; use salted butter.",
+      "butter": "Use salted butter. Cut the measured butter into small cubes and leave in a mixing bowl at room temperature for around 15–30 minutes, or until a spoon easily presses into it. Do not melt it.",
       "brown-sugar": "Measure the amount shown in your ingredients list.",
       "caster-sugar": "Measure the amount shown in your ingredients list.",
       "vanilla": "Measure the amount shown in your ingredients list.",
@@ -33698,7 +33698,7 @@ window.COOK_RECIPES = [
           "Spatula"
         ],
         "sourceStage": 0,
-        "instructions": "Put the softened butter and both sugars into a mixing bowl. Press them together with the back of a wooden spoon, then beat and scrape down the sides until the mixture is lighter and smooth enough to spread."
+        "instructions": "Put the room-temperature, softened (not melted) butter and both sugars into a mixing bowl. Press them together with the back of a wooden spoon, then beat and scrape down the sides until the mixture is lighter and smooth enough to spread."
       },
       {
         "title": "Beat in vanilla and egg",
@@ -34163,7 +34163,7 @@ window.COOK_RECIPES = [
       "Beat remaining butter with icing sugar and vanilla until smooth. Spread over the flat side of one sponge, spread jam on the other, then sandwich together. Cut into 10 slices."
     ],
     "prep": {
-      "butter": "Soften; use 200g for cake and 100g for filling.",
+      "butter": "Measure 200g into a mixing bowl for the cake and 100g into a separate bowl for the filling. Cut into small cubes and leave at room temperature until soft enough to press with a spoon, usually around 15–30 minutes. Do not melt. Cover the filling butter and set it aside.",
       "caster-sugar": "Measure the amount shown in your ingredients list.",
       "eggs": "Use medium eggs at room temperature; beat lightly.",
       "self-raising-flour": "Measure the amount shown in your ingredients list.",
@@ -34341,7 +34341,7 @@ window.COOK_RECIPES = [
           "Spatula"
         ],
         "sourceStage": 4,
-        "instructions": "Put the remaining softened butter in a deep bowl and beat until it spreads easily. Beat in the icing sugar a little at a time, starting slowly so the sugar stays in the bowl. Scrape down the sides, add the vanilla and beat again until the buttercream is smooth."
+        "instructions": "Put the reserved, room-temperature, softened (not melted) butter in a deep bowl and beat until it spreads easily. Beat in the icing sugar a little at a time, starting slowly so the sugar stays in the bowl. Scrape down the sides, add the vanilla and beat again until the buttercream is smooth."
       },
       {
         "title": "Spread over the flat side of one sponge, spread jam on the…",
