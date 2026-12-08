@@ -5219,9 +5219,9 @@ window.COOK_RECIPES = [
     "steps": [
       "Cut potatoes evenly, boil in salted water for 15–18 minutes until tender and drain. Mash with butter, plus a splash of warm water if needed.",
       "Pat the chops dry and sprinkle them with a small pinch each of salt and ground black pepper. Heat oil in a heavy frying pan over medium-high heat and brown chops for 3–4 minutes on each side; turn down heat and cook until fully cooked through. Time varies with thickness—check with a food thermometer.",
-      "Transfer chops to a clean plate to rest. Add thin apple slices to the pan and cook 3–4 minutes until golden at the edges.",
+      "Transfer the cooked chops to a clean, warm plate. Rest for 5 minutes. While they rest, add thin apple slices to the pan and cook 3–4 minutes until golden at the edges.",
       "Add stock and scrape up the browned bits. Stir in mustard and simmer 2–3 minutes until lightly thickened; finish with a small squeeze of lemon.",
-      "Steam broccoli until bright green and tender. Return the pork juices to the sauce and taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Spoon the sauce over the chops and serve with mash and broccoli."
+      "Steam broccoli until bright green and tender. Return the pork juices to the sauce and taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Once the chops have finished resting, spoon the sauce over them and serve with mash and broccoli."
     ],
     "flavour": "Brown pork before adding apple slices; use the browned pan juices to make a real sauce.",
     "family": "Leave mustard out of children’s sauce and stir it into adults’ portions separately if preferred.",
@@ -5246,9 +5246,9 @@ window.COOK_RECIPES = [
     "methodBeforeBeginner": [
       "Cut potatoes evenly, boil in salted water for 15–18 minutes until tender and drain. Mash with butter, plus a splash of warm water if needed.",
       "Pat the chops dry and sprinkle them with a small pinch each of salt and ground black pepper. Heat oil in a heavy frying pan over medium-high heat and brown chops for 3–4 minutes on each side; turn down heat and cook until fully cooked through. Time varies with thickness—check with a food thermometer.",
-      "Transfer chops to a clean plate to rest. Add thin apple slices to the pan and cook 3–4 minutes until golden at the edges.",
+      "Transfer the cooked chops to a clean, warm plate. Rest for 5 minutes. While they rest, add thin apple slices to the pan and cook 3–4 minutes until golden at the edges.",
       "Add stock and scrape up the browned bits. Stir in mustard and simmer 2–3 minutes until lightly thickened; finish with a small squeeze of lemon.",
-      "Steam broccoli until bright green and tender. Return the pork juices to the sauce and taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Spoon the sauce over the chops and serve with mash and broccoli."
+      "Steam broccoli until bright green and tender. Return the pork juices to the sauce and taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Once the chops have finished resting, spoon the sauce over them and serve with mash and broccoli."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -5343,7 +5343,8 @@ window.COOK_RECIPES = [
         "instructions": "Slide a clean food thermometer into the centre of the thickest part of a chop from the side, avoiding the bone if there is one. Check each chop reaches 75°C for 30 seconds. If a chop is below that, leave it in the pan for longer and check again."
       },
       {
-        "title": "Rest the pork chops",
+        "title": "Rest the pork chops for 5 minutes",
+        "whileCooking": "Start the resting timer once the cooked chops are on the plate, then move on to make the apple sauce. Serve only after the rest is complete.",
         "uses": [
           "pork-chops"
         ],
@@ -5354,7 +5355,7 @@ window.COOK_RECIPES = [
           "Tongs"
         ],
         "sourceStage": 2,
-        "instructions": "Lift the cooked chops onto a clean plate with clean tongs. Leave them whole and off the heat while you make the apple sauce. Keep any juices that collect on the plate to stir into the sauce at the end."
+        "instructions": "Lift the cooked chops onto a clean, warm plate with clean tongs. Rest for 5 minutes. Leave them whole and off the heat while you make the apple sauce. Keep any juices that collect on the plate to stir into the sauce at the end."
       },
       {
         "title": "Add thin apple slices to the pan and cook 3–4 minutes until…",
@@ -5438,7 +5439,7 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Return the pork juices to the sauce and taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Spoon the sauce over the chops and serve with mash and broccoli."
+        "instructions": "Return the pork juices to the sauce and taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Once the chops have finished resting, spoon the sauce over them and serve with mash and broccoli."
       }
     ]
   },
