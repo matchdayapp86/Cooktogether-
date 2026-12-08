@@ -745,3 +745,11 @@ body.picker-open{overflow:hidden}
 #shopping-to-buy,#shopping-bought,#shopping-covered{scroll-margin-top:18px}
 @media(max-width:640px){.shop-metric-link{padding-right:22px}.shop-metric-arrow{right:8px;top:9px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.shop-metric-link{transition:none}}
+
+/* Pantry summary shortcuts use the same visual cues as Shopping. */
+.pantry-stat-link{position:relative;text-align:left;color:var(--ink);transition:border-color .15s,background .15s}
+.pantry-stat-link:hover,.pantry-stat-link:focus-visible{border-color:#619b88;background:#f2f8f4}
+.pantry-stat-link .pantry-stat-arrow{position:absolute;top:38px;right:12px;color:var(--forest);font-size:15px;font-weight:700;line-height:1}
+#pantry-stock-section,#pantry-covered-section,#pantry-needed-section{scroll-margin-top:18px}
+@media(max-width:640px){.pantry-stat-link .pantry-stat-arrow{top:30px;right:8px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.pantry-stat-link{transition:none}}
