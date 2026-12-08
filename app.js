@@ -68,6 +68,86 @@
     "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Shakshuka_cooked_at_home.jpg",
     "checked": "2026-12-08",
     "changes": "No edits by this app"
+  },
+  "chicken-katsu-rice": {
+    "title": "Chicken katsu curry.jpg",
+    "author": "DraftSaturn15",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Chicken_katsu_curry.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chicken_katsu_curry.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "chicken-biryani-one-pan": {
+    "title": "Chicken biryani rice.jpg",
+    "author": "Karan Jagdale",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Chicken_biryani_rice.jpg/500px-Chicken_biryani_rice.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chicken_biryani_rice.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "beef-lasagne": {
+    "title": "Beef Lasagna - The Mad Hatter.jpg",
+    "author": "Andy Li",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Beef_Lasagna_-_The_Mad_Hatter.jpg/960px-Beef_Lasagna_-_The_Mad_Hatter.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Beef_Lasagna_-_The_Mad_Hatter.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "pork-toad-hole": {
+    "title": "Toad in the hole.jpg",
+    "author": "Robert Gibert",
+    "licence": "Public domain (author release)",
+    "licenceUrl": "https://commons.wikimedia.org/wiki/File:Toad_in_the_hole.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Toad_in_the_hole.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Toad_in_the_hole.jpg",
+    "checked": "2026-12-08",
+    "changes": "Previously colour-adjusted, sharpened and resized on Wikimedia Commons"
+  },
+  "mushroom-risotto": {
+    "title": "-2019-12-22 Mushroom Risotto with onion and herbs finished with Parmesan and Mushroom, Trimingham.JPG",
+    "author": "Kolforn (Wikimedia)",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/-2019-12-22_Mushroom_Risotto_with_onion_and_herbs_finished_with_Parmesan_and_Mushroom%2C_Trimingham.JPG/960px--2019-12-22_Mushroom_Risotto_with_onion_and_herbs_finished_with_Parmesan_and_Mushroom%2C_Trimingham.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:-2019-12-22_Mushroom_Risotto_with_onion_and_herbs_finished_with_Parmesan_and_Mushroom%2C_Trimingham.JPG",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "lunch-jackets-beans-cheese": {
+    "title": "Baked potato with baked beans and cheese - The Verandah 2026-08-25.jpg",
+    "author": "Andy Li",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg/960px-Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "beef-bolognese": {
+    "title": "Bolognese spaghetti.jpg",
+    "author": "Linason Blessing",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Bolognese_spaghetti.jpg/500px-Bolognese_spaghetti.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bolognese_spaghetti.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "jacket-potatoes": {
+    "title": "Baked potato with baked beans and cheese - The Verandah 2026-08-25.jpg",
+    "author": "Andy Li",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg/960px-Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
   }
 });
   function stockPhoto(id,card=false){
