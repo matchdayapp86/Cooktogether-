@@ -1933,16 +1933,16 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function renderShopping(){
     const items=toBuyIngredients(), bought=[...state.purchased].reverse(), manualToBuy=state.manual.filter(m=>!m.checked),manualBought=state.manual.filter(m=>m.checked).reverse();
-    const pending=items.length+manualToBuy.length,complete=shoppingDone(),meals=shoppingByMeal();
+    const pending=items.length+manualToBuy.length,complete=shoppingDone(),meals=shoppingByMeal(),covered=stocked();
     const all=pending+complete;
     const boughtRow=i=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(i.name)}</strong><small>${ingredientAmount(i.qty,i.unit)} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="purchased-to-pantry" data-key="${esc(i.key)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-purchase" data-key="${esc(i.key)}">Undo</button></div></div>`;
     const boughtManualRow=m=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(m.name)}</strong><small>${esc(m.qty||'Amount to confirm')} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="manual-to-pantry" data-id="${esc(m.id)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-manual" data-id="${esc(m.id)}">Undo</button></div></div>`;
     return `${pageHead('ALL IN ONE PLACE','Shopping list','Tick what you buy. Put it in your Pantry when you get home.',btn(ic('printer')+' Print list','print','','btn'))}
     <div class="notice"><strong>Buy only what you need.</strong> Your shopping list uses the quantities recorded in Pantry. Double-check your stock before shopping to avoid buying food you already have and help cut food waste and grocery costs.</div>
-    <div class="shopping-top"><div class="shop-metric"><strong>${pending}</strong><small>Still to buy</small></div><div class="shop-metric"><strong>${complete}</strong><small>Bought</small></div><div class="shop-metric"><strong>${stocked().length}</strong><small>Covered by pantry</small></div></div>
+    <div class="shopping-top"><button type="button" class="shop-metric shop-metric-link" data-action="shopping-jump" data-target="shopping-to-buy" aria-controls="shopping-to-buy"><strong>${pending}</strong><small>Still to buy</small><span class="shop-metric-arrow" aria-hidden="true">↓</span></button><button type="button" class="shop-metric shop-metric-link" data-action="shopping-jump" data-target="shopping-bought" aria-controls="shopping-bought"><strong>${complete}</strong><small>Bought</small><span class="shop-metric-arrow" aria-hidden="true">↓</span></button><button type="button" class="shop-metric shop-metric-link" data-action="shopping-jump" data-target="shopping-covered" aria-controls="shopping-covered"><strong>${covered.length}</strong><small>Covered by pantry</small><span class="shop-metric-arrow" aria-hidden="true">↓</span></button></div>
     <div class="shopping-grid"><div>
     <div class="shopping-side-actions">${btn(ic('download')+' Copy full shopping list','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div>
-    <details class="shopping-list-choice shopping-all-list" data-shopping-list="all"${(openShoppingLists?.has('all')||(!meals.length&&openShoppingLists===null))?' open':''}>
+    <details id="shopping-to-buy" class="shopping-list-choice shopping-all-list" data-shopping-list="all"${(openShoppingLists?.has('all')||(!meals.length&&openShoppingLists===null))?' open':''}>
       <summary><strong>All ingredients for all meals</strong><span class="shopping-list-count">${pending} to buy</span></summary>
       <div class="shopping-list-body">
         ${pending?'':complete?'<p class="shopping-list-empty">Nothing left to buy. Your purchases are under Bought.</p>':meals.length?'<p class="shopping-list-empty">Your Pantry covers the ingredients for your planned meals.</p>':'<p class="shopping-list-empty">Your shopping list is empty. Plan a meal to add its ingredients, or add an item yourself.</p>'}
@@ -1951,11 +1951,17 @@ function ingredientPreparationHelp(r,i,portions){
         ${stocked().length||partialStock().length?`<div class="notice" style="margin-top:14px"><strong>Check your pantry:</strong> The list subtracts the amounts saved in Pantry. Confirm you still have them before you shop. ${btn('Update pantry','go-pantry','','btn btn-sm')}</div>`:''}
       </div></details>
     ${meals.map(renderShoppingMeal).join('')}
-    ${complete?`<section class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><div class="shop-section-kicker" style="margin:0">BOUGHT · READY TO PUT AWAY</div><h2 id="bought-heading">Your basket <span>${complete}</span></h2><p>Ticked items move here. Add them to Pantry when they're home, or undo a mistake.</p></div></div>
-      ${(boughtShowAll?[...bought.map(boughtRow),...manualBought.map(boughtManualRow)]:[...bought.map(boughtRow),...manualBought.map(boughtManualRow)].slice(0,3)).join('')}
+    <section id="shopping-bought" class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><div class="shop-section-kicker" style="margin:0">BOUGHT · READY TO PUT AWAY</div><h2 id="bought-heading">Your basket <span>${complete}</span></h2><p>Ticked items move here. Add them to Pantry when they're home, or undo a mistake.</p></div></div>
+      ${complete?(boughtShowAll?[...bought.map(boughtRow),...manualBought.map(boughtManualRow)]:[...bought.map(boughtRow),...manualBought.map(boughtManualRow)].slice(0,3)).join(''):'<p class="shopping-list-empty">Nothing bought yet. Tick items on your shopping list to move them here.</p>'}
       ${complete>3?`<button class="bought-more" type="button" data-action="bought-toggle">${boughtShowAll?'Show fewer':'Show all '+complete+' bought items'}</button>`:''}
-      <div class="bought-section-foot"><button class="btn btn-sm" type="button" data-action="clear-checks">Put all back on list</button></div>
-    </section>`:''}
+      ${complete?`<div class="bought-section-foot"><button class="btn btn-sm" type="button" data-action="clear-checks">Put all back on list</button></div>`:''}
+    </section>
+    <details id="shopping-covered" class="shopping-list-choice" data-shopping-list="covered"${openShoppingLists?.has('covered')?' open':''}>
+      <summary><strong>Covered by pantry</strong><span class="shopping-list-count">${covered.length} covered</span></summary>
+      <div class="shopping-list-body"><div class="shopping-pantry-check"><h3>Already at home</h3><p>These ingredients are fully covered by the amounts saved in your Pantry. Double-check you still have them before you shop.</p>
+        ${covered.length?`<ul>${covered.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>Need ${ingredientAmount(item.qty,item.unit)} · Have ${ingredientAmount(item.have,item.unit)}</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul>`:'<p>No planned ingredients are fully covered by your recorded pantry yet.</p>'}
+        <div style="margin-top:12px">${btn('View pantry','go-pantry','','btn btn-sm')}</div></div></div>
+    </details>
     ${all?`<div class="progress-track" style="margin-bottom:18px"><div class="progress-fill" style="width:${(complete/all*100).toFixed(1)}%"></div></div>`:''}
     </div><aside class="shopping-aside"><section class="retailer-card"><div class="eyebrow">READY TO SHOP?</div><h3>Choose your supermarket</h3><p>Open your chosen supermarket to do your shopping and arrange delivery there.</p><label class="field-label" for="retailer">Preferred retailer</label><select class="select-field" id="retailer"><option value="tesco" ${state.retailer==='tesco'?'selected':''}>Tesco</option><option value="sainsburys" ${state.retailer==='sainsburys'?'selected':''}>Sainsbury’s</option><option value="asda" ${state.retailer==='asda'?'selected':''}>Asda</option><option value="morrisons" ${state.retailer==='morrisons'?'selected':''}>Morrisons</option></select><button class="btn btn-primary" style="width:100%;margin-top:12px" data-action="open-retailer">Open supermarket ${ic('external')}</button><p class="hint" style="margin:11px 0 0"><strong>Demo limitation:</strong> Your basket does not transfer automatically. Copy your list and add products on the retailer's site. Orders and delivery are not processed by this app.</p></section>
     <section class="surface"><h3>Add something extra</h3><p style="font-size:12px">Milk, snacks or anything not part of a recipe.</p><form id="add-item-form"><label class="field-label" for="extra-name">Item</label><input class="text-field" id="extra-name" name="name" required maxlength="65" placeholder="e.g. Milk"><label class="field-label" for="extra-qty" style="margin-top:10px">Quantity (optional)</label><input class="text-field" id="extra-qty" name="qty" maxlength="30" placeholder="e.g. 2 litres"><button class="btn btn-primary" style="margin-top:12px;width:100%" type="submit">${ic('plus')} Add to list</button></form></section></aside></div>`;
@@ -3446,6 +3452,18 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='purchased-to-pantry'){purchasedToPantry(el.dataset.key);return}
     if(act==='undo-purchase'){undoPurchase(el.dataset.key);return}
     if(act==='manual-to-pantry'){const m=state.manual.find(x=>x.id===id&&x.checked);if(m)openPantryAdd(m);return}
+    if(act==='shopping-jump'){
+      const targetId=el.dataset.target;
+      if(!['shopping-to-buy','shopping-bought','shopping-covered'].includes(targetId))return;
+      if(targetId==='shopping-bought'&&!boughtShowAll){boughtShowAll=true;render();}
+      const target=document.getElementById(targetId);if(!target)return;
+      if(target.tagName==='DETAILS')target.open=true;
+      const focus=target.querySelector('summary, h2')||target;
+      if(focus.tagName!=='SUMMARY')focus.setAttribute('tabindex','-1');
+      focus.focus({preventScroll:true});
+      target.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+      return;
+    }
     if(act==='bought-toggle'){boughtShowAll=!boughtShowAll;render();return}
     if(act==='undo-manual'){const m=state.manual.find(x=>x.id===id);if(m){m.checked=false;save();render();toast('Back on your shopping list')}return}
     if(act==='pantry-edit'){openPantryEditor(el.dataset.key);return}
