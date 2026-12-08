@@ -183,20 +183,29 @@
     ], {tags:['Curry'],prep:{'red-lentils':'Measure the dry lentils and have a sieve ready to rinse them.'}});
 
   add('Chicken','crispy-garlic-chicken-crushed-potatoes','Crispy garlic-butter chicken with crushed potatoes',45,
-    'Oven-baked chicken with a garlic and parsley crumb, crushed new potatoes and peas.',
+    'Oven-baked chicken with a garlic and parsley crumb, crispy smashed new potatoes and peas.',
     'Garlic butter holds the breadcrumbs on the chicken, where they toast in the oven.',
     [['chicken-breast',600],['baby-potatoes',650],['frozen-peas',280],['butter',45],
      ['garlic',3],['breadcrumbs',60],['fresh-parsley',15,'g'],['lemon',1]],
     'butter baby-potatoes garlic fresh-parsley', [
-      task('Make the garlic crumb','butter garlic breadcrumbs fresh-parsley',
-        'Preheat the empty oven to 200°C fan. Put the measured, room-temperature butter in a small bowl and mash it with a fork until soft enough to stir. Do not heat or melt the butter. Stir the crushed garlic into the butter in the bowl. Put the breadcrumbs and chopped parsley in a second bowl. Add half the garlic butter to the breadcrumbs and mix with a fork until you have moist, loose crumbs. Leave the remaining half in the first bowl for the potatoes. Keep it away from the raw chicken.',
-        'You have loose crumbs and a separate portion of clean garlic butter.',['Oven','2 bowls','Fork']),
-      task('Coat and bake the breasts','chicken-breast breadcrumbs',
-        'Put the chilled chicken breasts on a lined tray. Press the garlic crumbs onto the top of each breast with a spoon. Wash your hands and the spoon after handling. Bake for 22–28 minutes. '+probe('the thickest breast, inserting the probe from the side'),
-        'The crumb is golden and the chicken is cooked through.',['Baking tray','Oven','Spoon','Food thermometer']),
-      task('Crush the potatoes and cook the peas','baby-potatoes frozen-peas butter lemon',
-        'While the chicken bakes, cover the potatoes with water. Bring to the boil and simmer for 12–15 minutes until tender. Add the peas for the final 3 minutes. Drain. Put the peas on the plates, then lightly crush the potatoes with the back of a fork and toss with the reserved garlic butter. Serve with lemon wedges.',
-        'The potatoes are tender with some texture and the peas are hot.',['Saucepan','Colander','Fork','Board','Knife'])
+      task('Start boiling the potatoes and preheat the oven','baby-potatoes',
+        'Preheat the oven to 200°C fan (220°C conventional). Scrub the baby potatoes and halve any large ones so they cook evenly. Put them in a saucepan, cover with cold water and bring to the boil over high heat. Turn down to a steady simmer for 12–15 minutes, until a fork slides into the largest potato easily. Start the potato simmer timer once the water is simmering. Do not wait for it to finish: move straight to the garlic crumb while the potatoes cook.',
+        'The potatoes are simmering and the oven is heating; you can prepare the chicken now.',['Oven','Saucepan','Fork']),
+      task('Make the garlic crumb while the potatoes simmer','butter garlic breadcrumbs fresh-parsley',
+        'While the potatoes simmer, put the measured room-temperature butter in a small bowl and mash with a fork until soft enough to stir. Do not put the butter in the oven or melt it in a pan. Stir in the peeled, crushed garlic. Put the breadcrumbs and finely chopped parsley in a second bowl, add half of the garlic butter and mix with a fork until the crumbs are evenly moistened. Leave the other half in the first bowl for the potatoes, away from raw chicken. Go straight to coating the chicken; the potato timer keeps running.',
+        'There are loose garlic-parsley crumbs and a separate bowl of clean garlic butter for the potatoes.',['2 bowls','Fork']),
+      task('Coat the chicken and start it baking','chicken-breast breadcrumbs',
+        'While the potatoes are still simmering, place the chilled chicken breasts on a lined baking tray. Spoon and gently press the garlic crumbs onto the top of each breast. Wash your hands and any utensils that touched raw chicken. Put the chicken tray on the lower oven shelf and bake for 22–28 minutes. Start the chicken timer as soon as the tray goes in. Move on while the chicken bakes: return to the potatoes when their simmer timer sounds, keeping the chicken timer running.',
+        'The chicken is baking on its own tray and the potatoes are cooking at the same time.',['Baking tray','Baking paper','Oven','Spoon']),
+      task('Drain, smash and roast the potatoes','baby-potatoes butter',
+        'When the potato simmer timer sounds, check the largest potato with a fork. If it is still firm, keep simmering until tender, then drain well in a colander and let the steam escape for a minute. Spread the potatoes on a second baking tray, leaving space between them. Gently press each down with the back of a fork or the flat base of a sturdy glass until about 1–2 cm thick: do not mash them into crumbs. Brush with the reserved clean garlic butter, then put the potato tray on the upper oven shelf, above the chicken, so raw chicken juices cannot drip onto the potatoes. Roast for 15–20 minutes, starting the potato roasting timer as the tray goes in. Check at 15 minutes; leave for up to 20 minutes until the edges are golden and crisp. Keep the separate chicken timer running.',
+        'The potatoes are flattened, have browned crisp edges, and remain soft in the middle.',['Colander','Fork','Second baking tray','Oven']),
+      task('Check the chicken and rest it while the potatoes finish','chicken-breast',
+        'When the chicken timer sounds, check the centre of the thickest breast with a clean food thermometer: it must reach 75°C for 30 seconds. If it is below that, return the tray to the oven for another 3–6 minutes, then check again. If the crumb is browning too quickly, loosely cover the chicken with foil. Transfer the cooked chicken to a clean plate and rest for 3–5 minutes. Check the potato roasting timer too. If the potatoes are already crisp, take them out and keep them warm; do not leave them in long enough to burn. Move on to the peas while the chicken rests.',
+        'The thickest chicken breast is safely cooked and resting; the potatoes are nearly ready or being kept warm.',['Food thermometer','Clean plate','Oven gloves']),
+      task('Boil the peas and serve everything hot','frozen-peas lemon',
+        'When the chicken is cooked and resting and the potatoes are almost crisp, bring fresh water to the boil in the potato saucepan. Add the frozen peas and simmer for 3 minutes until piping hot, then drain them. Cut the lemon into wedges. Plate the peas and golden smashed potatoes, add the rested chicken and offer the lemon wedges. If either oven tray needs longer, keep the peas covered off the heat and serve as soon as both the chicken and potatoes are ready.',
+        'Chicken is fully cooked, potatoes have a crisp crust, peas are steaming hot, and everything can be served together.',['Saucepan','Colander','Knife','Board'])
     ], {oven:true,prep:{butter:'Cut the measured butter into small cubes and leave it in a small bowl at room temperature while you prepare the other ingredients. Allow around 15–30 minutes if it is straight from the fridge, until it is soft enough to mash with a fork but not melted. Do not put it in the oven or a hot pan.'}});
 
   add('Beef','steak-balsamic-onion-toasties','Steak, balsamic onion and cheddar toasties',35,
