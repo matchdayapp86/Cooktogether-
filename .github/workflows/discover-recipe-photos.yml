@@ -1,0 +1,30 @@
+name: Recipe photo candidate discovery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/discover-recipe-photos.yml'
+      - 'tools/discover-recipe-photos.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: recipe-photo-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/discover-recipe-photos.mjs
+      - name: Keep candidate report, including partial results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recipe-photo-discovery
+          path: photo-discovery-results.json
+          if-no-files-found: warn
+          retention-days: 30
