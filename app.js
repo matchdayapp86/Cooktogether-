@@ -1403,7 +1403,7 @@ function ingredientPreparationHelp(r,i,portions){
       </section>`:'';
     return `${pageHead('FROM YOUR PANTRY','What can I cook?','Find recipes that match what you’ve got at home.',btn(ic('pantry')+' Back to pantry','go-pantry','','btn'))}
      <p class="tonight-pantry-note">These suggestions are based on the quantities saved in your pantry. Keep them accurate and choose meals using food you already have to help reduce food waste and shopping costs. Check freshness and use-by dates before cooking.</p>
-     <div class="tonight-stats"><div><strong>${ready.length}</strong><span>Ready with stock</span></div><div><strong>${near.length}</strong><span>Nearly there</span></div><div><strong>${options.filter(o=>votedCount(o.recipe.id)>0).length}</strong><span>Family picks</span></div></div>
+     <div class="tonight-stats"><button type="button" data-action="tonight-stat" data-filter="ready" aria-label="Show ${ready.length} recipes ready with stock"><strong>${ready.length}</strong><span>Ready with stock</span></button><button type="button" data-action="tonight-stat" data-filter="near" aria-label="Show ${near.length} recipes nearly there"><strong>${near.length}</strong><span>Nearly there</span></button><button type="button" data-action="tonight-stat" data-filter="family" aria-label="Show family picks"><strong>${matches.family.length}</strong><span>Family picks</span></button></div>
      ${!someStock?`<div class="notice" role="status">Add ingredients and amounts to your pantry to see what you can cook. ${btn('Add pantry food','go-pantry','','btn btn-sm')}</div>`:''}
      <section class="suggest-controls"><div><strong>Find a meal</strong><p>Uses your default of ${state.servings} ${state.servings===1?'portion':'portions'} or the recipe’s portions for a fixed batch.</p></div><label class="suggest-person">Who's choosing? <select id="vote-person" aria-label="Household member voting">${state.members.map(m=>`<option value="${esc(m)}" ${state.votePerson===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label></section>
      ${renderApplianceFilter()}
@@ -3643,6 +3643,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const next=act==='cook-review-none'?0:act==='cook-review-reset'?item.recipeQty:Math.max(0,item.used+(act==='cook-review-plus'?increment:-increment));
       cookReviewChange(index,next);return;
     }
+    if(act==='tonight-stat'){tonightFilter=el.dataset.filter;render();requestAnimationFrame(()=>{const target=document.querySelector('.suggest-filters');if(target){target.scrollIntoView({behavior:'smooth',block:'start'});const chosen=target.querySelector('[data-filter="'+tonightFilter+'"]');if(chosen)chosen.focus({preventScroll:true});}});return}
     if(act==='tonight-filter'){tonightFilter=el.dataset.filter;render();return}
     if(act==='pantry-recipes'){tonightFilter='pantry';navigate('tonight');return}
     if(act==='vote'){
