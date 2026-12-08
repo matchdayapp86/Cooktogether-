@@ -757,3 +757,6 @@ body.picker-open{overflow:hidden}
 /* Beginner guidance stays alongside the action, before its timer. */
 .beginner-action-guidance{margin:8px 0 5px;padding:9px 11px;background:#eef4ef;border-left:3px solid #91ad9a;border-radius:6px;font-size:.85em;line-height:1.5;color:#405b50;font-weight:400}
 .beginner-action-guidance strong{color:#245446}
+
+/* Pantry summary cards navigate to matching meal suggestions. */
+.tonight-stats>button{appearance:none;display:block;width:100%;border:1px solid #e1e8dc;background:#fff;border-radius:15px;padding:16px;text-align:left;font:inherit;cursor:pointer;min-width:0}.tonight-stats>button:hover{border-color:#548c77;background:#f5faf7}.tonight-stats>button:focus-visible{outline:3px solid #32775d;outline-offset:3px}@media(max-width:600px){.tonight-stats>button{padding:11px}}
