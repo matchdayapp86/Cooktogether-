@@ -187,17 +187,17 @@
     'Garlic butter holds the breadcrumbs on the chicken, where they toast in the oven.',
     [['chicken-breast',600],['baby-potatoes',650],['frozen-peas',280],['butter',45],
      ['garlic',3],['breadcrumbs',60],['fresh-parsley',15,'g'],['lemon',1]],
-    'baby-potatoes garlic fresh-parsley', [
+    'butter baby-potatoes garlic fresh-parsley', [
       task('Make the garlic crumb','butter garlic breadcrumbs fresh-parsley',
-        'Heat the oven to 200°C fan. Stir the crushed garlic into the softened butter. Use half the butter to moisten the breadcrumbs and chopped parsley in a bowl. Set the other half aside on a clean plate for the potatoes.',
-        'You have loose crumbs and a separate portion of clean garlic butter.',['Oven','Bowl','Spoon','Plate']),
+        'Preheat the empty oven to 200°C fan. Put the measured, room-temperature butter in a small bowl and mash it with a fork until soft enough to stir. Do not heat or melt the butter. Stir the crushed garlic into the butter in the bowl. Put the breadcrumbs and chopped parsley in a second bowl. Add half the garlic butter to the breadcrumbs and mix with a fork until you have moist, loose crumbs. Leave the remaining half in the first bowl for the potatoes. Keep it away from the raw chicken.',
+        'You have loose crumbs and a separate portion of clean garlic butter.',['Oven','2 bowls','Fork']),
       task('Coat and bake the breasts','chicken-breast breadcrumbs',
         'Put the chilled chicken breasts on a lined tray. Press the garlic crumbs onto the top of each breast with a spoon. Wash your hands and the spoon after handling. Bake for 22–28 minutes. '+probe('the thickest breast, inserting the probe from the side'),
         'The crumb is golden and the chicken is cooked through.',['Baking tray','Oven','Spoon','Food thermometer']),
       task('Crush the potatoes and cook the peas','baby-potatoes frozen-peas butter lemon',
         'While the chicken bakes, cover the potatoes with water. Bring to the boil and simmer for 12–15 minutes until tender. Add the peas for the final 3 minutes. Drain. Put the peas on the plates, then lightly crush the potatoes with the back of a fork and toss with the reserved garlic butter. Serve with lemon wedges.',
         'The potatoes are tender with some texture and the peas are hot.',['Saucepan','Colander','Fork','Board','Knife'])
-    ], {oven:true});
+    ], {oven:true,prep:{butter:'Cut the measured butter into small cubes and leave it in a small bowl at room temperature while you prepare the other ingredients. Allow around 15–30 minutes if it is straight from the fridge, until it is soft enough to mash with a fork but not melted. Do not put it in the oven or a hot pan.'}});
 
   add('Beef','steak-balsamic-onion-toasties','Steak, balsamic onion and cheddar toasties',35,
     'Warm steak toasties with sweet balsamic onions, melted cheddar and a crisp salad.',
