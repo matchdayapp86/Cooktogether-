@@ -693,6 +693,7 @@ function renderBeginnerTask(r,index){
  const alternative=thermometerAlternative(r,checkText,t.uses);
  const checkAction=actions.findIndex(action=>thermometerCheck.test(action));
  const actionMarkup=renderGuideActions(actions,actionIndex=>
+   renderBeginnerActionGuidance(actions[actionIndex],text)+
    renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
    (actionIndex===packetAction?renderPacketTimer(index,actions[actionIndex]):'')+
    (checkAction===actionIndex?renderThermometerAlternative(alternative):''));
@@ -2565,6 +2566,35 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }).join('')}</section>`;
   }
 
+  // Short, action-specific guidance is displayed immediately below the action.
+  // Never change cooking times, ingredient quantities, or recipe-specific instructions here.
+  function beginnerActionGuidance(action,taskText=''){
+    const notes=[];
+    if(/^(?:heat|preheat) (?:the )?oven\b/i.test(action)&&!/\b(?:empty|preheated|reached|temperature indicator)\b/i.test(action))
+      notes.push('Set the oven now, with the food still outside it. The fan setting is normally marked with a fan symbol. Wait until it reaches the stated temperature before putting food in.');
+    if(/\bline (?:a |the |two |both |an? )?(?:large |small |deep |round |baking |loaf |cake )*(?:trays?|tins?)\b/i.test(action)&&!/\b(?:with|parchment|paper|foil|greaseproof|cases)\b/i.test(action))
+      notes.push('Cut baking parchment to fit the tray or tin. Do not use ordinary paper or let the parchment hang over the edges.');
+    if(/\b(?:bring|return)\b[^.!?]{0,65}\bto (?:the |a )?boil\b/i.test(action)&&!/\b(?:large bubbles|rolling boil|bubbling vigorously)\b/i.test(action))
+      notes.push('A boil means large bubbles are breaking across the liquid continuously, not just small bubbles around the edge.');
+    if(/\b(?:simmer|simmering)\b/i.test(action)&&/\b(?:bring|lower|reduce|cook|leave|simmer for|simmer gently|simmer uncovered|simmer covered|simmer until|gentle simmer)\b/i.test(action)&&!/\b(?:small bubbles|gentle bubbles|light bubble|simmer means)\b/i.test(taskText))
+      notes.push('Turn the hob down until small bubbles break the surface gently. Follow the recipe’s lid and stirring instructions; do not let it boil hard.');
+    if(/^(?:drain|carefully drain)\b[^.!?]{0,65}\b(?:pasta|noodles?|potatoes|rice|gnocchi|spaghetti|macaroni|vegetables|broccoli|peas)\b/i.test(action)&&!/\b(?:tinned|canned|cold|rinse|steam|sink)\b/i.test(action))
+      notes.push('If draining hot food, place a heatproof colander securely in the sink. Use oven gloves for hot handles, pour slowly and keep your face and hands away from the steam.');
+    if(/\bsteam[- ]dry\b/i.test(action)&&!/\bsteam[- ]dry means\b/i.test(taskText)&&!/\b(?:off the heat|uncovered)\b/i.test(action))
+      notes.push('After draining, return the food to the warm pan off the hob, leaving the lid off so surface moisture can evaporate.');
+    if(/\b(?:beat|whisk) (?:the |both |two |an? )?eggs?\b/i.test(action)&&!/\b(?:electric whisk|ribbon|stiff peaks|soft peaks|until foamy)\b/i.test(action))
+      notes.push('Crack the eggs into a separate small bowl first so you can remove any shell. Use a fork or whisk to mix the yolks and whites before adding them as directed.');
+    if(/\bfold (?:in|through)\b(?!\s+the sides\b)/i.test(action)&&!/\b(?:fold in the sides|roll|tortilla|wrap|lift|spatula|gently)\b/i.test(action))
+      notes.push('Use a large spoon or spatula to lift the mixture from the bottom and turn it over the new ingredient. Repeat gently until evenly combined.');
+    if(/\b(?:reserve|save|scoop out)\b[^.!?]{0,60}\b(?:pasta water|starchy water|starchy pasta water|cooking water)\b/i.test(action)&&!/\b(?:heatproof jug|cup|ladle)\b/i.test(action))
+      notes.push('Before draining, use a ladle or heatproof mug to scoop out the amount of cooking water requested. Keep it in a heatproof jug for the next step.');
+    if(/\bsoftened\b(?: \([^)]*\))? butter\b/i.test(action)&&!/\b(?:not melted|room.temperature|do not melt)\b/i.test(action))
+      notes.push('Use butter that has softened at room temperature and can be pressed with a spoon. Do not put it in a hot pan or melt it unless a different step explicitly asks you to.');
+    return notes;
+  }
+  function renderBeginnerActionGuidance(action,taskText){
+    return beginnerActionGuidance(action,taskText).map(note=>'<div class="beginner-action-guidance"><strong>How:</strong> '+esc(note)+'</div>').join('');
+  }
   function renderGuideActions(actions,renderControls){
     if(actions.length===1)return `<p class="guide-step-text">${esc(actions[0])}</p>${renderControls(0)}`;
     return `<ol class="guide-action-list">${actions.map((action,index)=>`<li>${esc(action)}${renderControls(index)}</li>`).join('')}</ol>`;
@@ -2809,6 +2839,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const baseId = recipe.id.split('~')[0];
     const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
     if(explicit){
+      if(/^(?:veg|vegetable|chicken|beef|fish|lamb|pork)-stock$/.test(i[0])&&/^(?:ml|l)$/.test(i[3])&&!/\b(?:cube|concentrate|dilut|packet|product instructions|prepared stock)\b/i.test(explicit))return explicit+' If using a stock cube or concentrate, make the stock with water according to its packet, then measure the required liquid amount.';
       if(/onion/.test(i[0])){
         const onionNote=explicit.replace(/\b(?:one|two|three|four|\d+)\s+(?=(?:red |spring )?onions?\b)/gi,'the ').replace(/\bslice (?:one|two|three|four|\d+)(?=[.,]|$)/gi,'slice the amount shown');
         if(/spring/.test(i[0]))return 'Wash the spring onions, trim the roots and any tired tops. '+onionNote;
