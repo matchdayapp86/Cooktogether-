@@ -92,7 +92,7 @@
     }
     const allergens = [...new Set(ingredients.flatMap(([key]) => allergensByIngredient[key]?.split(', ') || []))];
     const [emoji,theme] = appearances[category];
-    const beginnerTasks = tasks.map((stage, sourceStage) => ({...stage, sourceStage}));
+    const beginnerTasks = tasks.map((stage, sourceStage) => ({...stage, sourceStage, ...(['rosemary-lamb-steaks-mash','peppercorn-steak-rosemary-chips','harissa-lamb-steaks-roast-squash','lamb-steak-chickpea-tomato-ragout'].includes(id) && stage.instructions.includes('Rest for 5 minutes. Start the resting timer,') ? {whileCooking:'Once the meat is safely cooked and on the plate, start its resting timer and continue with the remaining sides or sauce. Serve only after the resting time is complete.'} : {})}));
     const safety = {
       cooking:'Use a clean food thermometer to check the thickest part of the meat reaches at least 75°C for 30 seconds.',
       recipeAllergens:allergens,
@@ -419,10 +419,10 @@
         'Cover the potatoes with water and simmer for 12–15 minutes until tender. Put the broccoli in a separate pan of boiling water for 4 minutes and drain. Drain the potatoes and mash with the butter and milk.',
         'The mash is soft and the broccoli still has a little bite.',['Two saucepans','Colander','Masher']),
       task('Cook the lamb steaks','lamb-leg-steak dried-rosemary olive-oil',
-        'Rub the rosemary over the chilled steaks and wash your hands. Heat the oil over medium-high heat. Cook for about 4 minutes on each side to start. Reduce the heat and carry on cooking if necessary. '+probe('the thickest steak')+' Transfer the cooked steaks to a clean, warm plate. Rest for 5 minutes. Make the pan sauce during the rest.',
+        'Rub the rosemary over the chilled steaks and wash your hands. Heat the oil over medium-high heat. Cook for about 4 minutes on each side to start. Reduce the heat and carry on cooking if necessary. '+probe('the thickest steak')+' Transfer the cooked steaks to a clean, warm plate. Rest for 5 minutes. Start the resting timer, then move on to make the pan sauce.',
         'The steaks are browned and the centre has reached temperature.',['Frying pan','Tongs','Food thermometer','Clean plate']),
       task('Reduce the balsamic pan sauce','garlic beef-stock balsamic-vinegar',
-        'Lower the heat to medium. Stir the garlic in the pan for 30 seconds, then pour in the stock and balsamic. Scrape any browned bits off the base and simmer for 4–6 minutes. Once the lamb has rested for at least 5 minutes, spoon the sauce over it and serve with mash and broccoli.',
+        'Lower the heat to medium. Stir the garlic in the pan for 30 seconds, then pour in the stock and balsamic. Scrape any browned bits off the base and simmer for 4–6 minutes. Once the lamb’s resting timer has ended, spoon the sauce over it and serve with mash and broccoli.',
         'The sauce coats a spoon lightly.',['Frying pan','Wooden spoon'])
     ], {prep:{'lamb-leg-steak':'Use whole boneless leg steaks. Keep chilled until you are ready to cook.'}});
 
@@ -704,8 +704,8 @@
     [['beef-steak',600],['potatoes',750],['olive-oil',2],['dried-rosemary',1],['frozen-peas',250],['ground-black-pepper',0.75],['beef-stock',150],['double-cream',100]],
     'potatoes', [
       task('Roast the rosemary chips','potatoes olive-oil dried-rosemary','Heat the oven to 200°C fan. Cut the potatoes into 1.5 cm thick chips. Toss in half the oil and rosemary, spread onto a tray and bake for 35–40 minutes, turning halfway.','The chips are golden and easily pierced in the middle.',['Oven','Board','Knife','Baking tray']),
-      task('Cook the steak and peas','beef-steak olive-oil frozen-peas','When the chips have about 12 minutes left, heat the remaining oil in a frying pan over medium-high heat. Start with 4 minutes on each side, then lower the heat and cook longer as needed. '+probe('the thickest steak')+' Transfer the cooked steak to a clean, warm plate. Rest for 5 minutes. Cook the peas according to the packet and make the sauce while the steak rests.','The steak is cooked through and the peas are hot.',['Frying pan','Tongs','Food thermometer','Saucepan','Clean plate']),
-      task('Make the peppercorn cream sauce','beef-stock double-cream ground-black-pepper','Add the stock and pepper to the steak pan over medium heat. Scrape up the browned bits and simmer for 4 minutes. Stir in the cream and simmer for 2 minutes. Once the steak has rested for at least 5 minutes, serve the sauce over it with the chips and peas.','The sauce coats the back of a spoon.',['Frying pan','Wooden spoon'])
+      task('Cook the steak and peas','beef-steak olive-oil frozen-peas','When the chips have about 12 minutes left, heat the remaining oil in a frying pan over medium-high heat. Start with 4 minutes on each side, then lower the heat and cook longer as needed. '+probe('the thickest steak')+' Transfer the cooked steak to a clean, warm plate. Rest for 5 minutes. Start the resting timer, then cook the peas according to the packet and move on to make the sauce.','The steak is cooked through and the peas are hot.',['Frying pan','Tongs','Food thermometer','Saucepan','Clean plate']),
+      task('Make the peppercorn cream sauce','beef-stock double-cream ground-black-pepper','Add the stock and pepper to the steak pan over medium heat. Scrape up the browned bits and simmer for 4 minutes. Stir in the cream and simmer for 2 minutes. Once the steak’s resting timer has ended, serve the sauce over it with the chips and peas.','The sauce coats the back of a spoon.',['Frying pan','Wooden spoon'])
     ], {oven:true,prep:{potatoes:'Wash and cut into 1.5 cm thick chips.'}});
 
   add('Beef','lime-beef-lettuce-cups','Lime and coriander beef lettuce cups',30,
@@ -1004,8 +1004,8 @@
     [['lamb-leg-steak',550],['harissa-paste',1],['butternut-squash',680],['red-onion',1],['olive-oil',2],['ground-cumin',1],['greek-yoghurt',140],['lemon',1]],
     'butternut-squash red-onion', [
       task('Roast the squash and onion','butternut-squash red-onion olive-oil ground-cumin','Heat the oven to 200°C fan. Toss the cut squash and thick onion wedges with half the oil and cumin. Roast for 30–35 minutes, turning halfway.','The squash is soft with browned edges.',['Oven','Baking tray','Board','Knife']),
-      task('Cook the harissa lamb','lamb-leg-steak harissa-paste olive-oil','Coat the chilled whole leg steaks in harissa and wash your hands. Heat the remaining oil over medium-high heat. Start with 4 minutes on each side, then lower the heat if needed. '+probe('the thickest steak')+' Transfer the cooked steaks to a clean, warm plate. Rest for 5 minutes. Make the lemon yoghurt during the rest.','The steaks are fully cooked and lightly charred outside.',['Frying pan','Tongs','Food thermometer','Clean plate']),
-      task('Make the lemon yoghurt','greek-yoghurt lemon','Squeeze the lemon into a bowl. Mix 1 tsp of the juice into the yoghurt and taste. Add more half a teaspoon at a time if wanted. Wait until the steaks have rested for at least 5 minutes and the squash is tender, then serve with the yoghurt.','The yoghurt is mildly tangy.',['Bowl','Spoon'])
+      task('Cook the harissa lamb','lamb-leg-steak harissa-paste olive-oil','Coat the chilled whole leg steaks in harissa and wash your hands. Heat the remaining oil over medium-high heat. Start with 4 minutes on each side, then lower the heat if needed. '+probe('the thickest steak')+' Transfer the cooked steaks to a clean, warm plate. Rest for 5 minutes. Start the resting timer, then move on to make the lemon yoghurt.','The steaks are fully cooked and lightly charred outside.',['Frying pan','Tongs','Food thermometer','Clean plate']),
+      task('Make the lemon yoghurt','greek-yoghurt lemon','Squeeze the lemon into a bowl. Mix 1 tsp of the juice into the yoghurt and taste. Add more half a teaspoon at a time if wanted. Wait until the steaks’ resting timer has ended and the squash is tender, then serve with the yoghurt.','The yoghurt is mildly tangy.',['Bowl','Spoon'])
     ], {oven:true,prep:{'red-onion':'Peel and cut into wedges.','lamb-leg-steak':'Use whole boneless leg steaks and keep chilled until their cooking step.'}});
 
   add('Lamb','lamb-feta-roasted-pepper-burgers','Lamb and feta burgers with roasted peppers',35,
@@ -1114,8 +1114,8 @@
     [['lamb-leg-steak',550],['onion',1],['garlic',3],['olive-oil',2],['chopped-tomatoes',1,'tin'],['chickpeas',1],['dried-rosemary',1],['fresh-parsley',15,'g']],
     'onion garlic chickpeas fresh-parsley', [
       task('Simmer the chickpea ragout','onion garlic olive-oil chopped-tomatoes chickpeas dried-rosemary','Soften the onion in half the oil over medium heat for 6 minutes. Stir in the garlic and rosemary, add the tomatoes and drained chickpeas and simmer for 14–16 minutes.','The chickpeas are hot and the tomato sauce is thick.',['Saucepan','Sieve','Wooden spoon']),
-      task('Cook the lamb steaks','lamb-leg-steak olive-oil','Heat the remaining oil in a separate pan over medium-high heat. Begin with 4 minutes each side, then lower the heat and cook longer if needed. '+probe('the thickest steak')+' Lift onto a clean, warm plate. Rest for 5 minutes. Finish the ragout during the rest.','The steaks are cooked through and have a browned crust.',['Frying pan','Tongs','Food thermometer','Clean plate']),
-      task('Finish the ragout','fresh-parsley','Fold the chopped parsley through the ragout. Once the steaks have rested for at least 5 minutes, serve them on top.','The ragout is hot and the parsley is freshly added.',['Spoon','Plates'])
+      task('Cook the lamb steaks','lamb-leg-steak olive-oil','Heat the remaining oil in a separate pan over medium-high heat. Begin with 4 minutes each side, then lower the heat and cook longer if needed. '+probe('the thickest steak')+' Lift onto a clean, warm plate. Rest for 5 minutes. Start the resting timer, then move on to finish the ragout.','The steaks are cooked through and have a browned crust.',['Frying pan','Tongs','Food thermometer','Clean plate']),
+      task('Finish the ragout','fresh-parsley','Fold the chopped parsley through the ragout. Once the steaks’ resting timer has ended, serve them on top.','The ragout is hot and the parsley is freshly added.',['Spoon','Plates'])
     ], {prep:{'lamb-leg-steak':'Keep whole boneless leg steaks chilled until needed.',chickpeas:'Drain and rinse the tinned chickpeas.'}});
 
   add('Lamb','crispy-lamb-cutlets-mustard-lemon','Crispy lamb cutlets with mustard and lemon',40,
