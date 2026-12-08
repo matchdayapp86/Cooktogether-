@@ -1144,7 +1144,7 @@ function ingredientPreparationHelp(r,i,portions){
         ${grid(near,nearEmpty)}
       </section>`:'';
     return `${pageHead('FROM YOUR PANTRY','What can I cook?','Find recipes that match what you’ve got at home.',btn(ic('pantry')+' Back to pantry','go-pantry','','btn'))}
-     <p class="tonight-pantry-note">These suggestions are based on the quantities saved in your pantry.</p>
+     <p class="tonight-pantry-note">These suggestions are based on the quantities saved in your pantry. Keep them accurate and choose meals using food you already have to help reduce food waste and shopping costs. Check freshness and use-by dates before cooking.</p>
      <div class="tonight-stats"><div><strong>${ready.length}</strong><span>Ready with stock</span></div><div><strong>${near.length}</strong><span>Nearly there</span></div><div><strong>${options.filter(o=>votedCount(o.recipe.id)>0).length}</strong><span>Family picks</span></div></div>
      ${!someStock?`<div class="notice" role="status">Add ingredients and amounts to your pantry to see what you can cook. ${btn('Add pantry food','go-pantry','','btn btn-sm')}</div>`:''}
      <section class="suggest-controls"><div><strong>Find a meal</strong><p>Uses your default of ${state.servings} ${state.servings===1?'portion':'portions'} or the recipe’s portions for a fixed batch.</p></div><label class="suggest-person">Who's choosing? <select id="vote-person" aria-label="Household member voting">${state.members.map(m=>`<option value="${esc(m)}" ${state.votePerson===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label></section>
@@ -1533,7 +1533,7 @@ function ingredientPreparationHelp(r,i,portions){
         <p>Plan a meal or a whole week and choose your portions. Your <strong>Shopping List</strong> checks the amounts saved in Pantry. If dinner needs three peppers and you already have two, the list shows one to buy. Estimated recipe costs cover the ingredients used, rather than the full packs you may need to buy.</p>
         <img class="home-welcome-illustration" src="assets/techniques/slice-onion.webp" alt="Illustrated Cook Along tip for slicing an onion. Halve a peeled onion, flat side down. Use a claw grip to slice thin half moons." width="512" height="512" loading="lazy">
         <p>When you’re ready, choose <strong>Let’s Cook</strong> from a recipe. <strong>Get Ready</strong> shows what to prep and which equipment to get out. <strong>Cook Along</strong> takes you through each task, with illustrations, timers and tips on what to look for as you cook.</p>
-        <p class="home-food-waste">Using up what you buy helps keep it out of the bin. In 2022, households accounted for 60% of the estimated 1.05 billion tonnes of food waste from homes, food service and retail worldwide, according to the <a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index</a>.</p>
+        <p class="home-food-waste"><strong>Less waste, lower shopping bills.</strong> Keeping the quantities in your Pantry accurate and up to date helps you plan meals around food you already have, buy only what you need and use up food before it goes to waste. This can help reduce your grocery bills as well as food waste. In 2022, households accounted for 60% of the estimated 1.05 billion tonnes of food waste from homes, food service and retail worldwide, according to the <a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index</a>.</p>
       </section>
     </div>`;
   }
@@ -1879,6 +1879,7 @@ function ingredientPreparationHelp(r,i,portions){
     return `${pageHead('YOUR WEEK, SORTED','Meal planner','Plan breakfast, lunch or dinner for the days that suit your household.',btn(ic('plus')+' Add a recipe','go-recipes','','btn btn-primary'))}
     <div class="week-top"><div class="week-number"><small>MEALS PLANNED</small><strong>${planned.length} of 7 days</strong></div><div class="week-number"><small>ESTIMATED MEAL COST</small><strong>${planPrice()}</strong></div><div class="week-number"><small>WEEKLY DINNER TARGET</small><strong>${pounds(state.budget)}</strong></div><div style="align-self:center">${btn(ic('cart')+' Shopping list','go-shopping','','btn btn-primary')}</div></div>
     ${estimatedCostNote()}
+    <p class="recipe-portions-note">Plan around ingredients you already have. Keeping your Pantry quantities accurate helps avoid buying duplicates, use up food and reduce waste and shopping costs.</p>
     <div class="days-grid">${orderedDays().map(day=>{
       const p=state.plan[day],r=p&&recipeById(p.id);
       const mealId=r?esc(r.id):'';
@@ -1937,6 +1938,7 @@ function ingredientPreparationHelp(r,i,portions){
     const boughtRow=i=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(i.name)}</strong><small>${ingredientAmount(i.qty,i.unit)} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="purchased-to-pantry" data-key="${esc(i.key)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-purchase" data-key="${esc(i.key)}">Undo</button></div></div>`;
     const boughtManualRow=m=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(m.name)}</strong><small>${esc(m.qty||'Amount to confirm')} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="manual-to-pantry" data-id="${esc(m.id)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-manual" data-id="${esc(m.id)}">Undo</button></div></div>`;
     return `${pageHead('ALL IN ONE PLACE','Shopping list','Tick what you buy. Put it in your Pantry when you get home.',btn(ic('printer')+' Print list','print','','btn'))}
+    <div class="notice"><strong>Buy only what you need.</strong> Your shopping list uses the quantities recorded in Pantry. Double-check your stock before shopping to avoid buying food you already have and help cut food waste and grocery costs.</div>
     <div class="shopping-top"><div class="shop-metric"><strong>${pending}</strong><small>Still to buy</small></div><div class="shop-metric"><strong>${complete}</strong><small>Bought</small></div><div class="shop-metric"><strong>${stocked().length}</strong><small>Covered by pantry</small></div></div>
     <div class="shopping-grid"><div>
     <div class="shopping-side-actions">${btn(ic('download')+' Copy full shopping list','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div>
@@ -1968,6 +1970,7 @@ function ingredientPreparationHelp(r,i,portions){
       ${btn(ic('plus')+' Add food','pantry-add','','btn')}
     </div>`;
     return `${pageHead('YOUR KITCHEN, IN BALANCE','My pantry','See what you have and what your meal plan still needs.',pantryActions)}
+      <div class="pantry-insight"><strong>Accurate pantry, less waste.</strong> Record the quantities you actually have, including opened packs, and update them when you buy or use food. This helps you find meals using existing stock, avoid unnecessary purchases and reduce food waste and shopping costs.</div>
       <div class="pantry-snapshot" aria-label="Pantry overview">
         <div class="pantry-stat"><span>In stock</span><strong>${inventory.length}</strong><small>Tracked items</small></div>
         <div class="pantry-stat"><span>Already covered</span><strong>${covered.length}</strong><small>Recipe ingredients</small></div>
