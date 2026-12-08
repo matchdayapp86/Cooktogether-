@@ -2580,14 +2580,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       notes.push('Turn the hob down until small bubbles break the surface gently. Follow the recipe’s lid and stirring instructions; do not let it boil hard.');
     if(/^(?:drain|carefully drain)\b[^.!?]{0,65}\b(?:pasta|noodles?|potatoes|rice|gnocchi|spaghetti|macaroni|vegetables|broccoli|peas)\b/i.test(action)&&!/\b(?:tinned|canned|cold|rinse|steam|sink)\b/i.test(action))
       notes.push('If draining hot food, place a heatproof colander securely in the sink. Use oven gloves for hot handles, pour slowly and keep your face and hands away from the steam.');
-    if(/\bsteam[- ]dry\b/i.test(action)&&!/\bsteam[- ]dry means\b/i.test(taskText)&&!/\b(?:off the heat|uncovered)\b/i.test(action))
+    if(/\bsteam[- ]dry\b/i.test(action)&&!/\bsteam[- ]dry means\b/i.test(taskText)&&!/\b(?:off the heat|uncovered|colander)\b/i.test(action))
       notes.push('After draining, return the food to the warm pan off the hob, leaving the lid off so surface moisture can evaporate.');
     if(/\b(?:beat|whisk) (?:the |both |two |an? )?eggs?\b/i.test(action)&&!/\b(?:electric whisk|ribbon|stiff peaks|soft peaks|until foamy)\b/i.test(action))
       notes.push('Crack the eggs into a separate small bowl first so you can remove any shell. Use a fork or whisk to mix the yolks and whites before adding them as directed.');
     if(/\bfold (?:in|through)\b(?!\s+the sides\b)/i.test(action)&&!/\b(?:fold in the sides|roll|tortilla|wrap|lift|spatula|gently)\b/i.test(action))
       notes.push('Use a large spoon or spatula to lift the mixture from the bottom and turn it over the new ingredient. Repeat gently until evenly combined.');
-    if(/\b(?:reserve|save|scoop out)\b[^.!?]{0,60}\b(?:pasta water|starchy water|starchy pasta water|cooking water)\b/i.test(action)&&!/\b(?:heatproof jug|cup|ladle)\b/i.test(action))
-      notes.push('Before draining, use a ladle or heatproof mug to scoop out the amount of cooking water requested. Keep it in a heatproof jug for the next step.');
+    if(/\b(?:reserve|save|scoop out)\b[^.!?]{0,60}\b(?:pasta water|starchy water|starchy pasta water|cooking water)\b/i.test(action)&&!/\b(?:heatproof (?:jug|mug|cup)|ladle)\b/i.test(action))
+      notes.push('Before draining, use a heatproof mug or jug to scoop out the amount of cooking water requested. Keep it safely to one side for the next step.');
     if(/\bsoftened\b(?: \([^)]*\))? butter\b/i.test(action)&&!/\b(?:not melted|room.temperature|do not melt)\b/i.test(action))
       notes.push('Use butter that has softened at room temperature and can be pressed with a spoon. Do not put it in a hot pan or melt it unless a different step explicitly asks you to.');
     return notes;
@@ -2654,7 +2654,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     'bakery-soda-bread': ["plain-flour", "wholemeal-flour", "bicarb", "salt", "buttermilk"],
     'bakery-golden-flapjack': ["butter", "golden-syrup", "brown-sugar", "porridge-oats"],
     'lunch-chicken-pepper-wraps': ["peppers", "red-onion", "lemon", "plain-yoghurt"],
-    'lunch-cheddar-tomato-toasties': ["mature-cheddar", "tomatoes", "bread-slices"],
+    'lunch-cheddar-tomato-toasties': ["butter", "mature-cheddar", "tomatoes", "bread-slices"],
     'lunch-hummus-crunch-pittas': ["carrots", "cucumber", "baby-spinach"],
     'lunch-lemon-chickpea-couscous': ["couscous", "vegetable-stock", "chickpeas"],
     'lunch-egg-cress-sandwiches': ["eggs", "cress"],
@@ -2839,7 +2839,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const baseId = recipe.id.split('~')[0];
     const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
     if(explicit){
-      if(/^(?:veg|vegetable|chicken|beef|fish|lamb|pork)-stock$/.test(i[0])&&/^(?:ml|l)$/.test(i[3])&&!/\b(?:cube|concentrate|dilut|packet|product instructions|prepared stock)\b/i.test(explicit))return explicit+' If using a stock cube or concentrate, make the stock with water according to its packet, then measure the required liquid amount.';
+      if(/^(?:veg|vegetable|chicken|beef|fish|lamb|pork)-stock$/.test(i[0])&&/^(?:ml|l)$/.test(i[3])&&!/\b(?:cubes?|concentrate|dilut\w*|packet|product instructions|prepared stock)\b/i.test(explicit))return explicit+' If using a stock cube or concentrate, make the stock with water according to its packet, then measure the required liquid amount.';
       if(/onion/.test(i[0])){
         const onionNote=explicit.replace(/\b(?:one|two|three|four|\d+)\s+(?=(?:red |spring )?onions?\b)/gi,'the ').replace(/\bslice (?:one|two|three|four|\d+)(?=[.,]|$)/gi,'slice the amount shown');
         if(/spring/.test(i[0]))return 'Wash the spring onions, trim the roots and any tired tops. '+onionNote;
@@ -2894,6 +2894,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   ]);
   const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
   const PREP_EQUIPMENT_OVERRIDES = {
+    'lunch-cheddar-tomato-toasties': {tools:['Kitchen scales','Grater','Chopping board and knife','Kitchen paper','Small bowl and table knife','Large non-stick frying pan','Wide spatula'],note:'Soften the butter before assembling the sandwiches.'},
     'chicken-satay-cucumber-rice': {
       tools: [
         '2 bowls (one with a cover for the chicken)',
