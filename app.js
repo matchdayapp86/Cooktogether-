@@ -148,6 +148,66 @@
     "source": "https://commons.wikimedia.org/wiki/File:Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg",
     "checked": "2026-12-08",
     "changes": "No edits by this app"
+  },
+  "chicken-adobo-rice": {
+    "title": "Chicken Adobo with Rice.jpg",
+    "author": "Rica Rentutar",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Chicken_Adobo_with_Rice.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chicken_Adobo_with_Rice.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "beef-meatballs-spaghetti": {
+    "title": "Pasta with meatballs.jpg",
+    "author": "SPoposki",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Pasta_with_meatballs.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pasta_with_meatballs.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "fish-pie-cheddar-mash": {
+    "title": "Fish Pie.jpg",
+    "author": "Atelier Joly",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Fish_Pie.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Fish_Pie.jpg",
+    "checked": "2026-12-08",
+    "changes": "Levels and sharpening adjusted on Commons"
+  },
+  "bakery-victoria-sponge": {
+    "title": "-2016-10-16 Victoria sponge cake, Trimingham, Norfolk.JPG",
+    "author": "Kolforn",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/-2016-10-16_Victoria_sponge_cake%2C_Trimingham%2C_Norfolk.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:-2016-10-16_Victoria_sponge_cake%2C_Trimingham%2C_Norfolk.JPG",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "breakfast-eggs-toast": {
+    "title": "Scrambled eggs on toast - Floral Cafe 2026-02-25.jpg",
+    "author": "Andy Li",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Scrambled_eggs_on_toast_-_Floral_Cafe_2026-02-25.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Scrambled_eggs_on_toast_-_Floral_Cafe_2026-02-25.jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
+  },
+  "lunch-leek-potato-soup": {
+    "title": "Potato Leek Soup (4258747258).jpg",
+    "author": "Vegan Feast Catering",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Potato_Leek_Soup_%284258747258%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Potato_Leek_Soup_(4258747258).jpg",
+    "checked": "2026-12-08",
+    "changes": "No edits by this app"
   }
 });
   function stockPhoto(id,card=false){
