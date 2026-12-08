@@ -736,3 +736,12 @@ body.picker-open{overflow:hidden}
   .shopping-all-list, .shopping-all-list .shopping-list-body { border: 0; padding: 0; }
   .shopping-all-list::details-content { content-visibility: visible; }
 }
+
+/* Shopping summary cards double as accessible shortcuts. */
+.shop-metric-link{position:relative;min-width:0;text-align:left;color:var(--ink);padding-right:24px;transition:border-color .15s,background .15s}
+.shop-metric-link:hover,.shop-metric-link:focus-visible{border-color:#619b88;background:#f2f8f4}
+.shop-metric-link small{display:block;color:#52685b;line-height:1.35}
+.shop-metric-arrow{position:absolute;top:10px;right:10px;color:var(--forest);font-weight:700;font-size:15px}
+#shopping-to-buy,#shopping-bought,#shopping-covered{scroll-margin-top:18px}
+@media(max-width:640px){.shop-metric-link{padding-right:22px}.shop-metric-arrow{right:8px;top:9px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.shop-metric-link{transition:none}}
