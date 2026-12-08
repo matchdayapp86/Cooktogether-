@@ -1675,10 +1675,17 @@ function ingredientPreparationHelp(r,i,portions){
     const groups=[...alternatives.values()];
     const easyIds=source==='Favourites'&&tabs.has('Easy')
       ?new Set(EASY_RECIPES.map(recipe=>recipe.id.split('~')[0])):null;
-    return recipesInTab(source,picker).filter(recipe=>{
+    const matches=recipesInTab(source,picker).filter(recipe=>{
       if(easyIds&&(recipe.time>30||!easyIds.has(recipe.id.split('~')[0])))return false;
       return groups.every(group=>group.some(tab=>matchesRecipeTab(recipe,tab,picker)));
     });
+    // Prioritise dinners in Budget's default order, keeping catalogue order within each group.
+    if(tabs.has('Budget')){
+      const order=['Dinner','Lunch','Breakfast','Bakery'];
+      const rank=recipe=>{const index=order.indexOf(mealSection(recipe));return index===-1?order.length:index;};
+      matches.sort((a,b)=>rank(a)-rank(b));
+    }
+    return matches;
   }
   function isRecipeTabSelected(tabs,tab){
     return tab==='All'?tabs.size===0:tabs.has(tab);
