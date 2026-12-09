@@ -465,9 +465,13 @@ function simmerStirAllowed(r,task,option){
  // Plain potatoes, absorption rice and delicate poached meatballs have their own checks.
  return !/\b(?:boil potatoes|simmer (?:the )?potatoes|make the mash|choose mash|coconut rice)\b/i.test(task.title)
    && !/\bsimmer (?:the )?potatoes\b|\bpeel sweet potatoes, cut evenly and simmer\b|\bwithout frequent stirring\b|\bturning them gently once\b/i.test(text)
-   && !['chicken-biryani-one-pan','chicken-chorizo-jambalaya'].includes(r.id);
+   && !['chicken-biryani-one-pan','chicken-chorizo-jambalaya','chicken-root-veg-dumpling-stew'].includes(r.id);
 }
 function taskTimerActions(r,task,option){
+ // This stock-based stew needs only two checks during its first simmer; never stir the dumplings.
+ if(r.id==='chicken-root-veg-dumpling-stew'&&/^Start the chicken stew simmer/.test(task.title)&&option.seconds===1200){
+  return [{seconds:7*60,title:'Gently stir the stew (7 minutes)'},{seconds:14*60,title:'Gently stir the stew (14 minutes)'}];
+ }
  const actions=taskTurnReminders(r,task,option.seconds);
  return simmerStirAllowed(r,task,option)?actions.filter(action=>!/^((check and )?stir)\b/i.test(action.title)):actions;
 }
