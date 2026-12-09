@@ -3369,8 +3369,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   // Recipe overview normally shows written instructions; this baked-oats recipe also
   // exposes timed actions here, without requiring the separate Cook Along screen.
   function renderRecipeOverviewTimers(recipe,stepIndex){
-    if(recipe.id!=='breakfast-strawberry-lemon-baked-oats')return '';
     const button=(seconds,label)=>'<button type="button" class="btn btn-sm beginner-timer-start" data-action="recipe-overview-timer" data-id="'+esc(recipe.id)+'" data-step-index="'+stepIndex+'" data-seconds="'+seconds+'">⏱ '+label+'</button>';
+    if(recipe.id==='chicken-root-veg-dumpling-stew'){
+      if(stepIndex===1)return '<div class="beginner-reminder-buttons" role="group" aria-label="Chicken stew simmer timer">'+button(1200,'Start 20-minute chicken simmer')+'<small>Start when the stew begins simmering. Prepare the dumplings while it cooks, but do not add them yet.</small></div>';
+      if(stepIndex===3)return '<div class="beginner-reminder-buttons" role="group" aria-label="Dumpling steaming timer">'+button(900,'Check dumplings at 15 minutes (allow up to 18)')+'<small>Start only after the initial chicken simmer has finished and you have added the dumplings. Keep the lid on. Check a dumpling at 15 minutes; allow up to 18 minutes or longer if needed to cook through.</small></div>';
+      return '';
+    }
+    if(recipe.id!=='breakfast-strawberry-lemon-baked-oats')return '';
     if(stepIndex===1)return '<div class="beginner-reminder-buttons" role="group" aria-label="Baked oats cooking timers">'+button(1500,'Check bake at 25 min')+button(1800,'Check bake at 30 min')+'<small>Start when the dish goes into the oven. Choose one timer. Check that the centre is set; cook a little longer if needed.</small></div>';
     if(stepIndex===2)return '<div class="beginner-reminder-buttons" role="group" aria-label="Baked oats resting timer">'+button(180,'Start 3-minute rest')+'<small>Start only after the baked oats are fully cooked and out of the oven.</small></div>';
     return '';
@@ -3626,13 +3631,18 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act.startsWith('go-')){closeModal();navigate(({ 'go-planner':'planner','go-recipes':'recipes','go-shopping':'shopping','go-settings':'settings','go-pantry':'pantry','go-tonight':'tonight','go-school':'school' })[act]||'home');return}
     if(act==='recipe-overview-timer'){
       const r=recipeById(el.dataset.id),index=Number(el.dataset.stepIndex),seconds=Number(el.dataset.seconds);
-      if(!r||r.id!=='breakfast-strawberry-lemon-baked-oats'||!recipePage||recipePage.id!==r.id)return;
-      if(!((index===1&&(seconds===1500||seconds===1800))||(index===2&&seconds===180)))return;
+      if(!r||!recipePage||recipePage.id!==r.id)return;
+      const bakedOats=r.id==='breakfast-strawberry-lemon-baked-oats';
+      const dumplingStew=r.id==='chicken-root-veg-dumpling-stew';
+      const allowed=(bakedOats&&((index===1&&(seconds===1500||seconds===1800))||(index===2&&seconds===180)))
+        ||(dumplingStew&&((index===1&&seconds===1200)||(index===3&&seconds===900)));
+      if(!allowed)return;
       const task=r.beginnerTasks?.[index];if(!task)return;
-      // Switching between the 25- and 30-minute choices must not leave two baking alarms.
+      // Switching between timer choices must not leave duplicate alarms for the same step.
       for(const t of beginnerTimers.filter(t=>t.recipeId===r.id&&t.id.startsWith(r.id+'|'+index+'|')&&!t.simmerTimerId))dismissBeginnerTimer(t.id);
-      startBeginnerTimer(r,task,index,seconds,{seconds});
-      toast('Timer started. Check how the oats look when it sounds.');
+      const option=reminderOptions(task.instructions).find(o=>o.seconds===seconds)||{seconds,simmer:dumplingStew&&index===1};
+      startBeginnerTimer(r,task,index,seconds,option);
+      toast(dumplingStew?'Timer started for '+(index===1?'the 20-minute chicken simmer.':'the dumplings. Check at 15 minutes and allow up to 18 if needed.'):'Timer started. Check how the oats look when it sounds.');
       return;
     }
     if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=guideTimerOptions(r,task,scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds);if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
