@@ -772,10 +772,10 @@
         'Heat the oven to 175°C fan / 195°C conventional. Lightly grease a small oven dish. Whisk the egg, milk, vanilla and honey in a bowl. Stir in the oats, lemon zest and half the strawberries. Pour into the dish and scatter the remaining berries on top.',
         'The oats are evenly wet and the berries are spread out.', ['Oven', 'Baking dish', 'Bowl', 'Whisk', 'Fine grater']),
       task('Bake the strawberry oats', 'porridge-oats eggs strawberries',
-        'Put the dish into the preheated oven and start a 25-minute baking timer. Check at 25 minutes: the edges should be golden and the centre should be set with no liquid egg when you gently nudge the dish. If it is still loose, bake for another 2–5 minutes and check again. Allow about 25–30 minutes in total, depending on the oven and dish. Keep the mixture about 3 cm deep if you scale the portions.',
+        'Put the dish into the preheated oven. Bake for 25–30 minutes; start the baking timer as soon as the dish goes in. When it sounds, check that the edges are golden and the centre is set with no liquid egg when you gently nudge the dish. If the middle is still loose, give it a few more minutes and check again. Keep the mixture about 3 cm deep if you scale the portions.',
         'The edges are golden and the centre is set without liquid egg. A timer is a reminder to check, not a guarantee it is done.', ['Oven', 'Oven gloves']),
       task('Rest the baked oats and serve', 'porridge-oats strawberries',
-        'Once the middle is fully set, remove the dish from the oven using oven gloves and place it on a heatproof surface. Rest for 3 minutes before spooning into bowls. Start the 3-minute resting timer as soon as the dish comes out of the oven.',
+        'Once the middle is fully set, remove the dish from the oven using oven gloves and place it on a heatproof surface. Start a 3-minute resting timer as soon as the dish comes out of the oven. When the rest is complete, spoon the oats into bowls.',
         'The oats have rested and are ready to serve. The dish will still be hot.', ['Oven gloves', 'Heatproof surface', 'Spoon'])
     ]);
 
