@@ -420,6 +420,17 @@ function reminderOptions(text){
   }
  }return out;
 }
+// Do not turn a prerequisite ("after 20 minutes") into a second 20-minute
+// timer. For the dumplings, offer only the new 15–18-minute steaming timer,
+// directly below the instruction that puts the lid on.
+function guideTimerOptions(r,task,text){
+ if(r?.id==='chicken-root-veg-dumpling-stew'&&/^Add and steam the dumplings/.test(task?.title||'')){
+  const actions=text.split(GUIDE_ACTION_BREAK);
+  const lidAction=actions.findIndex(action=>/Put on the lid and start a NEW 15[–-]18.minute timer/i.test(action));
+  return [{seconds:15*60,label:'15 minutes',range:true,rangeLabel:'15–18 minutes',simmer:false,actionIndex:Math.max(0,lidAction)}];
+ }
+ return reminderOptions(text);
+}
 // The traybake has two roasting stages. Use the first doneness-check time
 // for a range, rather than implying that the upper limit guarantees cooked food.
 function vegetableTurnReminder(r,task,seconds){
@@ -503,7 +514,7 @@ function renderPacketTimer(index,action){
 }
 const BEGINNER_TIMER_KEY='cookTogetherBeginnerReminders29';
 let beginnerTimers=[];
-try{const raw=JSON.parse(localStorage.getItem(BEGINNER_TIMER_KEY)||'[]');if(Array.isArray(raw))beginnerTimers=raw.filter(t=>t&&typeof t.id==='string'&&typeof t.recipeId==='string'&&typeof t.title==='string'&&Number.isFinite(t.deadline)&&t.deadline>Date.now()-86400000&&t.deadline<Date.now()+86400000).slice(0,128);}catch{}
+try{const raw=JSON.parse(localStorage.getItem(BEGINNER_TIMER_KEY)||'[]');if(Array.isArray(raw))beginnerTimers=raw.filter(t=>t&&typeof t.id==='string'&&typeof t.recipeId==='string'&&typeof t.title==='string'&&Number.isFinite(t.deadline)&&t.deadline>Date.now()-86400000&&t.deadline<Date.now()+86400000&&!(t.recipeId==='chicken-root-veg-dumpling-stew'&&(t.simmerTimerId||t.title==='Stir the simmering dish'))).slice(0,128);}catch{}
 let beginnerAudio=null;
 const BEGINNER_VOLUME_KEY='cookTogetherBeginnerAlarmVolume1';
 let beginnerAlarmVolume=75;
@@ -602,6 +613,18 @@ function scheduleSimmerStir(parent,now){
 }
 function startBeginnerTimer(r,task,index,seconds,option={seconds}){
  if(!Number.isFinite(seconds)||seconds<1||seconds>86400)return;
+ if(r.id==='chicken-root-veg-dumpling-stew'&&/^Add and steam the dumplings/.test(task.title)){
+  // Never let a new steaming timer replace the 20-minute chicken simmer early.
+  const initial=beginnerTimers.find(t=>t.recipeId===r.id&&/^Start the chicken stew simmer/.test(t.title));
+  if(initial&&initial.deadline>Date.now()){
+   toast('Finish the first 20-minute chicken simmer and check the chicken before adding dumplings.');
+   return;
+  }
+  // When the dumplings go in, previous-stage prompts must not ask for stirring.
+  for(const t of [...beginnerTimers]){
+   if(t.recipeId===r.id&&(t.id.startsWith(r.id+'|1|1200')||t.simmerTimerId||t.title==='Stir the simmering dish'))removeBeginnerTimer(t.id);
+  }
+ }
  armBeginnerAudio();
  const now=Date.now(),turns=taskTimerActions(r,task,option),tray=r.id==='chicken-roast'&&turns.length;
  const id=r.id+'|'+index+'|'+seconds,stir=simmerStirAllowed(r,task,option);
@@ -954,7 +977,7 @@ const GENERIC_TASK_CHECKS = new Set([
 ]);
 function renderBeginnerTask(r,index){
  const t=currentBeginnerTask(r,index);if(!t)return '';
- const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=reminderOptions(text);
+ const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=guideTimerOptions(r,t,text);
  const illustrationKeys=CookIllustrations.selectTask(t.instructions,{recipeId:r.id,taskIndex:index,skills:t.skills});
  const instructions=taskTechniqueHelp(t,illustrationKeys);
  const amounts=beginnerIngredientRows(r,t,guideServings);
@@ -3612,7 +3635,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       toast('Timer started. Check how the oats look when it sounds.');
       return;
     }
-    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=reminderOptions(scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds);if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
+    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=guideTimerOptions(r,task,scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds);if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
     if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}startBeginnerTimer(r,task,index,minutes*60);return}
     if(act==='beginner-toggle-timers'){setBeginnerTimersExpanded(!beginnerTimersExpanded);refreshBeginnerTimerPanels();return}
     if(act==='beginner-toggle-alarm-settings'){beginnerAlarmSettingsExpanded=!beginnerAlarmSettingsExpanded;refreshBeginnerTimerPanels();return}
