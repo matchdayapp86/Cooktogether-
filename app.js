@@ -1401,7 +1401,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   migrateOldShoppingTicks();
   const legacyUnconfirmed=()=>[...new Set(state.pantry)].filter(id=>!Object.keys(state.inventory||{}).some(k=>k.startsWith(id+'::'))).map(id=>CATALOGUE.find(c=>c.id===id)).filter(Boolean);
-  function pageHead(eye,title,sub,action=''){return `<div class="page-head"><div>${eye?`<div class="eyebrow">${esc(eye)}</div>`:''}<h1>${esc(title)}</h1><p>${esc(sub)}</p></div>${action}</div>`}
+  function pageHead(eye,title,sub,action=''){return `<div class="page-head"><div>${eye?`<div class="eyebrow">${esc(eye)}</div>`:''}<h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>${action}</div>`}
   const btn=(text,action,extra='',cls='btn')=>`<button type="button" class="${cls}" data-action="${action}" ${extra}>${text}</button>`;
   const isKitchenTested = recipe => Boolean(recipe.reviewStatus?.startsWith('Kitchen-tested'));
   function kitchenTestFor(recipe){
@@ -2255,12 +2255,21 @@ function ingredientPreparationHelp(r,i,portions){
     const planned=plannedEntries(),p=state.plan[day],r=p&&recipeById(p.id);
     const mealId=r?esc(r.id):'';
     const mealLabel=r?mealSection(r):'';
+    const portionLabel=servings=>servings+(servings===1?' portion':' portions');
     const weekStrip=days.map(d=>{
       const date=planDate(d),selected=d===day;
       const status=state.cooked?.[d]?'cooked':state.plan[d]?'meal planned':'no meal planned';
       return `<button type="button" class="planner-date" data-action="planner-day" data-day="${d}" aria-pressed="${selected}" aria-label="${planDayLabel(d)}${d===days[0]?', today':''}, ${status}">
         <span>${d===days[0]?'Today':d.slice(0,3)}</span><strong>${Number(date.slice(-2))}</strong><span class="planner-date-dot ${state.plan[d]?'has-meal':''}" aria-hidden="true"></span>
       </button>`;
+    }).join('');
+    const weekMeals=days.filter(d=>state.plan[d]&&recipeById(state.plan[d].id)).map(d=>{
+      const meal=state.plan[d],recipe=recipeById(meal.id);
+      return `<li><button type="button" class="planner-overview-meal" data-action="planner-day" data-day="${d}" ${d===day?'aria-current="true"':''}>
+        <span class="planner-overview-photo theme-${recipe.theme}" aria-hidden="true">${recipe.emoji}${recipeCardPhoto(recipe.id)}</span>
+        <span class="planner-overview-copy"><small>${planDayLabel(d)}</small><strong>${esc(recipe.title)}</strong><span>${portionLabel(meal.servings)}${state.cooked?.[d]?' · Cooked':''}</span></span>
+        <span class="plan-open-indicator" aria-hidden="true">→</span>
+      </button></li>`;
     }).join('');
     return `${pageHead('','Meal planning','Plan your meals for the next seven days.')}
     <div class="planner-week">
@@ -2272,23 +2281,25 @@ function ingredientPreparationHelp(r,i,portions){
     </div>
     <div class="planner-day">
       <article class="day-card">
-        <div class="day-title"><h2>${planDayLabel(day)}</h2>${r?`<span>${state.cooked?.[day]?'✓ Cooked':esc(mealLabel)}</span>`:''}</div>
+        <div class="day-title"><h2 id="planner-selected-day" tabindex="-1">${planDayLabel(day)}</h2>${r?`<span>${state.cooked?.[day]?'✓ Cooked':esc(mealLabel)}</span>`:''}</div>
         ${r?`
         <button type="button" class="plan-meal-trigger" data-action="plan-open" data-id="${mealId}" data-day="${day}" aria-label="Open ${esc(r.title)} recipe for ${day}">
           <span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span>
-          <span class="plan-meal-copy"><strong>${esc(r.title)}</strong><small>${r.chickenCut?'Chicken breast · ':''}⏱ ${recipeDuration(r)} · ${recipePrice(r,p.servings,p.sauceEnabled?sauceFor(r):null)}</small>${r.withdrawn?'<span class="plan-card-hint">Recipe withdrawn · choose another meal</span>':''}</span>
+          <span class="plan-meal-copy"><strong>${esc(r.title)}</strong><small>${r.chickenCut?'Chicken breast · ':''}${portionLabel(p.servings)} · ${recipeDuration(r)} · ${recipePrice(r,p.servings,p.sauceEnabled?sauceFor(r):null)}</small>${r.withdrawn?'<span class="plan-card-hint">Recipe withdrawn · choose another meal</span>':''}</span>
           <span class="plan-open-indicator" aria-hidden="true">→</span>
         </button>
         <div class="plan-primary-actions">
           <button type="button" class="btn plan-cook-button" data-action="guide-start" data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}>Start Cook Along ${ic('arrow')}</button>
-          ${btn('Swap meal','change-day',`data-day="${day}"`,'btn plan-recipe-button')}
+          <div class="plan-edit-actions">
+            ${btn('Edit meal','change-day',`data-day="${day}"`,'btn plan-recipe-button')}
+            ${btn('Remove meal','remove-day',`data-day="${day}" aria-label="Remove ${day} meal"`,'btn btn-plain plan-remove-button')}
+          </div>
         </div>
         ${sauceFor(r)?`<div class="plan-sauce-setting"><span>🍋 <strong>${p.sauceEnabled?'With sauce':'Optional sauce'}:</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
         <div class="plan-management-row">
           <div class="servings-control"><span>${r?.fixedBatch?'Fixed batch':'Portions'}</span><button type="button" data-action="portion-minus" data-day="${day}" aria-label="Reduce ${day} portions" ${p.servings<=1||r?.fixedBatch?'disabled':''}>−</button><strong>${p.servings}</strong><button type="button" data-action="portion-plus" data-day="${day}" aria-label="Increase ${day} portions" ${p.servings>=12||r?.fixedBatch?'disabled':''}>+</button></div>
           <div class="day-actions">
             ${!state.cooked?.[day]?`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · check ingredients</button>`:`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · ${Array.isArray(state.cooked[day].used)?'Adjust amounts':'View stock note'}</button>`}
-            <button type="button" class="icon-btn" data-action="remove-day" data-day="${day}" aria-label="Remove ${day} meal">${ic('trash')}</button>
           </div>
         </div>`:`<div class="meal-empty"><p>No meal planned for ${day} yet.</p>${btn(ic('plus')+' Add meal','fill-day',`data-day="${day}"`,'btn btn-primary')}</div>`}
       </article>
@@ -2296,12 +2307,13 @@ function ingredientPreparationHelp(r,i,portions){
         ${state.plan[day]&&!state.cooked?.[day]?btn(ic('cart')+' View shopping list','plan-shopping',`data-day="${day}"`,'btn btn-primary'):''}
         ${btn('Whole week shopping list','plan-shopping','','btn')}
       </div>
+      ${weekMeals?`<section class="planner-overview" aria-labelledby="planner-overview-title"><h2 id="planner-overview-title">Meals this week</h2><ul>${weekMeals}</ul></section>`:''}
       ${estimatedCostNote()}
     </div>`;
   }
   function shoppingBuyRow(item,day=''){
     const id=`shop-${day?day+'-':''}${item.key}`;
-    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} bought"><label for="${esc(id)}">${esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small style="display:block;color:#48775c;font-size:10px">${ingredientAmount(item.have,item.unit)} at home</small>`:''}</span></div>`;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} bought"><label for="${esc(id)}">${esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}</span></div>`;
   }
   function shoppingGroups(items,day){
     const groups=[...new Set(items.map(item=>item.aisle))].sort();
@@ -2391,7 +2403,7 @@ function ingredientPreparationHelp(r,i,portions){
       ${btn('Cook with what’s in my pantry '+ic('arrow'),'pantry-recipes','','btn btn-primary')}
       ${btn(ic('plus')+' Add food','pantry-add','','btn')}
     </div>`;
-    return `${pageHead('YOUR KITCHEN, IN BALANCE','My pantry','See what you have and what your meal plan still needs.',pantryActions)}
+    return `${pageHead('','My pantry','See what you have and what your meal plan still needs.',pantryActions)}
       <div class="pantry-insight"><strong>Accurate pantry, less waste.</strong> Record the quantities you actually have, including opened packs, and update them when you buy or use food. This helps you find meals using existing stock, avoid unnecessary purchases and reduce food waste and shopping costs.</div>
       <div class="pantry-snapshot" aria-label="Pantry overview">
         <button type="button" class="pantry-stat pantry-stat-link" data-action="pantry-jump" data-target="pantry-stock-section" aria-controls="pantry-stock-section"><span>In stock</span><strong>${inventory.length}</strong><small>Tracked items</small><span class="pantry-stat-arrow" aria-hidden="true">↓</span></button>
@@ -2474,7 +2486,7 @@ function ingredientPreparationHelp(r,i,portions){
       <summary id="settings-${id}-summary">${title}</summary>
       <div class="settings-section-body">${body}</div>
     </details>`;
-    return `${pageHead('MAKE IT YOURS','Settings','Adjust the defaults that work for your home.')}
+    return `${pageHead('','Settings','')}
       ${section('appliances','Cooking appliances',renderApplianceSetup(true))}
       ${section('budget','Weekly dinner budget',`
         <p>Set an indicative budget for dinners on your plan. This does not track all groceries or actual receipts.</p>
@@ -3598,7 +3610,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       <div class="picker-scroll" id="picker-scroll" tabindex="-1">
         <div class="picker-top">
           <div class="picker-handle" aria-hidden="true"></div>
-          <div class="picker-heading-row"><div><div class="picker-kicker">YOUR WEEKLY MENU</div><h2 id="picker-title">What's for <span>${esc(day)}</span>?</h2></div><button class="picker-close" type="button" data-action="close-picker" aria-label="Close meal picker">×</button></div>
+          <div class="picker-heading-row"><h2 id="picker-title">What's for <span>${esc(day)}</span>?</h2><button class="picker-close" type="button" data-action="close-picker" aria-label="Close meal picker">×</button></div>
           <p id="picker-description" class="picker-subtitle">Choose a meal for ${planDayLabel(day)}. We’ll add its ingredients to your shopping list.</p>
           ${state.appliances===null?renderApplianceSetup():`<div class="picker-toolbar"><label class="picker-search">${ic('search')}<input type="search" id="picker-search" placeholder="Search meals…" autocomplete="off" aria-label="Search recipes, ingredients or dietary tags"><button id="picker-clear-search" type="button" data-action="picker-clear-search" aria-label="Clear search" hidden>×</button></label><label class="picker-portions"><span>Portions</span><select id="picker-portions" aria-label="Number of portions">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===pickerServings?'selected':''}>${n}</option>`).join('')}</select></label></div>
           <div id="picker-appliance-filter">${renderApplianceFilter()}</div>
@@ -3950,7 +3962,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='clear-filter'){selectedRecipeTabs.clear();search='';nutritionSort='';render();return}
     if(act==='planner-day'&&DAYS.includes(day)){
       plannerDay=day;render();
-      document.querySelector('.planner-date[aria-pressed="true"]')?.focus({preventScroll:true});
+      if(el.classList.contains('planner-overview-meal')){
+        const title=document.getElementById('planner-selected-day');
+        title?.focus({preventScroll:true});
+        title?.scrollIntoView({block:'start'});
+      }else document.querySelector('.planner-date[aria-pressed="true"]')?.focus({preventScroll:true});
       return;
     }
     if(act==='plan-shopping'){

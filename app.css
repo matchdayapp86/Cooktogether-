@@ -803,13 +803,39 @@ body.picker-open{overflow:hidden}
 }
 .plan-meal-copy strong { font-size: clamp(1rem, 3.8vw, 1.25rem); }
 .plan-meal-copy small { color: var(--muted); }
-.planner-day .plan-primary-actions { grid-template-columns: minmax(0, 1fr) auto; margin-top: 16px; }
+.planner-day .plan-primary-actions { grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-top: 16px; }
 .planner-day .plan-primary-actions .btn { grid-column: auto; min-height: 48px; }
 .planner-day .plan-cook-button { background: var(--forest); border-color: var(--forest); }
 .planner-day .plan-recipe-button { background: var(--mint); color: var(--deep); }
+.plan-edit-actions { display: grid; gap: 2px; }
+.planner-day .plan-edit-actions .plan-remove-button { min-height: 44px; color: #8b3e34; }
+.plan-management-row .servings-control button { min-width: 44px; min-height: 44px; }
+.plan-management-row .btn-cooked { min-height: 44px; }
 .planner-day .meal-empty { padding: 16px 10px; }
+#planner-selected-day { scroll-margin-top: 14px; }
 .planner-shopping-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .planner-shopping-actions .btn { flex: 1 1 auto; min-height: 44px; }
+.planner-overview { margin: 22px 0 16px; }
+.planner-overview h2 { margin: 0 0 10px; color: var(--deep); font-size: 1.2rem; }
+.planner-overview ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.planner-overview-meal {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #b3c5ae;
+  border-radius: 12px;
+  background: #fffef9;
+  color: var(--deep);
+  text-align: left;
+}
+.planner-overview-meal[aria-current="true"], .planner-overview-meal:hover { background: var(--mint); }
+.planner-overview-photo { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; }
+.planner-overview-copy { display: grid; line-height: 1.35; gap: 2px; overflow-wrap: anywhere; }
+.planner-overview-copy small, .planner-overview-copy > span { font-size: .8rem; color: var(--muted); }
+.picker-top .picker-close, .picker-toolbar select { min-width: 44px; min-height: 44px; }
 .shopping-scope {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -825,6 +851,20 @@ body.picker-open{overflow:hidden}
 .shopping-top .shop-metric:nth-child(3) { background: var(--mint); }
 .shopping-top .shop-metric small { color: var(--ink); font-size: .76rem; }
 .shopping-list-choice[hidden] { display: none; }
+.shopping-item { gap: 8px; padding: 1px 0; }
+.shopping-item label { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.shopping-item .item-qty { color: var(--deep); font-weight: 750; text-align: right; }
+.shopping-item .item-qty small { display: block; color: var(--muted); font-weight: 500; }
+.shopping-item .check-round {
+  appearance: auto;
+  accent-color: var(--forest);
+  width: 26px;
+  height: 26px;
+  margin: 9px 4px;
+}
+.shopping-item .check-round:checked::after { content: none; }
+.shopping-item [data-action="delete-manual"] { min-width: 44px; min-height: 44px; }
+.settings-section[open] > summary { background: var(--mint); border-end-start-radius: 0; border-end-end-radius: 0; }
 
 /* Give dish photos room and keep the title and time together. */
 .recipe-picture { height: auto; aspect-ratio: 4 / 3; }
@@ -849,6 +889,10 @@ body.picker-open{overflow:hidden}
 @media (max-width: 640px) {
   .page-head { gap: 12px; margin-bottom: 18px; }
   .recipe-cook-cta > .btn { width: 100%; }
+}
+@media (max-width: 480px) {
+  .home-welcome .home-welcome-illustration { float: none; display: block; margin: 0 auto 16px; }
+  .pantry-heading-actions > .btn-primary { flex-basis: 100%; justify-content: space-between; }
 }
 
 
