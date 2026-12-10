@@ -54,7 +54,8 @@ function page({title, description, canonical, base, body, main, photo, schema, n
 }
 
 function recipePage(recipe, savedOnly) {
-  const photo = data.homePhotos[recipe.id] ? 'assets/home/'+data.homePhotos[recipe.id] : '';
+  const photo = data.localRecipePhoto(recipe.id);
+  const generated = data.generatedRecipePhoto(recipe.id);
   if (photo && !fs.existsSync(path.join(root, photo))) throw new Error('Missing recipe photo: '+photo);
   const ingredients = recipe.ingredients.map(i => {
     const amount = data.recipeItemAmount(recipe,i,recipe.servings);
@@ -93,7 +94,10 @@ function recipePage(recipe, savedOnly) {
 <h1 id="recipe-title">${escape(recipe.title)}</h1>
 ${recipe.withdrawn?'<p class="notice">This recipe has been withdrawn from the catalogue.</p>':''}
 <p>${escape(recipe.description)}</p>
-${photo?'<img class="recipe-detail-photo" src="'+escape(photo)+'" alt="'+escape(recipe.title)+'" width="465" height="260">':''}
+${photo ? (generated ? '<figure style="margin:0">' : '') +
+  '<img class="recipe-detail-photo" src="'+escape(photo)+'" alt="'+escape(recipe.title)+'" '+
+  (generated ? 'width="768" height="512">' : 'width="465" height="260">')+
+  (generated ? '<figcaption><small>'+escape(data.generatedPhotoNote)+'</small></figcaption></figure>' : '') : ''}
 </header>
 <p>${recipe.time} minutes · ${recipe.servings} portions</p>
 ${recipe.batchNote?'<p>'+escape(recipe.batchNote)+'</p>':''}
