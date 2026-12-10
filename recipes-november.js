@@ -2749,11 +2749,11 @@
     ],
     "steps": [
       "Onion: Peel and finely dice. Prepare these before handling raw meat.",
-      "Put flour in a bowl. Beat in eggs, then add milk gradually while whisking until smooth. Leave to stand while the oven heats. Do not taste raw batter.",
+      "Put flour in a bowl. Beat in eggs, then add milk gradually while whisking until smooth. Leave the batter in its bowl on the worktop while the oven heats and the sausages have their first roast. Give it a brief whisk again just before pouring. Do not taste raw batter.",
       "Heat oven to 200°C fan / 220°C conventional. Put sausages and half the oil in a deep metal roasting tin roughly 25 × 30cm. Roast for 15 minutes, turning halfway.",
-      "Using dry oven gloves, set the hot tin on a heatproof surface. Pour batter around the sausages; hot fat may spit. Return immediately to the oven for 30–35 minutes. Keep the oven door shut until the batter is well risen; opening it early can make the batter collapse. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
-      "Meanwhile soften onion in the remaining oil in a saucepan over medium-low heat for 15–20 minutes, stirring regularly. Make gravy with the measured granules and water, checking the product dilution and adjusting as directed. Stir into onions and simmer for 3 minutes.",
-      "Cook peas in a separate pan following the packet and drain.",
+      "Using dry oven gloves, set the hot tin on a heatproof surface. Pour batter around the sausages; hot fat may spit. Return the tin to the oven immediately and bake for 30–35 minutes. Start the oven timer when the tin goes back in. Move straight on to make the onion gravy while it bakes. Keep the oven door shut until the batter is well risen; opening it early can make the batter collapse. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "While the batter bakes, heat the remaining oil in a saucepan over medium-low heat. Add the diced onion and cook for 15–20 minutes, stirring regularly, until soft and golden. Make the gravy in a heatproof jug using the packet’s ratio of granules to water. Pour it into the saucepan with the onion and simmer for 3 minutes. Take the pan off the heat and cover it once the gravy has simmered. If it needs warming again before serving, return it to low heat and stir until hot.",
+      "Read the pea packet for the cooking time. Start the peas in a separate saucepan when the oven timer has about that long left. Cook them as the packet directs and drain in a colander. If the batter needs longer, leave the peas in their covered pan off the heat for the short wait.",
       "Cut the toad-in-the-hole into portions using clean utensils; serve with gravy and peas."
     ],
     "beginnerTasks": [
@@ -2778,7 +2778,7 @@
           "eggs",
           "milk"
         ],
-        "instructions": "Put flour in a bowl. Beat in eggs, then add milk gradually while whisking until smooth. Leave to stand while the oven heats. Do not taste raw batter.",
+        "instructions": "Put flour in a bowl. Beat in eggs, then add milk gradually while whisking until smooth. Leave the batter in its bowl on the worktop while the oven heats and the sausages have their first roast. Give it a brief whisk again just before pouring. Do not taste raw batter.",
         "check": "Batter is smooth and pourable.",
         "skills": [],
         "tools": [
@@ -2798,39 +2798,44 @@
         "skills": [],
         "tools": [
           "Metal roasting tin",
-          "Oven gloves"
+          "Oven gloves",
+          "Tongs"
         ],
         "sourceStage": 2
       },
       {
         "title": "Add batter and bake",
+        "whileCooking": "Start the oven timer when the tin goes back in, then move straight on to make the gravy. Keep the oven door shut while the batter rises.",
         "uses": [
           "plain-flour",
           "eggs",
           "milk"
         ],
-        "instructions": "Using dry oven gloves, set the hot tin on a heatproof surface. Pour batter around the sausages; hot fat may spit. Return immediately to the oven for 30–35 minutes. Keep the oven door shut until the batter is well risen; opening it early can make the batter collapse. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Using dry oven gloves, set the hot tin on a heatproof surface. Pour batter around the sausages; hot fat may spit. Return the tin to the oven immediately and bake for 30–35 minutes. Start the oven timer when the tin goes back in. Move straight on to make the onion gravy while it bakes. Keep the oven door shut until the batter is well risen; opening it early can make the batter collapse. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Batter is risen and set, not wet underneath; sausages are cooked through.",
         "skills": [],
         "tools": [
           "Oven gloves",
+          "Heatproof mat",
           "Food thermometer"
         ],
         "sourceStage": 3
       },
       {
         "title": "Make gravy",
+        "whileCooking": "Read the pea packet now. Start the peas when the oven timer has about that long left. Use a separate saucepan.",
         "uses": [
           "onion",
           "vegetable-oil",
           "gravy-granules",
           "water"
         ],
-        "instructions": "Meanwhile soften onion in the remaining oil in a saucepan over medium-low heat for 15–20 minutes, stirring regularly. Make gravy with the measured granules and water, checking the product dilution and adjusting as directed. Stir into onions and simmer for 3 minutes.",
+        "instructions": "While the batter bakes, heat the remaining oil in a saucepan over medium-low heat. Add the diced onion and cook for 15–20 minutes, stirring regularly, until soft and golden. Make the gravy in a heatproof jug using the packet’s ratio of granules to water. Pour it into the saucepan with the onion and simmer for 3 minutes. Take the pan off the heat and cover it once the gravy has simmered. If it needs warming again before serving, return it to low heat and stir until hot.",
         "check": "Onions are soft and gravy is hot.",
         "skills": [],
         "tools": [
-          "Saucepan",
+          "Saucepan and lid",
+          "Heatproof jug",
           "Heatproof spoon"
         ],
         "sourceStage": 4
@@ -2840,11 +2845,12 @@
         "uses": [
           "frozen-peas"
         ],
-        "instructions": "Cook peas in a separate pan following the packet and drain.",
+        "instructions": "Read the pea packet for the cooking time. Start the peas in a separate saucepan when the oven timer has about that long left. Cook them as the packet directs and drain in a colander. If the batter needs longer, leave the peas in their covered pan off the heat for the short wait.",
         "check": "Peas are cooked and hot.",
         "skills": [],
         "tools": [
-          "Clean utensils for the action described"
+          "Second saucepan with lid",
+          "Colander"
         ],
         "sourceStage": 5
       },

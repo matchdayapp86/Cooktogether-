@@ -2885,6 +2885,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       notes.push('A boil means large bubbles are breaking across the liquid continuously, not just small bubbles around the edge.');
     if(/\b(?:simmer|simmering)\b/i.test(action)&&/\b(?:bring|lower|reduce|cook|leave|simmer for|simmer gently|simmer uncovered|simmer covered|simmer until|gentle simmer)\b/i.test(action)&&!/\b(?:small bubbles|gentle bubbles|light bubble|simmer means)\b/i.test(taskText))
       notes.push('Turn the hob down until small bubbles break the surface gently. Follow the recipe’s lid and stirring instructions; do not let it boil hard.');
+    if(/\b(?:soften|cook)\b[^.!?]{0,45}\bonions?\b/i.test(action)&&/\bsoften\b/i.test(action)&&!/\b(?:translucent|see-through|without browning|until (?:soft|golden))\b/i.test(action))
+      notes.push('Stir across the bottom so the onion cooks evenly. Move on when the pieces look a little see-through and bend easily. Turn the heat down if the edges brown before the onion softens.');
+    if(/\b(?:simmer|boil|cook)\b[^.!?]{0,60}\bto reduce\b/i.test(action)&&!/\b(?:stock by|thicken|glossy|coats? (?:the back of )?a spoon|until|by half)\b/i.test(action))
+      notes.push('As liquid evaporates, it will look less watery. Check for the consistency the recipe asks for. Stir across the base so it does not catch.');
     if(/^(?:drain|carefully drain)\b[^.!?]{0,65}\b(?:pasta|noodles?|potatoes|rice|gnocchi|spaghetti|macaroni|vegetables|broccoli|peas)\b/i.test(action)&&!/\b(?:tinned|canned|cold|rinse|steam|sink)\b/i.test(action))
       notes.push('If draining hot food, place a heatproof colander securely in the sink. Use oven gloves for hot handles, pour slowly and keep your face and hands away from the steam.');
     if(/\bsteam[- ]dry\b/i.test(action)&&!/\bsteam[- ]dry means\b/i.test(taskText)&&!/\b(?:off the heat|uncovered|colander)\b/i.test(action))
@@ -3178,6 +3182,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ['clean board', 'Chopping board'],
     ['clean chopping board', 'Chopping board'],
     ['separate board', 'Separate chopping board for raw meat or fish'],
+    ['separate raw-chicken board', 'Separate chopping board for raw meat or fish'],
+    ['garlic press or knife', 'Knife'],
     ['sharp knife', 'Knife'],
     ['clean knife', 'Knife'],
     ['clean bowl', 'Bowl'],
@@ -3262,6 +3268,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       }
     }
     if(equipment.has('saucepan and lid'))equipment.delete('saucepan');
+    if([...equipment.keys()].some(name=>/\bsaucepan (?:and|with) lid$/.test(name)))equipment.delete('saucepan lid');
     if(equipment.has('tongs (clean before handling cooked food)'))equipment.delete('tongs');
     if(equipment.has('kitchen scales')&&equipment.has('measuring jug'))equipment.delete('kitchen scales or measuring jug');
     if(equipment.has('mixing bowl'))equipment.delete('bowl');
