@@ -1820,7 +1820,7 @@
       "Melt butter in a large saucepan over medium-low heat. Cook leeks for 7 minutes, stirring, until soft. Stir in flour for 1 minute to make a paste.",
       "Add stock a small splash at a time, stirring smooth after each addition. Stir in milk and potatoes. Bring to a gentle simmer and cook for 10 minutes, stirring along the base. Do not boil hard.",
       "Add chicken and frozen sweetcorn. Simmer gently for 12–15 minutes, stirring often, and follow any longer sweetcorn packet time. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
-      "If too thick, loosen with a little hot water. Ladle into bowls and serve with sliced bread."
+      "If too thick, loosen with a little hot water. Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more. Ladle into bowls and serve with sliced bread."
     ],
     "beginnerTasks": [
       {
@@ -1903,10 +1903,11 @@
         "uses": [
           "bread"
         ],
-        "instructions": "If too thick, loosen with a little hot water. Ladle into bowls and serve with sliced bread.",
+        "instructions": "If too thick, loosen with a little hot water. Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more. Ladle into bowls and serve with sliced bread.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
+          "Clean tasting spoon",
           "Clean serving utensils",
           "Plates or bowls"
         ],
@@ -5605,7 +5606,7 @@
       "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
       "Lower heat to medium. Soften onion in the same pan for 7 minutes, stirring. Add garlic and all the other ingredients listed for this task. Stir over medium-low heat for 2 minutes; lower heat if spices catch.",
       "Return beef and its juices. Add the liquid ingredients listed here and stir. Bring to a gentle simmer, cover and cook on very low heat for 2–2½ hours, stirring occasionally. Add a little hot water if the base begins to dry. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Continue cooking if a fork does not pass easily into the meat.",
-      "Check barley has no hard centre and vegetables are tender; add hot water if you prefer a thinner soup. Serve with sliced bread."
+      "Check barley has no hard centre and vegetables are tender; add hot water if you prefer a thinner soup. Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more. Serve with sliced bread."
     ],
     "beginnerTasks": [
       {
@@ -5696,10 +5697,11 @@
         "uses": [
           "bread"
         ],
-        "instructions": "Check barley has no hard centre and vegetables are tender; add hot water if you prefer a thinner soup. Serve with sliced bread.",
+        "instructions": "Check barley has no hard centre and vegetables are tender; add hot water if you prefer a thinner soup. Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more. Serve with sliced bread.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
+          "Clean tasting spoon",
           "Clean serving utensils",
           "Plates or bowls"
         ],

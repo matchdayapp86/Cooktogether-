@@ -40,6 +40,7 @@
     Lamb:['🍖','earth'], Turkey:['🍗','sunshine']
   };
   const probe = target => 'Probe the centre of ' + target + ' with a clean food thermometer. Aim for 75°C held for 30 seconds. Cook longer and check again if it is below that.';
+  const adjustSeasoning = 'Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more.';
   const rawBoard = 'Take the meat out of the fridge and put it on a separate board.';
   const cleanBoard = 'Wash your hands, knife and board after handling the meat.';
   const rawMince = 'Wash your hands after handling the raw mince and clean any utensils that touched it.';
@@ -652,11 +653,11 @@
     'The dumplings steam on the thyme-scented stock and are good for soaking it up.',
     [['chicken-thighs',600],['onion',1],['carrots',260,'g'],['parsnips',230],['chicken-stock',700],['olive-oil',1],['self-raising-flour',150],['butter',55],['milk',75],['dried-thyme',1]],
     'onion carrots parsnips', [
-      task('Soften the vegetables','onion carrots parsnips olive-oil','Heat the oil in a large saucepan over medium heat. Add the diced onion and sliced roots. Stir often for 8 minutes.','The onion is soft and the roots have started to colour.',['Large saucepan with lid','Wooden spoon']),
+      task('Soften the vegetables','onion carrots parsnips olive-oil','Heat the oil in a large saucepan over medium heat. Add the diced onion and sliced roots. Stir often for 8 minutes. When the onion has softened, stir in a small pinch of ground black pepper.','The onion is soft and the roots have started to colour.',['Large saucepan with lid','Wooden spoon']),
       {...task('Start the chicken stew simmer — 20 minutes','chicken-thighs chicken-stock',rawBoard+' Cut the thighs into 3 cm pieces and add to the saucepan with the stock. '+cleanBoard+' Bring to a gentle simmer and start a 20-minute timer. Move to the next step NOW to prepare the dumplings while the stew simmers. Do not put the dumplings in yet. During this first simmer, gently stir across the bottom of the pan once about a third of the way through and once more about two-thirds of the way through, to make sure nothing is sticking. Otherwise leave it to simmer quietly. When the 20 minutes are up, '+probe('the largest chicken piece')+' The roots should be almost tender; if not, simmer longer before adding dumplings.','The initial 20-minute simmer has finished, the chicken is safely cooked and the roots are nearly tender.',['Board','Knife','Saucepan','Food thermometer']),
         whileCooking:'Start the 20-minute simmer timer, then move straight on to make the dumplings. Wait for the simmer to finish and check the chicken before adding them.'},
       task('Prepare the dumplings while the chicken simmers','self-raising-flour butter milk dried-thyme','During the chicken stew\'s first 20-minute simmer, rub the cold butter into the flour and thyme in a mixing bowl until crumbly. Stir in the milk just until a soft dough forms. Keep the dough in the bowl. WAIT until the initial 20-minute simmer has finished and the chicken is safely cooked before you add any dumplings.','The dumpling mixture is soft and ready, but has not yet been added to the stew.',['Mixing bowl','Spoon']),
-      task('Add and steam the dumplings — 15–18 minutes','self-raising-flour','When the first chicken-simmer timer finishes, check that the chicken is safely cooked and the roots are nearly tender. Only then use two spoons to drop two spoonfuls of dough per person onto the surface of the gently simmering stew. Put on the lid and start a NEW timer for 15–18 minutes. This is extra cooking time, not part of the first chicken simmer. Keep the lid on and simmer gently without stirring, so the dumplings can steam and stay intact. Split a dumpling to check it is fluffy and has no wet dough inside. Recheck that the chicken is cooked through before serving.','The dumplings are cooked through and the stew stays hot.',['Two spoons','Saucepan lid'])
+      task('Add and steam the dumplings — 15–18 minutes','self-raising-flour','When the first chicken-simmer timer finishes, check that the chicken is safely cooked and the roots are nearly tender. Taste the broth with a clean teaspoon. If it tastes flat, stir in a small pinch of salt, then taste again with a fresh spoon. Use two spoons to drop two spoonfuls of dough per person onto the surface of the gently simmering stew. Put on the lid and start a NEW timer for 15–18 minutes. This is extra cooking time, not part of the first chicken simmer. Keep the lid on and simmer gently without stirring, so the dumplings can steam and stay intact. Split a dumpling to check it is fluffy and has no wet dough inside. Recheck that the chicken is cooked through before serving.','The dumplings are cooked through and the stew stays hot.',['Two spoons','Clean tasting spoon','Saucepan lid'])
     ], {prep:{parsnips:'Peel and cut into 1 cm half-moons.',butter:'Keep the butter cold until making the dumplings.'}});
 
   add('Chicken','chicken-spinach-white-lasagne','Chicken and spinach white lasagne',70,
@@ -998,7 +999,7 @@
     'onion carrots celery cannellini-beans', [
       task('Brown the lamb and soften the roots','diced-lamb onion carrots celery olive-oil','Heat the oil over medium-high heat. Brown the lamb in batches for 5 minutes each. Set it aside. Soften the diced onion, sliced carrots and celery in the same pan for 7 minutes.','The onion is soft and the lamb has colour.',['Heavy saucepan','Tongs','Wooden spoon']),
       task('Braise the lamb','diced-lamb chicken-stock dried-thyme','Add the lamb, stock and thyme, cover and simmer very gently for 75–85 minutes, until a fork goes into the largest piece easily. '+probe('the largest piece of lamb'),'The lamb is cooked through and fork-tender.',['Heavy saucepan with lid','Food thermometer']),
-      task('Add the beans and serve','cannellini-beans bread','Stir the drained and rinsed beans into the stew and simmer uncovered for 8 minutes. Slice the bread and serve alongside.','The beans are hot and still mostly whole.',['Saucepan','Board','Bread knife'])
+      task('Add the beans and serve','cannellini-beans bread','Stir the drained and rinsed beans into the stew and simmer uncovered for 8 minutes. '+adjustSeasoning+' Slice the bread and serve alongside.','The beans are hot and still mostly whole.',['Saucepan','Board','Bread knife','Clean tasting spoon'])
     ]);
 
   add('Lamb','cumin-lamb-carrot-pilaf','Cumin lamb and carrot pilaf',90,
@@ -1058,7 +1059,7 @@
     'onion carrots parsnips', [
       task('Brown and simmer the lamb and roots — 75–85 minutes','diced-lamb onion carrots parsnips olive-oil beef-stock','Heat the oil over medium-high heat and brown the lamb in batches. Stir in the onion and roots over medium heat for 6 minutes. Add the stock. Cover and simmer gently for 75–85 minutes until the lamb is tender. Start the simmer timer. Move to preparing dumplings when roughly 10–15 minutes remain, or the lamb is nearly tender, rather than at the start of the long simmer. There is no rush: keep the lamb gently simmering until it is tender and the dumplings are prepared. '+probe('the largest piece'),'The lamb is cooked through, tender enough to pierce easily with a fork, and the initial simmer is finished.',['Heavy saucepan with lid','Wooden spoon','Food thermometer']),
       task('Prepare the dumplings near the end of the lamb simmer','self-raising-flour butter milk dried-thyme','When about 10–15 minutes remain on the lamb simmer timer, rub the cold butter into the flour and thyme until crumbly. Stir in the milk with a spoon just until the dough comes together. Keep it in the bowl. Do NOT add the dough until the lamb has finished its 75–85-minute simmer and is tender.','The soft, slightly sticky dumpling dough is ready but remains in its bowl.',['Bowl','Spoon']),
-      task('Add and steam the dumplings — 16–18 minutes','self-raising-flour','Only when the lamb is tender and has finished simmering, use two spoons to drop two spoonfuls of dough per person onto the gently simmering stew. Cover with the lid and start a separate 16–18-minute dumpling timer. Split a dumpling to check it is fluffy and has no wet dough inside before serving.','The dumplings are cooked in the centre with no wet dough.',['Saucepan lid','Two spoons'])
+      task('Add and steam the dumplings — 16–18 minutes','self-raising-flour','Once the lamb is cooked through and tender, '+adjustSeasoning+' Use two spoons to drop two spoonfuls of dough per person onto the gently simmering stew. Cover with the lid and start a separate 16–18-minute dumpling timer. Split a dumpling to check it is fluffy and has no wet dough inside before serving.','The dumplings are cooked in the centre with no wet dough.',['Saucepan lid','Two spoons','Clean tasting spoon'])
     ], {prep:{butter:'Keep the butter cold until making the dumplings.'}});
 
   add('Lamb','lamb-broccoli-sesame-noodles','Sesame lamb and broccoli noodle stir-fry',30,
@@ -1360,6 +1361,7 @@
       stages.push(task(heading,[...new Set(keys.filter(Boolean))].join(' '),instructions,check,tools));
     }
 
+    const mildHerb = ['sage','thyme','rosemary','mint','parsley'].includes(seasoning);
     const flavourText = seasoning === 'lemon'
       ? 'Stir in 1 tsp of squeezed lemon juice, then taste before adding more.'
       : 'Stir in the measured '+flavour.name+'.';
@@ -1405,11 +1407,12 @@
       const finish=seasoning==='apple'||(format==='mashPie'&&seasoning==='cheddar')?'':' '+flavourText;
       const preheat=ovenTemperature?'Heat the oven to '+ovenTemperature+'°C fan. ':'';
       const flavourInFilling=!(format==='mashPie'&&seasoning==='cheddar');
+      const adjustHotpot=format==='hotpot'&&mildHerb;
       step('Cook the filling',[key,'onion','rapeseed-oil',vegKey,flavourInFilling?flavourKey:null,liquid?meat.stock:null,flour?'plain-flour':null],
         preheat+cut+'Heat '+(oil[1]>1?'half the measured oil':'the measured oil')+' in a deep frying pan over medium heat. Soften the onion for 5 minutes. Add the meat. '+
-          (minced?brownMince:frySmallPieces)+vegCue+sauceCue+season+' '+probe(centre)+finish,
+          (minced?brownMince:frySmallPieces)+vegCue+sauceCue+season+' '+probe(centre)+finish+(adjustHotpot?' '+adjustSeasoning:''),
         'The meat is cooked through and the vegetables are tender.',
-        ['Deep frying pan','Wooden spoon','Food thermometer',...(minced?[]:['Separate board','Knife']),...(ovenTemperature?['Oven']:[])]);
+        ['Deep frying pan','Wooden spoon','Food thermometer',...(minced?[]:['Separate board','Knife']),...(ovenTemperature?['Oven']:[]),...(adjustHotpot?['Clean tasting spoon']:[])]);
     }
     function mash() {
       use(sidePotatoes,['butter',25],['milk',80]);
@@ -1649,8 +1652,9 @@
         step('Add the meat and vegetables',[key,vegKey,flavourKey],
           rawBoard+' Cut the meat into even 1.5 cm pieces. Add them to the gently simmering pan. '+cleanBoard+
           ' Simmer for 10–14 minutes, adding the '+veg.name+' for the final '+veg.time+' minutes. '+probe('the largest piece of meat')+
-          ' '+flavourText+' Check a potato cube with a fork before serving.',
-          'The potatoes are tender and the meat is cooked through.',['Separate board','Knife','Saucepan','Food thermometer']);
+          ' '+flavourText+' Check a potato cube with a fork before serving.'+
+          (mildHerb?' Check that the meat is cooked through and the potatoes are tender before tasting. '+adjustSeasoning:''),
+          'The potatoes are tender and the meat is cooked through.',['Separate board','Knife','Saucepan','Food thermometer',...(mildHerb?['Clean tasting spoon']:[])]);
         if(soup)step('Serve with crusty bread',['bread'],
           'Ladle the soup into bowls and slice the bread on a clean board to serve alongside.',
           'The soup is steaming hot.',['Ladle','Clean board','Bread knife']);
@@ -1669,8 +1673,9 @@
           'While the stew is gently simmering for its first 10 minutes, rub cold butter into the flour in a mixing bowl until crumbly. Stir in the milk just until a soft dough forms. Leave the dough in its bowl. Wait until the stew has finished its initial simmer and the meat is cooked before adding the dumplings.',
           'The dumpling dough is soft and ready, but is not in the stew yet.',['Mixing bowl','Spoon']);
         step('Add and steam the dumplings — 15–18 minutes',['self-raising-flour'],
-          'Once the initial 10-minute simmer is finished and the meat is safely cooked, use two spoons to drop two spoonfuls of dough per person onto the simmering stew. Put the lid on and start a separate 15–18-minute dumpling timer. Split one open to check it is fluffy with no wet dough inside; cook longer if needed.',
-          'The dumplings are fluffy all the way through.',['Two spoons','Saucepan lid']);
+          (mildHerb?'Once the initial 10-minute simmer is finished, check that the meat is cooked through. '+adjustSeasoning+' Use two spoons':'Once the initial 10-minute simmer is finished and the meat is safely cooked, use two spoons')+
+          ' to drop two spoonfuls of dough per person onto the simmering stew. Put the lid on and start a separate 15–18-minute dumpling timer. Split one open to check it is fluffy with no wet dough inside; cook longer if needed.',
+          'The dumplings are fluffy all the way through.',['Two spoons','Saucepan lid',...(mildHerb?['Clean tasting spoon']:[])]);
         break;
       }
       case 'pan': {

@@ -27156,7 +27156,7 @@ window.COOK_RECIPES = [
       "Soften onion and carrots in the casserole for 8 minutes, stirring often. Stir in flour for 1 minute, then gradually pour in stock. Return lamb and juices; add thyme and bay leaves and bring to a simmer.",
       "Arrange potatoes in overlapping layers over the lamb. Brush with remaining melted butter. Cover tightly and bake for 90 minutes.",
       "Remove lid, raise oven to 180°C fan and bake for 30–40 minutes until potatoes are golden and a fork slides easily into the lamb. If lamb remains firm, cover and cook longer, checking liquid.",
-      "Remove bay leaves where accessible and rest 10 minutes before serving."
+      "Remove bay leaves where accessible and rest 10 minutes. Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more. Serve hot."
     ],
     "prep": {
       "diced-lamb": "Use lamb shoulder; cut into 3cm pieces.",
@@ -27195,7 +27195,7 @@ window.COOK_RECIPES = [
       "Soften onion and carrots in the casserole for 8 minutes, stirring often. Stir in flour for 1 minute, then gradually pour in stock. Return lamb and juices; add thyme and bay leaves and bring to a simmer.",
       "Arrange potatoes in overlapping layers over the lamb. Brush with remaining melted butter. Cover tightly and bake for 90 minutes.",
       "Remove lid, raise oven to 180°C fan and bake for 30–40 minutes until potatoes are golden and a fork slides easily into the lamb. If lamb remains firm, cover and cook longer, checking liquid.",
-      "Remove bay leaves where accessible and rest 10 minutes before serving."
+      "Remove bay leaves where accessible and rest 10 minutes. Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more. Serve hot."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -27370,11 +27370,12 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Complete the stated rest or standing time before continuing.",
         "tools": [
+          "Clean tasting spoon",
           "Heatproof surface",
           "Dry oven gloves for hot cookware"
         ],
         "sourceStage": 4,
-        "instructions": "Remove bay leaves where accessible and rest 10 minutes before serving."
+        "instructions": "Remove bay leaves where accessible and rest 10 minutes. Taste a spoonful with a clean teaspoon. If it tastes flat, stir in a small pinch of salt. Add a little ground black pepper if you want more warmth. Taste again before adding more. Serve hot."
       }
     ]
   },
