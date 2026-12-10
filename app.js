@@ -426,10 +426,16 @@ function reminderOptions(text,allowRepeatedDuration=false){
 // timer. For the dumplings, offer only the new 15–18-minute steaming timer,
 // directly below the instruction that puts the lid on.
 function guideTimerOptions(r,task,text){
- if(r?.id==='chicken-root-veg-dumpling-stew'&&/^Add and steam the dumplings/.test(task?.title||'')){
+ if(r.id==='chicken-root-veg-dumpling-stew'&&/^Start the chicken stew simmer/.test(task.title)){
+  const actionIndex=text.split(GUIDE_ACTION_BREAK).findIndex(action=>/\bstart a 20-minute timer\b/i.test(action));
+  if(actionIndex>=0)return [{seconds:1200,label:'20 minutes',simmer:true,actionIndex}];
+ }
+ if(/^Add and steam the dumplings/.test(task.title)){
   const actions=text.split(GUIDE_ACTION_BREAK);
-  const lidAction=actions.findIndex(action=>/^Put on the lid\b.*\b(?:start|timer)\b/i.test(action));
-  return [{seconds:15*60,label:'15 minutes',range:true,rangeLabel:'15–18 minutes',simmer:false,actionIndex:Math.max(0,lidAction)}];
+  const actionIndex=actions.findIndex(action=>/\blid\b.*\bstart\b.*\btimer\b/i.test(action));
+  const range=actions[actionIndex]?.match(/\b(\d+)[–-](\d+)(?:-minute| minutes)/i);
+  if(range)return [{seconds:Number(range[1])*60,label:range[1]+' minutes',range:true,
+    rangeLabel:range[1]+'–'+range[2]+' minutes',simmer:false,actionIndex}];
  }
  if((r.chickenCut?.base||r.id)==='jerk-chicken-rice-beans'&&task.title==='Warm the beans in the rice'){
   const actions=text.split(GUIDE_ACTION_BREAK);
