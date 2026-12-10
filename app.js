@@ -1409,31 +1409,45 @@ function ingredientPreparationHelp(r,i,portions){
     const breastMethod=chickenCuts?.resolve(recipe.id+'~breast');
     return breastMethod&&isKitchenTested(breastMethod)?breastMethod:null;
   }
-  function recipeCard(r,nutritionLabel=''){
-    const fav = state.favorites.includes(r.id);
+  function recipeCardPicture(r,favouriteButton){
+    const method = r.cookingMethod;
+    const photoId = localRecipePhoto(r.id) || !method || (method.side && method.side !== 'beans')
+      ? r.id : method.base;
+    return `<div class="recipe-picture theme-${r.theme}">
+      <span class="food" aria-hidden="true">${r.emoji}</span>
+      ${recipeCardPhoto(photoId)}
+      ${favouriteButton}
+    </div>`;
+  }
+  function recipeCardMeta(r,portions,extraClass=''){
+    const cost = recipeCost(r,portions) / portions;
+    const costUnit = r.fixedBatch ? 'per portion' : 'per person';
+    return `<div class="recipe-meta ${extraClass}">
+      <span class="recipe-card-time">${ic('clock')} ${recipeDuration(r)}</span>
+      <strong class="recipe-card-cost">${cost > 0 ? `<span><span class="sr-only">Estimated ingredient cost </span>${pounds(cost)}</span><span class="recipe-cost-qualifier"><span aria-hidden="true">est. </span>${costUnit}</span>` : 'Estimated cost unavailable'}</strong>
+    </div>`;
+  }
+  function recipeCardTags(r,extraTags=''){
     const tested = kitchenTestFor(r);
     const category = r.mealType || r.category || 'Recipe';
     const tag = displayRecipeTags(r).find(label => label !== category);
-    const cost = recipeCost(r,r.servings) / r.servings;
-    const costUnit = r.fixedBatch ? 'per portion' : 'per person';
+    return `<div class="recipe-tags">
+      <span class="pill category-pill">${esc(category)}</span>
+      ${tag?`<span class="pill ${tag==='Budget'?'peach':''}">${esc(tag)}</span>`:''}
+      ${tested?`<span class="pill kitchen-tested-pill">Kitchen-tested${tested.id!==r.id?' (breast)':''}</span>`:''}
+      ${extraTags}
+    </div>`;
+  }
+  function recipeCard(r,nutritionLabel=''){
+    const fav = state.favorites.includes(r.id);
+    const heart = `<button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button>`;
     return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open">
-      <div class="recipe-picture theme-${r.theme}">
-        <span class="food" aria-hidden="true">${r.emoji}</span>
-        ${recipeCardPhoto(r.id)}
-        <button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button>
-      </div>
+      ${recipeCardPicture(r,heart)}
       <div class="recipe-content">
         ${localRecipePhoto(r.id)?'':stockPhotoCredit(r.id)}
         <a class="recipe-open" href="${esc(recipeHref(r.id))}" data-action="recipe" data-id="${esc(r.id)}"><h3>${esc(r.title)}</h3></a>
-        <div class="recipe-meta">
-          <span class="recipe-card-time">${ic('clock')} ${recipeDuration(r)}</span>
-          <strong class="recipe-card-cost">${cost > 0 ? `<span><span class="sr-only">Estimated ingredient cost </span>${pounds(cost)}</span><span class="recipe-cost-qualifier"><span aria-hidden="true">est. </span>${costUnit}</span>` : 'Estimated cost unavailable'}</strong>
-        </div>
-        <div class="recipe-tags">
-          <span class="pill category-pill">${esc(category)}</span>
-          ${tag?`<span class="pill ${tag==='Budget'?'peach':''}">${esc(tag)}</span>`:''}
-          ${tested?`<span class="pill kitchen-tested-pill">Kitchen-tested${tested.id!==r.id?' (breast)':''}</span>`:''}
-        </div>
+        ${recipeCardMeta(r,r.servings)}
+        ${recipeCardTags(r)}
         ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
       </div>
     </article>`;
@@ -2359,7 +2373,20 @@ function ingredientPreparationHelp(r,i,portions){
     const planned=needsForPlan(),missing=planned.filter(i=>i.missing>.001),covered=planned.filter(i=>i.missing<.001),inventory=Object.entries(state.inventory||{}).filter(([k,i])=>i&&i.qty>0).map(([key,item])=>({...item,key})).sort((a,b)=>a.aisle.localeCompare(b.aisle)||a.name.localeCompare(b.name));
     const old=legacyUnconfirmed(),visible=pantryShowAll?missing:missing.slice(0,5);
     const needRow=i=>`<div class="pantry-line ${i.have>0?'is-low':''}"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><small>For your plan: ${ingredientAmount(i.qty,i.unit)}${i.have>0?' · At home: '+ingredientAmount(i.have,i.unit):''}</small><span class="pantry-balance">Still need ${ingredientAmount(i.missing,i.unit)}</span></div><div class="pantry-line-actions"><button class="pantry-tap" type="button" data-action="pantry-edit" data-key="${esc(i.key)}">Set amount</button><button class="pantry-tap pantry-tap-strong" type="button" data-action="pantry-enough" data-key="${esc(i.key)}" aria-label="Confirm enough ${esc(i.name)} for the meal plan">Have enough</button></div></div>`;
-    const stockRows=inventory.map(i=>`<div class="pantry-line is-covered pantry-stock-row" data-search-name="${esc(i.name.toLocaleLowerCase('en-GB'))}"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><span class="pantry-stock-qty">${ingredientAmount(i.qty,i.unit)} in stock</span>${planned.some(p=>p.key===i.key)?`<small>${(planned.find(p=>p.key===i.key)?.missing||0)>0?'Your meal plan needs a little more':'Enough for this week’s meals'}</small>`:'<small>Not currently needed for the meal plan</small>'}</div><div class="pantry-line-actions"><button class="pantry-tap" data-action="pantry-edit" data-key="${esc(i.key)}">Edit</button></div></div>`).join('');
+    const stockRows=inventory.map(i=>{
+      const name = i.name.toLocaleLowerCase('en-GB');
+      const need = planned.find(p=>p.key===i.key);
+      return `<div class="pantry-line is-covered pantry-stock-row" data-search-name="${esc(name)}"${name.includes(pantrySearch)?'':' hidden'}>
+        <div class="pantry-line-copy">
+          <strong>${esc(i.name)}</strong><span class="pantry-stock-qty">${ingredientAmount(i.qty,i.unit)} in stock</span>
+          <small>${need ? (need.missing>0?'Your meal plan needs a little more':'Enough for this week’s meals') : 'Not currently needed for the meal plan'}</small>
+        </div>
+        <div class="pantry-line-actions">
+          <button class="pantry-tap" type="button" data-action="pantry-edit" data-key="${esc(i.key)}" aria-label="Edit ${esc(i.name)}">Edit</button>
+          <button class="pantry-tap pantry-remove" type="button" data-action="pantry-remove" data-key="${esc(i.key)}" aria-label="Remove ${esc(i.name)} from pantry">Remove</button>
+        </div>
+      </div>`;
+    }).join('');
     const pantryActions=`<div class="pantry-heading-actions">
       ${btn('Cook with what’s in my pantry '+ic('arrow'),'pantry-recipes','','btn btn-primary')}
       ${btn(ic('plus')+' Add food','pantry-add','','btn')}
@@ -3521,15 +3548,20 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const planned=recipeById(state.plan[pickerDay]?.id);
     const current=planned&&(planned.id===r.id||planned.chickenCut?.base===r.id||planned.sundayRoast?.base===r.id);
     const favourite=state.favorites.includes(r.id);
-    return `<article class="picker-card ${current?'picker-card-current':''}">
-      <div class="picker-card-row">
-        <div class="picker-art theme-${r.theme}"><span role="img" aria-label="${esc(r.title)}">${r.emoji}</span></div>
-        <div class="picker-card-content">
-          <div class="picker-card-title-row"><h3>${esc(r.title)}</h3><button type="button" class="picker-heart ${favourite?'is-favourite':''}" data-action="picker-favourite" data-id="${esc(r.id)}" aria-pressed="${favourite}" aria-label="${favourite?'Remove':'Save'} ${esc(r.title)} ${favourite?'from':'to'} favourites">${ic('heart')}</button></div>
-          <div class="picker-card-meta"><span>${ic('clock')} ${recipeDuration(r)}</span><span>${recipePrice(r,r.fixedBatch?r.servings:pickerServings)} / ${r.fixedBatch?r.servings:pickerServings} portions</span></div>
-          ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
-          <div class="picker-card-tags">${current?'<span class="picker-current-tag">On your plan</span>':[r.category,...displayRecipeTags(r).slice(0,1)].map(t=>`<span>${esc(t)}</span>`).join('')}${chickenCuts?.supports(r)?'<span>Choose thighs or breast</span>':''}</div>
-          <div class="picker-card-actions"><button type="button" class="picker-details-btn" data-action="picker-details" data-id="${esc(r.id)}" aria-expanded="false" aria-controls="picker-detail-${esc(r.id)}">Ingredients ${ic('arrow')}</button><button type="button" class="picker-choose-btn" data-action="picker-add" data-id="${esc(r.id)}" aria-label="${current?'Keep':'Choose'} ${esc(r.title)} for ${esc(pickerDay)}">${ic(current?'check':'plus')} <span>${current?'Keep this':'Choose meal'}</span></button></div>
+    const portions = r.fixedBatch ? r.servings : pickerServings;
+    const heart = `<button type="button" class="icon-btn heart ${favourite?'is-favourite':''}" data-action="picker-favourite" data-id="${esc(r.id)}" aria-pressed="${favourite}" aria-label="${favourite?'Remove':'Save'} ${esc(r.title)} ${favourite?'from':'to'} favourites">${ic('heart')}</button>`;
+    const currentTag = current ? '<span class="pill picker-current-tag">On your plan</span>' : '';
+    return `<article class="recipe-card picker-card ${current?'picker-card-current':''}">
+      ${recipeCardPicture(r,heart)}
+      <div class="recipe-content">
+        ${localRecipePhoto(r.id)?'':stockPhotoCredit(r.id)}
+        <h3>${esc(r.title)}</h3>
+        ${recipeCardMeta(r,portions,'picker-card-meta')}
+        ${recipeCardTags(r,currentTag)}
+        ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
+        <div class="picker-card-actions">
+          <button type="button" class="picker-details-btn" data-action="picker-details" data-id="${esc(r.id)}" aria-expanded="false" aria-controls="picker-detail-${esc(r.id)}">Ingredients ${ic('arrow')}</button>
+          <button type="button" class="picker-choose-btn" data-action="picker-add" data-id="${esc(r.id)}" aria-label="${current?'Keep':'Choose'} ${esc(r.title)} for ${esc(pickerDay)}">${ic(current?'check':'plus')} ${current?'Keep meal':'Choose meal'}</button>
         </div>
       </div>
       <div class="picker-card-extra" id="picker-detail-${esc(r.id)}" hidden><p>${esc(r.description)}</p><p><strong>Why it tastes good:</strong> ${esc(r.flavour||'')}</p><p><strong>Family-friendly:</strong> ${esc(r.family||'')}</p><div class="picker-ingredient-title">Ingredients for ${r.fixedBatch?r.servings:pickerServings} portions</div><p>${r.ingredients.map(i=>esc(i[1])+' ('+recipeItemAmount(r,i,r.fixedBatch?r.servings:pickerServings)+')').join(' · ')}</p><p class="picker-allergen">${r.allergens.length?'Example allergens: '+r.allergens.map(esc).join(', ')+'.':'No allergens flagged in this demo.'} Always check actual packaging and substitutions.</p></div>
@@ -3971,7 +4003,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='pantry-edit'){openPantryEditor(el.dataset.key);return}
     if(act==='pantry-close'){closePantryModal();return}
     if(act==='pantry-enough'){const i=needsForPlan().find(x=>x.key===el.dataset.key);if(i){updatePantryStock(i.key,Math.max(i.qty,i.have));toast('Confirmed: '+i.name+' covered')}return}
-    if(act==='pantry-remove'){updatePantryStock(el.dataset.key,0);closePantryModal();toast('Removed from pantry');return}
+    if(act==='pantry-remove'){
+      const item=state.inventory[el.dataset.key];
+      if(!item)return;
+      const fromStockRow=Boolean(el.closest('.pantry-stock-row'));
+      updatePantryStock(el.dataset.key,0);
+      closePantryModal();
+      if(fromStockRow)document.getElementById('pantry-search')?.focus({preventScroll:true});
+      toast(item.name+' removed from pantry');
+      return;
+    }
     if(act==='pantry-legacy-toggle'){pantryShowLegacy=!pantryShowLegacy;render();return}
     if(act==='pantry-toggle-all'){pantryShowAll=!pantryShowAll;render();return}
     if(act==='pantry-jump'){

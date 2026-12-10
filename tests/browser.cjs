@@ -448,7 +448,9 @@ const hooks=`window.cookTest={
  await pickerSlowCooker.click();
  assert(await pickerSlowCooker.isVisible());
  assert(await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).isVisible());
- assert.match(await mealPicker.locator('.picker-card-meta').first().innerText(),/Estimated ingredient cost £/);
+ const firstPickerCard=mealPicker.locator('.picker-card').first();
+ assert.match(await firstPickerCard.locator('.picker-card-meta').innerText(),/£[0-9.]+\s+est\. per (?:person|portion)/);
+ assert(await firstPickerCard.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0;}));
  await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).click();
  assert(await pickerBrowse.evaluate(el=>el===document.activeElement));
  await pickerDinner.click();
