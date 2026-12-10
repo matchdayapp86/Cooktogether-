@@ -38,12 +38,12 @@ const hooks=`window.cookTest={
  });
  await shopPage.goto(base+'/#shopping');
  const shopLists=shopPage.locator('.shopping-list-choice');
- assert.deepEqual(await shopLists.evaluateAll(lists=>lists.map(list=>list.dataset.shoppingList)),['all','Saturday','Sunday']);
+ assert.deepEqual(await shopLists.evaluateAll(lists=>lists.map(list=>list.dataset.shoppingList)),['all','Saturday','Sunday','covered']);
  const fullList=shopLists.first();
  const satay=shopPage.locator('[data-shopping-list="Saturday"]');
  const tikka=shopPage.locator('[data-shopping-list="Sunday"]');
  const rice=list=>list.locator('.shopping-item:has([data-key="rice::g"])');
- await fullList.locator('summary').click();
+ assert(await fullList.evaluate(list=>list.open));
  assert.match(await rice(fullList).innerText(),/450g/);
  await fullList.locator('summary').click();
  await satay.locator('summary').click();
@@ -90,7 +90,7 @@ const hooks=`window.cookTest={
  const welcome=page.locator('.home-welcome');
  assert(await welcome.getByRole('heading',{name:'Welcome to It’s Cooking Simple'}).isVisible());
  assert.equal(await welcome.getByRole('heading').count(),1);
- assert.match(await welcome.innerText(),/See what I can cook[\s\S]*three peppers and you already have two, the list shows one to buy[\s\S]*Cook Along/);
+ assert.match(await welcome.innerText(),/Cook with what’s in my pantry[\s\S]*three peppers and you already have two, the list shows one to buy[\s\S]*Cook Along/);
  assert.match(await page.locator('.home-food-waste').innerText(),/1\.05 billion tonnes of food waste/);
  assert.equal(await page.locator('main nav, main .beginner-home-choice, main .home-today').count(),0);
  assert(await carousel.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.home-welcome'))&Node.DOCUMENT_POSITION_FOLLOWING)));
@@ -163,13 +163,14 @@ const hooks=`window.cookTest={
  const allRecipeIds=await recipeIds();
  const browserToggle=page.locator('.recipe-category-browser summary');
  assert(!await tab('Slow Cooker').isVisible());
- assert(await tab('Breakfast').isVisible());
+ assert(!await tab('Breakfast').isVisible());
  await browserToggle.focus();
  await page.keyboard.press('Enter');
+ assert(await tab('Breakfast').isVisible());
  assert(await tab('Slow Cooker').isVisible());
  assert(await tab('Favourites').isVisible());
  assert(await page.locator('.recipe-category-groups').evaluate(panel=>panel.scrollWidth<=panel.clientWidth));
- assert.equal(await page.locator('#recipe-results .recipe-card .recipe-meta strong').getByText(/^Estimated cost £/).count(),allRecipeIds.length);
+ assert.equal(await page.locator('#recipe-results .recipe-card .recipe-meta strong').filter({hasText:/^Estimated ingredient cost £/}).count(),allRecipeIds.length);
  const costs=await page.evaluate(()=>{
    const get=cookTest.recipeById,cost=cookTest.estimatedRecipeCost;
    return {
@@ -224,6 +225,7 @@ const hooks=`window.cookTest={
  assert.deepEqual(await recipeIds(),chickenDinners);
  await browserToggle.click();
  assert(await page.getByRole('button',{name:'Remove Chicken filter'}).isVisible());
+ await browserToggle.click();
  assert(await page.getByRole('button',{name:'Remove Dinner filter'}).isVisible());
  await page.getByRole('button',{name:'Remove Chicken filter'}).click();
  assert.deepEqual(await recipeIds(),idsByTab.get('Dinner'));
@@ -428,13 +430,13 @@ const hooks=`window.cookTest={
  const startTitleTop=await pickerTitle.evaluate(heading=>heading.getBoundingClientRect().top);
  const startBackTop=await pickerBack.evaluate(button=>button.getBoundingClientRect().top);
  await pickerTitle.hover();
- await page.mouse.wheel(0,650);
- await page.waitForFunction(()=>document.getElementById('picker-scroll').scrollTop>500);
+ await page.mouse.wheel(0,1000);
+ await page.waitForFunction(()=>document.getElementById('picker-scroll').scrollTop>800);
  assert((await pickerTitle.evaluate(heading=>heading.getBoundingClientRect().top))<startTitleTop-500);
  assert.equal(await pickerBack.evaluate(button=>button.getBoundingClientRect().top),startBackTop);
  const firstVisibleCard=await pickerPanel.locator('.picker-card').evaluateAll(cards=>cards.findIndex(card=>card.getBoundingClientRect().bottom>0));
  assert(firstVisibleCard>0,'Scrolling the picker should reveal additional recipes');
- await page.mouse.wheel(0,-850);
+ await page.mouse.wheel(0,-1200);
  await page.waitForFunction(()=>document.getElementById('picker-scroll').scrollTop===0);
  assert.equal(await pickerTitle.evaluate(heading=>heading.getBoundingClientRect().top),startTitleTop);
  const pickerDinner=mealPicker.locator('[data-action="picker-filter"][data-filter="Dinner"]');
@@ -446,7 +448,7 @@ const hooks=`window.cookTest={
  await pickerSlowCooker.click();
  assert(await pickerSlowCooker.isVisible());
  assert(await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).isVisible());
- assert.match(await mealPicker.locator('.picker-card-meta').first().innerText(),/Estimated cost £/);
+ assert.match(await mealPicker.locator('.picker-card-meta').first().innerText(),/Estimated ingredient cost £/);
  await mealPicker.getByRole('button',{name:'Remove Slow Cooker filter'}).click();
  assert(await pickerBrowse.evaluate(el=>el===document.activeElement));
  await pickerDinner.click();
@@ -491,7 +493,22 @@ const hooks=`window.cookTest={
  await mealPicker.waitFor({state:'detached'});
  await page.waitForFunction(()=>cookTest.getState().plan.Monday.servings===3);
  assert.equal(await page.evaluate(()=>history.state?.cookTogetherMealPicker),undefined);
- await page.locator('[data-page="shopping"]:visible').first().click();
+ const monday=page.locator('.planner-date[data-day="Monday"]');
+ assert.equal(await monday.getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('.planner-date').count(),7);
+ await page.locator('.planner-date:not([data-day="Monday"])').first().click();
+ assert(!await plannedRecipe.isVisible());
+ await monday.click();
+ assert(await plannedRecipe.isVisible());
+ await page.getByRole('button',{name:'View shopping list',exact:true}).click();
+ const shoppingScope=page.getByLabel('List for');
+ assert.equal(await shoppingScope.inputValue(),'Monday');
+ assert(await page.locator('#shopping-meal-Monday .shopping-item').first().isVisible());
+ assert(!await page.locator('.shopping-all-list').isVisible());
+ await page.locator('[aria-controls="shopping-meal-pantry-Monday"]').click();
+ assert(await page.locator('#shopping-meal-pantry-Monday h3').evaluate(heading=>heading===document.activeElement));
+ await shoppingScope.selectOption('');
+ assert(await page.locator('.shopping-all-list .shopping-item').first().isVisible());
  const combinedShopping=page.locator('.shopping-all-list');
  if(!await combinedShopping.evaluate(list=>list.open))await combinedShopping.locator('summary').click();
  assert(await combinedShopping.locator('.shopping-item').count()>0);
@@ -558,7 +575,7 @@ const hooks=`window.cookTest={
  assert.match(await page.locator('.tonight-stats').evaluate(e=>e.previousElementSibling.textContent),/saved in your pantry/);
  await page.setViewportSize({width:390,height:844});
  await mobileNav.getByRole('button',{name:'Pantry',exact:true}).click();
- const pantryIdeas=page.getByRole('button',{name:'See what I can cook'});
+ const pantryIdeas=page.getByRole('button',{name:'Cook with what’s in my pantry'});
  assert(await pantryIdeas.evaluate(button=>Boolean(button.closest('.page-head'))));
  const stockFixture=await page.evaluate(()=>{
    const current=cookTest.getState();
@@ -614,6 +631,7 @@ const hooks=`window.cookTest={
  await cookPage.goto(base+'/#recipes');
  await cookPage.locator('#recipe-search').fill('sausages, potatoes');
  assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans~air"]').count(),1);
+ await cookPage.getByText('Filter and sort recipes',{exact:true}).click();
  await cookPage.getByRole('button',{name:'Show all recipes',exact:true}).click();
  assert.equal(await cookPage.locator('.recipe-open[data-id="sausage-mash-beans"]').count(),1);
  await cookPage.getByRole('button',{name:'Show recipes for my appliances'}).click();
