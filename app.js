@@ -1409,7 +1409,35 @@ function ingredientPreparationHelp(r,i,portions){
     const breastMethod=chickenCuts?.resolve(recipe.id+'~breast');
     return breastMethod&&isKitchenTested(breastMethod)?breastMethod:null;
   }
-  function recipeCard(r,nutritionLabel=''){const fav=state.favorites.includes(r.id);const tested=kitchenTestFor(r);return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open"><div class="recipe-picture theme-${r.theme}"><span class="food" aria-hidden="true">${r.emoji}</span>${recipeCardPhoto(r.id)}<button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${r.id}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button></div><div class="recipe-content">${localRecipePhoto(r.id)?'':stockPhotoCredit(r.id)}<a class="recipe-open" href="${esc(recipeHref(r.id))}" data-action="recipe" data-id="${r.id}"><h3>${esc(r.title)}</h3></a><div class="recipe-meta"><span class="recipe-card-time">${ic('clock')} ${recipeDuration(r)}</span><strong>${recipePrice(r)}</strong></div><div class="recipe-tags"><span class="pill category-pill">${esc(r.mealType||r.category||'Recipe')}</span>${displayRecipeTags(r).slice(0,1).map(t=>`<span class="pill ${t==='Budget'?'peach':''}">${esc(t)}</span>`).join('')}${tested?`<span class="pill kitchen-tested-pill">Kitchen-tested${tested.id!==r.id?' (breast)':''}</span>`:''}</div>${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}</div></article>`}
+  function recipeCard(r,nutritionLabel=''){
+    const fav = state.favorites.includes(r.id);
+    const tested = kitchenTestFor(r);
+    const category = r.mealType || r.category || 'Recipe';
+    const tag = displayRecipeTags(r).find(label => label !== category);
+    const cost = recipeCost(r,r.servings) / r.servings;
+    const costUnit = r.fixedBatch ? 'per portion' : 'per person';
+    return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open">
+      <div class="recipe-picture theme-${r.theme}">
+        <span class="food" aria-hidden="true">${r.emoji}</span>
+        ${recipeCardPhoto(r.id)}
+        <button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button>
+      </div>
+      <div class="recipe-content">
+        ${localRecipePhoto(r.id)?'':stockPhotoCredit(r.id)}
+        <a class="recipe-open" href="${esc(recipeHref(r.id))}" data-action="recipe" data-id="${esc(r.id)}"><h3>${esc(r.title)}</h3></a>
+        <div class="recipe-meta">
+          <span class="recipe-card-time">${ic('clock')} ${recipeDuration(r)}</span>
+          <strong class="recipe-card-cost">${cost > 0 ? `<span><span class="sr-only">Estimated ingredient cost </span>${pounds(cost)}</span><span class="recipe-cost-qualifier"><span aria-hidden="true">est. </span>${costUnit}</span>` : 'Estimated cost unavailable'}</strong>
+        </div>
+        <div class="recipe-tags">
+          <span class="pill category-pill">${esc(category)}</span>
+          ${tag?`<span class="pill ${tag==='Budget'?'peach':''}">${esc(tag)}</span>`:''}
+          ${tested?`<span class="pill kitchen-tested-pill">Kitchen-tested${tested.id!==r.id?' (breast)':''}</span>`:''}
+        </div>
+        ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
+      </div>
+    </article>`;
+  }
   function renderNav(){
     document.getElementById('desktop-nav').innerHTML=navItems.map(([id,label,icon])=>`<button type="button" class="nav-button ${page===id?'active':''}" data-page="${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}${esc(label)}</button>`).join('');
     document.getElementById('mobile-nav').innerHTML=navItems.filter(([id])=>mobileLabels[id]).map(([id,,icon])=>`<button type="button" class="${page===id?'active':''}" data-page="${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}<span>${mobileLabels[id]}</span></button>`).join('');

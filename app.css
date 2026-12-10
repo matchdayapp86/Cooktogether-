@@ -894,7 +894,24 @@ body.picker-open{overflow:hidden}
 }
 .recipe-browse-tools .search-box input { font-size: 1rem; }
 .recipe-browse-tools .recipe-suggestions { position: static; }
-.recipe-card { border-color: var(--line); }
+.main-shell:has(#recipe-results) { background: #e8efe3; }
+#recipe-results { gap: clamp(12px, 2.5vw, 22px); }
+.recipe-card {
+  background: #fffef9;
+  border: 1px solid #b3c5ae;
+  border-radius: 16px;
+  box-shadow: 0 2px 0 #294a3314, 0 4px 10px #294a3312;
+  cursor: pointer;
+}
+.recipe-card:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+.recipe-card .recipe-picture {
+  margin: 5px 5px 0;
+  border-radius: 11px;
+  overflow: hidden;
+}
 .recipe-card-photo {
   position: absolute;
   inset: 0;
@@ -908,7 +925,11 @@ body.picker-open{overflow:hidden}
   width: 44px;
   height: 44px;
 }
-.recipe-content { display: grid; gap: 7px; }
+.recipe-content {
+  display: grid;
+  gap: 8px;
+  padding: clamp(10px, 2.25vw, 16px);
+}
 .recipe-content h3 {
   margin: 0;
   font-size: clamp(.95rem, 2.5vw, 1.15rem);
@@ -922,6 +943,24 @@ body.picker-open{overflow:hidden}
   font-size: .76rem;
   color: var(--muted);
   flex-wrap: wrap;
+  align-items: center;
+}
+.recipe-card-cost {
+  display: grid;
+  line-height: 1.24;
+}
+.recipe-cost-qualifier {
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 550;
+}
+.recipe-card-time {
+  padding: 3px 6px;
+  background: #f8efc7;
+  border-radius: 6px;
+  color: var(--deep);
+  font-weight: 700;
+  white-space: nowrap;
 }
 .recipe-card-time, .recipe-detail-time {
   display: inline-flex;
@@ -930,6 +969,7 @@ body.picker-open{overflow:hidden}
 }
 .recipe-card-time svg { width: 14px; height: 14px; flex-shrink: 0; }
 .recipe-content .recipe-tags { margin: 0; min-height: 0; }
+.recipe-content .category-pill { background: #e1eede0; color: var(--deep); }
 .recipe-content .recipe-nutrition-metric { margin: 0; min-height: 0; }
 
 .recipe-overview {
