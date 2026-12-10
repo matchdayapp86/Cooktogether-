@@ -48,6 +48,7 @@
   },
   {
     "recipeId": "halloumi-couscous",
+    "actionIndex": 0,
     "instruction": "Chop courgettes and peppers into bite-size pieces. Trim the washed courgettes, cut them in half lengthways, then cut across into pieces about 2 cm thick. Halve the washed peppers and lift out the stalks and seeds. Lay the pepper halves flat, cut them into strips and then cut across the strips into pieces of a similar size.",
     "keys": [
       "courgette-dice",
@@ -146,9 +147,21 @@
     ]
   }
 ];
-  const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row.keys]));
+  const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row]));
   illustrations.selectTask = function(instruction, context = {}) {
-    const keys = placements.get(context.recipeId + '\n' + instruction);
-    return keys ? [...keys] : illustrations.select(instruction, context);
+    const placement = placements.get(context.recipeId + '\n' + instruction);
+    return placement ? [...placement.keys] : illustrations.select(instruction, context);
+  };
+  illustrations.selectTaskActions = function(instruction, actions, context = {}) {
+    const placement = placements.get(context.recipeId + '\n' + instruction);
+    if (placement) {
+      return actions.map((_, index) => index === (placement.actionIndex ?? 0) ? [...placement.keys] : []);
+    }
+    const shown = new Set();
+    return actions.map(action => illustrations.select(action, context).filter(key => {
+      if (shown.has(key)) return false;
+      shown.add(key);
+      return true;
+    }));
   };
 })();

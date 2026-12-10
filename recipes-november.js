@@ -1591,10 +1591,10 @@
     "steps": [
       "Spring onions: Trim, rinse and finely slice. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Cucumber: Wash and dice. Prepare these before handling raw meat.",
       "On a separate board, leave the boneless thighs whole and open them out so they lie flat. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
-      "Rinse the rice. Put in a lidded saucepan with coconut milk, measured water and spring onions. Bring to a simmer, stir once, cover and turn heat very low. Cook for 15 minutes; check packet guidance for your rice and add a little boiling water if still hard and dry.",
-      "Drain and rinse the canned beans. Fold through rice, cover and cook gently for 5 minutes until beans are steaming throughout. Turn off heat and stand covered for 5 minutes.",
-      "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Squeeze a little lime juice over your portion and taste before adding more."
+      "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. Start the rice as soon as the chicken goes into the oven. Return to this task to turn and check the chicken. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+      "With the chicken roasting, rinse the rice in a sieve. Put it in a saucepan with the coconut milk, measured water and spring onions. Bring to a simmer, stir once, cover with a lid, turn the heat very low and cook for 15 minutes. Start the rice timer once the lid is on. Check the rice when the timer goes off and add a little boiling water if it is still hard and dry. Continue to the beans when the rice is nearly tender.",
+      "Drain and rinse the canned beans in a sieve if you have not already done so in Get Ready. Fold the beans through the nearly tender rice, cover and cook gently for 5 minutes until they are steaming throughout. Turn off the heat and leave the pan covered for 5 minutes.",
+      "Once the chicken is cooked through, rest it off the heat for 3 minutes. If the rice is still standing, let it finish while the chicken rests. If the chicken needs longer, leave the rice covered in its pan, off the heat, until ready to serve. Divide the chicken, coconut rice and diced cucumber between plates. Spoon a little of the prepared lime juice over your portion and taste before adding more."
     ],
     "beginnerTasks": [
       {
@@ -1630,12 +1630,13 @@
       },
       {
         "title": "Coat and roast",
+        "whileCooking": "Start the coconut rice as soon as the chicken goes into the oven. Keep the roast timer running and go back to turn the chicken halfway and check when it is cooked.",
         "uses": [
           "chicken-thighs",
           "jerk-paste",
           "vegetable-oil"
         ],
-        "instructions": "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
+        "instructions": "Heat oven to 190°C fan / 210°C conventional. Mix jerk paste with oil, coat both sides of the chicken and arrange on a lined tray without overlap. Discard any coating left in the raw-chicken bowl and wash utensils. Roast for 25–35 minutes, turning halfway. Start the rice as soon as the chicken goes into the oven. Return to this task to turn and check the chicken. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder.",
         "check": "Chicken is cooked through; spice coating is not burnt.",
         "skills": [],
         "tools": [
@@ -1656,7 +1657,7 @@
           "water",
           "spring-onions"
         ],
-        "instructions": "Rinse the rice. Put in a lidded saucepan with coconut milk, measured water and spring onions. Bring to a simmer, stir once, cover and turn heat very low. Cook for 15 minutes; check packet guidance for your rice and add a little boiling water if still hard and dry.",
+        "instructions": "With the chicken roasting, rinse the rice in a sieve. Put it in a saucepan with the coconut milk, measured water and spring onions. Bring to a simmer, stir once, cover with a lid, turn the heat very low and cook for 15 minutes. Start the rice timer once the lid is on. Check the rice when the timer goes off and add a little boiling water if it is still hard and dry. Continue to the beans when the rice is nearly tender.",
         "check": "Rice has absorbed most liquid and is nearly tender.",
         "skills": [],
         "tools": [
@@ -1671,7 +1672,7 @@
         "uses": [
           "kidney-beans"
         ],
-        "instructions": "Drain and rinse the canned beans. Fold through rice, cover and cook gently for 5 minutes until beans are steaming throughout. Turn off heat and stand covered for 5 minutes.",
+        "instructions": "Drain and rinse the canned beans in a sieve if you have not already done so in Get Ready. Fold the beans through the nearly tender rice, cover and cook gently for 5 minutes until they are steaming throughout. Turn off the heat and leave the pan covered for 5 minutes.",
         "check": "Beans are hot and rice is tender.",
         "skills": [],
         "tools": [
@@ -1687,7 +1688,7 @@
           "lime",
           "cucumber"
         ],
-        "instructions": "Rest cooked chicken off the heat for 3 minutes. Serve with the rice and diced cucumber. Squeeze a little lime juice over your portion and taste before adding more.",
+        "instructions": "Once the chicken is cooked through, rest it off the heat for 3 minutes. If the rice is still standing, let it finish while the chicken rests. If the chicken needs longer, leave the rice covered in its pan, off the heat, until ready to serve. Divide the chicken, coconut rice and diced cucumber between plates. Spoon a little of the prepared lime juice over your portion and taste before adding more.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -1703,7 +1704,7 @@
       "vegetable-oil": "Measure the amount shown.",
       "rice": "Measure the amount shown.",
       "coconut-milk": "Measure the amount shown.",
-      "water": "Measure prepared liquid, not dry stock powder; make stock to the packet dilution.",
+      "water": "Measure the amount of water shown for the coconut rice.",
       "kidney-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "spring-onions": "Trim, rinse and finely slice.",
       "lime": "Wash, cut in half and squeeze into a bowl; remove pips.",
