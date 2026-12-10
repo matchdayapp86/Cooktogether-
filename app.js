@@ -400,7 +400,7 @@ function taskInternalTemperature(text){
  }
  return null;
 }
-function reminderOptions(text){
+function reminderOptions(text,allowRepeatedDuration=false){
  const s=String(text).replace(/(\d+)½/g,(_,n)=>String(Number(n)+.5)).replace(/½/g,'0.5');const out=[];
  const re=/\b(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(minutes?|mins?|seconds?|secs?|hours?|hrs?)\b/gi;
  for(const m of s.matchAll(re)){
@@ -409,7 +409,7 @@ function reminderOptions(text){
   const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
   if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
   const actionIndex=s.slice(0,m.index+1).split(GUIDE_ACTION_BREAK).length-1;
-  if(!out.some(x=>x.seconds===seconds&&x.actionIndex===actionIndex)){
+  if(!out.some(x=>x.seconds===seconds&&(!allowRepeatedDuration||x.actionIndex===actionIndex))){
    const repeatedDuration=out.some(x=>x.seconds===seconds);
    const sentences=s.slice(0,m.index).split(/[.!?](?!\d)/);
    const beforeTime=sentences.pop();
@@ -428,7 +428,7 @@ function reminderOptions(text){
 function guideTimerOptions(r,task,text){
  if(r?.id==='chicken-root-veg-dumpling-stew'&&/^Add and steam the dumplings/.test(task?.title||'')){
   const actions=text.split(GUIDE_ACTION_BREAK);
-  const lidAction=actions.findIndex(action=>/Put on the lid and start a NEW 15[–-]18.minute timer/i.test(action));
+  const lidAction=actions.findIndex(action=>/^Put on the lid\b.*\b(?:start|timer)\b/i.test(action));
   return [{seconds:15*60,label:'15 minutes',range:true,rangeLabel:'15–18 minutes',simmer:false,actionIndex:Math.max(0,lidAction)}];
  }
  if((r.chickenCut?.base||r.id)==='jerk-chicken-rice-beans'&&task.title==='Warm the beans in the rice'){
@@ -438,7 +438,7 @@ function guideTimerOptions(r,task,text){
    {seconds:300,label:'5 minutes · rest the rice',title:'Finish resting the coconut rice',actionIndex:actions.findIndex(action=>/^Turn off the heat/.test(action)),idSuffix:'|rice-rest'}
   ];
  }
- return reminderOptions(text);
+ return reminderOptions(text,r.id==='cajun-chicken-corn-potato-skillet'&&task.title==='Finish the corn and potato skillet');
 }
 // The traybake has two roasting stages. Use the first doneness-check time
 // for a range, rather than implying that the upper limit guarantees cooked food.
