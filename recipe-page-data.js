@@ -83,6 +83,7 @@
     'chicken-satay-cucumber-rice',
     'chicken-souvlaki-pittas',
     'chicken-spinach-white-lasagne',
+    'chicken-sweetcorn-cheddar-pasties',
     'chicken-tikka-masala-rice',
     'chickpea-curry',
     'cod-parcels',
