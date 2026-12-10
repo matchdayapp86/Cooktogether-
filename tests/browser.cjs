@@ -497,7 +497,7 @@ const hooks=`window.cookTest={
  assert.equal(await page.evaluate(()=>history.state?.cookTogetherMealPicker),undefined);
  const monday=page.locator('.planner-date[data-day="Monday"]');
  assert.equal(await monday.getAttribute('aria-pressed'),'true');
- assert.equal(await page.locator('.planner-date').count(),7);
+ assert.equal(await page.locator('.planner-date').count(),14);
  await page.locator('.planner-date:not([data-day="Monday"])').first().click();
  assert(!await plannedRecipe.isVisible());
  await monday.click();

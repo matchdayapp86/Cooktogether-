@@ -1820,4 +1820,97 @@
       makeEnglishDinner(category,id,title,format,vegetable,seasoning,description);
     }
   }
+
+  const familyStewId = 'chicken-root-veg-dumpling-stew';
+  const rootChoices = {
+    parsnips: {label:'Parsnips', prep:'Peel and cut into even 1 cm half-moons.'},
+    carrots: {label:'Extra carrots', prep:'Peel and slice into even 1 cm rounds.'},
+    potatoes: {label:'Potatoes', prep:'Peel and cut into 1 cm cubes so they soften with the carrots.'}
+  };
+  const supportsFamilyStew = recipe => (recipe?.household?.base || recipe?.id) === familyStewId;
+  const familyStewIdFor = (meat, vegetarian, root) => {
+    if (!Number.isInteger(meat) || !Number.isInteger(vegetarian) || meat < 0 || vegetarian < 0 ||
+      meat + vegetarian < 1 || meat + vegetarian > 12 || !Object.hasOwn(rootChoices,root)) return null;
+    if (vegetarian) return familyStewId + '~family-' + meat + '-' + vegetarian + '-' + root;
+    return root === 'parsnips' ? familyStewId : familyStewId + '~root-' + root;
+  };
+
+  function resolveFamilyStew(id, base) {
+    if (!base || typeof id !== 'string') return null;
+    const choice = id.match(/^chicken-root-veg-dumpling-stew~(?:family-(\d{1,2})-(\d{1,2})|root)-(parsnips|carrots|potatoes)$/);
+    if (!choice) return null;
+    const [, meatText, vegText, root] = choice;
+    const meat = Number(meatText ?? base.servings), vegetarian = Number(vegText ?? 0);
+    if (familyStewIdFor(meat,vegetarian,root) !== id) return null;
+
+    const prep = {...base.prep};
+    const ingredients = base.ingredients.map(i=>[...i]);
+    if (root !== 'parsnips') {
+      const index = ingredients.findIndex(i=>i[0]==='parsnips');
+      const rootWeight = ingredients[index][2];
+      if (root === 'carrots') {
+        ingredients.find(i=>i[0]==='carrots')[2] += rootWeight;
+        ingredients.splice(index,1);
+      } else {
+        ingredients[index] = [root,rootChoices[root].label,rootWeight,'g','Fresh produce'];
+      }
+      delete prep.parsnips;
+      prep[root] = rootChoices[root].prep;
+    }
+    const resolveRootKeys = keys => [...new Set(keys.map(key=>key==='parsnips'?root:key))];
+    const household = {base:base.id,root,vegetarian,meat};
+    const rootDescription = root === 'carrots' ? 'carrots' : 'carrots and ' + root;
+    const firstPrep = resolveRootKeys(base.firstPrep);
+    if (!vegetarian) {
+      return {...base,id,household,ingredients,prep,firstPrep,cost:0,
+        description:'Chicken stew with '+rootDescription+' and soft thyme dumplings.',
+        beginnerTasks:base.beginnerTasks.map(t=>({...t,uses:resolveRootKeys(t.uses)}))};
+    }
+
+    const total = meat + vegetarian, mixed = meat > 0, share = vegetarian / total;
+    const quantities = new Map(ingredients.map(row=>[row[0],row[2]]));
+    const sizedIngredients = ingredients.filter(i=>mixed||!['chicken-thighs','chicken-stock'].includes(i[0]))
+      .map(([key,label,qty,unit,aisle])=>[key,label,qty*(['chicken-thighs','chicken-stock'].includes(key)?meat:total)/base.servings,unit,aisle]);
+    const vegStock = quantities.get('chicken-stock') * vegetarian / base.servings;
+    sizedIngredients.push(['veg-stock','Prepared vegetarian vegetable stock',vegStock,'ml','Cupboard'],
+      ['cannellini-beans','Tinned cannellini beans',vegetarian/2,'tins','Cupboard']);
+    prep['veg-stock'] = 'Use stock marked suitable for vegetarians. If using a cube or concentrate, prepare it following the packet, then measure '+vegStock+' ml.';
+    prep['cannellini-beans'] = 'Use tinned, ready-cooked beans. Drain and rinse the amount shown in a sieve.';
+    const chickenStock = quantities.get('chicken-stock') * meat / base.servings;
+    const panTools = mixed ? ['2 suitably sized saucepans with lids','2 separate stirring spoons'] : ['Saucepan with lid','Wooden spoon'];
+    const checkRoots = 'Check the roots with a fork. They should be nearly tender. Simmer longer if needed before adding the dumplings.';
+    const tasks = [
+      task('Soften the vegetables',resolveRootKeys(['onion','carrots','parsnips','olive-oil']).join(' '),
+        'Heat the measured oil in a saucepan over medium heat. Add the diced onion and prepared '+rootDescription+'. Stir often for 8 minutes. Add a pinch of black pepper once the onion softens.'+
+        (mixed?' Before handling the chicken, move about '+Math.round(share*100)+'% of the softened vegetables into a second saucepan for the vegetarian portions. Leave the rest in the chicken saucepan.':''),
+        mixed?'The vegetables have softened and the two pans are ready.':'The onion is soft and the roots have started to colour.',panTools),
+      {...task(mixed?'Start the chicken stew simmer and the vegetarian stew':'Start the vegetarian stew simmer',
+        mixed?'veg-stock cannellini-beans chicken-thighs chicken-stock':'veg-stock cannellini-beans',
+        'Pour '+vegStock+' ml of prepared vegetarian stock into the vegetarian saucepan and add the drained beans. Bring to a gentle simmer.'+
+        (mixed?' On a separate raw-meat board, cut the chicken thighs into 3 cm pieces. Add them and '+chickenStock+' ml of prepared chicken stock to the chicken saucepan. Wash your hands and clean the raw-meat board, knife and work surface. Use separate spoons for the two pans. Bring the chicken stew to a gentle simmer. Once both pans are simmering, start a 20-minute timer.':' Start a 20-minute timer when the stew begins simmering.')+
+        ' Move straight on to mix the dumplings. Stir '+(mixed?'each pan with its own spoon':'the stew')+' after about 7 and 14 minutes. '+
+        (mixed?'When the timer finishes, '+probe('the largest chicken piece')+' ':'')+checkRoots,
+        mixed?'Both pots have simmered for at least 20 minutes, the chicken is cooked through and the roots in both pans are nearly tender.':'The stew has simmered for 20 minutes and the roots are nearly tender.',
+        [...panTools,...(mixed?['Separate raw-meat board and knife']:[])]),
+        whileCooking:'Start the 20-minute simmer timer, then mix the dumpling dough. Wait for the simmer and check the stew before adding dumplings.'},
+      task('Mix the thyme dumplings','self-raising-flour butter milk dried-thyme',
+        'While the stew simmers, rub the cold butter into the flour and thyme in a mixing bowl until crumbly. Stir in the milk just until a soft dough forms. Keep the dough in the bowl until the simmer is finished.',
+        'The dough is soft and the stew is still simmering.',['Mixing bowl','Spoon']),
+      task('Add and steam the dumplings','',
+        'Wait for the first simmer timer and check the roots'+(mixed?' in both pans and the chicken':'')+' before adding the dumplings. Use two spoons to drop '+(vegetarian*2)+' spoonfuls of dough onto the vegetarian stew'+(mixed?', then drop '+(meat*2)+' onto the chicken stew with separate spoons': '')+'. Put the lid'+(mixed?'s on both pans':' on the pan')+' and start a timer for 15–18 minutes. Simmer gently without stirring. At 15 minutes split a dumpling'+(mixed?' from each pan':'')+' to check that the centre is fluffy with no wet dough. If needed, cover and cook longer.',
+        'The dumplings are fluffy all the way through.',mixed?['2 pairs of spoons for the dumplings']:['Two spoons']),
+      task('Serve the stew and dumplings','',
+        mixed?'Serve the vegetarian stew first, using its own ladle and bowls. Then use a different ladle to serve the chicken stew.':'Ladle the stew into bowls and share out the dumplings.',
+        'Each bowl has its own stew and two dumplings.',mixed?['2 ladles','Bowls']:['Ladle','Bowls'])
+    ].map((stage,sourceStage)=>({...stage,uses:stage.uses.filter(Boolean),sourceStage}));
+    return {...base,id,household,servings:total,fixedBatch:true,cost:0,firstPrep,prep,
+      title:mixed?'Chicken and vegetarian root veg stew with thyme dumplings':'Vegetarian root veg stew with thyme dumplings',
+      description:'Thyme dumplings and '+rootDescription+' with '+(mixed?'separate chicken and cannellini bean stews.':'cannellini beans and vegetarian stock.'),
+      batchNote:meat+' meat · '+vegetarian+' vegetarian. Change the portion counts above to update the ingredients.',
+      flavour:'Thyme, softened roots and a rich broth give both versions the same cosy flavour.',
+      safety:{...base.safety,cooking:mixed?base.safety.cooking:'Use fully cooked tinned beans and simmer until the roots and dumplings are cooked through.'},
+      ingredients:sizedIngredients,beginnerTasks:tasks,steps:tasks.map(t=>t.instructions)};
+  }
+
+  window.CookHouseholdMeals = {supports:supportsFamilyStew, roots:rootChoices, idFor:familyStewIdFor, resolve:resolveFamilyStew};
 })();
