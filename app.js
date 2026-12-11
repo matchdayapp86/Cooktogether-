@@ -2468,7 +2468,7 @@ function ingredientPreparationHelp(r,i,portions){
   const personPrefs=name=>Object.hasOwn(state.foodPreferences||{},name)?state.foodPreferences[name]||{}:{};
   let homeDiners=state.members.slice(0,1), homeDinersChosen=false, homeFeatureIndex=0, homeFeatureTimer, homeFeaturePaused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const homeSuggestionsKey='cook-together-home-suggestions';
-  let homeFeatureRecipes=null, lastHomeRecipeIds=[];
+  let homeFeatureRecipes=null, lastHomeRecipeIds=[], homeInspirationOpen=false;
   let swipeStart=null;
   const chosenDiners=()=>state.members.filter(name=>homeDiners.includes(name));
   function fitsDiners(recipe){
@@ -2524,7 +2524,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function scheduleHomeFeature(){
     clearTimeout(homeFeatureTimer);
-    if(!homeFeaturePaused&&!document.hidden&&document.querySelector('#home-feature[data-rotates="true"]')){
+    if(!homeFeaturePaused&&!document.hidden&&document.querySelector('#home-inspiration-toggle[open] #home-feature[data-rotates="true"]')){
       homeFeatureTimer=setTimeout(()=>{
         if(document.querySelector('#home-feature .home-slide :focus, #modal-root [role="dialog"]')){
           scheduleHomeFeature();
@@ -2537,7 +2537,7 @@ function ingredientPreparationHelp(r,i,portions){
   function moveHomeFeature(direction){
     const recipes=homeFeatureRecipes;
     const card=document.getElementById('home-feature');
-    if(!card||!recipes||recipes.length<2)return;
+    if(!card?.closest('details')?.open||!recipes||recipes.length<2)return;
     homeFeatureIndex=(homeFeatureIndex+direction+recipes.length)%recipes.length;
     card.querySelector('.home-slide').outerHTML=homeSuggestionCard(recipes[homeFeatureIndex]);
     card.querySelector('.home-slide-count').textContent=(homeFeatureIndex+1)+' of '+recipes.length;
@@ -2574,18 +2574,21 @@ function ingredientPreparationHelp(r,i,portions){
     return `<div class="home-preview simple-home">
       ${homeTodayDashboard(today,todayMeals,findRecipe)}
       <section class="home-inspiration" aria-labelledby="home-inspiration-title">
-        <h2 class="garden-title garden-home" id="home-inspiration-title">Fancy some inspiration?</h2><p class="simple-home-intro">Find something different to cook.</p>
-        <div class="home-preview-feature" id="home-feature" data-rotates="${recipes.length>1}">
-          ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content home-preview-empty">No suggested recipes match your current preferences and appliances.</p>'}
-          ${recipes.length>1?`<div class="home-slide-controls">
-            <span class="home-slide-count">${homeFeatureIndex+1} of ${recipes.length}</span>
-            <div class="home-slide-buttons">
-              ${btn('‹','home-recipe-prev','aria-label="Previous recipe"','btn btn-plain')}
-              ${btn(homeFeaturePaused?'Play':'Pause','home-recipe-pause','','btn btn-plain')}
-              ${btn('›','home-recipe-next','aria-label="Next recipe"','btn btn-plain')}
-            </div>
-          </div>`:''}
-        </div>
+        <details class="simple-extra home-inspiration-toggle" id="home-inspiration-toggle"${homeInspirationOpen?' open':''}>
+          <summary id="home-inspiration-title">Fancy some inspiration?</summary>
+          <p class="simple-home-intro">Find something different to cook.</p>
+          <div class="home-preview-feature" id="home-feature" data-rotates="${recipes.length>1}">
+            ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content home-preview-empty">No suggested recipes match your current preferences and appliances.</p>'}
+            ${recipes.length>1?`<div class="home-slide-controls">
+              <span class="home-slide-count">${homeFeatureIndex+1} of ${recipes.length}</span>
+              <div class="home-slide-buttons">
+                ${btn('‹','home-recipe-prev','aria-label="Previous recipe"','btn btn-plain')}
+                ${btn(homeFeaturePaused?'Play':'Pause','home-recipe-pause','','btn btn-plain')}
+                ${btn('›','home-recipe-next','aria-label="Next recipe"','btn btn-plain')}
+              </div>
+            </div>`:''}
+          </div>
+        </details>
         <div class="home-start-actions" aria-label="Where to start">${todayMeals.length?findRecipe:''}${btn(ic('calendar')+' Plan meals '+ic('arrow'),'go-planner')}${btn(ic('pantry')+' Use my pantry '+ic('arrow'),'go-pantry')}</div>
         <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
           <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
@@ -2625,6 +2628,11 @@ function ingredientPreparationHelp(r,i,portions){
           </form></details>`;
       }).join('')}</div>`;
   }
+  document.addEventListener('toggle',ev=>{
+    if(ev.target.id!=='home-inspiration-toggle'||!ev.target.isConnected)return;
+    homeInspirationOpen=ev.target.open;
+    scheduleHomeFeature();
+  },true);
   document.addEventListener('visibilitychange',scheduleHomeFeature);
   document.addEventListener('pointerdown',ev=>{
     if(ev.target.closest('#home-feature .home-slide'))swipeStart=ev.clientX;
@@ -3330,7 +3338,7 @@ function ingredientPreparationHelp(r,i,portions){
     const dateScrollLeft=previousDateStrip?.scrollLeft||0;
     const shoppingLists=document.querySelectorAll('#app .shopping-list-choice');
     if(shoppingLists.length)openShoppingLists=new Set([...shoppingLists].filter(list=>list.open).map(list=>list.dataset.shoppingList));
-    if(page!=='home')homeFeatureRecipes=null;
+    if(page!=='home'){homeFeatureRecipes=null;homeInspirationOpen=false;}
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage?.day);return;}
     queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&page==='recipes'?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];
     for(const el of document.querySelectorAll('.simple-meal-options'))if(expandedMealOptions.includes(el.dataset.slot))el.open=true;
@@ -3348,7 +3356,7 @@ function ingredientPreparationHelp(r,i,portions){
   function navigate(next){
     if(!navItems.some(n=>n[0]===next))next='home';
     if(next!==page)document.getElementById('toast').classList.remove('show');
-    if(next==='home')homeFeatureRecipes=null;
+    if(next==='home'){homeFeatureRecipes=null;homeInspirationOpen=false;}
     if(window.history.state?.cookTogetherRecipe||(next!==page&&window.history.state?.cookTogetherGuide)){
       // Replace the detail history entry when choosing another section directly.
       const {cookTogetherRecipe,cookTogetherGuide,cookTogetherPrep,cookTogetherCookReview,cookTogetherMealPicker,cookTogetherPickerSnapshot,...pageState}=window.history.state;

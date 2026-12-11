@@ -77,6 +77,8 @@ const hooks=`window.cookTest={
  await page.goto(base+'/');
  const mobileNav=page.getByRole('navigation',{name:'Mobile navigation'});
  const carousel=page.locator('#home-feature');
+ const inspiration=page.locator('#home-inspiration-toggle summary');
+ assert(!await carousel.isVisible());
  assert(await carousel.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
  assert.equal(await page.locator('main').getByText('Cooking School',{exact:false}).count(),0);
  const mobileLabels=['Home','Recipes','Meal Planning','Shopping','Pantry','Settings'];
@@ -95,8 +97,10 @@ const hooks=`window.cookTest={
  assert.equal(await page.locator('main nav, main .beginner-home-choice, main .home-today').count(),0);
  assert(await carousel.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.home-welcome'))&Node.DOCUMENT_POSITION_FOLLOWING)));
  const counter=carousel.locator('.home-slide-count');
+ assert(!await carousel.isVisible());
+ assert(await inspiration.isVisible());
+ await inspiration.click();
  const startingTitle=await carousel.locator('h2').innerText();
- assert(await page.getByRole('heading',{name:'Fancy some inspiration?'}).isVisible());
  assert.match(await counter.innerText(),/^1 of /);
  await page.waitForFunction(()=>document.querySelector('.home-slide-count')?.textContent.startsWith('2 of '));
  assert.notEqual(await carousel.locator('h2').innerText(),startingTitle);
@@ -128,10 +132,14 @@ const hooks=`window.cookTest={
  const firstBatch=await readCarousel();
  await mobileNav.getByRole('button',{name:'Shopping',exact:true}).click();
  await page.goBack();
+ assert(!await carousel.isVisible());
+ await inspiration.click();
  assert.equal(await counter.innerText(),'1 of 10');
  const secondBatch=await readCarousel();
  assert(secondBatch.every(id=>!firstBatch.includes(id)));
  await page.reload();
+ assert(!await carousel.isVisible());
+ await inspiration.click();
  assert.equal(await counter.innerText(),'1 of 10');
  await carousel.getByRole('button',{name:'Pause'}).click();
  const thirdBatch=await readCarousel();
