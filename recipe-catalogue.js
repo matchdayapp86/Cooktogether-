@@ -23531,14 +23531,14 @@ window.COOK_RECIPES = [
       [
         "chicken-breast",
         "Boneless chicken breast",
-        600.0,
+        600,
         "g",
         "Meat"
       ],
       [
         "peanut-butter",
         "Smooth peanut butter",
-        75.0,
+        75,
         "g",
         "Cupboard"
       ],
@@ -23552,21 +23552,21 @@ window.COOK_RECIPES = [
       [
         "soy-sauce",
         "Reduced-salt soy sauce",
-        2.0,
+        2,
         "tbsp",
         "Cupboard"
       ],
       [
         "lime",
         "Lime",
-        1.0,
+        1,
         "whole",
         "Fresh produce"
       ],
       [
         "honey",
         "Honey",
-        1.0,
+        1,
         "tbsp",
         "Cupboard"
       ],
@@ -23580,42 +23580,42 @@ window.COOK_RECIPES = [
       [
         "garlic",
         "Garlic cloves",
-        2.0,
+        2,
         "whole",
         "Fresh produce"
       ],
       [
         "fresh-ginger",
         "Fresh ginger",
-        15.0,
+        15,
         "g",
         "Fresh produce"
       ],
       [
         "vegetable-oil",
         "Vegetable oil",
-        1.0,
+        1,
         "tbsp",
         "Cupboard"
       ],
       [
         "rice",
         "Basmati rice",
-        300.0,
+        300,
         "g",
         "Cupboard"
       ],
       [
         "cucumber",
         "Cucumber",
-        1.0,
+        1,
         "whole",
         "Fresh produce"
       ],
       [
         "rice-vinegar",
         "Rice vinegar",
-        1.0,
+        1,
         "tbsp",
         "Cupboard"
       ]
@@ -23623,10 +23623,10 @@ window.COOK_RECIPES = [
     "steps": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
       "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
+      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Leave the heat off. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
       "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
-      "Serve chicken with rice, warm satay sauce and cucumber."
+      "Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Serve chicken with rice, warm satay sauce and cucumber."
     ],
     "prep": {
       "chicken-breast": "Keep chilled until Task 2. You will slice it on a separate board after setting the serving sauce aside.",
@@ -23668,12 +23668,12 @@ window.COOK_RECIPES = [
     "methodBeforeBeginner": [
       "Stir the soy sauce, lime juice and honey into the measured peanut butter a little at a time in a clean bowl. Stir in the lime zest, curry powder, crushed garlic and grated ginger until evenly mixed.",
       "Before handling the raw chicken, use a clean spoon to divide the peanut mixture. Put two spoonfuls into a clean saucepan for the serving sauce for every spoonful put into a second bowl. Slice the chicken into strips about 2 cm thick on a separate board and turn them in the mixture in the bowl. Keep the saucepan separate from the raw chicken and its utensils. Wash your hands, the board and the knife. Cover the chicken and refrigerate for 20 minutes.",
-      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
+      "Stir the coconut milk into the reserved peanut mixture in the saucepan with a clean spoon. Leave the heat off. Put the sliced cucumber in a separate clean bowl. Pour over the measured rice vinegar and turn the slices with a clean spoon until lightly coated.",
       "Cook rice following pack instructions. Heat oil in a frying pan over medium heat; fry chicken strips in batches for 8–12 minutes, turning until cooked through.",
       "Check the middle of the thickest strips in each batch using a clean food thermometer. When the centre stays at 75°C or higher for 30 seconds, move the cooked strips to a clean plate with clean tongs. If the chicken falls short, keep cooking and check again with a clean probe. Discard the marinade left in the raw chicken bowl.",
-      "Serve chicken with rice, warm satay sauce and cucumber."
+      "Warm over low heat for 5 minutes, stirring often. Add a small splash of water at a time if needed to make the sauce pourable. Serve chicken with rice, warm satay sauce and cucumber."
     ],
-    "instructionVersion": 29,
+    "instructionVersion": 30,
     "beginnerTasks": [
       {
         "title": "Mix the peanut satay base",
@@ -23741,19 +23741,7 @@ window.COOK_RECIPES = [
           "Clean spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Pour the measured coconut milk into the clean saucepan of peanut mixture you set aside in Task 2. Stir with a clean spoon until the coconut milk and peanut mixture are evenly combined."
-      },
-      {
-        "title": "Warm the satay sauce",
-        "uses": [],
-        "skills": [],
-        "check": "The sauce is warm and smooth and pours from a spoon.",
-        "tools": [
-          "Saucepan",
-          "Heatproof spoon or spatula"
-        ],
-        "sourceStage": 1,
-        "instructions": "Set the saucepan over low heat for 5 minutes, stirring often and scraping along the bottom to stop the sauce sticking. If it is too thick to pour, stir in a small splash of water at a time until it pours easily from the spoon."
+        "instructions": "Pour the measured coconut milk into the clean saucepan of peanut mixture you set aside in Task 2. Stir with a clean spoon until the coconut milk and peanut mixture are evenly combined. Leave the heat off. Warm this sauce only after checking the last batch of chicken."
       },
       {
         "title": "Dress the cucumber in a separate bowl",
@@ -23785,7 +23773,7 @@ window.COOK_RECIPES = [
           "Fork"
         ],
         "sourceStage": 2,
-        "instructions": "Cook rice following pack instructions."
+        "instructions": "Check the rice packet for the cooking time. Allow for every batch of chicken and the final sauce step when deciding when to start the rice. Cook rice following pack instructions."
       },
       {
         "title": "Fry the chicken strips in batches",
@@ -23818,7 +23806,20 @@ window.COOK_RECIPES = [
           "Clean plate"
         ],
         "sourceStage": 3,
-        "instructions": "Insert a clean food thermometer into the middle of one of the thickest strips, going in from the side. Check that the centre stays at or above 75°C for 30 seconds. If it falls short, keep cooking and check again with a clean probe. Use clean tongs to move the cooked strips to a clean plate. If there are more strips to cook, return to the frying task for each batch. Once all the chicken is cooked, discard the marinade left in the raw chicken bowl."
+        "instructions": "Insert a clean food thermometer into the middle of one of the thickest strips, going in from the side. Check that the centre stays at or above 75°C for 30 seconds. If it falls short, keep cooking and check again with a clean probe. Use clean tongs to move the cooked strips to a clean plate. If there are more strips to cook, return to the frying task for each batch. Once all the chicken is cooked, discard the marinade left in the raw chicken bowl.",
+        "whileCooking": "Once all batches have passed the cooking checks, warm the reserved sauce straight away."
+      },
+      {
+        "title": "Warm the satay sauce",
+        "uses": [],
+        "skills": [],
+        "check": "The sauce is warm and smooth and pours from a spoon.",
+        "tools": [
+          "Saucepan",
+          "Heatproof spoon or spatula"
+        ],
+        "sourceStage": 4,
+        "instructions": "Set the saucepan over low heat for 5 minutes, stirring often and scraping along the bottom to stop the sauce sticking. If it is too thick to pour, stir in a small splash of water at a time until it pours easily from the spoon."
       },
       {
         "title": "Serve the chicken, satay sauce and cucumber",

@@ -1667,10 +1667,10 @@
           ['self-raising-flour',150],['butter',55],['milk',80]);
         ready('onion');startVegetables();
         step('Start the meat and vegetable stew — 10 minutes',[key,'onion','rapeseed-oil',vegKey,flavourKey,meat.stock],
-          rawBoard+' Cut into 1.5 cm pieces. '+cleanBoard+' Cook the onion in the oil over medium heat for 5 minutes. Add the meat and brown for 6–8 minutes. Add the stock and '+veg.name+' and start a 10-minute gentle simmer timer. Move on NOW to prepare the dumpling dough while the stew simmers, but do not add it yet. When the timer finishes, '+probe('the largest piece of meat')+
+          rawBoard+' Cut into 1.5 cm pieces. '+cleanBoard+' Cook the onion in the oil over medium heat for 5 minutes. Add the meat and brown for 6–8 minutes. Add the stock and '+veg.name+' and bring to a gentle simmer. When small bubbles rise steadily, start the simmer timer for 10 minutes. Move on NOW to prepare the dumpling dough while the stew simmers, but do not add it yet. When the timer finishes, '+probe('the largest piece of meat')+
           ' If the meat or vegetables need longer, keep simmering before adding dumplings. '+flavourText,'The first 10-minute simmer is finished and the meat is safely cooked through.',['Separate board','Knife','Large saucepan with lid','Food thermometer']);
         step('Prepare the dumpling dough during the simmer',['self-raising-flour','butter','milk'],
-          'While the stew is gently simmering for its first 10 minutes, rub cold butter into the flour in a mixing bowl until crumbly. Stir in the milk just until a soft dough forms. Leave the dough in its bowl. Wait until the stew has finished its initial simmer and the meat is cooked before adding the dumplings.',
+          'While the first simmer timer runs, rub cold butter into the flour in a mixing bowl until crumbly. Stir in the milk just until a soft dough forms. Leave the dough in its bowl. Wait until the stew has finished its initial simmer and the meat is cooked before adding the dumplings.',
           'The dumpling dough is soft and ready, but is not in the stew yet.',['Mixing bowl','Spoon']);
         step('Add and steam the dumplings — 15–18 minutes',['self-raising-flour'],
           (mildHerb?'Once the initial 10-minute simmer is finished, check that the meat is cooked through. '+adjustSeasoning+' Use two spoons':'Once the initial 10-minute simmer is finished and the meat is safely cooked, use two spoons')+

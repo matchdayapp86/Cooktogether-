@@ -347,12 +347,13 @@ function nextTaskTiming(recipe,index,nextIsSauce=false){
  const timerCheck=nextText.match(/^When the ([a-z]+(?: [a-z]+)?) timer (?:ends|goes off|sounds)\b/i);
  if(timerCheck)return 'Wait for the '+timerCheck[1]+' timer, then use the cooking checks in the next task.';
 
+ if(task.title==='Start the meat and vegetable stew — 10 minutes')return 'As soon as the 10-minute simmer timer starts, move on to make the dough. Wait for the timer and check the meat before adding dumplings.';
  if(recipe.id==='chicken-satay-cucumber-rice'){
   if(task.title==='Marinate the chicken for 20 minutes'&&/^Add coconut milk to the serving sauce/.test(next.title)){
    return 'Once the chicken is in the fridge, you can prep the reserved sauce with clean utensils. Give the chicken its full 20 minutes to marinate before frying.';
   }
   if(task.title==='Cook rice following pack instructions'&&next.title==='Fry the chicken strips in batches'){
-   return 'Follow the rice packet. If you cook the rice and chicken together, keep track of both pans and allow 8–12 minutes for each chicken batch.';
+   return 'Allow 8–12 minutes per chicken batch and 5 minutes for the sauce. If the rice takes less time, start frying first and return here to start the rice when its packet time remains. Finish the full marinade time before frying.';
   }
   if(task.title==='Fry the chicken strips in batches'&&next.title==='Check each batch of chicken is cooked'){
    return 'After frying this batch, move on to check it’s cooked through before lifting it out of the pan.';
@@ -555,7 +556,7 @@ function renderPacketTimer(index,action){
 }
 const BEGINNER_TIMER_KEY='cookTogetherBeginnerReminders29';
 let beginnerTimers=[];
-try{const raw=JSON.parse(localStorage.getItem(BEGINNER_TIMER_KEY)||'[]');if(Array.isArray(raw))beginnerTimers=raw.filter(t=>t&&typeof t.id==='string'&&typeof t.recipeId==='string'&&typeof t.title==='string'&&Number.isFinite(t.deadline)&&t.deadline>Date.now()-86400000&&t.deadline<Date.now()+86400000&&!(t.recipeId==='chicken-root-veg-dumpling-stew'&&(t.simmerTimerId||t.title==='Stir the simmering dish'))).slice(0,128);}catch{}
+try{const raw=JSON.parse(localStorage.getItem(BEGINNER_TIMER_KEY)||'[]');if(Array.isArray(raw))beginnerTimers=raw.filter(t=>t&&typeof t.id==='string'&&typeof t.recipeId==='string'&&typeof t.title==='string'&&Number.isFinite(t.deadline)&&t.deadline>Date.now()-86400000&&t.deadline<Date.now()+86400000&&!(t.recipeId==='chicken-root-veg-dumpling-stew'&&(t.simmerTimerId||t.title==='Stir the simmering dish')));}catch{}
 let beginnerAudio=null;
 const BEGINNER_VOLUME_KEY='cookTogetherBeginnerAlarmVolume1';
 let beginnerAlarmVolume=75;
@@ -573,7 +574,7 @@ function setBeginnerTimersExpanded(expanded){
 }
 const beginnerAlarmNodes=new Map();
 let announcedBeginnerTimers=new Set(beginnerTimers.filter(t=>t.alertedAt===t.deadline).map(t=>t.id));
-function saveBeginnerTimers(){try{localStorage.setItem(BEGINNER_TIMER_KEY,JSON.stringify(beginnerTimers));}catch{}}
+function saveBeginnerTimers(){try{localStorage.setItem(BEGINNER_TIMER_KEY,JSON.stringify(beginnerTimers));}catch{toast('Timers are running but could not be saved. Keep this page open.');}}
 function armBeginnerAudio(){
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
@@ -654,6 +655,17 @@ function scheduleSimmerStir(parent,now){
 }
 function startBeginnerTimer(r,task,index,seconds,option={seconds}){
  if(!Number.isFinite(seconds)||seconds<1||seconds>86400)return;
+ if(/^Add and steam the dumplings/.test(task.title)){
+  const simmer=beginnerTimers.find(t=>t.recipeId===r.id&&t.id===r.id+'|0|600'&&t.title==='Start the meat and vegetable stew — 10 minutes');
+  if(simmer){
+   if(simmer.deadline>Date.now()){
+    toast('Finish the 10-minute simmer and check the meat before adding dumplings.');
+    return;
+   }
+   removeBeginnerTimer(simmer.id+'|stir');
+   removeBeginnerTimer(simmer.id);
+  }
+ }
  if(isDumplingStew(r)&&/^Add and steam the dumplings/.test(task.title)){
   // Never let a new steaming timer replace the 20-minute chicken simmer early.
   const initial=beginnerTimers.find(t=>t.recipeId===r.id&&/^Start the (?:chicken|vegetarian) stew simmer/.test(t.title));
@@ -682,8 +694,7 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
   scheduleSimmerStir(main,now);
  }
  turns.forEach((turn,i)=>add(id+'|turn-'+i,turn.title,turn.seconds));
- for(const t of beginnerTimers.slice(0,-128))stopBeginnerAlarm(t.id);
- beginnerTimers=beginnerTimers.slice(-128);saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
+ saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
 
  const hint=document.getElementById('guide-timer-volume-hint');
  if(hint){
@@ -753,7 +764,7 @@ function renderBeginnerTimers(){
        <p class="beginner-timer-sound-note">${soundReady?'Three-ding alarm enabled.':'Tap Test alarm to enable and check sound.'} Use Test alarm and turn up your phone's media volume too. The three-note alarm repeats until stopped while the browser permits it. Phone notifications are optional and may be delayed or missed while the page is in the background, closed or the phone is locked; use your phone's Clock app for a dependable backup.</p>
      </div>
    </div>`;
- return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${alarmSettings}${beginnerTimers.map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${t.simmerTimerId?(t.deadline<=now?`<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}">Stirred</button>`:''):`${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button>`}</div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
+ return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${alarmSettings}${[...beginnerTimers].sort((a,b)=>a.deadline-b.deadline).map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${t.simmerTimerId?(t.deadline<=now?`<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}">Stirred</button>`:''):`${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button>`}</div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
 }
 function refreshBeginnerTimerPanels(){
  const active=document.activeElement,action=active?.dataset?.action,timerId=active?.dataset?.timerId,minutes=active?.dataset?.minutes;
@@ -1343,7 +1354,7 @@ function ingredientPreparationHelp(r,i,portions){
         add('Cook the vegetarian sausages','Use a separate clean frying pan and follow the pack for heat and timing. Turn regularly and check the centres are steaming hot. Use clean tongs to serve. Keep meat and its utensils out of this pan.',['Separate frying pan','Clean tongs'],[key]);sausage=true;
       }
       if(!roast&&t===r.beginnerTasks.at(-1)){
-        add('Serve the breakfasts',(r.breakfast.method==='oven-air'?'Toast the bread in a dry frying pan on the hob over medium heat, turning when golden. ':t.tools.includes('Grill')?'Split the rolls or muffins and toast the cut faces under the grill, watching constantly. ':'Toast the bread if needed. ')+'Share the sides and eggs you chose across all plates. Serve the vegetarian sausages first.'+(meat?' Use separate tongs to serve the cooked meat on the remaining plates.':'')+' Switch off the appliances. ',t.tools,t.uses);continue;
+        add('Serve the breakfasts',(r.ingredients.some(i=>i[0]==='baked-beans')?'Toast the bread in a dry frying pan on the hob over medium heat, turning when golden. ':t.tools.includes('Grill')?'Split the rolls or muffins and toast the cut faces under the grill, watching constantly. ':'Toast the bread if needed. ')+'Share the sides and eggs you chose across all plates. Serve the vegetarian sausages first.'+(meat?' Use separate tongs to serve the cooked meat on the remaining plates.':'')+' Switch off the appliances. ',t.tools,t.uses);continue;
       }
       const n=t.uses.some(k=>meatKeys.includes(k))?meat:total;
       let instructions=scaledInstruction(t.instructions,r,n);
@@ -1403,7 +1414,7 @@ function ingredientPreparationHelp(r,i,portions){
   function cleanInventory(raw){
     const result=Object.create(null);
     if(!raw||typeof raw!=='object'||Array.isArray(raw))return result;
-    for(const [key,entry] of Object.entries(raw).slice(0,300)){
+    for(const [key,entry] of Object.entries(raw)){
       if(!/^[a-z0-9-]{1,75}::[a-z]{1,12}$/.test(key)||!entry||typeof entry!=='object')continue;
       const qty=Number(entry.qty),unit=String(entry.unit||'');
       if(!Number.isFinite(qty)||qty<=0||qty>100000||!PANTRY_UNITS.includes(unit)||!key.endsWith('::'+unit))continue;
@@ -1432,7 +1443,7 @@ function ingredientPreparationHelp(r,i,portions){
   function cleanPurchases(value){
     if(!Array.isArray(value))return [];
     const seen=new Set(),result=new Map();
-    for(const x of value.slice(0,300)){
+    for(const x of value){
       if(!x||typeof x!=='object')continue;
       const key=String(x.key||''),qty=Number(x.qty);
       if(seen.has(key)||!Number.isFinite(qty)||qty<=0||qty>100000)continue;
@@ -1452,13 +1463,15 @@ function ingredientPreparationHelp(r,i,portions){
       res[id]={};for(const [person,liked] of Object.entries(people).slice(0,15))if(typeof person==='string'&&person.length<=40&&liked===true)res[id][person]=true;
     }return res;
   }
+  // Only restart in-progress guides whose task order has changed.
+  const guideRevision=r=>r.id.split('~')[0]==='chicken-satay-cucumber-rice'?30:29;
   function cleanCookAlong(raw){
     const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
     for(const [key,val] of Object.entries(raw).slice(0,80)){
       const [day,id,extra]=key.split('|');
       if(extra!==undefined||!(day==='recipe'||validPlanKey(day))||!id||!val||typeof val!=='object')continue;
       const r=recipeById(id);if(!r)continue;
-      out[key]={instructionsVersion:29,updatedInstructions:val.instructionsVersion!==29,step:val.instructionsVersion===29?Math.min(guideTaskCount(r)+2,Math.max(0,Math.floor(Number(val.step)||0))):0,portions:r.fixedBatch?r.servings:Math.min(12,Math.max(1,Math.floor(Number(val.portions)||r.servings))),checked:Array.isArray(val.checked)?val.checked.filter(i=>Number.isInteger(i)&&i>=0&&i<r.ingredients.length).slice(0,100):[],prepVisitedV22:!!val.prepVisitedV22,sauceEnabled:!!val.sauceEnabled,sauceTimelineVersion:Number(val.sauceTimelineVersion)===1?1:0,sessionId:/^[0-9]{13}-[a-z0-9]{4,10}$/.test(String(val.sessionId||''))?val.sessionId:null};
+      out[key]={instructionsVersion:guideRevision(r),updatedInstructions:val.instructionsVersion!==guideRevision(r),step:val.instructionsVersion===guideRevision(r)?Math.min(guideTaskCount(r)+2,Math.max(0,Math.floor(Number(val.step)||0))):0,portions:r.fixedBatch?r.servings:Math.min(12,Math.max(1,Math.floor(Number(val.portions)||r.servings))),checked:Array.isArray(val.checked)?val.checked.filter(i=>Number.isInteger(i)&&i>=0&&i<r.ingredients.length).slice(0,100):[],prepVisitedV22:!!val.prepVisitedV22,sauceEnabled:!!val.sauceEnabled,sauceTimelineVersion:Number(val.sauceTimelineVersion)===1?1:0,sessionId:/^[0-9]{13}-[a-z0-9]{4,10}$/.test(String(val.sessionId||''))?val.sessionId:null};
     }return out;
   }
   function cleanCooked(v,plan){
@@ -1524,7 +1537,7 @@ function ingredientPreparationHelp(r,i,portions){
   const shortPlanDate=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short'});
   const planDayName=day=>isoDay(day)?currentDay(new Date(day+'T12:00:00')):day;
   const planDayLabel=day=>planDayName(day)+' '+shortPlanDate.format(new Date(planDate(day)+'T12:00:00'));
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{toast('Browser storage is unavailable. Changes may not be saved.')}};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{queueMicrotask(()=>toast('Changes could not be saved. Check your browser storage before leaving.'));return false}};
   function reconcilePlanDates(data,now=new Date()){
     const today=localDateKey(now);
     let changed=false;
@@ -2366,7 +2379,7 @@ function ingredientPreparationHelp(r,i,portions){
       if(has('vegetarian-sausages'))add(recipe.household?.vegetarian?'hob':b.method==='air'?'air':'oven','vegetarian sausages');
       if(has('back-bacon'))add(['air','oven-air'].includes(b.method)?'air':b.method==='bacon-oven'?'oven':'hob','bacon');
       for(const id of ['eggs','mushrooms','tomatoes','baked-beans'])if(has(id))add('hob',id==='baked-beans'?'beans':id);
-      if(has('baked-beans'))add(b.method==='oven-air'?'hob':'toaster','toast');
+      if(has('baked-beans'))add('hob','toast');
       if(has('bread-rolls')||has('english-muffins'))add('grill',has('bread-rolls')?'rolls':'muffins');
     }
     return '<ul class="cook-appliances">'+required.map(key=>{
@@ -2377,11 +2390,17 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function renderApplianceSetup(isSettings=false,inRecipe=false){
     const selected=Array.isArray(state.appliances)?state.appliances:[];
+    const illustrated=['hob','oven','air','microwave','slow'];
+    const input=key=>`<input type="checkbox" name="appliance" value="${key}" ${selected.includes(key)?'checked':''}>`;
     const fields=`<p>${inRecipe?'Select all you can use together. You can pick the hob, oven and air fryer at the same time.':'Tap the appliances you have. If your cooker has an oven and a hob, select both.'}</p>
       <fieldset><legend>Appliances in your kitchen</legend>
-        <div class="kitchen-appliance-grid">${applianceProfile.options.map(([key,label])=>`<label class="kitchen-appliance-tile">
+        <div class="kitchen-scene">
+          <img src="kitchen.webp" width="1536" height="1024" alt="">
+          ${applianceProfile.options.filter(([key])=>illustrated.includes(key)).map(([key,label])=>`<label class="kitchen-spot spot-${key}">${input(key)}<span>${label}</span></label>`).join('')}
+        </div>
+        <div class="kitchen-appliance-grid">${applianceProfile.options.filter(([key])=>!illustrated.includes(key)).map(([key,label])=>`<label class="kitchen-appliance-tile">
           ${kitchenIcon(key)}
-          <span>${label}</span><input type="checkbox" name="appliance" value="${key}" ${selected.includes(key)?'checked':''}>
+          <span>${label}</span>${input(key)}
         </label>`).join('')}</div>
       </fieldset>
       <output class="appliance-count" aria-live="polite">${applianceCount(selected.length)}</output>
@@ -2878,7 +2897,7 @@ function ingredientPreparationHelp(r,i,portions){
   function guideProgress(){
     if(!state.cookAlong||typeof state.cookAlong!=='object')state.cookAlong={};
     const key=guideStorageKey(),r=recipeById(guideId),n=guideTaskCount(r);
-    if(!state.cookAlong[key])state.cookAlong[key]={step:0,checked:[],portions:guideServings,instructionsVersion:29,sauceEnabled:!!(guideDay&&state.plan[guideDay]?.sauceEnabled),sauceTimelineVersion:1};
+    if(!state.cookAlong[key])state.cookAlong[key]={step:0,checked:[],portions:guideServings,instructionsVersion:guideRevision(r),sauceEnabled:!!(guideDay&&state.plan[guideDay]?.sauceEnabled),sauceTimelineVersion:1};
     const p=state.cookAlong[key];
     if(typeof p.sauceEnabled!=='boolean')p.sauceEnabled=false;
     if(p.sauceTimelineVersion!==1){
@@ -4588,7 +4607,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       state.inventory[match.key]={id:match.id,name:match.name,unit:match.unit,aisle:match.aisle,qty:Math.round(total*100)/100};
       state.pantry=state.pantry.filter(id=>id!==match.id);
       if(e.target.dataset.manualId)state.manual=state.manual.filter(m=>m.id!==e.target.dataset.manualId);
-      save();closePantryModal();render();toast('Added to pantry');return;
+      const saved=save();closePantryModal();render();if(saved)toast('Added to pantry');return;
     }
 
     if(e.target.id==='add-item-form'){e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')||'').trim(),qty=String(form.get('qty')||'').trim();if(!name)return;state.manual.push({id:'m-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:name.slice(0,65),qty:qty.slice(0,30),checked:false});save();render();toast('Extra item added')}

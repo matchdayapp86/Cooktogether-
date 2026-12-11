@@ -100,10 +100,10 @@ function cooked(id,s,c){
    bacon.whileCooking=c.eggs?'Fry the eggs while the bacon cooks. Check the bacon after 4 minutes.':'Check the bacon after 4 minutes and finish the vegetables.';
    tasks.splice(tasks.indexOf(beans)+1,0,bacon);
  }
- const serve=s.sides?(split?'Toast the bread in a clean, dry frying pan on the hob over medium heat, turning when golden. Work in batches. ':'Toast the bread. ')+'Divide the cooked breakfast between plates and serve with the toast.':s.roll||s.muffin
+ const serve=s.sides?'Toast the bread in a clean, dry frying pan on the hob over medium heat, turning when golden. Work in batches. If you have a toaster, you can use it instead. Divide the cooked breakfast between plates and serve with the toast.':s.roll||s.muffin
   ?`Split the ${breadName} in half and toast the cut sides under a medium grill, watching constantly. ${s.cheese?'Slice or grate the cheddar and put it on the hot muffin bases. ':''}Divide the ${fillings} between the ${breadName} and put the tops back on.`
   :'Lay out the bread. Divide the cooked bacon evenly over half the slices and top with the remaining slices.';
- tasks.push(task(s.sides?'Toast and serve':'Fill and serve',[breadId,...(s.cheese?['cheddar']:[])],`${serve} Serve straight away. Switch off the appliances you used.`,'The breakfast is ready to serve.',['Plates',...(s.sides?[split?'Frying pan':'Toaster']:[]),...(s.roll||s.muffin?['Grill']:[]),...(s.cheese?['Knife or grater']:[])]));
+ tasks.push(task(s.sides?'Toast and serve':'Fill and serve',[breadId,...(s.cheese?['cheddar']:[])],`${serve} Serve straight away. Switch off the appliances you used.`,'The breakfast is ready to serve.',['Plates',...(s.sides?['Frying pan']:[]),...(s.roll||s.muffin?['Grill']:[]),...(s.cheese?['Knife or grater']:[])]));
  const references=[c.sausage?(air?sausageReference:sausageCookingReference):null,c.bacon?(baconAir?baconAirReference:baconReference):null].filter(Boolean);
  if(baconInOven)references.push(thickBaconReference);
  const safetyNotes=[];

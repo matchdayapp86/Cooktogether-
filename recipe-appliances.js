@@ -130,6 +130,13 @@
       }
       return null;
     }
+    // Suggest the most useful combination only for a new full English.
+    // Never overwrite an explicitly selected method on a saved variant.
+    if (recipe.id === 'breakfast-full-english' && appliances.includes('air') && appliances.includes('hob')) {
+      const method = appliances.includes('oven') ? 'oven-air' : 'air';
+      const candidate = window.CookBreakfast.changed(recipe, 'method', method);
+      if (candidate && supports(candidate, appliances)) return candidate;
+    }
     if (supports(recipe, appliances)) return recipe;
     const cookbook = window.CookMethods;
     for (const choice of cookbook?.jacketChoices(recipe) || []) {
