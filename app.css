@@ -1387,3 +1387,12 @@ body .simple-shop-tabs button.shop-metric[aria-pressed="true"] :is(strong,small)
  .simple-shopping[data-view] .shopping-list-choice:not([hidden]),.simple-shopping[data-view] .meal-buy-items { display:block!important; }
  .simple-shopping .shopping-individual,.simple-shopping #shopping-bought,.simple-shopping #shopping-covered,.simple-shopping .shopping-tools { display:none!important; }
 }
+
+/* Recipe details: keep the two main choices clear and options expandable. */
+details.recipe-quick-plan.simple-extra { display:block; margin:10px 0; border:1px solid #b7d2be; box-shadow:none; }
+details.recipe-quick-plan.simple-extra > summary { min-height:44px; line-height:44px; }
+details.recipe-quick-plan[open] > .modal-control { margin-bottom:12px; }
+details.recipe-quick-plan[open] > .btn { margin-top:12px; width:100%; }
+.simple-recipe-options { margin:10px 0; }
+.recipe-overview-setup > .recipe-cook-cta { margin:12px 0; }
+.recipe-overview-setup > .recipe-cook-cta .btn-primary { width:100%; min-height:48px; }
