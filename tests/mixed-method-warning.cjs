@@ -65,3 +65,48 @@ for(const chop of chops){
   assert.equal(withCounts(chop,{meat:3,vegetarian:1}),null,chop.id+' generated another dinner');
 }
 console.log('PASS: '+chops.length+' pork-chop recipes blocked; seven supported shared-meal variants remain available.');
+
+// Mixed Full English zero-sausage variants must not gain an unwanted second main.
+let breakfastSplits=0;
+for(const c of [
+ {sausage:0,bacon:2,eggs:1,method:'oven'},
+ {sausage:0,bacon:2,eggs:1,method:'bacon-oven'},
+ {sausage:0,bacon:0,eggs:2,method:'oven'},
+ {sausage:1,bacon:2,eggs:1,method:'oven'},
+ {sausage:2,bacon:2,eggs:1,method:'oven-air'},
+ {sausage:4,bacon:0,eggs:4,method:'hob'}
+]) {
+ const id='breakfast-full-english~'+c.sausage+'-'+c.bacon+'-'+c.eggs+'~'+c.method;
+ const base=resolve(id);
+ assert(base,'Full English choice did not resolve: '+id);
+ for(const [meat,vegetarian] of [[3,1],[1,3],[2,2],[0,4],[6,6]]) {
+  const split=withCounts(base,{meat,vegetarian});
+  assert(split,'Full English split did not resolve: '+id+' '+meat+'/'+vegetarian);
+  const items=new Map(split.ingredients.map(i=>[i[0],i[2]]));
+  assert.equal(items.size,split.ingredients.length,'duplicate Full English ingredient');
+  assert.equal(items.get('vegetarian-sausages'),c.sausage?c.sausage*vegetarian:undefined,
+    'vegetarian sausages must follow the chosen per-person count');
+  assert.equal(items.get('pork-sausages'),c.sausage&&meat?c.sausage*meat:undefined,
+    'meat sausages must follow the chosen per-person count');
+  assert.equal(items.get('back-bacon'),c.bacon&&meat?c.bacon*meat:undefined,
+    'bacon must only be added for meat eaters');
+  assert.equal(items.get('eggs'),c.eggs*(meat+vegetarian)||undefined,
+    'eggs must be shared by the whole household');
+  assert.equal(items.get('baked-beans'),200*(meat+vegetarian),
+    'beans must be shared by the whole household');
+  const vegSteps=split.beginnerTasks.filter(t=>t.title==='Cook the vegetarian sausages');
+  assert.equal(vegSteps.length,c.sausage?1:0,'vegetarian cooking step must follow selection');
+  const stages=split.beginnerTasks.map(t=>t.title);
+  assert.equal(stages.at(-1),'Serve the breakfasts','breakfast must end with serving');
+  for(const task of split.beginnerTasks)for(const key of task.uses||[])
+   assert(items.has(key),'unknown ingredient in Full English step: '+key+' ('+id+')');
+  if(!c.sausage){
+   assert.doesNotMatch(split.household.note,/Vegetarian sausages · 2 per vegetarian/,
+     'mixed Full English zero-sausage substitution silently added sausages');
+   assert(!split.beginnerTasks.some(t=>t.uses?.includes('vegetarian-sausages')),
+     'no sausage step should refer to a missing ingredient');
+  }
+  breakfastSplits++;
+ }
+}
+console.log('PASS: '+breakfastSplits+' mixed Full English zero-sausage and quantity/step regressions.');
