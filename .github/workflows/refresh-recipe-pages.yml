@@ -1,0 +1,48 @@
+name: Refresh generated recipe pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/build-recipe-pages.cjs'
+      - '.github/workflows/refresh-recipe-pages.yml'
+      - 'recipe-catalogue.js'
+      - 'recipes-november.js'
+      - 'meat-recipes.js'
+      - 'everyday-meals.js'
+      - 'sunday-roasts.js'
+      - 'recipe-page-data.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-recipe-pages-main
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out current main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Generate all public and saved recipe pages
+        run: |
+          node scripts/build-recipe-pages.cjs
+          node scripts/build-recipe-pages.cjs --check
+      - name: Commit updated recipe entry points if changed
+        run: |
+          git add recipes sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Generated recipe pages already match."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate recipe pages with current planner assets"
+          git pull --rebase origin main
+          git push origin HEAD:main
