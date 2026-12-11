@@ -1928,21 +1928,18 @@
     const vegetableRecipe = catalogue.find(r=>r.id===pair.vegetarian);
     const total = meat + vegetarian, chicken = pair.protein==='chicken';
     const meatKey = chicken?'chicken-breast':'beef-mince';
-    const baseOilKey = pair.vegetarian==='lentil-bolognese'?'rapeseed-oil':'olive-oil';
-    // Use a distinct ingredient key: the vegetarian-base oil and the meat-pan oil
-    // are separate measured quantities, not the same shopping-list entry twice.
-    const oilKey = 'meat-cooking-oil';
+    const oilKey = pair.vegetarian==='lentil-bolognese'?'rapeseed-oil':'olive-oil';
     const meatName = chicken?'Boneless skinless chicken breast':'Lean beef mince';
     const id = pair.vegetarian+'~split-'+meat+'-'+vegetarian;
     const ingredients = vegetableRecipe.ingredients.map(([key,name,qty,...rest])=>
       [key,name,window.cookRecipeQuantity(vegetableRecipe,key,qty,total),...rest]);
     ingredients.push([meatKey,meatName,meat*(chicken?150:125),'g','Meat & fish'],
-      [oilKey,baseOilKey==='olive-oil'?'Olive oil for the meat':'Rapeseed oil for the meat',meat/6,'tbsp','Oils & condiments']);
+      [oilKey,oilKey==='olive-oil'?'Olive oil for the meat':'Rapeseed oil for the meat',meat/6,'tbsp','Oils & condiments']);
     const prep = {...vegetableRecipe.prep,
       [meatKey]:chicken?'Weigh the chicken and keep it chilled until the separate chicken step.':
         'Weigh the mince and keep it chilled until the separate meat step.',
       [oilKey]:'Measure this oil into a separate bowl for the meat pan.'};
-    const oilName = baseOilKey==='olive-oil'?'olive oil':'rapeseed oil';
+    const oilName = oilKey==='olive-oil'?'olive oil':'rapeseed oil';
     const cookMeat = task(chicken?'Fry the chicken separately':'Cook the beef mince separately', meatKey+' '+oilKey,
       (chicken
         ? 'Cut the chicken into even strips on a board reserved for raw meat. Heat the measured '+oilName+' in a separate frying pan over medium-high heat. Fry the chicken in uncrowded batches for 5–7 minutes per batch, turning the strips as they brown. '
