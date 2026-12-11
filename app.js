@@ -3037,16 +3037,27 @@ function ingredientPreparationHelp(r,i,portions){
     const day=days.includes(plannerDay)?plannerDay:
       (plannerDay&&days.find(d=>planDate(d)===planDate(plannerDay)))||days[0];
     const planned=plannedEntries();
-    const dayRow=d=>{
-      const active=d===day,slots=slotsForDay(d),count=slots.filter(slot=>recipeById(state.plan[slot]?.id)).length;
-      const names=slots.map(slot=>{const r=recipeById(state.plan[slot]?.id);return r?esc(baseMeal(r).title):''}).filter(Boolean);
-      return `<section class="simple-plan-day${active?' is-open':''}"><button type="button" class="planner-date simple-day-toggle" data-action="planner-day" data-day="${d}" aria-pressed="${active}" aria-expanded="${active}"><span><strong>${d===days[0]?'Today · ':''}${calendarDayLabel(d)}</strong><small>${count?names.join(' · '):'No meals planned'}</small></span><span class="simple-day-count">${count}/3 <span aria-hidden="true">${active?'⌃':'⌄'}</span></span></button>${active?`<div class="simple-day-content" id="planner-selected-day" tabindex="-1">${slots.map(renderPlanSlot).join('')}</div>`:''}</section>`;
-    };
+    const index=days.indexOf(day);
+    const dateCards=days.map(d=>{
+      const active=d===day,count=slotsForDay(d).filter(slot=>state.plan[slot]&&recipeById(state.plan[slot].id)).length;
+      return `<button type="button" class="planner-date simple-date-tile" data-action="planner-day" data-day="${d}" aria-pressed="${active}" aria-label="${calendarDayLabel(d)}${d===days[0]?', today':''}, ${count} of 3 meals planned"><span>${d===days[0]?'Today':planDayName(d).slice(0,3)}</span><strong>${Number(planDate(d).slice(-2))}</strong><small>${shortPlanDate.format(new Date(planDate(d)+'T12:00:00')).replace(/^\d+\s*/, '')}</small><span class="simple-date-count">${count}/3</span></button>`;
+    }).join('');
     return `${pageHead('','Meal plan','Choose breakfast, lunch or dinner for any day.')}
     <div class="planner-week simple-plan-summary"><div class="planner-week-summary"><span><strong>${planned.length} meal${planned.length===1?'':'s'}</strong> planned</span><span><strong>${planPrice()}</strong> estimated · ${pounds(state.budget*2)} two-week target</span></div>
     <div class="planner-shopping-actions">${btn(ic('cart')+' View shopping list','plan-shopping','','btn btn-primary')}</div>
     <p class="simple-plan-note">Meals drop off after their day has passed, even if not marked cooked. They won’t roll into the next week.</p></div>
-    <div class="simple-plan-days"><h2>Next 7 days</h2>${days.slice(0,7).map(dayRow).join('')}<h2>Following 7 days</h2>${days.slice(7).map(dayRow).join('')}</div>
+    <section class="simple-planner-calendar" aria-label="Choose a date">
+      <div class="simple-calendar-heading"><h2>Your next 14 days</h2><span>Swipe dates ↔</span></div>
+      <div class="simple-calendar-row">
+        <button type="button" class="simple-calendar-arrow" data-action="planner-day" data-day="${days[index-1]||''}" aria-label="Previous day" ${index===0?'disabled':''}>‹</button>
+        <div class="planner-dates simple-date-strip" role="group" aria-label="Select a day in the next two weeks">${dateCards}</div>
+        <button type="button" class="simple-calendar-arrow" data-action="planner-day" data-day="${days[index+1]||''}" aria-label="Next day" ${index===days.length-1?'disabled':''}>›</button>
+      </div>
+    </section>
+    <section class="simple-plan-day is-open" aria-labelledby="planner-selected-heading">
+      <div class="simple-selected-date"><h2 id="planner-selected-heading">${day===days[0]?'Today · ':''}${calendarDayLabel(day)}</h2><span>${slotsForDay(day).filter(slot=>state.plan[slot]&&recipeById(state.plan[slot].id)).length}/3 meals</span></div>
+      <div class="simple-day-content" id="planner-selected-day" tabindex="-1">${slotsForDay(day).map(renderPlanSlot).join('')}</div>
+    </section>
     <details class="simple-extra"><summary>About estimated costs</summary>${estimatedCostNote()}</details>`;
   }
   function shoppingBuyRow(item,day=''){
