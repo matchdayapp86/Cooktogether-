@@ -1928,18 +1928,21 @@
     const vegetableRecipe = catalogue.find(r=>r.id===pair.vegetarian);
     const total = meat + vegetarian, chicken = pair.protein==='chicken';
     const meatKey = chicken?'chicken-breast':'beef-mince';
-    const oilKey = pair.vegetarian==='lentil-bolognese'?'rapeseed-oil':'olive-oil';
+    const baseOilKey = pair.vegetarian==='lentil-bolognese'?'rapeseed-oil':'olive-oil';
+    // Use a distinct ingredient key: the vegetarian-base oil and the meat-pan oil
+    // are separate measured quantities, not the same shopping-list entry twice.
+    const oilKey = 'meat-cooking-oil';
     const meatName = chicken?'Boneless skinless chicken breast':'Lean beef mince';
     const id = pair.vegetarian+'~split-'+meat+'-'+vegetarian;
     const ingredients = vegetableRecipe.ingredients.map(([key,name,qty,...rest])=>
       [key,name,window.cookRecipeQuantity(vegetableRecipe,key,qty,total),...rest]);
     ingredients.push([meatKey,meatName,meat*(chicken?150:125),'g','Meat & fish'],
-      [oilKey,chicken||oilKey==='olive-oil'?'Olive oil for the meat':'Rapeseed oil for the meat',meat/6,'tbsp','Oils & condiments']);
+      [oilKey,baseOilKey==='olive-oil'?'Olive oil for the meat':'Rapeseed oil for the meat',meat/6,'tbsp','Oils & condiments']);
     const prep = {...vegetableRecipe.prep,
       [meatKey]:chicken?'Weigh the chicken and keep it chilled until the separate chicken step.':
         'Weigh the mince and keep it chilled until the separate meat step.',
       [oilKey]:'Measure this oil into a separate bowl for the meat pan.'};
-    const oilName = oilKey==='olive-oil'?'olive oil':'rapeseed oil';
+    const oilName = baseOilKey==='olive-oil'?'olive oil':'rapeseed oil';
     const cookMeat = task(chicken?'Fry the chicken separately':'Cook the beef mince separately', meatKey+' '+oilKey,
       (chicken
         ? 'Cut the chicken into even strips on a board reserved for raw meat. Heat the measured '+oilName+' in a separate frying pan over medium-high heat. Fry the chicken in uncrowded batches for 5–7 minutes per batch, turning the strips as they brown. '
@@ -1966,17 +1969,24 @@
     if (total>8) stages.unshift(task('Plan your batches','',
       'Set out roomy pans and work in batches as needed. Cook and safely serve one batch before starting another if your equipment cannot hold the full amounts. Divide the prep amounts evenly over the batches, keeping the meat separate.',
       'You know how many batches you need.',[]));
-    // Add the meat before the rice, pasta or tortillas are finished. A large
-    // meat batch can be started while the vegetable base simmers, with its own pan.
+    // The rice or spaghetti must already be cooking when the meat starts, so
+    // both components finish near the same time. Warming tortillas is a short
+    // finishing job: do it before the last chicken pan work, then assemble promptly.
     const starchIndex=stages.findIndex(t=>/^(?:Meanwhile cook rice|Meanwhile cook spaghetti|Warm the tortillas)/i.test(t.title));
-    if (starchIndex>=0) stages.splice(starchIndex,0,cookMeat);
-    else stages.push(cookMeat);
+    if(starchIndex>=0){
+      const starch=stages[starchIndex];
+      stages[starchIndex]={...starch,instructions:starch.instructions+
+        (chicken?
+          ' Stack the warmed tortillas under a clean tea towel and move directly to the chicken pan so the hot filling is ready just before serving.':
+          ' Start a packet-time timer as soon as the rice or pasta goes into the water. Move straight to the separate meat pan while it cooks; do not wait for it to finish before the next step. Check the timer and drain the pasta or fluff the rice when ready. Keep it covered and hot until both versions are ready.')};
+      stages.splice(starchIndex+1,0,cookMeat);
+    }else stages.push(cookMeat);
     stages.push(serve);
     const beginnerTasks = stages.map((stage,sourceStage)=>({...stage,sourceStage}));
     return {...vegetableRecipe,id,title:pair.title+' with '+pair.protein+' option',
       description:'One shared vegetarian base, with '+pair.protein+' cooked separately for the meat portions.',
       household:{base:pair.vegetarian,meat,vegetarian,meatIngredients:[meatKey,oilKey]},ingredients,prep,
-      servings:total,fixedBatch:true,cost:0,time:vegetableRecipe.time+15,
+      servings:total,fixedBatch:true,cost:0,time:vegetableRecipe.time+(total>8?15:5),
       batchNote:meat+' meat · '+vegetarian+' vegetarian. Change the portion counts above to update the ingredients.',
       requiredAppliances:['hob'],beginnerTasks,steps:beginnerTasks.map(stage=>stage.instructions),
       safety:{...vegetableRecipe.safety,cooking:'Cook the meat in its own pan and check it is thoroughly cooked. Serve the vegetarian portions with separate utensils.'},
