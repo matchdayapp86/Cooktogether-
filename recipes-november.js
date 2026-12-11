@@ -9400,11 +9400,11 @@
     "time": 530,
     "servings": 4,
     "cost": 0,
-    "description": "Fork-tender brisket pieces with a rich onion gravy. Slow cooker: LOW for 8 hours, plus preparation and finishing. Fixed four-portion batch.",
+    "description": "Put the brisket and potatoes straight into the slow cooker with carrots, onion and garlic. Cook on LOW for 8 hours, then thicken the onion gravy. Serves four.",
     "tags": [
       "Beef",
       "Slow Cooker",
-      "New to test"
+      "Kitchen-tested"
     ],
     "allergens": [
       "Fish (check sauce)",
@@ -9431,13 +9431,6 @@
         3,
         "cloves",
         "Fresh produce"
-      ],
-      [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
       ],
       [
         "carrots",
@@ -9470,7 +9463,7 @@
       [
         "beef-stock",
         "Prepared beef stock",
-        400,
+        600,
         "ml",
         "Cupboard"
       ],
@@ -9490,21 +9483,19 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
-      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
-      "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened.",
-      "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
+      "This is a fixed batch for four people. Use a slow cooker large enough for all the vegetables, meat and up to 600 ml of stock. Check that this quantity meets its manual minimum and maximum fill levels. Aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+      "Peel the potatoes and cut into 2 cm chunks. Peel the carrots and cut into 1 cm cubes. Peel and finely dice the onion. Peel and finely chop the garlic. Put the potatoes and carrots in the bottom of the slow cooker, then spread the onion and garlic over them.",
+      "On a separate board, cut the fully thawed brisket into 3 cm cubes. Put the raw beef straight on top of the vegetables in the slow cooker. Wash your hands, knife and board thoroughly with hot soapy water.",
+      "In a jug, stir the tomato purée, Worcestershire sauce and thyme into 550 ml of prepared beef stock. Pour evenly over the beef and vegetables. If needed, pour in up to 50 ml more stock, keeping within the cooker’s fill limits. Fit the lid and start cooking straight away.",
+      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots.",
+      "In a cup, stir the cornflour with 2 tbsp of cold water until smooth. Stir it gently into the gravy, leaving the soft potatoes intact. Switch to HIGH, cover and cook for 20–30 minutes until the gravy coats the back of a spoon.",
+      "Taste the gravy with a clean spoon. If needed, add a pinch of salt and a little black pepper. Spoon the brisket, potatoes and vegetables into bowls and ladle the gravy over them. Try crusty bread on the side to soak up the gravy. Cool leftovers in small portions and refrigerate promptly."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This is a fixed batch for four people. Use a slow cooker large enough for all the vegetables, meat and up to 600 ml of stock. Check that this quantity meets its manual minimum and maximum fill levels. Aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -9520,12 +9511,13 @@
           "carrots",
           "potatoes"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Peel the potatoes and cut into 2 cm chunks. Peel the carrots and cut into 1 cm cubes. Peel and finely dice the onion. Peel and finely chop the garlic. Put the potatoes and carrots in the bottom of the slow cooker, then spread the onion and garlic over them.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
-          "Knife"
+          "Knife",
+          "Slow cooker"
         ],
         "sourceStage": 1
       },
@@ -9534,8 +9526,8 @@
         "uses": [
           "beef-brisket"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-        "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
+        "instructions": "On a separate board, cut the fully thawed brisket into 3 cm cubes. Put the raw beef straight on top of the vegetables in the slow cooker. Wash your hands, knife and board thoroughly with hot soapy water.",
+        "check": "The beef is on top of the vegetables and your hands and utensils are clean.",
         "skills": [],
         "tools": [
           "Separate board",
@@ -9544,113 +9536,81 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
-        "uses": [
-          "beef-brisket",
-          "olive-oil"
-        ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
-        "skills": [],
-        "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
-        ],
-        "sourceStage": 3
-      },
-      {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "carrots",
+          "beef-stock",
           "tomato-puree",
           "worcestershire-sauce",
-          "dried-thyme",
-          "beef-stock"
+          "dried-thyme"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "In a jug, stir the tomato purée, Worcestershire sauce and thyme into 550 ml of prepared beef stock. Pour evenly over the beef and vegetables. If needed, pour in up to 50 ml more stock, keeping within the cooker’s fill limits. Fit the lid and start cooking straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
           "Slow cooker",
+          "Measuring jug",
           "Spoon"
         ],
-        "sourceStage": 4
+        "sourceStage": 3
       },
       {
         "title": "Cook on LOW",
         "uses": [
           "beef-brisket"
         ],
-        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
-        "check": "The dish is hot throughout and its meat or vegetables are fully tender.",
+        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots.",
+        "check": "The beef is cooked through and the beef, potatoes and carrots are fork-tender.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Food thermometer"
+          "Food thermometer",
+          "Fork"
         ],
-        "sourceStage": 5
+        "sourceStage": 4
       },
       {
         "title": "Finish the sauce",
         "uses": [
           "cornflour"
         ],
-        "instructions": "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened.",
-        "check": "Finish ingredients are combined and the sauce has the stated consistency.",
+        "instructions": "In a cup, stir the cornflour with 2 tbsp of cold water until smooth. Stir it gently into the gravy, leaving the soft potatoes intact. Switch to HIGH, cover and cook for 20–30 minutes until the gravy coats the back of a spoon.",
+        "check": "The gravy coats the back of a spoon.",
         "skills": [],
         "tools": [
           "Cup",
           "Spoon"
         ],
-        "sourceStage": 6
-      },
-      {
-        "title": "Boil potatoes",
-        "uses": [
-          "potatoes"
-        ],
-        "instructions": "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-        "check": "Potatoes are tender.",
-        "skills": [],
-        "tools": [
-          "Saucepan",
-          "Colander"
-        ],
-        "sourceStage": 7
+        "sourceStage": 5
       },
       {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating.",
+        "instructions": "Taste the gravy with a clean spoon. If needed, add a pinch of salt and a little black pepper. Spoon the brisket, potatoes and vegetables into bowls and ladle the gravy over them. Try crusty bread on the side to soak up the gravy. Cool leftovers in small portions and refrigerate promptly.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
           "Clean serving utensils",
           "Plates or bowls"
         ],
-        "sourceStage": 8
+        "sourceStage": 6
       }
     ],
     "prep": {
       "beef-brisket": "Keep chilled and fully thawed; cut as instructed.",
       "onion": "Peel and finely dice.",
-      "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
+      "garlic": "Peel and finely chop.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "tomato-puree": "Measure the amount shown.",
       "worcestershire-sauce": "Measure the amount shown.",
       "dried-thyme": "Measure the amount shown.",
-      "beef-stock": "Measure prepared liquid, not dry stock powder; make stock to the packet dilution.",
+      "beef-stock": "Make 600 ml following the packet instructions. Start with 550 ml and keep 50 ml for topping up if needed.",
       "cornflour": "Measure the amount shown.",
-      "potatoes": "Peel and cut into 2cm chunks."
+      "potatoes": "Peel and cut into even 2 cm chunks. These go into the slow cooker with the carrots."
     },
     "flavour": "Fork-tender brisket pieces with a rich onion gravy.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
-    "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "reviewStatus": "Kitchen-tested with the potatoes cooked alongside the brisket. The beef fell apart and the potatoes were soft.",
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Fish (check sauce)",
