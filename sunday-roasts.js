@@ -275,7 +275,7 @@
       '<option value="off"'+(!active?' selected':'')+'>'+defaultLabel+'</option>'+
       '<option value="on"'+(active?' selected':'')+'>'+alternateLabel+'</option></select></label>';
     const methods = [
-      picked('roastPotatoes')?select('airPotatoes','Roast potatoes',airPotatoes,'Oven','Air fryer'):'',
+      picked('roastPotatoes')?select('airPotatoes','Roast potatoes',airPotatoes,'Oven',microwaveGreens?'Air fryer (+ hob, oven & microwave)':'Air fryer (+ hob & oven)'):'',
       picked('peas')||picked('broccoli')?select('microwaveGreens','Peas and broccoli',microwaveGreens,'Hob','Microwave'):''
     ].join('');
     return '<fieldset class="sunday-choices" ' + (disabled ? 'disabled' : '') + '><legend>Choose your trimmings</legend>' +

@@ -2330,7 +2330,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function renderApplianceSetup(isSettings=false,inRecipe=false){
     const selected=Array.isArray(state.appliances)?state.appliances:[];
-    const fields=`<p>${inRecipe?'Tap the appliances you can use. We’ll suggest a setup for this meal.':'Tap the appliances you have. If your cooker has an oven and a hob, select both.'}</p>
+    const fields=`<p>${inRecipe?'Select all you can use together. You can pick the hob, oven and air fryer at the same time.':'Tap the appliances you have. If your cooker has an oven and a hob, select both.'}</p>
       <fieldset><legend>Appliances in your kitchen</legend>
         <div class="kitchen-appliance-grid">${applianceProfile.options.map(([key,label])=>`<label class="kitchen-appliance-tile">
           <span class="kitchen-appliance-drawing appliance-drawing-${key}" aria-hidden="true"></span>
@@ -3764,6 +3764,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return applianceProfile.supports(suggested,appliances)?suggested:null;
     }
     if(!recipe.breakfast)return applianceProfile.match(recipe,appliances);
+    if(['hob','oven','air'].every(key=>appliances.includes(key))){
+      const split=window.CookBreakfast.changed(recipe,'method','oven-air');
+      if(split&&applianceProfile.supports(split,appliances))return split;
+    }
     const air=appliances.includes('air')&&window.CookBreakfast.changed(recipe,'method','air');
     if(air&&applianceProfile.supports(air,appliances))return air;
     return applianceProfile.match(recipe,appliances);
@@ -3784,7 +3788,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const sameSetup=suggested&&(suggested.id===recipe.id||
       (recipe.breakfast&&suggested.breakfast?.method===recipe.breakfast.method));
     const changes=suggested?.sundayRoast;
-    const suggestion=changes?[
+    const suggestion=suggested?.breakfast?.method==='oven-air'?'oven for sausages, air fryer for bacon and hob for the rest':changes?[
       changes.airPotatoes?'air fryer for roast potatoes':'',
       changes.microwaveGreens?'microwave for the peas or broccoli':''
     ].filter(Boolean).join(' and '):applianceNames(applianceProfile.needsFor(suggested||recipe)[0]||[]);
@@ -3794,6 +3798,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         ${renderApplianceSetup(false,true)}
       </details>
       <p><strong>This setup uses</strong> ${esc(applianceNames(required))}.</p>
+      ${recipe.sundayRoast&& !disabled ? '<p>'+(recipe.sundayRoast.airPotatoes?'The meat roasts in the oven. Part-boil the potatoes on the hob, then crisp them in the air fryer.':'To use the hob, oven and air fryer together, tick Crispy roast potatoes below and choose Air fryer under Roast potatoes.')+'</p>':''}
       ${missing.length?`<p class="recipe-kitchen-missing">Your saved kitchen is missing ${esc(applianceNames(missing))} for this setup.</p>`:''}
       ${suggested&&!sameSetup?`<div class="recipe-kitchen-suggestion"><p>${esc(changes&&suggestion?'Use the '+suggestion+'.':'Suggested setup: '+(suggestion||'use your saved appliances')+'.')}</p>
         ${btn('Use suggested setup','apply-kitchen-method',`data-id="${esc(suggested.id)}"`,'btn btn-sm')}</div>`:''}

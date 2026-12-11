@@ -139,7 +139,7 @@
     }
     if (!recipe.breakfast) return null;
     const methods = recipe.breakfast.base === 'breakfast-steel-cut-oats'
-      ? ['pressure'] : ['hob', 'bacon-oven', 'air', 'oven'];
+      ? ['pressure'] : ['oven-air', 'hob', 'bacon-oven', 'air', 'oven'];
     for (const choice of methods) {
       const candidate = window.CookBreakfast.changed(recipe, 'method', choice);
       if (candidate && supports(candidate, appliances)) return candidate;

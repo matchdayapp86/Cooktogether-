@@ -23,11 +23,12 @@ const thickBaconReference='https://www.truebites.co.uk/products/smoked-back-baco
 const ovenBaconTiming='Choose the timing for your rashers. Bake thinner rashers for about 10–15 minutes, turning with tongs halfway through. Bake thicker rashers for about 12–20 minutes, turning with tongs halfway through.';
 const list=new Intl.ListFormat('en-GB');
 function cooked(id,s,c){
+ const split=c.method==='oven-air', baconAir=split||c.method==='air';
  const veg=!!s.veggie, air=c.method==='air', ingredients=[],tasks=[];
  const sausageId=veg?'vegetarian-sausages':'pork-sausages';
  const baconInOven=c.method==='bacon-oven', sausageOnHob=c.method==='hob';
- const oven=(c.sausage&&!air&&!sausageOnHob)||baconInOven, usesAir=air&&(c.sausage||c.bacon);
- const hob=s.sides||c.eggs||sausageOnHob||(c.bacon&&!air&&!baconInOven);
+ const oven=(c.sausage&&!air&&!sausageOnHob)||baconInOven, usesAir=baconAir&&(c.sausage||c.bacon);
+ const hob=s.sides||c.eggs||sausageOnHob||(c.bacon&&!baconAir&&!baconInOven);
  const ovenMeats=list.format([c.sausage?'sausages':'',baconInOven?'bacon':''].filter(Boolean));
  const hold=s.sides&&(c.sausage||c.bacon);
  if(c.sausage)ingredients.push(I(sausageId,veg?'Vegetarian sausages':'Pork sausages',c.sausage*4,'whole'));
@@ -45,12 +46,12 @@ function cooked(id,s,c){
   equipment.push('Oven','Oven gloves',baconInOven&&c.sausage?'Two rimmed baking trays':'Rimmed baking tray');
  }
  if(usesAir){
-  const fillings=list.format([c.sausage?'sausages':'',c.bacon?'bacon':''].filter(Boolean));
+  const fillings=list.format([c.sausage&&!split?'sausages':'',c.bacon?'bacon':''].filter(Boolean));
   setup.push(`Use the air fryer for the ${fillings}. Leave space around each piece and cook in batches if needed.`);
   equipment.push('Air fryer');
  }
  if(hob){
-  const hobItems=[sausageOnHob?'sausages':'',c.bacon&&!air&&!baconInOven?'bacon':'',c.eggs?'eggs':'',...(s.sides?['mushrooms','tomatoes','beans']:[])].filter(Boolean);
+  const hobItems=[sausageOnHob?'sausages':'',c.bacon&&!baconAir&&!baconInOven?'bacon':'',c.eggs?'eggs':'',...(s.sides?['mushrooms','tomatoes','beans']:[])].filter(Boolean);
   setup.push(`Use the hob for the ${list.format(hobItems)}.`);
   equipment.push('Hob');
  }
@@ -73,8 +74,8 @@ function cooked(id,s,c){
    tasks.push(task('Cook the sausages',[sausageId],veg?`Arrange the vegetarian sausages with space around them ${air?'in the air-fryer basket':'on an oven tray'}. Follow their packet ${air?'air-fryer':'oven'} setting and cooking time; vegetarian brands vary. Turn halfway through. If no ${air?'air-fryer':'oven'} instructions are provided, choose a product with instructions for this method. Move the cooked sausages to ${cookedPlate}.`:`${cookSausages} Follow the pack if it specifies a different time. ${meatCheck} Use clean tongs to move the cooked sausages to ${cookedPlate}.`,veg?'Sausages meet the packet cooking instructions and are steaming hot throughout.':meatCheck,[air?'Air fryer':sausageOnHob?'Frying pan':'Oven','Tongs','Food thermometer']));
   }
   if(c.bacon){
-   const cookBacon=baconInOven?`Lay the back bacon in one layer on a rimmed baking tray. Use the preheated oven at 180°C fan / 200°C conventional. ${ovenBaconTiming} Use oven gloves to handle the tray. Use a second tray or cook in batches if the rashers won’t fit without overlapping.`:air?'Lay the back bacon in the air-fryer basket without overlapping. Set to 200°C and cook for about 4–8 minutes, checking from 4 minutes. Check further batches earlier because the air fryer is already hot.':'Place the back bacon in a non-stick frying pan over medium heat without overlapping. Cook for about 6–10 minutes, turning with tongs regularly. Lower the heat if it browns too quickly. Cook in batches if the rashers won’t fit in one layer.';
-   const baconTools=baconInOven?['Oven','Rimmed baking tray','Oven gloves']:[air?'Air fryer':'Frying pan'];
+   const cookBacon=baconInOven?`Lay the back bacon in one layer on a rimmed baking tray. Use the preheated oven at 180°C fan / 200°C conventional. ${ovenBaconTiming} Use oven gloves to handle the tray. Use a second tray or cook in batches if the rashers won’t fit without overlapping.`:baconAir?'Lay the back bacon in the air-fryer basket without overlapping. Set to 200°C and cook for about 4–8 minutes, checking from 4 minutes. Check further batches earlier because the air fryer is already hot.':'Place the back bacon in a non-stick frying pan over medium heat without overlapping. Cook for about 6–10 minutes, turning with tongs regularly. Lower the heat if it browns too quickly. Cook in batches if the rashers won’t fit in one layer.';
+   const baconTools=baconInOven?['Oven','Rimmed baking tray','Oven gloves']:[baconAir?'Air fryer':'Frying pan'];
    const holdBacon=baconInOven&&hold?' If keeping the bacon hot, turn the oven down to 100°C fan before putting it in the covered dish.':'';
    tasks.push(task('Cook the bacon',['back-bacon'],`${cookBacon} Follow the packet if it gives different instructions.${holdBacon} Once the bacon is cooked through and steaming hot, use clean tongs to move it to ${cookedPlate}.`,'The bacon is cooked through and steaming hot.',[...baconTools,'Tongs']));
   }
@@ -88,11 +89,22 @@ function cooked(id,s,c){
  const breadId=s.muffin?'english-muffins':s.roll?'bread-rolls':'bread-slices';
  const breadName=s.muffin?'muffins':'rolls';
  const fillings=list.format([c.sausage?'cooked sausages':'',c.bacon?'cooked bacon':'',c.eggs?'fried eggs':''].filter(Boolean));
- const serve=s.sides?'Toast the bread. Divide the cooked breakfast between plates and serve with the toast.':s.roll||s.muffin
+ if(split){
+   const sausages=tasks.find(t=>t.title==='Cook the sausages');
+   const bacon=tasks.splice(tasks.findIndex(t=>t.title==='Cook the bacon'),1)[0];
+   const vegPan=tasks.find(t=>t.title==='Soften the mushrooms and tomatoes');
+   const beans=tasks.find(t=>t.title==='Heat the beans');
+   sausages.whileCooking='While the sausages roast, slice the vegetables. Turn the sausages halfway and start the vegetables when about 10 minutes remain.';
+   vegPan.whileCooking='Start the beans on a second hob ring once the vegetables have cooked for about 4 minutes.';
+   beans.whileCooking='Start the air fryer bacon now. Keep stirring the beans.';
+   bacon.whileCooking=c.eggs?'Fry the eggs while the bacon cooks. Check the bacon after 4 minutes.':'Check the bacon after 4 minutes and finish the vegetables.';
+   tasks.splice(tasks.indexOf(beans)+1,0,bacon);
+ }
+ const serve=s.sides?(split?'Toast the bread in a clean, dry frying pan on the hob over medium heat, turning when golden. Work in batches. ':'Toast the bread. ')+'Divide the cooked breakfast between plates and serve with the toast.':s.roll||s.muffin
   ?`Split the ${breadName} in half and toast the cut sides under a medium grill, watching constantly. ${s.cheese?'Slice or grate the cheddar and put it on the hot muffin bases. ':''}Divide the ${fillings} between the ${breadName} and put the tops back on.`
   :'Lay out the bread. Divide the cooked bacon evenly over half the slices and top with the remaining slices.';
- tasks.push(task(s.sides?'Toast and serve':'Fill and serve',[breadId,...(s.cheese?['cheddar']:[])],`${serve} Serve straight away. Switch off the appliances you used.`,'The breakfast is ready to serve.',['Plates',...(s.sides?['Toaster']:[]),...(s.roll||s.muffin?['Grill']:[]),...(s.cheese?['Knife or grater']:[])]));
- const references=[c.sausage?(air?sausageReference:sausageCookingReference):null,c.bacon?(air?baconAirReference:baconReference):null].filter(Boolean);
+ tasks.push(task(s.sides?'Toast and serve':'Fill and serve',[breadId,...(s.cheese?['cheddar']:[])],`${serve} Serve straight away. Switch off the appliances you used.`,'The breakfast is ready to serve.',['Plates',...(s.sides?[split?'Frying pan':'Toaster']:[]),...(s.roll||s.muffin?['Grill']:[]),...(s.cheese?['Knife or grater']:[])]));
+ const references=[c.sausage?(air?sausageReference:sausageCookingReference):null,c.bacon?(baconAir?baconAirReference:baconReference):null].filter(Boolean);
  if(baconInOven)references.push(thickBaconReference);
  const safetyNotes=[];
  if(c.sausage)safetyNotes.push(veg?'Follow the vegetarian sausage packet instructions.':meatCheck);
@@ -122,6 +134,7 @@ function methodChoices(s,c){
  const hob=s.sides||c.eggs;
  // Saved variants with the original 'oven' key still cook bacon on the hob.
  return [
+  ...(s.sides&&c.sausage&&c.bacon?[['oven-air','Hob + oven + air fryer']]:[]),
   ['oven',c.sausage?(c.bacon?'Oven sausages + hob bacon':hob?'Oven + hob':'Oven'):'Hob'],
   ...(c.bacon?[['bacon-oven',hob?'Oven + hob':'Oven']]:[]),
   ...(c.sausage&&!s.veggie?[['hob','Hob']]:[]),
@@ -150,7 +163,7 @@ function controls(r,portions){
  const c=r.breakfast;if(!c)return '';
  const s=specs[c.base];const select=(key,label,values)=>`<label>${label}<select class="select-field" data-breakfast-choice="${key}">${values.map(([v,t])=>`<option value="${v}" ${String(c[key])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
  const methods=s?methodChoices(s,c):[['hob','Hob'],['pressure','Instant Pot (electric pressure cooker)']];
- return `<section class="breakfast-options"><h3>Make this breakfast yours</h3><div class="breakfast-fields">${s?['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>select(k,({sausage:s.veggie?'Vegetarian sausages per person':'Sausages per person',bacon:'Bacon rashers per person',eggs:'Eggs per person'})[k],Array.from({length:5},(_,n)=>[n,n]))).join(''):''}${select('method','How are you cooking?',methods)}</div><p>${s?`For ${portions} people${r.household?.meatIngredients?' (vegetarian sausages listed separately)':''}: ${['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>`${c[k]*(r.household&&k!=='eggs'&&r.household.meatIngredients?r.household.meat:portions)} ${k==='sausage'?'sausages':k==='bacon'?'bacon rashers':'eggs'}`).join(', ')}. Choose 0 to leave an item out.`:'Fixed batch: four portions. Pressure cooking includes time to build and release pressure.'}</p><p>Only your chosen method appears in the cook-along. Choose before starting. Each combination keeps its own cook-along progress.</p></section>`;
+ return `<section class="breakfast-options"><h3>Make this breakfast yours</h3><div class="breakfast-fields">${s?['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>select(k,({sausage:s.veggie?'Vegetarian sausages per person':'Sausages per person',bacon:'Bacon rashers per person',eggs:'Eggs per person'})[k],Array.from({length:5},(_,n)=>[n,n]))).join(''):''}${select('method','How are you cooking?',methods)}</div>${c.method==='oven-air'?'<p><strong>Oven</strong> for sausages, <strong>air fryer</strong> for bacon and <strong>hob</strong> for '+(c.eggs?'eggs, ':'')+'vegetables, beans and toast.</p>':''}<p>${s?`For ${portions} people${r.household?.meatIngredients?' (vegetarian sausages listed separately)':''}: ${['sausage','bacon','eggs'].filter(k=>s[k]).map(k=>`${c[k]*(r.household&&k!=='eggs'&&r.household.meatIngredients?r.household.meat:portions)} ${k==='sausage'?'sausages':k==='bacon'?'bacon rashers':'eggs'}`).join(', ')}. Choose 0 to leave an item out.`:'Fixed batch: four portions. Pressure cooking includes time to build and release pressure.'}</p><p>Only your chosen method appears in the cook-along. Choose before starting. Each combination keeps its own cook-along progress.</p></section>`;
 }
 for(const [id,s] of Object.entries(specs))window.COOK_RECIPES.push(cooked(id,s,{sausage:s.sausage||0,bacon:s.bacon||0,eggs:s.eggs||0,method:'oven'}));
 window.COOK_RECIPES.push(...simple,oats('breakfast-steel-cut-oats','hob'));
