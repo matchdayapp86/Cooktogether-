@@ -385,8 +385,8 @@ function plannedHandoff(recipe,index,task,next){
   if(/^Warm the Yorkshire/.test(a)&&/^Boil/.test(b))return 'Boil the water now. Start the veg when its cooking time remains before serving. Check the puddings at their pack time.';
  }
  if(id.startsWith('breakfast-full-english')){
-  if(/^Check your quantities/.test(a))return 'Get the equipment ready now. Wait for any required preheating before putting food in.';
-  if(/^Cook the sausages/.test(a)&&/preheated oven/.test(s)&&/^Cook the bacon/.test(b)&&/frying pan/.test(next.instructions))return 'Turn the sausages halfway. Start one pan of bacon with about 10 minutes left on the sausages. Allow longer for multiple batches.';
+  if(/^Check your quantities/.test(a))return /^Slice the mushrooms/.test(b)?'Prepare and slice the vegetables now, before handling raw meats. The oven can preheat while you do this. Wait until it reaches the required setting before loading meat.':'Get the equipment ready now. Wait for any required preheating before putting food in.';
+  if(/^Cook the sausages/.test(a)&&/preheated oven/.test(s)&&/^Cook the bacon/.test(b)&&/frying pan/.test(next.instructions))return 'Keep the sausages cooking and turn them halfway. Start bacon with about 10–12 minutes left on the sausage timer, allowing extra time for batches. Once the bacon is cooking, move to vegetables in a separate clean pan if space allows; keep both meat timers running.';
   if(/^Slice the mushrooms/.test(a)&&currentBeginnerTask(recipe,index-1)?.whileCooking?.includes('10 minutes remain'))return 'Start frying the vegetables with about 10 minutes left on the sausage timer.';
   if(/^Fry the eggs/.test(a))return 'Check the whites are set after 3–5 minutes. For firm yolks, allow the extra 1–2 minutes after flipping. Then move on.';
  }
