@@ -689,7 +689,7 @@ body.picker-open{overflow:hidden}
   list-style: none;
   border-radius: inherit;
 }
-.shopping-all-list > summary { background: var(--mint); }
+.shopping-list-choice > summary { background: var(--mint); }
 .shopping-meal-list > summary > span:first-child { font-size: .875rem; }
 .shopping-meal-list > summary strong { display: block; font-size: 1rem; }
 .shopping-list-choice > summary::-webkit-details-marker { display: none; }
@@ -1209,4 +1209,42 @@ body.picker-open{overflow:hidden}
  .shopping-scope{grid-template-columns:minmax(0,1fr);gap:4px}
  .shopping-scope select{width:100%;font-size:16px}
  .beginner-timer-details .beginner-running-timer{padding-block:6px;gap:4px}
+}
+
+.beginner-task .beginner-amounts{margin:0 0 16px;background:#f1f7ef;border-radius:14px;padding:12px 14px;overflow-wrap:anywhere}
+.beginner-task .beginner-amounts li span{white-space:normal;text-align:right;max-width:60%}
+.beginner-task .beginner-amounts li{gap:8px;border-color:#dfe9dd}
+
+/* Shared Kitchen Garden controls. Keep card geometry, native disclosure and timer states. */
+@media screen {
+ :root {--control-bg:#eef7e9;--control-text:#153e29;--control-edge:#b9d6bd;--control-active:#095f36}
+ body :is(button.btn,.home-preview-cta,.picker-choose-btn,.picker-details-btn,.picker-reset,.picker-foot-close,.guide-soft-button,.guide-prep-shortcut,.filter-btn,.recipe-selected-category,.bought-more,.bought-stock-btn,.bought-undo-btn,.pantry-more,.focus-help-done,.feedback-btn,.vote-btn,.guide-back,.stock-check-link,.cook-sub-trigger):not(.btn-danger):not(.beginner-timer-stop) {
+  border-radius:999px;font-weight:750;min-height:44px;white-space:normal;overflow-wrap:anywhere;
+  border:1px solid var(--control-edge);background:var(--control-bg);color:var(--control-text)
+ }
+ body :is(button.btn.btn-primary,.home-preview-cta,.picker-choose-btn,.bought-stock-btn,.btn-cooked,.beginner-timer-start,.filter-btn.active,.recipe-selected-category,button.btn[aria-pressed="true"]):not(.btn-danger):not(.beginner-timer-stop){
+  background:var(--control-active);color:white;border-color:var(--control-active)
+ }
+ body :is(.shopping-list-choice,.settings-section,.guide-step-prep,.recipe-category-browser)>summary,
+ body :is(button.shop-metric,button.pantry-stat,button.recipe-category-button,button.school-category,button.planner-date,button.planner-overview-meal,button.plan-meal-trigger,button.pantry-tap,button.icon-btn,button.guide-close,button.picker-close,button.cook-adjust,button.nav-button):enabled {
+  background:var(--control-bg);color:var(--control-text);border-color:var(--control-edge)
+ }
+ body .shopping-top button.shop-metric:nth-child(n),body .pantry-stat-link:nth-child(n){background:var(--control-bg);color:var(--control-text)}
+ body :is(.shopping-list-choice,.settings-section,.guide-step-prep,.recipe-category-browser)[open]>summary,
+ body button:is(.recipe-category-button,.school-category,.planner-date,.nav-button,.vote-btn,.feedback-btn):is(.active,[aria-pressed="true"],[aria-current="page"]){
+  background:var(--control-bg);color:var(--control-text);box-shadow:inset 0 0 0 2px var(--control-active)
+ }
+ body .shopping-list-choice>summary{font-weight:700}
+ body .shopping-list-choice>summary strong{font-size:1rem}
+ body button:is(.btn-danger,.beginner-timer-stop){border-radius:999px}
+ body :is(button,summary,.home-preview-cta):focus-visible{outline:3px solid #196944;outline-offset:2px}
+ body button:disabled{opacity:.58;cursor:not-allowed}
+ @media (hover:hover){body button:enabled:hover,body summary:hover{filter:brightness(.96)}}
+}
+
+@media screen {
+ body .shopping-list-choice>summary,body .settings-section>summary{border-radius:14px}
+ body .mobile-nav button[data-page]{background:var(--control-bg);border-radius:12px;color:var(--control-text)}
+ body .mobile-nav button[aria-current="page"]{box-shadow:inset 0 0 0 2px var(--control-active)}
+ body .mobile-nav button.active svg{background:transparent;outline:none}
 }
