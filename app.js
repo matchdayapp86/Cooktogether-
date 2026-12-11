@@ -4707,6 +4707,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }else if(guideId){
       const opener=guideOpener,afterClose=guideAfterClose;
       closeModal();
+      if(page==='home')render();
       if(afterClose)afterClose();else opener?.focus({preventScroll:true});
     }
   }
