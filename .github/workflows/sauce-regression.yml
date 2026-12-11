@@ -1,5 +1,13 @@
 name: Sauce and recipe regression checks
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'app.js'
+      - 'app.css'
+      - 'index.html'
+      - 'tests/**'
+      - '.github/workflows/sauce-regression.yml'
   pull_request:
   workflow_dispatch:
 jobs:
