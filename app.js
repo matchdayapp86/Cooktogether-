@@ -2543,9 +2543,8 @@ function ingredientPreparationHelp(r,i,portions){
     card.querySelector('.home-slide-count').textContent=(homeFeatureIndex+1)+' of '+recipes.length;
     scheduleHomeFeature();
   }
-  function homeTodayDashboard(){
-    const today=orderedDays()[0],slots=slotsForDay(today);
-    const todayMeals=slots.map(day=>({day,meal:state.plan[day],recipe:recipeById(state.plan[day]?.id)})).filter(entry=>entry.meal&&entry.recipe);
+  function homeTodayDashboard(today,todayMeals,findRecipe){
+    const slots=slotsForDay(today);
     const lists=shoppingByMeal();
     const todayKeys=new Set(lists.filter(entry=>slots.includes(entry.meal.day)).flatMap(entry=>entry.items.filter(item=>item.qty>.001).map(item=>item.key)));
     const pending=shoppingTotal(),bought=shoppingDone();
@@ -2558,7 +2557,7 @@ function ingredientPreparationHelp(r,i,portions){
     }).join('');
     return `<section class="home-dashboard" aria-labelledby="home-today-title"><div class="home-dashboard-title"><h1 class="garden-title garden-home" id="home-today-title">Your kitchen today</h1><p>${esc(calendarDayLabel(today))}</p></div>
       <div class="home-today-panel"><div class="home-today-heading"><h2>Today’s meals</h2>${todayMeals.length?btn('View plan','home-today-plan','','btn btn-sm'):''}</div>
-      ${todayMeals.length?mealRows:`<p>No meals planned for today. Choose something to cook or plan ahead.</p>${btn(ic('calendar')+' Plan today’s meals','home-today-plan','','btn btn-primary')}`}</div>
+      ${todayMeals.length?mealRows:`<p>No meals planned for today.</p>${findRecipe}${btn(ic('calendar')+' Plan today’s meals','home-today-plan')}`}</div>
       ${pending||bought?`<section class="home-tasks" aria-label="Shopping and pantry tasks"><h2>To do</h2>${pending?`<button class="home-task" type="button" data-action="home-shopping" data-view="buy"><span class="home-task-icon">${ic('cart')}</span><span><strong>Shopping still to do</strong><small>${pending} item${pending===1?'':'s'} left to buy for your list${todayKeys.size?' · '+todayKeys.size+' for today’s meals':''}</small></span>${ic('arrow')}</button>`:''}
       ${bought?`<button class="home-task" type="button" data-action="home-shopping" data-view="bought"><span class="home-task-icon">${ic('pantry')}</span><span><strong>Put shopping away</strong><small>${bought} bought item${bought===1?'':'s'} to review and add to Pantry</small></span>${ic('arrow')}</button>`:''}</section>`:''}
     </section>`;
@@ -2569,8 +2568,11 @@ function ingredientPreparationHelp(r,i,portions){
       homeFeatureIndex=0;
     }
     const recipes=homeFeatureRecipes;
+    const today=orderedDays()[0];
+    const todayMeals=slotsForDay(today).map(day=>({day,meal:state.plan[day],recipe:recipeById(state.plan[day]?.id)})).filter(entry=>entry.meal&&entry.recipe);
+    const findRecipe=btn(ic('search')+' Find a recipe '+ic('arrow'),'go-recipes','','btn btn-primary');
     return `<div class="home-preview simple-home">
-      ${homeTodayDashboard()}
+      ${homeTodayDashboard(today,todayMeals,findRecipe)}
       <section class="home-inspiration" aria-labelledby="home-inspiration-title">
         <h2 class="garden-title garden-home" id="home-inspiration-title">Fancy some inspiration?</h2><p class="simple-home-intro">Find something different to cook.</p>
         <div class="home-preview-feature" id="home-feature" data-rotates="${recipes.length>1}">
@@ -2584,7 +2586,7 @@ function ingredientPreparationHelp(r,i,portions){
             </div>
           </div>`:''}
         </div>
-        <div class="home-start-actions" aria-label="Where to start">${btn(ic('search')+' Find a recipe '+ic('arrow'),'go-recipes','','btn btn-primary')}${btn(ic('calendar')+' Plan meals '+ic('arrow'),'go-planner')}${btn(ic('pantry')+' Use my pantry '+ic('arrow'),'go-pantry')}</div>
+        <div class="home-start-actions" aria-label="Where to start">${todayMeals.length?findRecipe:''}${btn(ic('calendar')+' Plan meals '+ic('arrow'),'go-planner')}${btn(ic('pantry')+' Use my pantry '+ic('arrow'),'go-pantry')}</div>
         <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
           <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
             ${state.members.map((name,index)=>`<label><input type="checkbox" data-home-diner="${index}" ${homeDiners.includes(name)?'checked':''}> ${esc(name)}</label>`).join('')}
@@ -3065,9 +3067,6 @@ function ingredientPreparationHelp(r,i,portions){
       return `<button type="button" class="planner-date simple-date-tile" data-action="planner-day" data-day="${d}" aria-pressed="${active}" aria-label="${calendarDayLabel(d)}${d===days[0]?', today':''}, ${count} of 3 meals planned"><span>${d===days[0]?'Today':planDayName(d).slice(0,3)}</span><strong>${Number(planDate(d).slice(-2))}</strong><small>${shortPlanDate.format(new Date(planDate(d)+'T12:00:00')).replace(/^\d+\s*/, '')}</small><span class="simple-date-count">${count}/3</span></button>`;
     }).join('');
     return `${pageHead('','Meal plan','Choose breakfast, lunch or dinner for any day.')}
-    <div class="planner-week simple-plan-summary"><div class="planner-week-summary"><span><strong>${planned.length} meal${planned.length===1?'':'s'}</strong> planned</span><span><strong>${planPrice()}</strong> estimated · ${pounds(state.budget*2)} two-week target</span></div>
-    <div class="planner-shopping-actions">${btn(ic('cart')+' View shopping list','plan-shopping','','btn btn-primary')}</div>
-    <p class="simple-plan-note">Meals drop off after their day has passed, even if not marked cooked. They won’t roll into the next week.</p></div>
     <section class="simple-planner-calendar" aria-label="Choose a date">
       <div class="simple-calendar-heading"><h2>Your next 14 days</h2><span>Swipe dates ↔</span></div>
       <div class="simple-calendar-row">
@@ -3080,6 +3079,9 @@ function ingredientPreparationHelp(r,i,portions){
       <div class="simple-selected-date"><h2 id="planner-selected-heading">${day===days[0]?'Today · ':''}${calendarDayLabel(day)}</h2><span>${slotsForDay(day).filter(slot=>state.plan[slot]&&recipeById(state.plan[slot].id)).length}/3 meals</span></div>
       <div class="simple-day-content" id="planner-selected-day" tabindex="-1">${slotsForDay(day).map(renderPlanSlot).join('')}</div>
     </section>
+    <div class="planner-week simple-plan-summary"><div class="planner-week-summary"><span><strong>${planned.length} meal${planned.length===1?'':'s'}</strong> planned</span><span><strong>${planPrice()}</strong> estimated · ${pounds(state.budget*2)} two-week target</span></div>
+    <div class="planner-shopping-actions">${btn(ic('cart')+' View shopping list','plan-shopping','','btn btn-primary')}</div>
+    <p class="simple-plan-note">Meals drop off after their day has passed, even if not marked cooked. They won’t roll into the next week.</p></div>
     <details class="simple-extra"><summary>About estimated costs</summary>${estimatedCostNote()}</details>`;
   }
   function shoppingBuyRow(item,day=''){

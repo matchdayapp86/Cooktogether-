@@ -1318,7 +1318,7 @@ body.picker-open{overflow:hidden}
 .simple-recipe-actions .btn { width:100%; min-width:0; min-height:44px; padding:8px 6px; text-align:center; line-height:1.25; white-space:normal; word-break:normal; overflow-wrap:normal; }
 .recipe-browse-more { margin:0 0 12px; }
 .recipe-browse-more .recipe-browse-links { margin-bottom:0; }
-.simple-plan-summary { margin-bottom:16px; }
+.simple-plan-summary { margin:16px 0; }
 .simple-plan-summary .planner-shopping-actions { margin:12px 0 6px; }
 .simple-plan-summary .planner-shopping-actions .btn { width:100%; min-height:48px; }
 .simple-plan-note { font-size:12px; color:#536b5a; margin:10px 0 0; line-height:1.5; }
@@ -1428,7 +1428,8 @@ body .simple-date-strip button.simple-date-tile[aria-pressed="true"] { backgroun
 .home-today-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
 .home-today-heading h2,.home-tasks h2 { font-size:1.12rem; color:#173f2c; margin:0; }
 .home-today-panel > p { margin:6px 0 12px; color:#536b5a; }
-.home-today-panel > .btn { width:100%; }
+.home-today-panel > .btn { width:100%; min-height:44px; }
+.home-today-panel > .btn + .btn { margin-top:8px; }
 .home-today-meal { padding:10px 0; border-top:1px solid #e3ebe0; }
 .home-today-recipe { display:flex; align-items:center; gap:10px; width:100%; border:0; background:transparent; color:#173f2c; text-align:left; padding:0; }
 .home-today-recipe .mini-art {
