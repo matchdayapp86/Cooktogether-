@@ -1495,11 +1495,12 @@ function ingredientPreparationHelp(r,i,portions){
     const meatKeys=roast?['whole-roast-chicken','beef-roasting-joint','dried-rosemary','salt','black-pepper','pigs-in-blankets']:['pork-sausages','back-bacon'];
     const key=roast?'vegetarian-roast-portions':'vegetarian-sausages';
     const name=roast?'Individual vegetarian roasts (oven-ready)':'Vegetarian sausages (suitable for pan frying)';
-    const qty=roast?1:r.breakfast.sausage||2;
-    h.meatIngredients=meatKeys;h.vegetarianIngredients=[key];
-    h.note=(roast?'One individual vegetarian roast per vegetarian. ':'Vegetarian sausages · '+qty+' per vegetarian. ')+
+    // Respect a deliberate choice of zero sausages: do not silently add a new main.
+    const qty=roast?1:r.breakfast.sausage;
+    h.meatIngredients=meatKeys;h.vegetarianIngredients=qty?[key]:[];
+    h.note=(roast?'One individual vegetarian roast per vegetarian. ':qty?'Vegetarian sausages · '+qty+' per vegetarian. ':'No sausages selected; vegetarian plates use the shared meat-free sides and eggs, if chosen. ')+
       'Choose vegetarian-friendly sides and keep them away from meat juices. Use separate utensils and serve the vegetarian plates first.';
-    const prep={[key]:'Check the pack for cooking time, storage instructions and allergens.'};
+    const prep=qty?{[key]:'Check the pack for cooking time, storage instructions and allergens.'}:{};
     const ingredients=[];
     for(const i of r.ingredients){
       const n=meatKeys.includes(i[0])?meat:total;
@@ -1508,23 +1509,23 @@ function ingredientPreparationHelp(r,i,portions){
       if(['gravy-granules','sage-onion-stuffing','yorkshire-puddings','cheddar','cauliflower-cheese'].includes(i[0]))item[1]+=' (suitable for vegetarians)';
       ingredients.push(item);prep[i[0]]=scaledInstruction(r.prep[i[0]],r,n);
     }
-    ingredients.push([key,name,vegetarian*qty,'whole','Chilled']);
+    if(qty)ingredients.push([key,name,vegetarian*qty,'whole','Chilled']);
     const stages=[];
     const add=(title,instructions,tools,uses=[])=>stages.push({title,uses,instructions,tools,skills:[],check:''});
     add('Plan the vegetarian portions',h.note+' Read the pack now. '+(roast?
       'Choose a vegetarian roast suitable for the same oven setting as the sides. Set a reminder to put it in on its own tray above the meat so it finishes with the sides. Allow space between trays.':
-      'Use a clean frying pan for the vegetarian sausages. Check when to start them so they finish with the other breakfast items.')+
+      (qty?'Use a clean frying pan for the vegetarian sausages. Check when to start them so they finish with the other breakfast items.':'No vegetarian sausage cooking step is needed because zero sausages were selected.'))+
       ' Cook in smaller batches if your equipment is too full.',roast?['Separate baking tray','Timer']:['Separate frying pan','Timer']);
     if(!meat&&roast)add('Preheat and plan the sides','Preheat to the setting on the vegetarian roast pack. Allow time for the longest side before the roast comes out. Work backwards from serving time, allowing 15 minutes to finish the sides after the main oven timer.',['Oven']);
     if(roast)add('Time the vegetarian roast','At the reminder, put the vegetarian roasts on a separate tray and cook according to their pack until steaming hot throughout. Use a separate timer. Continue with the other steps while waiting.',['Baking tray','Oven gloves'],[key]);
     let sausage=false;
     for(const t of guideTasks(r)){
       if(!meat&&(t.uses.some(k=>meatKeys.includes(k))||t.title==='Set up for the roast'||(!roast&&t===r.beginnerTasks[0])))continue;
-      if(!roast&&!sausage&&t!==r.beginnerTasks[0]){
+      if(!roast&&qty&&!sausage&&t!==r.beginnerTasks[0]){
         add('Cook the vegetarian sausages','Use a separate clean frying pan and follow the pack for heat and timing. Turn regularly and check the centres are steaming hot. Use clean tongs to serve. Keep meat and its utensils out of this pan.',['Separate frying pan','Clean tongs'],[key]);sausage=true;
       }
       if(!roast&&t===r.beginnerTasks.at(-1)){
-        add('Serve the breakfasts',(r.ingredients.some(i=>i[0]==='baked-beans')?'Toast the bread in a dry frying pan on the hob over medium heat, turning when golden. ':t.tools.includes('Grill')?'Split the rolls or muffins and toast the cut faces under the grill, watching constantly. ':'Toast the bread if needed. ')+'Share the sides and eggs you chose across all plates. Serve the vegetarian sausages first.'+(meat?' Use separate tongs to serve the cooked meat on the remaining plates.':'')+' Switch off the appliances. ',t.tools,t.uses);continue;
+        add('Serve the breakfasts',(r.ingredients.some(i=>i[0]==='baked-beans')?'Toast the bread in a dry frying pan on the hob over medium heat, turning when golden. ':t.tools.includes('Grill')?'Split the rolls or muffins and toast the cut faces under the grill, watching constantly. ':'Toast the bread if needed. ')+'Share the sides and eggs you chose across all plates. '+(qty?'Serve the vegetarian sausages first.':'Plate the vegetarian portions first using clean utensils.')+(meat?' Use separate tongs to serve the cooked meat on the remaining plates.':'')+' Switch off the appliances. ',t.tools,t.uses);continue;
       }
       const n=t.uses.some(k=>meatKeys.includes(k))?meat:total;
       let instructions=scaledInstruction(t.instructions,r,n);
