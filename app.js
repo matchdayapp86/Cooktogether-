@@ -970,20 +970,24 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 window.addEventListener('pageshow',()=>{if(beginnerTimers.some(t=>t.deadline<=Date.now())){beginnerLastAlarmAt=0;tickBeginnerTimers();}});
-function beginnerIngredientRows(r,task,portions){
- const keys=task.uses||[];const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
- if(!items.length)return '';
+function beginnerIngredientRows(r,task,portions,tools=[],optionalThermometer=false){
+ const keys=task.uses||[];
+ const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
+ // Use only equipment explicitly attached to this task, not all recipe tools.
+ const equipment=[...new Set((Array.isArray(tools)?tools:[]).filter(Boolean).map(tool=>equipmentLabel(tool,optionalThermometer)))];
+ if(!items.length&&!equipment.length)return '';
  const notes=task.ingredientNotes;
  const amounts=task.ingredientAmounts;
- const heading='Ingredients needed for this step';
+ const heading=items.length&&equipment.length?'Ingredients and equipment needed for this step':
+   items.length?'Ingredients needed for this step':'Equipment needed for this step';
  const explanation=notes?'Use the amount shown for this task. The lemon and garlic come from the recipe’s ingredient list.':
    amounts?'Use the amounts shown here for this task.':
    `Recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. For split ingredients, use only the amount in the instruction.`;
- return `<section class="beginner-amounts" id="guide-task-amounts" tabindex="-1" aria-label="Ingredient amounts for this task"><h4>${heading}</h4><p>${explanation}</p><ul>${items.map(i=>{
+ return `<section class="beginner-amounts beginner-step-needs" id="guide-task-amounts" tabindex="-1" aria-label="${esc(heading)}"><h4>${heading}</h4>${items.length?`<div class="beginner-step-ingredients"><h5>Ingredients</h5><p>${explanation}</p><ul>${items.map(i=>{
    const note=notes?.[i[0]];
    const measured=Object.hasOwn(amounts||{},i[0])?[i[0],i[1],amounts[i[0]],i[3]]:i;
    return `<li><strong>${esc(i[1])}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,measured,portions)}</span></li>`;
- }).join('')}</ul></section>`;
+ }).join('')}</ul></div>`:''}${equipment.length?`<div class="beginner-step-equipment"><h5>Equipment</h5><ul>${equipment.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul></div>`:''}</section>`;
 }
 function renderGlobalBeginnerTimers(){const root=document.getElementById('beginner-global-timers');if(root)root.innerHTML=guideId?'':renderBeginnerTimers();}
 // Choose technique help using the actual action, rather than a broad imported "mix" tag.
@@ -1188,10 +1192,15 @@ function renderBeginnerTask(r,index){
  const actionIllustrations=CookIllustrations.selectTaskActions?.(t.instructions,authoredActions,illustrationContext)
    ||authoredActions.map(action=>CookIllustrations.selectTask(action,illustrationContext));
  const instructions=taskTechniqueHelp(t,actionIllustrations.flat());
- const amounts=t.part?beginnerIngredientRows(t.part.recipe,guideTasks(t.part.recipe)[t.part.index],t.part.yieldCount):beginnerIngredientRows(r,t,guideServings);
  const packetAction=packetTimerActionIndex(text,actions);
  const checkText=[t.instructions,t.check].filter(Boolean).join(' ');
  const alternative=thermometerAlternative(r,checkText,t.uses);
+ const taskTools=t.tools||[];
+ const amounts=t.part?beginnerIngredientRows(t.part.recipe,guideTasks(t.part.recipe)[t.part.index],t.part.yieldCount,taskTools,alternative||t.optionalTemperatureCheck):beginnerIngredientRows(r,t,guideServings,taskTools,alternative||t.optionalTemperatureCheck);
+ const hasIngredientAmounts=Boolean(t.uses?.length);
+ const hasTaskEquipment=Boolean(taskTools.length);
+ const needsReminder=hasIngredientAmounts&&hasTaskEquipment?'Check ingredient quantities and equipment again below.':hasIngredientAmounts?'Check these quantities again below.':hasTaskEquipment?'Check the equipment again below.':'Need to check another recipe ingredient amount?';
+ const needsButton=hasIngredientAmounts&&hasTaskEquipment?'View ingredients &amp; equipment ↓':hasIngredientAmounts?'View amounts ↓':hasTaskEquipment?'View equipment ↓':'View all ingredients ↓';
  const checkAction=actions.findIndex(action=>thermometerCheck.test(action));
  const actionMarkup=renderGuideActions(actions,actionIndex=>
    CookIllustrations.render(actionIllustrations[actionIndex]||[])+
@@ -1202,14 +1211,13 @@ function renderBeginnerTask(r,index){
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${amounts.replace(' id="guide-task-amounts"','')}${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>
- <div class="beginner-amounts-reminder"><span>${amounts?'Check these quantities again below.':'Need to check another recipe ingredient amount?'}</span><button type="button" data-action="guide-jump-amounts">${amounts?'View amounts ↓':'View all ingredients ↓'}</button></div>
+ <div class="beginner-amounts-reminder"><span>${needsReminder}</span><button type="button" data-action="guide-jump-amounts">${needsButton}</button></div>
  ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
  ${t.check&&!GENERIC_TASK_CHECKS.has(t.check)?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
  ${checkAction<0?renderThermometerAlternative(alternative):''}
  ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
  ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
  ${amounts}
- ${t.tools.length?`<section class="beginner-equipment"><h4>Equipment for this task</h4><ul>${t.tools.map(tool=>`<li>${esc(equipmentLabel(tool,alternative||t.optionalTemperatureCheck))}</li>`).join('')}</ul></section>`:''}
  ${instructions.some(i=>i.source)?`<details class="beginner-sources"><summary>Technique references</summary>${[...new Set(instructions.map(i=>i.source).filter(Boolean))].map(url=>`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Published technique ↗</a></p>`).join('')}</details>`:''}</section>`;
 }
 function ingredientPreparationHelp(r,i,portions){
