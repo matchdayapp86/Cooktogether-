@@ -479,7 +479,7 @@ function nextTaskTiming(recipe,index,nextIsSauce=false){
  if(next?.yorkshireBake)return 'Open the next step when the oven is hot and the main dish has the baking time on the bag left to cook. Return here to finish the checks before serving.';
  if(nextIsSauce)return sauceFor(recipe)?.timingCue||'Read the optional sauce task for when to start it. Keep following this task’s timers and checks.';
  if(task.part&&next){
-  if(task.part.recipe!==next.part?.recipe)return 'Serve the vegetarian meal, then use clean equipment for the meat meal.';
+  if(task.part.recipe!==next.part?.recipe)return 'Timing audit pending: this mixed meal currently shows two complete recipe methods in sequence, not a synchronised finish. Do not assume both dishes will be ready together. Check the timings for both versions before you start, and keep vegetarian food and utensils separate from raw meat.';
   if(next.part.index===0)return 'Finish this batch before starting another full batch.';
   return nextTaskTiming(task.part.recipe,task.part.index);
  }
@@ -1469,10 +1469,10 @@ function ingredientPreparationHelp(r,i,portions){
     }
     const base=shared||meat?source:veggie;
     household.note=(shared?'Everyone eats the same '+source.category.toLowerCase()+' dish. ':vegetarian?
-      'Vegetarian main · '+veggie.title+'. '+(both?'Two separate recipes. Cook and serve the vegetarian meal first, then start the meat meal with clean equipment. ':''):'')+batches.join(' ');
+      'Vegetarian main · '+veggie.title+'. '+(both?'Timing audit pending: these are two separate recipes listed in sequence, not a verified simultaneous cooking schedule. Check both recipe methods and start times before cooking. Keep vegetarian food, pans and utensils separate from raw meat. Do not plate either meal until both are safely cooked and ready to serve. ':''):'')+batches.join(' ');
     household.separate=!!both;
     const title=both?source.title+' + '+veggie.title:base.title;
-    return finish(base,ingredients,stages,{title,description:household.note,prep,time,firstPrep:[],
+    return finish(base,ingredients,stages,{title,description:household.note,prep,time,reviewStatus:both?'Mixed-method timing audit pending':base.reviewStatus,firstPrep:[],
       ingredientRoundUp:undefined,requiredAppliances:[...appliances],allergens:[...allergens],
       safety:{...base.safety,recipeAllergens:[...allergens],cooking:parts.map(([r])=>r.safety?.cooking).filter(Boolean).join(' ')}});
   }
