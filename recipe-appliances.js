@@ -68,11 +68,10 @@
 
   for (const id of [
     'slow-chicken-white-bean', 'slow-chicken-honey-garlic', 'slow-chicken-lemon-olive',
-    'slow-pork-pear', 'slow-pork-orange-cumin', 'slow-pork-mushroom-mustard', 'slow-sausage-bean',
-    'slow-beef-stout-roots', 'slow-beef-black-bean', 'slow-beef-wine-olive',
-    'slow-sweet-potato-chickpea', 'slow-root-lentil', 'slow-smoky-three-bean'
+    'slow-beef-black-bean',
+    'slow-sweet-potato-chickpea', 'slow-smoky-three-bean'
   ]) requirements.set(id, ['slow', 'hob']);
-  requirements.set('slow-beef-brisket', ['slow']);
+  for (const id of ['slow-beef-brisket', 'slow-pork-pear', 'slow-pork-orange-cumin', 'slow-pork-mushroom-mustard', 'slow-sausage-bean', 'slow-beef-stout-roots', 'slow-beef-wine-olive', 'slow-root-lentil']) requirements.set(id, ['slow']);
 
   for (const id of [
     'breakfast-eggs-toast', 'breakfast-cheesy-beans-toast', 'breakfast-tofu-scramble-toast'
