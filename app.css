@@ -1338,7 +1338,8 @@ body .simple-plan-day button.simple-day-toggle[aria-expanded="true"] { backgroun
 .simple-day-content .day-title h3 { margin:0; font-size:.98rem; }
 .simple-day-content .meal-empty { display:flex; align-items:center; justify-content:flex-end; padding:0; min-height:0; background:transparent; }
 .simple-day-content .meal-empty .btn { width:100%; min-height:44px; }
-.simple-plan-cook .btn { width:100%; min-height:44px; margin-top:10px; }
+.simple-plan-cook { display:grid; gap:6px; margin-top:10px; }
+.simple-plan-cook .btn { width:100%; min-height:44px; }
 .simple-meal-options { margin:9px 0 0; padding:10px; background:#f7faf3; }
 .simple-meal-options .plan-primary-actions { display:block; }
 .simple-meal-options .plan-edit-actions { display:flex; flex-wrap:wrap; gap:6px; }
@@ -1360,7 +1361,7 @@ body .simple-shop-tabs button.shop-metric[aria-pressed="true"] :is(strong,small)
 .simple-pantry-ideas h2 { margin:0; }
 .simple-pantry-ideas p { margin:4px 0 10px; color:#536b5a; }
 .simple-pantry-recipe { display:flex; align-items:center; gap:10px; text-align:left; width:100%; padding:8px; border:1px solid var(--simple-line); border-radius:12px; background:#fff; color:var(--simple-ink); margin-bottom:8px; }
-.simple-pantry-recipe .mini-art { flex:none; width:64px; height:64px; }
+.simple-pantry-recipe .mini-art { position:relative; overflow:hidden; flex:none; width:64px; height:64px; }
 .simple-pantry-recipe > span:nth-child(2) { flex:1; min-width:0; }
 .simple-pantry-recipe small { display:block; color:#536b5a; }
 .simple-pantry-recipe > svg { flex:none; width:16px; }

@@ -3033,7 +3033,9 @@ function ingredientPreparationHelp(r,i,portions){
           <span class="plan-open-indicator" aria-hidden="true">→</span>
         </button>
         ${plannedExtras(r,p)}
-        <div class="simple-plan-cook">${btn('Start Cook Along '+ic('arrow'),'guide-start',`data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}`,'btn btn-primary')}</div>
+        <div class="simple-plan-cook">${btn('Start Cook Along '+ic('arrow'),'guide-start',`data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}`,'btn btn-primary')}
+          ${!state.cooked?.[day]?btn(ic('cart')+' Shopping list for this meal','plan-shopping',`data-day="${day}"`,'btn'):''}
+        </div>
         <details class="simple-extra simple-meal-options" data-slot="${day}"><summary>Meal options · edit, portions &amp; more</summary>
         ${sauceFor(r)?`<div class="plan-sauce-setting"><span><strong>${p.sauceEnabled?'Added sauce':'Optional sauce'}</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
         <div class="plan-primary-actions">
@@ -3048,7 +3050,6 @@ function ingredientPreparationHelp(r,i,portions){
             ${!state.cooked?.[day]?`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · check ingredients</button>`:`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · ${Array.isArray(state.cooked[day].used)?'Adjust amounts':'View stock note'}</button>`}
           </div>
         </div>
-        ${!state.cooked?.[day]?btn(ic('cart')+' Shopping list for this meal','plan-shopping',`data-day="${day}"`,'btn btn-sm'):''}
         </details>`:`<div class="meal-empty">${btn(ic('plus')+' Add '+slotType(day).toLowerCase(),'fill-day',`data-day="${day}"`,'btn btn-primary')}</div>`}
       </article>
 `;
@@ -4497,7 +4498,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const sauce = activeDay && state.plan[activeDay].sauceEnabled ? sauceFor(r) : null;
     const cost = recipeCost(r, recipePortions, sauce);
     const photo = recipeDetailPhoto(r);
-    const backLabel=recipePage?.pickerSlot?'meal choices':({home:'home',planner:'meal planner',tonight:'pantry matches'}[origin]||'recipes');
+    const backLabel=recipePage?.pickerSlot?'meal choices':({home:'home',planner:'meal planner',pantry:'pantry',tonight:'pantry matches'}[origin]||'recipes');
     document.getElementById('app').innerHTML=`<article class="recipe-detail" aria-labelledby="recipe-title">
     <div class="recipe-page-links"><a class="recipe-back" href="${origin==='recipes'?'recipes/':'#'+origin}" data-action="close-modal">← Back to ${backLabel}</a><button type="button" class="btn btn-sm" data-action="copy-recipe-link" data-id="${esc(r.id)}">Copy recipe link</button></div>
     <div class="recipe-overview ${photo?'has-photo':''}">
@@ -4774,6 +4775,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         showRecipe(visibleRecipeId,recipePage?.day);
         document.getElementById('recipe-kitchen-heading')?.focus();
       }else if(pickerDay)showMealPicker(pickerDay,pickerPreviousFocus);
+      else if(page==='recipes')navigate('recipes');
       else{render();document.getElementById(page==='settings'?'settings-appliances-summary':'app')?.focus({preventScroll:true});}
       if(act==='appliance-save')toast('Appliances saved');
       return;
