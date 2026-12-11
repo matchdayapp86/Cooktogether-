@@ -10,6 +10,7 @@ on:
       - 'recipe-catalogue.js'
       - 'recipes-november.js'
       - 'meat-recipes.js'
+      - 'tests/household-split.cjs'
       - 'everyday-meals.js'
       - 'sunday-roasts.js'
       - 'recipe-page-data.js'
@@ -30,6 +31,8 @@ jobs:
         with:
           ref: main
           persist-credentials: true
+      - name: Check mixed meat and vegetarian recipe variants
+        run: node tests/household-split.cjs
       - name: Generate all public and saved recipe pages
         run: |
           node scripts/build-recipe-pages.cjs
