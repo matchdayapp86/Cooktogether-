@@ -2543,6 +2543,26 @@ function ingredientPreparationHelp(r,i,portions){
     card.querySelector('.home-slide-count').textContent=(homeFeatureIndex+1)+' of '+recipes.length;
     scheduleHomeFeature();
   }
+  function homeTodayDashboard(){
+    const today=orderedDays()[0],slots=slotsForDay(today);
+    const todayMeals=slots.map(day=>({day,meal:state.plan[day],recipe:recipeById(state.plan[day]?.id)})).filter(entry=>entry.meal&&entry.recipe);
+    const lists=shoppingByMeal();
+    const todayKeys=new Set(lists.filter(entry=>slots.includes(entry.meal.day)).flatMap(entry=>entry.items.filter(item=>item.qty>.001).map(item=>item.key)));
+    const pending=shoppingTotal(),bought=shoppingDone();
+    const mealRows=todayMeals.map(({day,meal,recipe:r})=>{
+      const cooked=!!state.cooked?.[day],progress=state.cookAlong?.[day+'|'+r.id];
+      const missing=lists.find(entry=>entry.meal.day===day)?.items.filter(item=>item.qty>.001).length||0;
+      const resume=progress?.step>0&&Number(progress.portions)===meal.servings;
+      return `<article class="home-today-meal"><button type="button" class="home-today-recipe" data-action="plan-open" data-id="${esc(r.id)}" data-day="${esc(day)}"><span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span><span class="home-today-copy"><small>${slotType(day)}${cooked?' · Cooked':''}</small><strong>${esc(r.title)}</strong><span>${recipeDuration(r)} · ${meal.servings} portion${meal.servings===1?'':'s'}</span>${!cooked&&missing?`<small class="home-missing">${missing} shopping item${missing===1?'':'s'} still needed</small>`:''}</span>${ic('arrow')}</button>
+      ${cooked?'':r.withdrawn?'<p class="home-missing">Recipe withdrawn. Choose another meal in your plan.</p>':btn(resume?'Resume Cook Along':'Start Cook Along','guide-start',`data-id="${esc(r.id)}" data-day="${esc(day)}"`,'btn btn-primary home-cook-button')}</article>`;
+    }).join('');
+    return `<section class="home-dashboard" aria-labelledby="home-today-title"><div class="home-dashboard-title"><h1 class="garden-title garden-home" id="home-today-title">Your kitchen today</h1><p>${esc(calendarDayLabel(today))}</p></div>
+      <div class="home-today-panel"><div class="home-today-heading"><h2>Today’s meals</h2>${todayMeals.length?btn('View plan','home-today-plan','','btn btn-sm'):''}</div>
+      ${todayMeals.length?mealRows:`<p>No meals planned for today. Choose something to cook or plan ahead.</p>${btn(ic('calendar')+' Plan today’s meals','home-today-plan','','btn btn-primary')}`}</div>
+      ${pending||bought?`<section class="home-tasks" aria-label="Shopping and pantry tasks"><h2>To do</h2>${pending?`<button class="home-task" type="button" data-action="home-shopping" data-view="buy"><span class="home-task-icon">${ic('cart')}</span><span><strong>Shopping still to do</strong><small>${pending} item${pending===1?'':'s'} left to buy for your list${todayKeys.size?' · '+todayKeys.size+' for today’s meals':''}</small></span>${ic('arrow')}</button>`:''}
+      ${bought?`<button class="home-task" type="button" data-action="home-shopping" data-view="bought"><span class="home-task-icon">${ic('pantry')}</span><span><strong>Put shopping away</strong><small>${bought} bought item${bought===1?'':'s'} to review and add to Pantry</small></span>${ic('arrow')}</button>`:''}</section>`:''}
+    </section>`;
+  }
   function renderHome(){
     if(!homeFeatureRecipes){
       homeFeatureRecipes=homeSuggestions();
@@ -2550,8 +2570,9 @@ function ingredientPreparationHelp(r,i,portions){
     }
     const recipes=homeFeatureRecipes;
     return `<div class="home-preview simple-home">
+      ${homeTodayDashboard()}
       <section class="home-inspiration" aria-labelledby="home-inspiration-title">
-        <h1 class="garden-title garden-home" id="home-inspiration-title">What shall we cook today?</h1><p class="simple-home-intro">Find inspiration, plan ahead or use what you already have.</p>
+        <h2 class="garden-title garden-home" id="home-inspiration-title">Fancy some inspiration?</h2><p class="simple-home-intro">Find something different to cook.</p>
         <div class="home-preview-feature" id="home-feature" data-rotates="${recipes.length>1}">
           ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content home-preview-empty">No suggested recipes match your current preferences and appliances.</p>'}
           ${recipes.length>1?`<div class="home-slide-controls">
@@ -4999,6 +5020,12 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='purchased-to-pantry'){purchasedToPantry(el.dataset.key);return}
     if(act==='undo-purchase'){undoPurchase(el.dataset.key);return}
     if(act==='manual-to-pantry'){const m=state.manual.find(x=>x.id===id&&x.checked);if(m)openPantryAdd(m);return}
+    if(act==='home-today-plan'){plannerDay=orderedDays()[0];navigate('planner');return}
+    if(act==='home-shopping'){
+      shoppingDay=null;shoppingView=el.dataset.view==='bought'?'bought':'buy';
+      boughtShowAll=shoppingView==='bought';openShoppingLists=new Set(['all']);
+      navigate('shopping');return;
+    }
     if(act==='shopping-view'){
       const view=el.dataset.view;if(!['buy','bought','covered'].includes(view))return;
       shoppingView=view;if(view==='bought')boughtShowAll=true;
@@ -5310,7 +5337,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const list=document.querySelector('.shopping-list-choice[data-opened-for-print]');
     if(list){list.open=false;delete list.dataset.openedForPrint;}
   });
-  const refreshOpenPlan=()=>{if(!document.hidden&&refreshPlanDate()&&['planner','shopping','pantry','tonight'].includes(page)&&!recipePage)render();};
+  const refreshOpenPlan=()=>{if(!document.hidden&&refreshPlanDate()&&['home','planner','shopping','pantry','tonight'].includes(page)&&!recipePage&&!guideId)render();};
   document.addEventListener('visibilitychange',refreshOpenPlan);
   window.addEventListener('pageshow',refreshOpenPlan);
   function schedulePlanDateRefresh(){
