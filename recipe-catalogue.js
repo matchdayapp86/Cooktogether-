@@ -5,7 +5,7 @@ window.COOK_RECIPES = [
     "title": "Deeply savoury shepherd’s pie",
     "emoji": "🥧",
     "theme": "golden",
-    "time": 70,
+    "time": 90,
     "servings": 4,
     "cost": 15.4,
     "description": "Golden, buttery mash over slow-simmered lamb gravy, rich with rosemary and a splash of Worcestershire.",
@@ -122,7 +122,7 @@ window.COOK_RECIPES = [
       "potatoes": "Peel the potatoes and cut into similar 2–3 cm cubes, ready to boil and mash.",
       "carrots": "Wash or peel the carrots, trim the ends and finely dice into small, even pieces for the lamb filling.",
       "onion": "Peel the onion and finely dice for the lamb filling.",
-      "lamb-mince": "Weigh the lamb mince. Leave refrigerated while the potatoes boil; take it out when the frying pan is ready, add it and break it up as it browns. Mince must be cooked thoroughly; do not wash it.",
+      "lamb-mince": "Divide the weighed lamb mince into two equal batches. Keep both refrigerated until the frying pan is ready.",
       "peas": "Measure frozen peas; leave frozen until adding to the gravy.",
       "butter": "Weigh and set aside for mashing the drained potatoes.",
       "veg-stock": "Measure the stock for the gravy; prepare it following the stock product instructions.",
@@ -145,7 +145,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The oven is heating and the dish is oven-safe.",
         "tools": [
-          "Oven-safe baking dish",
+          "Ovenproof baking dish",
           "Baking tray"
         ],
         "sourceStage": 0,
@@ -167,7 +167,7 @@ window.COOK_RECIPES = [
           "Large saucepan"
         ],
         "sourceStage": 0,
-        "instructions": "Peel the potatoes and cut into even 2–3cm chunks on a stable board. Put them into a large saucepan."
+        "instructions": "If you already cut the potatoes in Get Ready, put the chunks in the large saucepan now. Otherwise, peel the potatoes and cut into even 2–3cm chunks on a stable board. Put them into a large saucepan."
       },
       {
         "title": "Bring potatoes to the boil",
@@ -192,7 +192,7 @@ window.COOK_RECIPES = [
         ],
         "check": "The water bubbles gently. At the reminder, a fork should slide into a potato easily. If still firm, cook longer and check again.",
         "tools": [
-          "Saucepan",
+          "Large saucepan",
           "Fork"
         ],
         "sourceStage": 0,
@@ -209,12 +209,12 @@ window.COOK_RECIPES = [
         ],
         "check": "Small, even vegetable pieces are ready; no onion skin or hard root remains.",
         "tools": [
-          "Board",
+          "Chopping board",
           "Knife",
-          "Bowl"
+          "Bowl for the vegetables"
         ],
         "sourceStage": 2,
-        "instructions": "Peel and finely dice the onion. Wash or peel the carrots and cut into small, even pieces about 5mm across. Keep them in a bowl ready for the frying pan."
+        "instructions": "If the onion and carrots are already diced, keep them ready in their bowl. Otherwise, peel and finely dice the onion. Wash or peel the carrots and dice into 5mm pieces."
       },
       {
         "title": "Brown the first batch of lamb",
@@ -231,7 +231,10 @@ window.COOK_RECIPES = [
           "Wooden spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Heat the olive oil in a large frying pan over medium-high heat. Add half the lamb mince in a single layer, pressing any large clumps against the pan with the back of a wooden spoon to break them apart. Leave briefly to develop brown patches, then turn and stir for 5–7 minutes."
+        "instructions": "Heat the olive oil in a large frying pan over medium-high heat. Add half the lamb mince in a single layer, pressing any large clumps against the pan with the back of a wooden spoon to break them apart. Leave briefly to develop brown patches, then turn and stir for 5–7 minutes.",
+        "ingredientAmounts": {
+          "lamb-mince": 250
+        }
       },
       {
         "title": "Brown the remaining lamb",
@@ -243,12 +246,15 @@ window.COOK_RECIPES = [
         ],
         "check": "Both batches are browned; they will finish cooking in the sauce.",
         "tools": [
-          "Frying pan",
+          "Large frying pan",
           "Wooden spoon",
-          "Plate"
+          "Plate for the browned mince"
         ],
         "sourceStage": 1,
-        "instructions": "Transfer the browned mince to a plate. Repeat with the rest of the lamb for 5–7 minutes, then transfer it to the same plate. Keep the raw-meat utensils separate from ready-to-eat food."
+        "instructions": "Transfer the browned mince to a plate. Repeat with the rest of the lamb for 5–7 minutes, then transfer it to the same plate. Keep the raw-meat utensils separate from ready-to-eat food. Turn off the frying pan while you drain and mash the potatoes. If the potatoes are already tender, drain them as soon as you can safely leave the frying pan.",
+        "ingredientAmounts": {
+          "lamb-mince": 250
+        }
       },
       {
         "title": "Check and drain the potatoes",
@@ -279,8 +285,8 @@ window.COOK_RECIPES = [
         ],
         "check": "The mash has no hard lumps or pooled cooking water.",
         "tools": [
-          "Potato masher",
-          "Saucepan and lid"
+          "Masher",
+          "Large saucepan with lid"
         ],
         "sourceStage": 0,
         "instructions": "Add the butter to the hot potatoes. Press with a potato masher until the firm lumps are gone and the butter melts through. Cover and set aside away from the heat."
@@ -300,7 +306,7 @@ window.COOK_RECIPES = [
           "Wooden spoon"
         ],
         "sourceStage": 2,
-        "instructions": "Turn the frying-pan heat down to medium. Add the onion and carrots to the pan used for the lamb. Cook for 6–8 minutes, stirring across the base, until the onion softens."
+        "instructions": "Put the same frying pan back on medium heat. Add the onion and carrots to the pan used for the lamb. Cook for 6–8 minutes, stirring across the base, until the onion softens."
       },
       {
         "title": "Cook the purée and rosemary",
@@ -311,7 +317,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The purée is a deeper red and smells cooked, without blackened patches.",
         "tools": [
-          "Frying pan",
+          "Large frying pan",
           "Wooden spoon"
         ],
         "sourceStage": 2,
@@ -330,8 +336,9 @@ window.COOK_RECIPES = [
         ],
         "check": "The gravy clings to a spoon rather than looking like watery soup. If it dries too quickly, add a small splash of water.",
         "tools": [
-          "Frying pan",
-          "Wooden spoon"
+          "Large frying pan",
+          "Wooden spoon",
+          "Plate for the browned mince"
         ],
         "sourceStage": 3,
         "instructions": "Return both batches of lamb and their juices to the pan. Add the stock and Worcestershire sauce. Bring to a gentle simmer and leave uncovered for 12–15 minutes, stirring occasionally."
@@ -347,28 +354,30 @@ window.COOK_RECIPES = [
         ],
         "check": "Peas are cooked and the filling is steaming hot throughout. You do not need a separate thermometer check here; check the centre of the finished pie after baking.",
         "tools": [
-          "Frying pan",
-          "Heatproof spoon"
+          "Large frying pan",
+          "Wooden spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Stir in the peas and keep the filling at a gentle simmer for at least 3 minutes, or longer if the pea packet requires it. Make sure the peas are hot through and the lamb filling is steaming hot throughout, then assemble the pie and put it straight into the oven while hot."
+        "instructions": "Stir in the peas and keep the filling at a gentle simmer for at least 3 minutes, or longer if the pea packet requires it. Make sure the peas are hot through and the lamb filling is steaming hot throughout, then turn off the heat and go straight to the mash topping."
       },
       {
         "title": "Add the mash topping",
         "uses": [
-          "potatoes",
-          "butter"
+          "potatoes"
         ],
         "skills": [],
         "check": "The filling is covered and the dish is supported on a tray.",
         "tools": [
-          "Baking dish",
+          "Ovenproof baking dish",
           "Baking tray",
-          "Spoon",
+          "Serving spoon",
           "Fork"
         ],
         "sourceStage": 4,
-        "instructions": "Spoon the hot filling into the baking dish. Spread mash over it to the edges and roughen the surface with a fork. Stand the dish on the baking tray."
+        "instructions": "Spoon the hot filling into the baking dish. Spread mash over it to the edges and roughen the surface with a fork. Check the dish is still centred on the tray.",
+        "ingredientNotes": {
+          "potatoes": "All the mash you made earlier, with the butter already mixed in"
+        }
       },
       {
         "title": "Bake the pie",
@@ -380,10 +389,11 @@ window.COOK_RECIPES = [
         "tools": [
           "Oven",
           "Dry oven gloves",
-          "Clean spoon"
+          "Clean spoon",
+          "Heatproof mat"
         ],
         "sourceStage": 4,
-        "instructions": "Bake at 200°C fan for 20–25 minutes, until the top is golden and filling bubbles around the edges. Before serving, carefully open the centre of the pie with a clean spoon and check that the filling is steaming hot all the way through, not just at the edges. If the centre is not hot enough, continue baking and check again.",
+        "instructions": "Bake at 200°C fan for 20–25 minutes, until the top is golden and filling bubbles around the edges. Before serving, carefully open the centre of the pie with a clean spoon and check that the filling is steaming hot all the way through, not just at the edges. If the centre is not hot enough, continue baking and check again. Use dry oven gloves to move the dish and tray onto a heatproof mat.",
         "optionalTemperatureCheck": true
       },
       {
@@ -526,10 +536,10 @@ window.COOK_RECIPES = [
     },
     "prep": {
       "red-onion": "Peel the red onion; grate or finely mince it so it mixes evenly through the koftas.",
-      "garlic": "Peel and crush the garlic; set some aside for the yoghurt dip and the rest for the lamb.",
+      "garlic": "Peel and crush the garlic. Divide it equally between the yoghurt and the lamb.",
       "cucumber": "Wash and dice into small salad pieces.",
       "tomatoes": "Wash, remove any stalks and dice into small salad pieces.",
-      "lemon": "Wash the lemon; finely zest some peel without the white pith, then cut and squeeze for the dip and salad.",
+      "lemon": "Wash and dry the lemon. Grate only the yellow skin for the yoghurt. Cut the fruit into four equal wedges. Use one quarter for the yoghurt and one for the salad. Keep the rest for serving.",
       "lamb-mince": "Measure the lamb mince and prepare the kofta seasonings first. Take mince out of the fridge to mix and shape the koftas; cook promptly, or refrigerate the shaped koftas until the pan is ready. Wash hands and equipment after handling."
     },
     "methodBeforeBeginner": [
@@ -558,7 +568,7 @@ window.COOK_RECIPES = [
           "Fine grater"
         ],
         "sourceStage": 0,
-        "instructions": "Put the Greek yoghurt in a clean bowl. Add half the crushed garlic, finely grated yellow lemon zest and a squeeze of lemon juice. Stir with a clean spoon until smooth.",
+        "instructions": "Put the Greek yoghurt in a clean bowl. Add half the crushed garlic, finely grated yellow lemon zest and the juice from a quarter of your measured lemon. Stir with a clean spoon until smooth.",
         "how": [
           {
             "title": "Stir the yoghurt sauce until smooth",
@@ -568,7 +578,10 @@ window.COOK_RECIPES = [
               "Use clean utensils and keep this ready-to-eat sauce away from raw lamb."
             ]
           }
-        ]
+        ],
+        "ingredientAmounts": {
+          "garlic": 1
+        }
       },
       {
         "title": "Season, cover and chill the yoghurt sauce",
@@ -586,7 +599,6 @@ window.COOK_RECIPES = [
       {
         "title": "Grate the red onion",
         "uses": [
-          "lamb-mince",
           "red-onion"
         ],
         "skills": [
@@ -594,12 +606,13 @@ window.COOK_RECIPES = [
         ],
         "check": "The onion is in fine pieces that will mix evenly into the mince.",
         "tools": [
-          "Grater",
-          "Board",
-          "Bowl"
+          "Box grater",
+          "Chopping board",
+          "Knife",
+          "Mixing bowl for the lamb"
         ],
         "sourceStage": 1,
-        "instructions": "Peel the red onion and cut it in half through the root. Hold a box grater steady over a bowl and grate the onion on the large holes. Stop before your fingers reach the grater and discard the root end. If you do not have a grater, dice the onion as finely as you can."
+        "instructions": "If the onion is already grated, put it in the mixing bowl for the lamb. Otherwise, peel the red onion and cut it in half through the root. Hold a box grater steady over a bowl and grate the onion on the large holes. Stop before your fingers reach the grater and discard the root end. If you do not have a grater, dice the onion as finely as you can."
       },
       {
         "title": "Gently mix the lamb and kofta spices",
@@ -616,9 +629,8 @@ window.COOK_RECIPES = [
         ],
         "check": "The seasonings are distributed through the mince without overmixing it.",
         "tools": [
-          "Mixing bowl",
-          "Large spoon or clean hands",
-          "Soap and running water"
+          "Mixing bowl for the lamb",
+          "Spoon"
         ],
         "sourceStage": 1,
         "instructions": "Put the lamb mince in a bowl with the cumin, paprika, ground coriander, remaining crushed garlic and grated onion. Add a small pinch each of salt and ground black pepper. Gently fold everything together until the seasonings are evenly mixed; do not knead for too long. Wash hands after handling raw lamb.",
@@ -631,7 +643,10 @@ window.COOK_RECIPES = [
               "Wash your hands and clean equipment after handling the raw lamb before preparing the ready-to-eat salad."
             ]
           }
-        ]
+        ],
+        "ingredientAmounts": {
+          "garlic": 1
+        }
       },
       {
         "title": "Shape the koftas",
@@ -646,7 +661,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The koftas are similar in thickness so they cook evenly.",
         "tools": [
-          "Clean serving spoon"
+          "Mixing bowl for the lamb",
+          "Skewers (optional)"
         ],
         "sourceStage": 1,
         "instructions": "Plan on two koftas per person. Divide the lamb mixture into that many equal portions, then gently roll each into a short, even sausage shape. If using skewers, press one portion around each skewer and smooth the join so the meat stays attached. Wash your hands after shaping the raw lamb."
@@ -657,9 +673,9 @@ window.COOK_RECIPES = [
           "olive-oil"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The oil flows easily when you tilt the pan and is not smoking.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Large non-stick frying pan"
         ],
         "sourceStage": 2,
         "instructions": "Warm a large non-stick pan over medium-high heat with oil."
@@ -667,20 +683,20 @@ window.COOK_RECIPES = [
       {
         "title": "Fry and turn koftas (10–12 minutes per batch)",
         "uses": [
-          "lamb-mince",
-          "olive-oil"
+          "lamb-mince"
         ],
         "skills": [
           "probe"
         ],
         "check": "The minced lamb is cooked thoroughly through its centre, not just browned outside. One FSA safe temperature combination is 75°C held for 30 seconds, measured with a clean thermometer. Keep cooking and check again if needed.",
         "tools": [
-          "Non-stick frying pan",
+          "Large non-stick frying pan",
           "Tongs",
-          "Clean food thermometer"
+          "Clean plate",
+          "Food thermometer"
         ],
         "sourceStage": 2,
-        "instructions": "Fry koftas in uncrowded batches for about 10–12 minutes, turning every few minutes with tongs to brown each side. Start the timer when each batch goes into the pan; it also gives turning reminders. Check the thickest centre is thoroughly cooked using a clean thermometer if possible; continue cooking if needed."
+        "instructions": "Fry koftas in uncrowded batches for about 10–12 minutes, turning every few minutes with tongs to brown each side. Start the timer when each batch goes into the pan; it also gives turning reminders. Check the thickest centre is thoroughly cooked using a clean thermometer if possible; continue cooking if needed. Transfer each cooked batch to a clean plate with clean tongs. Turn the hob off after the final batch."
       },
       {
         "title": "Make the cucumber and tomato salad",
@@ -694,13 +710,13 @@ window.COOK_RECIPES = [
         ],
         "check": "The cucumber and tomato pieces are bite-sized and lightly dressed.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Non-slip board and knife",
-          "Heatproof spoon or spatula"
+          "Chopping board",
+          "Knife",
+          "Salad bowl",
+          "Clean spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Use a clean board to cut the cucumber and tomatoes into similar-sized small cubes. Put them in a clean bowl and turn them gently with a spoon after adding a squeeze of lemon and a small pinch of salt.",
+        "instructions": "Put the diced cucumber and tomatoes in a clean salad bowl. If they are still whole, use a clean board and knife to dice them first. Stir in the juice from another quarter of your measured lemon and a small pinch of salt.",
         "how": [
           {
             "title": "Make the cucumber and tomato salad",
@@ -718,24 +734,29 @@ window.COOK_RECIPES = [
           "flatbreads"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The bread is warm and bends without cracking.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Large non-stick frying pan",
+          "Clean tongs",
+          "Plate"
         ],
         "sourceStage": 3,
-        "instructions": "Warm flatbreads in a dry pan for 30–45 seconds per side."
+        "instructions": "Once the frying pan is safe to handle, wash and dry it. Return it to medium heat without oil. Warm each flatbread for 30–45 seconds per side. Turn with clean tongs and restart the timer for the second side."
       },
       {
         "title": "Spread lemon yoghurt over warm bread, add koftas and crunchy…",
         "uses": [
+          "flatbreads",
           "greek-yoghurt",
-          "lemon"
+          "lamb-mince",
+          "cucumber",
+          "tomatoes"
         ],
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
           "Clean spoon",
-          "Bowl or plate already in use"
+          "Serving plates"
         ],
         "sourceStage": 4,
         "instructions": "Spread lemon yoghurt over warm bread, add koftas and crunchy salad."
@@ -744,15 +765,14 @@ window.COOK_RECIPES = [
         "title": "Taste the kofta with the yoghurt",
         "uses": [
           "lamb-mince",
-          "lemon"
+          "greek-yoghurt"
         ],
         "skills": [
           "taste"
         ],
         "check": "The flavour is balanced to your taste and the food is safely cooked.",
         "tools": [
-          "Clean tasting spoon",
-          "Non-slip board and knife"
+          "Serving plates"
         ],
         "sourceStage": 4,
         "instructions": "Taste a bite of the cooked kofta with the yoghurt."
@@ -760,15 +780,12 @@ window.COOK_RECIPES = [
       {
         "title": "Taste and add a small squeeze of lemon if needed",
         "uses": [
-          "lamb-mince",
-          "greek-yoghurt",
           "lemon"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "Serve the remaining lemon wedges alongside so each person can season their own koftas.",
         "tools": [
-          "Clean spoon",
-          "Bowl or plate already in use"
+          "Serving plates"
         ],
         "sourceStage": 4,
         "instructions": "If you want a little more lemon flavour, squeeze a little lemon juice over your portion and taste again."
@@ -781,7 +798,7 @@ window.COOK_RECIPES = [
     "category": "Lamb",
     "emoji": "🍲",
     "theme": "golden",
-    "time": 110,
+    "time": 145,
     "servings": 4,
     "cost": 21.0,
     "description": "Tender lamb, soft apricots and warming ras el hanout simmered into a glossy spiced sauce.",
@@ -912,7 +929,7 @@ window.COOK_RECIPES = [
       "diced-lamb": "Weigh the diced lamb. Prepare the pan and other ingredients before removing it from the fridge; pat the pieces dry with kitchen paper immediately before browning. Use separate utensils for raw meat.",
       "chickpeas": "Drain and rinse the ready-cooked canned chickpeas; add them near the end of cooking.",
       "couscous": "Measure the dry couscous into a heatproof bowl; follow its packet for water and resting time.",
-      "lemon": "Wash and cut into wedges; squeeze some juice into the tagine at the end."
+      "lemon": "Wash the lemon. Save half for the sauce and slice the other half into serving wedges."
     },
     "methodBeforeBeginner": [
       "Pat lamb pieces dry. Heat 1 tbsp oil in a heavy pan and brown lamb in batches, 3–4 minutes per batch; set aside. Do not crowd the pan.",
@@ -940,7 +957,7 @@ window.COOK_RECIPES = [
         "instructions": "Using a separate board or plate for the raw lamb, gently pat the pieces with kitchen paper. Bin the used paper and wash your hands before picking up utensils or preparing vegetables."
       },
       {
-        "title": "Heat 1 tbsp oil in a heavy pan and brown lamb in batches, 3–4…",
+        "title": "Brown the lamb in batches",
         "uses": [
           "diced-lamb",
           "olive-oil"
@@ -950,43 +967,46 @@ window.COOK_RECIPES = [
         ],
         "check": "Pieces have browned surfaces. They still need the recipe’s remaining cooking and doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
+          "Heavy casserole with lid",
           "Tongs",
-          "Plate"
+          "Plate for browned lamb"
         ],
         "sourceStage": 0,
-        "instructions": "Heat 1 tbsp oil in a heavy pan and brown lamb in batches, 3–4 minutes per batch; set aside. Do not crowd the pan."
+        "instructions": "Heat half the measured oil in a heavy casserole over medium-high heat. Use tongs to brown the lamb in a single layer for 3–4 minutes per batch. Turn the pieces so several sides brown. Transfer to a plate and restart the timer for each batch.",
+        "ingredientAmounts": {
+          "olive-oil": 1
+        }
       },
       {
-        "title": "Add remaining oil, finely diced onion and sliced carrots",
-        "uses": [
-          "onion",
-          "carrots",
-          "olive-oil"
-        ],
-        "skills": [
-          "dice"
-        ],
-        "check": "Pieces are small and fairly even; the hard root and papery skin are removed.",
-        "tools": [
-          "Non-slip board",
-          "Sharp knife"
-        ],
-        "sourceStage": 1,
-        "instructions": "Add remaining oil, finely diced onion and sliced carrots."
-      },
-      {
-        "title": "Cook on medium for 7–8 minutes until softened",
+        "title": "Add the prepared onion and carrots",
         "uses": [
           "onion",
           "carrots",
           "olive-oil"
         ],
         "skills": [],
+        "check": "The onion and carrots are in the casserole and lightly coated in oil.",
+        "tools": [
+          "Heavy casserole with lid",
+          "Wooden spoon"
+        ],
+        "sourceStage": 1,
+        "instructions": "Reduce the heat to medium. Add the other half of the oil, the diced onion and sliced carrots to the same casserole.",
+        "ingredientAmounts": {
+          "olive-oil": 1
+        }
+      },
+      {
+        "title": "Cook on medium for 7–8 minutes until softened",
+        "uses": [
+          "onion",
+          "carrots"
+        ],
+        "skills": [],
         "check": "The onion looks slightly see-through and the carrot slices are starting to bend.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Heavy casserole with lid",
+          "Wooden spoon"
         ],
         "sourceStage": 1,
         "instructions": "Cook the diced onion and sliced carrots over medium heat for 7–8 minutes. Sweep a wooden spoon along the base of the pan often. If the onion starts to darken before the carrots begin to soften, turn the heat down a little."
@@ -999,10 +1019,10 @@ window.COOK_RECIPES = [
           "ground-cumin"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The spices smell fragrant and the purée has darkened slightly without burning.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Heavy casserole with lid",
+          "Wooden spoon"
         ],
         "sourceStage": 1,
         "instructions": "Stir in ras el hanout, cumin and tomato purée; fry 1 minute."
@@ -1018,8 +1038,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The spices are stirred into the liquid and the apricots are spread through the pan.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Heavy casserole with lid",
+          "Wooden spoon"
         ],
         "sourceStage": 2,
         "instructions": "Tip the browned lamb back into the pan with the onion, carrots and spices. Add the chopped tomatoes with their juice, the prepared stock and the apricot halves. Stir across the bottom with a wooden spoon to loosen the spices and spread them through the liquid."
@@ -1034,8 +1054,8 @@ window.COOK_RECIPES = [
         ],
         "check": "Check that lamb is very tender.",
         "tools": [
-          "Saucepan or casserole",
-          "Heatproof spoon"
+          "Heavy casserole with lid",
+          "Wooden spoon"
         ],
         "sourceStage": 2,
         "instructions": "Bring just to a simmer, cover and cook gently for 75–90 minutes, stirring occasionally, until lamb is very tender."
@@ -1050,8 +1070,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The sauce moves easily when you stir and still bubbles gently.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Heavy casserole with lid",
+          "Wooden spoon"
         ],
         "sourceStage": 2,
         "instructions": "While the tagine cooks, sweep a wooden spoon across the bottom of the pan. If the sauce has become thick and is beginning to stick, stir in a small splash of water and bring it back to a gentle simmer."
@@ -1063,18 +1083,12 @@ window.COOK_RECIPES = [
         ],
         "skills": [
           "simmer",
-          "reduce",
-          "canned-beans"
+          "reduce"
         ],
         "check": "The sauce is thicker and clings as the recipe describes, without burnt patches.",
         "tools": [
-          "Saucepan or casserole",
-          "Heatproof spoon",
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula",
-          "Clean serving spoon",
-          "Sieve",
-          "Can opener"
+          "Heavy casserole with lid",
+          "Wooden spoon"
         ],
         "sourceStage": 3,
         "instructions": "Stir in drained chickpeas and simmer uncovered another 10–15 minutes to reduce into a glossy, spoon-coating sauce."
@@ -1085,13 +1099,13 @@ window.COOK_RECIPES = [
           "lemon"
         ],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The sauce tastes balanced and the remaining lemon wedges are ready to serve.",
         "tools": [
-          "Clean spoon",
-          "Bowl or plate already in use"
+          "Heavy casserole with lid",
+          "Clean tasting spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Stir in the juice of half a lemon and taste. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
+        "instructions": "Stir in the juice of half the measured lemon and taste. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Keep the tagine covered on the lowest heat while the couscous soaks. Stir to prevent sticking."
       },
       {
         "title": "Soak and fluff the couscous",
@@ -1103,8 +1117,9 @@ window.COOK_RECIPES = [
         "tools": [
           "Heatproof bowl",
           "Measuring jug",
-          "Cover",
-          "Fork"
+          "Heatproof plate",
+          "Fork",
+          "Kettle"
         ],
         "sourceStage": 4,
         "instructions": "Put the measured couscous in a heatproof bowl. Check the packet for how much boiling water to add and how long to leave it covered. Pour in that amount, cover with a heatproof plate and leave it for the stated time. Lift the plate away from your face and run a fork through the couscous to separate the grains."
@@ -1117,12 +1132,12 @@ window.COOK_RECIPES = [
           "diced-lamb"
         ],
         "skills": [],
-        "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
+        "check": "The lamb is very tender, the sauce coats it and the couscous is fluffy.",
         "tools": [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Serve the tagine over couscous with lemon wedges. Allow extra time if the lamb is not tender yet."
+        "instructions": "Turn off the hob. Divide the fluffy couscous between bowls. Spoon the hot tagine on top and add the reserved lemon wedges."
       }
     ]
   },
@@ -1267,13 +1282,15 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula",
-          "Clean serving spoon"
+          "Mixing bowl for chicken",
+          "Spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Mix the measured smoked paprika and cumin with half the fajita seasoning and half the measured olive oil in a bowl. Reserve the remaining seasoning and oil for the vegetables."
+        "instructions": "Mix the measured smoked paprika and cumin with half the fajita seasoning and half the measured olive oil in a bowl. Reserve the remaining seasoning and oil for the vegetables.",
+        "ingredientAmounts": {
+          "olive-oil": 1,
+          "fajita-spice": 0.5
+        }
       },
       {
         "title": "Slice and coat the chicken",
@@ -1283,13 +1300,14 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The strips are a similar thickness and coated all over.",
         "tools": [
-          "Separate board",
+          "Separate raw chicken board",
           "Sharp knife",
           "Tongs",
-          "Mixing bowl"
+          "Mixing bowl for chicken",
+          "Cover"
         ],
         "sourceStage": 0,
-        "instructions": "Cut the chicken on a board used only for raw meat into strips about 1 cm thick. Tip the strips into the bowl of paprika, cumin, fajita seasoning and oil from Task 1. Turn them with tongs until all sides are coated. Keep the chicken bowl away from the vegetables and wash your hands, knife, board and tongs before using them for anything else."
+        "instructions": "Cut the chicken on a board used only for raw meat into strips about 1 cm thick. Tip the strips into the bowl of paprika, cumin, fajita seasoning and oil from Task 1. Turn them with tongs until all sides are coated. Keep the chicken bowl away from the vegetables and wash your hands, knife, board and tongs before using them for anything else. Cover the bowl and refrigerate while you finish the vegetables and yoghurt."
       },
       {
         "title": "Slice the peppers and onion",
@@ -1302,12 +1320,11 @@ window.COOK_RECIPES = [
         ],
         "check": "You have separate piles of pepper strips and onion slices.",
         "tools": [
-          "Non-slip board",
-          "Sharp knife",
-          "Non-slip board and knife"
+          "Chopping board",
+          "Knife"
         ],
         "sourceStage": 1,
-        "instructions": "Use a clean board for the vegetables. Peel and halve the onion through the root. Slice the onion into thin half-moons with the flat side on the board. Wash the peppers and remove the stalks, seeds and white ribs. Slice the peppers into strips about 1 cm wide."
+        "instructions": "If the peppers and onion are already sliced, set them aside. Otherwise, use a clean board for the vegetables. Peel and halve the onion through the root. Slice the onion into thin half-moons with the flat side on the board. Wash the peppers and remove the stalks, seeds and white ribs. Slice the peppers into strips about 1 cm wide."
       },
       {
         "title": "Make the lime yoghurt",
@@ -1320,12 +1337,13 @@ window.COOK_RECIPES = [
         ],
         "check": "The yoghurt is smooth and tastes lightly of lime.",
         "tools": [
-          "Mixing bowl",
-          "Grater",
-          "Clean spoon"
+          "Small bowl for yoghurt",
+          "Fine grater",
+          "Clean spoon",
+          "Cover"
         ],
         "sourceStage": 1,
-        "instructions": "Put the measured yoghurt in a clean small bowl. Stir in a little finely grated green lime zest and a squeeze of juice. Taste with a clean spoon, adding another little squeeze if you want it sharper. Cover and refrigerate until you serve the fajitas."
+        "instructions": "Finely grate the green lime skin, stopping at the white layer. Stir the zest and half the measured lime juice into the yoghurt. Save the remaining juice for the filling. Cover and refrigerate the yoghurt until serving."
       },
       {
         "title": "Heat the frying pan",
@@ -1336,7 +1354,7 @@ window.COOK_RECIPES = [
           "Large frying pan"
         ],
         "sourceStage": 2,
-        "instructions": "Put a large frying pan over medium-high heat. Keep the bowl of coated chicken and a clean plate nearby. The oil for the chicken is already in the coating. Save the rest of the oil for the peppers and onion."
+        "instructions": "Put a large frying pan over medium-high heat. Keep the bowl of coated chicken and a clean plate nearby. The oil for the chicken is already in the coating. Save the rest of the oil for the peppers and onion. Take the coated chicken out of the fridge now."
       },
       {
         "title": "Fry the chicken in batches",
@@ -1352,7 +1370,7 @@ window.COOK_RECIPES = [
           "Food thermometer"
         ],
         "sourceStage": 2,
-        "instructions": "Lay the first batch of chicken strips in the frying pan in a single layer, leaving a little space between pieces. Cook for 5–7 minutes, turning with tongs so both sides brown. With a clean food thermometer, check the centre of the thickest strips reaches 75°C for 30 seconds. Cook longer if needed and check again. Lift the cooked chicken onto the clean plate with clean tongs. Repeat with the next batch."
+        "instructions": "Lay the first batch of chicken strips in the frying pan in a single layer, leaving a little space between pieces. Cook for 5–7 minutes, turning with tongs so both sides brown. With a clean food thermometer, check the centre of the thickest strips reaches 75°C for 30 seconds. Cook longer if needed and check again. Lift the cooked chicken onto the clean plate with clean tongs. Repeat with the next batch. Restart the timer for each batch."
       },
       {
         "title": "Add vegetables and reserved seasoning",
@@ -1365,22 +1383,27 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Large frying pan"
+          "Large frying pan",
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Add the remaining half of the measured oil, the sliced peppers and onion, and the reserved half of the fajita seasoning to the pan."
+        "instructions": "Add the remaining half of the measured oil, the sliced peppers and onion, and the reserved half of the fajita seasoning to the pan.",
+        "ingredientAmounts": {
+          "olive-oil": 1,
+          "fajita-spice": 0.5
+        }
       },
       {
         "title": "Fry 6–8 minutes, stirring occasionally, until softened with…",
         "uses": [
           "peppers",
-          "onion",
-          "olive-oil"
+          "onion"
         ],
         "skills": [],
         "check": "Check that softened with charred edges.",
         "tools": [
-          "Large frying pan"
+          "Large frying pan",
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
         "instructions": "Fry 6–8 minutes, stirring occasionally, until softened with charred edges."
@@ -1395,12 +1418,11 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Large frying pan with lid",
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Return cooked chicken and toss together for 1–2 minutes."
+        "instructions": "Return cooked chicken and toss together for 1–2 minutes. Turn off the heat and cover the pan while you warm the tortillas."
       },
       {
         "title": "Warm the tortillas",
@@ -1410,10 +1432,13 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "A tortilla bends easily without cracking.",
         "tools": [
-          "Large frying pan"
+          "Second frying pan",
+          "Clean tongs",
+          "Plate for tortillas",
+          "Clean tea towel"
         ],
         "sourceStage": 4,
-        "instructions": "Put a clean, dry frying pan over medium heat. Warm one tortilla at a time, flipping with tongs, following the packet if it gives pan timings. Stack the warmed tortillas on a plate under a clean tea towel."
+        "instructions": "Put a second clean, dry frying pan over medium heat. Warm one tortilla at a time, flipping with tongs, following the packet if it gives pan timings. Stack the warmed tortillas on a plate under a clean tea towel."
       },
       {
         "title": "Finish the fajita filling with fresh lime juice, taste for…",
@@ -1428,10 +1453,11 @@ window.COOK_RECIPES = [
         "check": "The flavour is balanced to your taste and the food is safely cooked.",
         "tools": [
           "Clean tasting spoon",
-          "Clean serving spoon"
+          "Serving spoon",
+          "Serving plates"
         ],
         "sourceStage": 4,
-        "instructions": "Check the chicken is thoroughly cooked. Squeeze a little lime juice over the filling, toss and taste. Add another small squeeze if you want more lime flavour. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Serve with the lime yoghurt."
+        "instructions": "Check the chicken is thoroughly cooked. Stir half the reserved lime juice into the filling, toss and taste. Add another small squeeze if you want more lime flavour. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Serve with the lime yoghurt."
       }
     ]
   },

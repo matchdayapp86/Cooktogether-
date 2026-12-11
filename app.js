@@ -335,7 +335,7 @@ const cookingTransitions = {
   6:'Move on now to check the rice packet. The stew has about 23–25 minutes left, including the kale. Time the rice to finish alongside it.',
   7:'When the second 15-minute stew timer ends, add the kale even if the rice is still cooking. Keep the rice timer running.'
  },
- 'shepherds-pie':{6:'Once the second batch is browned, check the potatoes. Drain only when a fork goes in easily, usually 15–18 minutes from simmering.'},
+ 'shepherds-pie':{6:'Switch off the frying pan. Check the potatoes at the reminder and drain once tender.',7:'Wait for the 2-minute steam-drying timer before mashing.',12:'Move on now to top the filling with mash. Bake after adding the topping.'},
  'lamb-tagine':{6:'Move on as soon as the 75–90 minute simmer starts. The next task shows how to stop the sauce sticking.',7:'Keep checking and stirring during the 75–90 minute simmer. Add chickpeas only when the lamb is very tender.'},
  'pesto-chicken':{2:'Check the pasta at its packet time. Once tender, move on to save some water before draining.'},
  'chicken-roast':{5:'Move on now. Keep the clean glaze separate for the last 5 minutes of roasting.',6:'Quarter the onions now. Wait for the first 20-minute roast to finish before adding the chicken and onions.',9:'Finish the remaining roast time. Start resting only after the chicken passes the cooking checks.'},
@@ -429,7 +429,7 @@ function stageAdvice(recipe,task,next){
  const condition=clean?check[0].toLowerCase()+check.slice(1):'';
  const ready=condition?go+' once '+condition+'.':'';
  if(times.length===1&&!/\b(?:last|final|extra|another|remaining|further|optional|if needed|if necessary|before serving|left on|up to|at a time|every)\b[^.]{0,35}\d+[\d–-]* (?:minute|second|hour)|\b(?:cool leftovers|store in|refrigerate leftovers)/i.test(s)){
-  const unit=/\b(?:each|per|on each) side\b/i.test(s)?' per side':/\b(?:each|per) batch\b/i.test(s)?' per batch':'';
+  const unit=/\b(?:seconds?|minutes?|secs?|mins?)\s+(?:each|per|on each) side\b/i.test(s)?' per side':/\b(?:each|per) batch\b/i.test(s)?' per batch':'';
   const pack=/\bpack(?:et)?\b/i.test(s)?' Follow the pack if different.':'';
   const cue=ready||go+' after the checks in this step.';
   return 'Allow '+times[0]+unit+' for this stage.'+pack+' '+cue;
@@ -977,17 +977,29 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 window.addEventListener('pageshow',()=>{if(beginnerTimers.some(t=>t.deadline<=Date.now())){beginnerLastAlarmAt=0;tickBeginnerTimers();}});
+function stepTools(tools,optionalThermometer){
+ const list=new Set(tools.filter(Boolean).map(tool=>equipmentLabel(tool,optionalThermometer)));
+ if(list.has('Non-slip board and knife')){
+  for(const name of ['Board','Non-slip board','Knife','Sharp knife'])list.delete(name);
+ }
+ if(list.has('Large spoon')&&list.has('Heatproof spoon or spatula')){
+  list.delete('Large spoon');
+  list.delete('Heatproof spoon or spatula');
+  list.add('Large heatproof spoon');
+ }
+ return [...list];
+}
 function beginnerIngredientRows(r,task,portions,tools=[],optionalThermometer=false){
  const keys=task.uses||[];
  const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
  // Use only equipment explicitly attached to this task, not all recipe tools.
- const equipment=[...new Set((Array.isArray(tools)?tools:[]).filter(Boolean).map(tool=>equipmentLabel(tool,optionalThermometer)))];
+ const equipment=stepTools(tools,optionalThermometer);
  if(!items.length&&!equipment.length)return '';
  const notes=task.ingredientNotes;
  const amounts=task.ingredientAmounts;
  const heading=items.length&&equipment.length?'Ingredients and equipment needed for this step':
    items.length?'Ingredients needed for this step':'Equipment needed for this step';
- const explanation=notes?'Use the amount shown for this task. The lemon and garlic come from the recipe’s ingredient list.':
+ const explanation=notes?'Use only the amount shown for this step.':
    amounts?'Use the amounts shown here for this task.':
    `Recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. For split ingredients, use only the amount in the instruction.`;
  return `<section class="beginner-amounts beginner-step-needs" id="guide-task-amounts" tabindex="-1" aria-label="${esc(heading)}"><h4>${heading}</h4>${items.length?`<div class="beginner-step-ingredients"><h5>Ingredients</h5><p>${explanation}</p><ul>${items.map(i=>{
@@ -3853,6 +3865,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   ]);
   const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
   const PREP_EQUIPMENT_OVERRIDES = {
+    'lamb-tagine': {tools:['Scales, measuring spoons and jug','Chopping board and knife','Kitchen paper and a separate plate for raw lamb','Heavy casserole with lid','Tongs','Plate for browned lamb','Wooden spoon','Can opener (if needed)','Sieve','Clean tasting spoon','Kettle','Heatproof bowl and plate to cover it','Fork','Serving spoon and bowls']},
+    'chicken-fajitas': {tools:['Scales and measuring spoons','Knife and 2 boards (one for raw chicken)','Mixing bowl for chicken and small bowl for yoghurt, both with covers','Fine grater','Spoon and clean tasting spoon','Tongs','Large frying pan with lid for the filling','Second dry frying pan for the tortillas','Heatproof spoon','Clean plate for cooked chicken','Plate and clean tea towel for tortillas','Food thermometer','Serving spoon and plates']},
     'sweet-potato-peanut-stew': {tools:['Knife and chopping board','Peeler','Kitchen scales, measuring spoons and jug','Can opener (if needed)','Large saucepan with lid for the stew','Separate saucepan with lid for the rice','Heatproof spoon','Fork','Clean tasting spoon','Serving spoon']},
 
     "chicken-roast": {tools:["Kitchen scales and measuring spoons","Knife and chopping board","Large baking tray","2 bowls for separate glaze portions","Kitchen paper","Heatproof spatula","Pastry brush and spoon","Oven gloves","Heatproof mat","Food thermometer","Serving plates"],note:"Toss the vegetables directly on the tray. Use the spoon for the raw chicken glaze only and keep the reserved glaze and clean brush separate. Wash equipment that touches raw chicken before reusing it."},
@@ -3898,8 +3912,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     "bakery-lemon-drizzle": {tools:["Kitchen scales and measuring jug","Grater","Knife and chopping board","900g/2lb loaf tin and parchment","Mixing bowl","Electric whisk or wooden spoon","Small bowl for beaten eggs (reuse washed for drizzle)","Fork","Spatula","Skewer","Foil (if browning early)","Oven gloves"]},
     "bakery-rosemary-focaccia": {tools:["Kitchen scales, measuring spoons and jug","Large mixing bowl and cover","Spoon","25 × 35cm shallow metal tin","Oven gloves","Wire cooling rack","Knife and chopping board for slicing"]},
     "bakery-apple-crumble": {tools:["Kitchen scales and measuring spoons","Peeler","Knife and chopping board","20 × 25cm baking dish","Mixing bowl for topping","Large spoon","Baking tray","Foil (if browning early)","Oven gloves","Heatproof mat","Serving spoon"]},
-    'shepherds-pie': {tools:['Large saucepan with lid','Large frying pan','Ovenproof baking dish','Baking tray','Peeler','Chopping board','Knife','Kitchen scales, measuring spoons and jug','Bowl for the vegetables','Plate for the browned mince','Heatproof spoon','Clean spoon','Fork','Colander','Masher','Oven gloves','Heatproof mat','Serving spoon and plates'],note:'Use the same saucepan for boiling and mashing the potatoes. Use the same frying pan for browning the mince and making the filling. Wash utensils that touched raw mince before using them for cooked food.'},
-    'lamb-koftas': {tools:['Kitchen scales and measuring spoons','Knife and chopping board','Box grater (fine and coarse sides)','3 bowls (yoghurt, raw lamb and salad)','Cover for the yoghurt bowl','Spoon','Large non-stick frying pan','Tongs','Food thermometer','Skewers (optional)'],note:'Grate the onion into the bowl you will use for the mince, or finely dice it. Keep the yoghurt and salad away from raw mince; wash your hands and utensils after handling it. Clean and dry the frying pan before warming the flatbreads.'},
+    'shepherds-pie': {tools:['Large saucepan with lid','Large frying pan','Ovenproof baking dish','Baking tray','Peeler','Chopping board','Knife','Kitchen scales, measuring spoons and jug','Bowl for the vegetables','Plate for the browned mince','Wooden spoon','Clean spoon','Fork','Colander','Masher','Oven gloves','Heatproof mat','Serving spoon and plates'],note:'Use the same saucepan for boiling and mashing the potatoes. Use the same frying pan for browning the mince and making the filling. Wash utensils that touched raw mince before using them for cooked food.'},
+    'lamb-koftas': {tools:['Kitchen scales and measuring spoons','Knife and chopping board','Box grater (fine and coarse sides)','3 bowls (yoghurt, raw lamb and salad)','Cover for the yoghurt bowl','Spoon','Large non-stick frying pan','Tongs','Clean plate for cooked koftas','Serving plates','Food thermometer','Skewers (optional)'],note:'Grate the onion into the bowl you will use for the mince, or finely dice it. Keep the yoghurt and salad away from raw mince; wash your hands and utensils after handling it. Clean and dry the frying pan before warming the flatbreads.'},
     'pesto-chicken': {tools:['Kitchen scales and measuring spoons','Large saucepan','Large frying pan with lid (lid only if needed to wilt spinach)','Knife and 2 chopping boards (one for raw chicken)','Small bowl or dish','Colander','Heatproof mug for pasta water','Oven gloves for draining','Heatproof spatula','Tongs','Spoon','Serving bowls','Food thermometer'],note:'Cook the pasta in the saucepan while preparing the chicken and vegetables. Keep the raw chicken board separate and wash the knife and tongs before using them for cooked food.'},
     'beef-bolognese': {tools:['Kitchen scales, measuring spoons and jug','Chopping board and knife','Grater','Deep frying pan or casserole with lid','Large saucepan for spaghetti','Heatproof spoon','Clean plate for browned mince','Colander','Heatproof mug for pasta water','Clean tasting spoon','Serving plates'],note:'Use one deep pan for browning the mince and cooking the sauce, plus a separate saucepan for the spaghetti. Wash utensils after raw mince contact.'},
     'lunch-cheddar-tomato-toasties': {tools:['Kitchen scales','Grater','Chopping board and knife','Kitchen paper','Bowl for the grated cheese','Table knife','Large non-stick frying pan','Wide spatula'],note:'Soften the butter before assembling the sandwiches.'},

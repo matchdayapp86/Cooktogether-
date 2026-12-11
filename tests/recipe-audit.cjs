@@ -217,3 +217,26 @@ for(const id of ['veggie-fajitas','veggie-fajitas~split-2-2']){
  assert.equal(prepEquipment(meal).filter(t=>/frying pan/i.test(t)).length,id.includes('split')?2:1);
 }
 require('./mobile-render.cjs');
+
+assert.match(a.handoff(a.resolve('lamb-koftas'),6),/10–12 minutes per batch/);
+assert.match(a.handoff(a.resolve('lamb-koftas'),8),/30–45 seconds per side/);
+assert.match(a.handoff(a.resolve('halloumi-couscous'),8),/2–3 minutes per side/);
+for(const [id,indices,key] of [
+ ['shepherds-pie',[5,6],'lamb-mince'],['lamb-koftas',[0,3],'garlic'],
+ ['lamb-tagine',[1,2],'olive-oil'],['chicken-fajitas',[0,6],'olive-oil'],
+ ['chicken-fajitas',[0,6],'fajita-spice']
+]){
+ const recipe=a.resolve(id),ingredient=recipe.ingredients.find(i=>i[0]===key);
+ for(const portions of [2,4]){
+  a.setPortions(portions);
+  let sum=0;
+  for(const index of indices){
+   const amount=a.tasks(recipe)[index].ingredientAmounts[key];
+   sum+=sandbox.window.cookRecipeQuantity(recipe,key,amount,portions);
+   const display=sandbox.window.CookRecipePageData.recipeItemAmount(recipe,[key,ingredient[1],amount,ingredient[3]],portions);
+   assert(a.render(recipe,index).includes('<span>'+display+'</span>'),id+' missing split '+display);
+  }
+  assert.equal(sum,sandbox.window.cookRecipeQuantity(recipe,key,ingredient[2],portions));
+ }
+}
+a.setPortions(4);
