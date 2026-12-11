@@ -1312,7 +1312,7 @@ function ingredientPreparationHelp(r,i,portions){
   const BUDGET_LIMIT_PER_PERSON = 1.50;
   // Budget uses the same penny-rounded per-person estimate shown on recipe details.
   function isBudgetRecipe(recipe) {
-    if(!recipe || recipe.withdrawn || !(recipe.servings > 0))return false;
+    if(!recipe || recipe.accompanimentTools || recipe.withdrawn || !(recipe.servings > 0))return false;
     const cost=recipeCost(recipe,recipe.servings);
     return Number.isFinite(cost)&&cost>0&&Number((cost/recipe.servings).toFixed(2))<BUDGET_LIMIT_PER_PERSON;
   }
@@ -1425,7 +1425,7 @@ function ingredientPreparationHelp(r,i,portions){
 
   // Use authored vegetarian recipes when there isn't a shared-base method.
   // Keep the two methods and their per-task quantities independent.
-  const tableMains=()=>RECIPES.filter(r=>sharedVegetarian(r)&&!r.fixedBatch&&!r.breakfast&&!r.id.startsWith('bakery-'))
+  const tableMains=()=>RECIPES.filter(r=>sharedVegetarian(r)&&!r.accompanimentTools&&!r.fixedBatch&&!r.breakfast&&!r.id.startsWith('bakery-'))
     .sort((a,b)=>a.title.localeCompare(b.title));
   function vegetarianMain(r){
     const rules=[
@@ -1655,6 +1655,7 @@ function ingredientPreparationHelp(r,i,portions){
     const map=new Map();
     for(const r of [...RECIPES,...(sundayRoasts?.allTrimmings||[]),...(window.COOK_LEGACY_RECIPES||[])])for(const ingredient of r.ingredients){
       const [id,name,,,aisle,optional]=ingredient;
+      if(aisle==='Kitchen')continue;
       const {unit}=recipeStockMeasure(r,ingredient,r.servings),key=pantryKey(id,unit);
       if(!map.has(key))map.set(key,{key,id,name:optional?name.replace(/ \(optional\)$/, ''):name,unit,aisle});
     }
@@ -1843,7 +1844,7 @@ function ingredientPreparationHelp(r,i,portions){
       const r=recipeById(p.id);
       r.ingredients.forEach(ingredient=>{
         const [id,name,,,aisle,optional]=ingredient;
-        if(optional)return;
+        if(optional||aisle==='Kitchen')return;
         const measure=recipeStockMeasure(r,ingredient,p.servings);
         add({id,key:pantryKey(id,measure.unit),name,qty:measure.qty,unit:measure.unit,aisle});
       });
@@ -1967,7 +1968,7 @@ function ingredientPreparationHelp(r,i,portions){
     const requiredItems=new Map();
     for(const ingredient of r.ingredients){
       const [id,name,,,aisle,optional]=ingredient;
-      if(optional)continue;
+      if(optional||aisle==='Kitchen')continue;
       const {unit,qty}=recipeStockMeasure(r,ingredient,portions),key=pantryKey(id,unit);
       const existing=requiredItems.get(key);
       if(existing)existing.need+=qty;
@@ -2464,12 +2465,14 @@ function ingredientPreparationHelp(r,i,portions){
   ]);
   const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy Soups'];
   const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Easy Soups','Curry','Slow Cooker','Bakery'];
+  const ACCOMPANIMENT_TABS=['Sauces','Dips','Dressings'];
   const RECIPE_GROUPS=[
+    ['Sauces, dips and dressings',ACCOMPANIMENT_TABS],
     ['Main ingredient or diet',RECIPE_PROTEIN_TABS],
     ['Collections',RECIPE_COLLECTION_TABS],
     ['Quick filters',['Quick','Budget','New to test','Favourites']]
   ];
-  const RECIPE_ALTERNATIVE_TABS=[RECIPE_MEAL_TABS,RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
+  const RECIPE_ALTERNATIVE_TABS=[[...RECIPE_MEAL_TABS,...ACCOMPANIMENT_TABS],RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
   function recipeTabLabel(tab){
     return {Curry:'Curries',Family:'Family picks',Budget:`Budget (under £${BUDGET_LIMIT_PER_PERSON.toFixed(2)} per person)`}[tab]||tab;
   }
@@ -3945,6 +3948,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     </section>`;
   }
   function renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard){
+    if(recipe.accompanimentTools)return prepEquipmentSection(recipe.accompanimentTools);
     // Breast and thigh versions of this traybake use identical equipment; other variants keep their own task-derived list.
     const override=PREP_EQUIPMENT_OVERRIDES[recipe.id==='chicken-roast~breast'?'chicken-roast':recipe.id];
     if(override)return prepEquipmentSection(override.tools,override.note,hasOptionalThermometer(recipe,tasks));
@@ -4035,10 +4039,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       ${otherItems.length?`
         ${firstPrep.length?'<div class="ready-list-header"><h4>Other ingredients</h4></div>':''}
         <div class="ready-ingredients">${otherItems.join('')}</div>`:''}
-      <div class="ready-checks"><strong>Your three quick checks</strong><label><input type="checkbox" class="ready-general"> <span>Read the method and check the equipment you’ll need.</span></label><label><input type="checkbox" class="ready-general"> <span>Clear a workspace and set out your utensils.</span></label><label><input type="checkbox" class="ready-general"> <span>Wash produce where necessary. Keep raw meat and fish chilled until the task that uses them.</span></label></div>
+      <div class="ready-checks"><strong>Your three quick checks</strong><label><input type="checkbox" class="ready-general"> <span>Read the method and check the equipment you’ll need.</span></label><label><input type="checkbox" class="ready-general"> <span>Clear a workspace and set out your utensils.</span></label><label><input type="checkbox" class="ready-general"> <span>Wash produce where necessary.${recipe.accompanimentTools?'':' Keep raw meat and fish chilled until the task that uses them.'}</span></label></div>
 
       ${recipe.ingredients.some(i=>i[4]==='Meat & fish')?`<details class="ready-meat-note"><summary>${meatHelpTitle}</summary><p>${meatHelpText}</p><a href="https://www.food.gov.uk/safety-hygiene/chilling" target="_blank" rel="noopener noreferrer">FSA chilling advice ↗</a></details>`:''}
-      <div class="ready-important"><strong>Before you begin</strong><p>Check product allergens, use-by dates and storage instructions. Wash hands before cooking and after touching raw meat. Use a separate clean surface for ready-to-eat food. Do not wash raw meat or poultry.</p><a href="https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination" target="_blank" rel="noopener noreferrer">FSA hygiene guidance ↗</a></div>
+      <div class="ready-important"><strong>Before you begin</strong><p>Check product allergens, use-by dates and storage instructions. ${recipe.accompanimentTools?'Wash your hands and use clean utensils and work surfaces.':'Wash hands before cooking and after touching raw meat. Use a separate clean surface for ready-to-eat food. Do not wash raw meat or poultry.'}</p><a href="https://www.food.gov.uk/safety-hygiene/avoiding-cross-contamination" target="_blank" rel="noopener noreferrer">FSA hygiene guidance ↗</a></div>
       <p class="ready-final-note">You can return here using Back from Step 1. Each cooking task shows its instructions and relevant technique help. Preparation help above opens separately.</p>
     </div>`;
   }
