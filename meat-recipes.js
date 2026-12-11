@@ -1830,7 +1830,7 @@
   const supportsFamilyStew = recipe => (recipe?.household?.base || recipe?.id) === familyStewId;
   const familyStewIdFor = (meat, vegetarian, root) => {
     if (!Number.isInteger(meat) || !Number.isInteger(vegetarian) || meat < 0 || vegetarian < 0 ||
-      meat + vegetarian < 1 || meat + vegetarian > 12 || !Object.hasOwn(rootChoices,root)) return null;
+      !validSplit(meat,vegetarian) || !Object.hasOwn(rootChoices,root)) return null;
     if (vegetarian) return familyStewId + '~family-' + meat + '-' + vegetarian + '-' + root;
     return root === 'parsnips' ? familyStewId : familyStewId + '~root-' + root;
   };
@@ -1881,6 +1881,7 @@
     const checkRoots = 'Check the roots with a fork. They should be nearly tender. Simmer longer if needed before adding the dumplings.';
     const tasks = [
       task('Soften the vegetables',resolveRootKeys(['onion','carrots','parsnips','olive-oil']).join(' '),
+        (total>8?'Use roomy saucepans. Work in batches if the vegetables will crowd the pan or either stew would fill its pan too high. Divide the amounts over the batches before you start. ':'')+
         'Heat the measured oil in a saucepan over medium heat. Add the diced onion and prepared '+rootDescription+'. Stir often for 8 minutes. Add a pinch of black pepper once the onion softens.'+
         (mixed?' Before handling the chicken, move about '+Math.round(share*100)+'% of the softened vegetables into a second saucepan for the vegetarian portions. Leave the rest in the chicken saucepan.':''),
         mixed?'The vegetables have softened and the two pans are ready.':'The onion is soft and the roots have started to colour.',panTools),
@@ -1903,7 +1904,8 @@
         mixed?'Serve the vegetarian stew first, using its own ladle and bowls. Then use a different ladle to serve the chicken stew.':'Ladle the stew into bowls and share out the dumplings.',
         'Each bowl has its own stew and two dumplings.',mixed?['2 ladles','Bowls']:['Ladle','Bowls'])
     ].map((stage,sourceStage)=>({...stage,uses:stage.uses.filter(Boolean),sourceStage}));
-    return {...base,id,household,servings:total,fixedBatch:true,cost:0,firstPrep,prep,
+    return {...base,id,household:{...household,meatIngredients:['chicken-thighs','chicken-stock'],vegetarianIngredients:['veg-stock','cannellini-beans']},
+      servings:total,fixedBatch:true,cost:0,firstPrep,prep,
       title:mixed?'Chicken and vegetarian root veg stew with thyme dumplings':'Vegetarian root veg stew with thyme dumplings',
       description:'Thyme dumplings and '+rootDescription+' with '+(mixed?'separate chicken and cannellini bean stews.':'cannellini beans and vegetarian stock.'),
       batchNote:meat+' meat · '+vegetarian+' vegetarian. Change the portion counts above to update the ingredients.',
@@ -1912,5 +1914,112 @@
       ingredients:sizedIngredients,beginnerTasks:tasks,steps:tasks.map(t=>t.instructions)};
   }
 
-  window.CookHouseholdMeals = {supports:supportsFamilyStew, roots:rootChoices, idFor:familyStewIdFor, resolve:resolveFamilyStew};
+
+  const householdPortionLimit = 12;
+  const familyPairs = [
+    {meat:'beef-chilli', vegetarian:'three-bean-chilli', title:'Smoky bean chilli with lime rice', protein:'beef'},
+    {meat:'beef-bolognese', vegetarian:'lentil-bolognese', title:'Tomato and lentil ragù with spaghetti', protein:'beef'},
+    {meat:'chicken-fajitas', vegetarian:'veggie-fajitas', title:'Smoky pepper and bean fajitas', protein:'chicken'}
+  ];
+  const pairFor = id => familyPairs.find(pair=>pair.meat===id||pair.vegetarian===id);
+  const validSplit = (meat, vegetarian) => [meat,vegetarian].every(n=>Number.isInteger(n)&&n>=0&&n<=householdPortionLimit)&&meat+vegetarian>0;
+
+  function buildPairedMeal(pair, meat, vegetarian, scaleInstruction) {
+    const vegetableRecipe = catalogue.find(r=>r.id===pair.vegetarian);
+    const total = meat + vegetarian, chicken = pair.protein==='chicken';
+    const meatKey = chicken?'chicken-breast':'beef-mince';
+    const oilKey = pair.vegetarian==='lentil-bolognese'?'rapeseed-oil':'olive-oil';
+    const meatName = chicken?'Boneless skinless chicken breast':'Lean beef mince';
+    const id = pair.vegetarian+'~split-'+meat+'-'+vegetarian;
+    const ingredients = vegetableRecipe.ingredients.map(([key,name,qty,...rest])=>
+      [key,name,window.cookRecipeQuantity(vegetableRecipe,key,qty,total),...rest]);
+    ingredients.push([meatKey,meatName,meat*(chicken?150:125),'g','Meat & fish'],
+      [oilKey,chicken||oilKey==='olive-oil'?'Olive oil for the meat':'Rapeseed oil for the meat',meat/6,'tbsp','Oils & condiments']);
+    const prep = {...vegetableRecipe.prep,
+      [meatKey]:chicken?'Weigh the chicken and keep it chilled until the separate chicken step.':
+        'Weigh the mince and keep it chilled until the separate meat step.',
+      [oilKey]:'Measure this oil into a separate bowl for the meat pan.'};
+    const oilName = oilKey==='olive-oil'?'olive oil':'rapeseed oil';
+    const cookMeat = task(chicken?'Fry the chicken separately':'Cook the beef mince separately', meatKey+' '+oilKey,
+      (chicken
+        ? 'Cut the chicken into even strips on a board reserved for raw meat. Heat the measured '+oilName+' in a separate frying pan over medium-high heat. Fry the chicken in uncrowded batches for 5–7 minutes per batch, turning the strips as they brown. '
+        : 'Heat the measured '+oilName+' in a separate frying pan over medium-high heat. Fry the mince in uncrowded batches for around 8–10 minutes per batch. Break it into small pieces with a spoon and stir regularly. ') +
+      probe(chicken?'the thickest chicken strips':'the thickest pieces of mince') +
+      ' Use clean utensils to transfer cooked meat to a clean plate. Wash your hands and clean the surfaces and utensils that touched raw meat. Keep the meat pan and utensils away from the vegetarian food.',
+      'The meat is cooked through and has its own clean serving utensils.',
+      ['Separate frying pan','Food thermometer','Clean plate',chicken?'Separate raw-meat board and knife':'Wooden spoon',chicken?'Tongs':'Serving spoon']);
+    const veggieTasks = vegetableRecipe.beginnerTasks.map(stage=>({...stage,
+      instructions:scaleInstruction(stage.instructions,vegetableRecipe,total),
+      ...(stage.ingredientAmounts?{ingredientAmounts:Object.fromEntries(Object.entries(stage.ingredientAmounts).map(([key,qty])=>
+        [key,window.cookRecipeQuantity(vegetableRecipe,key,qty,total)]))}:{})}));
+    const finishIndex = veggieTasks.findIndex(t=>/^(?:Serve the chilli|Toss pasta with lentil ragù|Fill the tortillas)/.test(t.title));
+    if (finishIndex<0) return null;
+    const chilli = pair.vegetarian==='three-bean-chilli';
+    const serve = task('Serve the vegetarian portions first',[meatKey,...(chicken?['tortillas']:chilli?['rice','lime']:['spaghetti'])].join(' '),
+      chicken
+        ? 'Fill the vegetarian wraps with the vegetable and bean filling and salsa first. Use a separate utensil to add the cooked chicken to the remaining wraps. Serve both versions while hot.'
+        : (chilli?'Divide the rice between the plates and squeeze the lime over it. Spoon the vegetarian chilli onto the vegetarian plates first. ':
+          'Divide the spaghetti between the plates and spoon lentil sauce onto the vegetarian portions first. ') +
+          'Use a clean spoon to stir the cooked beef into the sauce still in the pan. Heat until steaming hot, then spoon it onto the meat portions.',
+      'The vegetarian portions are served separately and the meat portions are hot.', ['Separate serving spoon','Plates']);
+    const stages = veggieTasks.slice(0,finishIndex);
+    if (total>8) stages.unshift(task('Plan your batches','',
+      'Set out roomy pans and work in batches as needed. Cook and safely serve one batch before starting another if your equipment cannot hold the full amounts. Divide the prep amounts evenly over the batches, keeping the meat separate.',
+      'You know how many batches you need.',[]));
+    // Add the meat before the rice, pasta or tortillas are finished. A large
+    // meat batch can be started while the vegetable base simmers, with its own pan.
+    const starchIndex=stages.findIndex(t=>/^(?:Meanwhile cook rice|Meanwhile cook spaghetti|Warm the tortillas)/i.test(t.title));
+    if (starchIndex>=0) stages.splice(starchIndex,0,cookMeat);
+    else stages.push(cookMeat);
+    stages.push(serve);
+    const beginnerTasks = stages.map((stage,sourceStage)=>({...stage,sourceStage}));
+    return {...vegetableRecipe,id,title:pair.title+' with '+pair.protein+' option',
+      description:'One shared vegetarian base, with '+pair.protein+' cooked separately for the meat portions.',
+      household:{base:pair.vegetarian,meat,vegetarian,meatIngredients:[meatKey,oilKey]},ingredients,prep,
+      servings:total,fixedBatch:true,cost:0,time:vegetableRecipe.time+15,
+      batchNote:meat+' meat · '+vegetarian+' vegetarian. Change the portion counts above to update the ingredients.',
+      requiredAppliances:['hob'],beginnerTasks,steps:beginnerTasks.map(stage=>stage.instructions),
+      safety:{...vegetableRecipe.safety,cooking:'Cook the meat in its own pan and check it is thoroughly cooked. Serve the vegetarian portions with separate utensils.'},
+      reviewStatus:'Kitchen test pending'};
+  }
+
+  function splitCounts(recipe, portions) {
+    if (recipe.household) {
+      const {vegetarian,root} = recipe.household;
+      return {vegetarian,meat:portions-vegetarian,root};
+    }
+    const pair = pairFor(recipe.id);
+    return {vegetarian:pair?.vegetarian===recipe.id?portions:0,meat:pair?.vegetarian===recipe.id?0:portions,
+      root:supportsFamilyStew(recipe)?'parsnips':undefined};
+  }
+
+  function householdIdFor(recipe, {meat, vegetarian, root}) {
+    if (!validSplit(meat,vegetarian)) return null;
+    if (supportsFamilyStew(recipe)) return familyStewIdFor(meat,vegetarian,root);
+    const pair = pairFor(recipe.household?.base||recipe.id);
+    if (!pair) return null;
+    if (!meat) return pair.vegetarian;
+    if (!vegetarian) return pair.meat;
+    return pair.vegetarian+'~split-'+meat+'-'+vegetarian;
+  }
+
+  function resolveHouseholdMeal(id, base, scaleInstruction) {
+    if (supportsFamilyStew(base)) return resolveFamilyStew(id,base);
+    const pair = pairFor(base?.id);
+    const counts = id.match(/~split-(\d{1,2})-(\d{1,2})$/);
+    if (!pair || !counts || base.id!==pair.vegetarian) return null;
+    const meat = Number(counts[1]), vegetarian = Number(counts[2]);
+    if (!meat || !vegetarian || !validSplit(meat,vegetarian)) return null;
+    return buildPairedMeal(pair,meat,vegetarian,scaleInstruction);
+  }
+
+  const sameHouseholdMeal = (recipe, other) => !!recipe&&!!other&&
+    (recipe.id===other.id||recipe.household?.base===other.id||
+      (!!pairFor(recipe.household?.base||recipe.id)&&pairFor(recipe.household?.base||recipe.id)===pairFor(other.household?.base||other.id)));
+
+  window.CookHouseholdMeals = {
+    supports:recipe=>supportsFamilyStew(recipe)||!!pairFor(recipe?.household?.base||recipe?.id),
+    isStew:supportsFamilyStew, roots:rootChoices, portionLimit:householdPortionLimit,
+    counts:splitCounts, sameFamily:sameHouseholdMeal, idFor:householdIdFor, resolve:resolveHouseholdMeal
+  };
 })();

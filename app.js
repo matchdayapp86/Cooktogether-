@@ -258,8 +258,8 @@
   }
   function recipeDetailPhoto(recipe){
     if(recipe.household?.vegetarian&&!recipe.household.meat)return '';
-    const generated = generatedRecipePhoto(recipe.household?.base||recipe.id);
-    if(generated)return `<figure class="recipe-photo-figure"><img data-recipe-photo class="recipe-detail-photo" src="${esc(generated)}" alt="${esc(recipe.household?'Original chicken stew with thyme dumplings':recipe.title)}" width="768" height="512"><figcaption><small>${esc(recipe.household?'Serving suggestion for the original chicken recipe. '+generatedPhotoNote:generatedPhotoNote)}</small></figcaption></figure>`;
+    const generated = generatedRecipePhoto(recipe.household?.base||recipe.sundayRoast?.base||recipe.breakfast?.base||recipe.id);
+    if(generated)return `<figure class="recipe-photo-figure"><img data-recipe-photo class="recipe-detail-photo" src="${esc(generated)}" alt="${esc(recipe.household?'Serving suggestion for the base recipe':recipe.title)}" width="768" height="512"><figcaption><small>${esc(recipe.household?'Serving suggestion for the base recipe. '+generatedPhotoNote:generatedPhotoNote)}</small></figcaption></figure>`;
     if(stockRecipePhotos[recipe.id])return stockPhoto(recipe.id)+stockPhotoCredit(recipe.id);
     const local = localRecipePhoto(recipe.id);
     return local ? `<img data-recipe-photo class="recipe-detail-photo" src="${esc(local)}" alt="${esc(recipe.title)}" width="465" height="260">` : '';
@@ -329,6 +329,11 @@ function nextTaskTiming(recipe,index,nextIsSauce=false){
  const task=currentBeginnerTask(recipe,index),next=currentBeginnerTask(recipe,index+1);
  if(!task)return '';
  if(nextIsSauce)return sauceFor(recipe)?.timingCue||'Read the optional sauce task for when to start it. Keep following this task’s timers and checks.';
+ if(task.part&&next){
+  if(task.part.recipe!==next.part?.recipe)return 'Serve the vegetarian meal, then use clean equipment for the meat meal.';
+  if(next.part.index===0)return 'Finish this batch before starting another full batch.';
+  return nextTaskTiming(task.part.recipe,task.part.index);
+ }
  if(!next)return 'Finish this task and follow any final checks, then finish the guide.';
 
  // Use timing written in the recipe. A cooking duration alone never authorises a handoff.
@@ -444,8 +449,9 @@ function reminderOptions(text,allowRepeatedDuration=false){
 // Do not turn a prerequisite ("after 20 minutes") into a second 20-minute
 // timer. For the dumplings, offer only the new 15–18-minute steaming timer,
 // directly below the instruction that puts the lid on.
-const isDumplingStew = recipe => householdMeals?.supports(recipe) || recipe.id==='chicken-root-veg-dumpling-stew';
+const isDumplingStew = recipe => householdMeals?.isStew(recipe) || recipe.id==='chicken-root-veg-dumpling-stew';
 function guideTimerOptions(r,task,text){
+ if(task?.part)return guideTimerOptions(task.part.recipe,guideTasks(task.part.recipe)[task.part.index],text);
  if(isDumplingStew(r)&&/^Start the (?:chicken|vegetarian) stew simmer/.test(task.title)){
   const actionIndex=text.split(GUIDE_ACTION_BREAK).findIndex(action=>/\bstart a 20-minute timer\b/i.test(action));
   if(actionIndex>=0)return [{seconds:1200,label:'20 minutes',simmer:true,actionIndex}];
@@ -1013,13 +1019,13 @@ const GENERIC_TASK_CHECKS = new Set([
 function renderBeginnerTask(r,index){
  const t=currentBeginnerTask(r,index);if(!t)return '';
  const text=scaledInstruction(t.instructions,r,guideServings),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=guideTimerOptions(r,t,text);
- const illustrationContext={recipeId:r.chickenCut?.base||r.id,taskIndex:index,skills:t.skills};
+ const illustrationContext={recipeId:t.part?.recipe.id||r.chickenCut?.base||r.household?.base||r.id,taskIndex:t.part?.index??index,skills:t.skills};
  const authoredActions=t.instructions.trim().split(GUIDE_ACTION_BREAK);
  const actions=text.trim().split(GUIDE_ACTION_BREAK);
  const actionIllustrations=CookIllustrations.selectTaskActions?.(t.instructions,authoredActions,illustrationContext)
    ||authoredActions.map(action=>CookIllustrations.selectTask(action,illustrationContext));
  const instructions=taskTechniqueHelp(t,actionIllustrations.flat());
- const amounts=beginnerIngredientRows(r,t,guideServings);
+ const amounts=t.part?beginnerIngredientRows(t.part.recipe,guideTasks(t.part.recipe)[t.part.index],t.part.yieldCount):beginnerIngredientRows(r,t,guideServings);
  const packetAction=packetTimerActionIndex(text,actions);
  const checkText=[t.instructions,t.check].filter(Boolean).join(' ');
  const alternative=thermometerAlternative(r,checkText,t.uses);
@@ -1144,8 +1150,218 @@ function ingredientPreparationHelp(r,i,portions){
     return 'recipes/'+slug+'/'+(options.length?'?variant='+encodeURIComponent(options.join('~')):'');
   };
   const pageHref = id => new URL('#'+id,document.baseURI).href;
+  const PREP_NOTE_OVERRIDES = {
+    'breakfast-full-english': {
+      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
+      tomatoes: 'Rinse and cut in half through the middle.'
+    },
+    'breakfast-veggie-cooked': {
+      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
+      tomatoes: 'Rinse and cut in half through the middle.'
+    },
+    'breakfast-sausage-egg-muffin': {cheddar: 'Slice or grate the cheddar for the muffins.'},
+    'breakfast-apple-overnight-oats': {apples: 'Wash, quarter and remove the cores, then grate into a bowl.'},
+    'breakfast-cheesy-beans-toast': {
+      cheddar: 'Grate the cheddar onto a plate.',
+      'bread-slices': 'Set out the bread ready to toast.'
+    },
+    'breakfast-spinach-cheese-omelette': {
+      spinach: 'Wash and shake dry. Divide into one pile per omelette.',
+      cheddar: 'Grate and divide into one pile per omelette.',
+      eggs: 'Set out a bowl and fork to beat the eggs in the next stage.'
+    },
+    'breakfast-tofu-scramble-toast': {
+      'firm-tofu': 'Drain, pat dry with kitchen paper and crumble into bite-size pieces.',
+      spinach: 'Wash and drain before adding to the scramble.'
+    },
+    'breakfast-banana-peanut-toast': {
+      bananas: 'Peel the bananas and slice into rounds.',
+      'bread-slices': 'Set out the bread ready to toast.'
+    },
+    'breakfast-fruit-yoghurt-bowl': {
+      bananas: 'Peel and slice the bananas.',
+      strawberries: 'Rinse, cut away the green tops and quarter large berries.'
+    },
+    'pork-stuffed-courgettes': {
+      courgette: 'Wash the courgettes. In the next stage, you’ll halve and scoop them to make the boats.'
+    },
+    'veggie-stirfry': {
+      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.',
+      garlic: 'Peel and chop the cloves very finely.',
+      ginger: 'Scrape off the skin with a teaspoon and chop the ginger very finely.'
+    },
+    'jacket-potatoes': {
+      potatoes: 'Scrub the skins, dry the potatoes and prick them with a fork.'
+    },
+    'teriyaki-noodles': {
+      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.'
+    },
+    'tortilla-pizzas': {
+      peppers: 'Wash, remove the stalk and seeds, then thinly slice.',
+      mozzarella: 'Drain if packed in liquid, then slice or tear into small pieces.',
+      sweetcorn: 'Drain the tin and set the sweetcorn aside for topping the pizzas.'
+    }
+  };
+  function sharedVegetarian(r){
+    return ['Vegetarian','Vegan'].includes(r.category);
+  }
+  function servingCounts(r,n){
+    if(r.household||householdMeals.supports(r))return householdMeals.counts(r,n);
+    return sharedVegetarian(r)?{meat:0,vegetarian:n}:{meat:n,vegetarian:0};
+  }
+  function withCounts(r,counts){
+    if(!r)return null;
+    const {meat:m,vegetarian:v}=counts;
+    if(householdMeals.supports(r))return recipeById(householdMeals.idFor(r,counts));
+    const source=r.household?.source||r;
+    if(!m&&!v)return null;
+    if(!source.fixedBatch&&(sharedVegetarian(source)?!m:!v))return source;
+    const main=counts.main||r.household?.main;
+    return recipeById(source.id+'~table-'+m+'-'+v+(v&&main?'~with-'+main:''));
+  }
+
+  // Use authored vegetarian recipes when there isn't a shared-base method.
+  // Keep the two methods and their per-task quantities independent.
+  const tableMains=()=>RECIPES.filter(r=>sharedVegetarian(r)&&!r.fixedBatch&&!r.breakfast&&!r.id.startsWith('bakery-'))
+    .sort((a,b)=>a.title.localeCompare(b.title));
+  function vegetarianMain(r){
+    const rules=[
+      [/breakfast|omelette|frittata|hash/,'breakfast-spinach-cheese-omelette'],
+      [/risotto/,'mushroom-risotto'],[/gnocchi/,'spinach-mushroom-gnocchi'],
+      [/dumpling|stew|casserole|braise|hotpot/,'sweet-potato-peanut-stew'],
+      [/enchilada/,'sweet-potato-enchiladas'],[/quesadilla/,'lunch-black-bean-quesadillas'],
+      [/chilli|taco|burrito|nacho|fajita/,'three-bean-chilli'],
+      [/lasagne|moussaka/,'lentil-aubergine-moussaka'],[/cannelloni/,'spinach-ricotta-cannelloni'],
+      [/soup|broth|chowder/,'lunch-vegetable-minestrone'],
+      [/noodle|stir.?fr|chow-mein/,'quick-teriyaki-veg-noodles'],
+      [/curry|korma|dhal|masala|tikka|katsu|keema|rogan|coconut|satay|butter-chicken/,'chickpea-curry'],
+      [/jacket|potato-halves/,'lunch-jackets-beans-cheese'],
+      [/toastie|melt|sandwich|baguette|bagel/,'lunch-cheddar-tomato-toasties'],
+      [/wrap|pitta|flatbread|burger|roll|bun|slider|hot-dog/,'lunch-falafel-pittas'],
+      [/stuffed|courgette-boat/,'rice-chickpea-stuffed-peppers'],
+      [/macaroni|pasta-bake/,'broccoli-cheddar-pasta-bake'],
+      [/orzo/,'lemon-chickpea-orzo'],[/pasta|spaghetti|ragu/,'lentil-bolognese'],
+      [/rice|pilaf|paella|jambalaya|biryani/,'tofu-vegetable-fried-rice'],
+      [/skewer|kofta|souvlaki/,'halloumi-pepper-mushroom-skewers'],
+      [/salad|lunch-/,'lunch-beetroot-lentil-salad'],
+      [/puff|pasties|roast|yorkshire/,'mushroom-spinach-wellingtons'],
+      [/pie|mash|gravy/,'lentil-cottage-pie']
+    ];
+    return RECIPES.find(x=>x.id===(rules.find(([re])=>re.test(r.id))?.[1]||'crispy-gnocchi-veg-traybake'));
+  }
+  function tableRecipe(id){
+    const parsed=/^([^~]+(?:~(?!table-)[^~]+)*)~table-(\d{1,2})-(\d{1,2})(?:~with-([a-z0-9-]+))?$/.exec(id);
+    if(!parsed)return null;
+    const [,original,m,v]=parsed, meat=+m,vegetarian=+v,total=meat+vegetarian;
+    if(!total||meat>12||vegetarian>12)return null;
+    const source=recipeById(original);
+    if(!source||source.household||householdMeals.supports(source)||!RECIPES.some(r=>r.id===original.split('~')[0]))return null;
+    const shared=sharedVegetarian(source);
+    const household={base:original.split('~')[0],source,meat,vegetarian,shared};
+    const info=meat+' meat · '+vegetarian+' vegetarian. ';
+    const finish=(base,ingredients,stages,extra={})=>{
+      const beginnerTasks=stages.map((t,sourceStage)=>({...t,sourceStage}));
+      return {...base,id,household,ingredients,beginnerTasks,steps:beginnerTasks.map(t=>(household.separate?t.title.split(' · ')[0]+' · ':'')+t.instructions),
+        servings:total,fixedBatch:true,cost:0,batchNote:info+household.note,...extra};
+    };
+    if(vegetarian&&!shared&&(source.sundayRoast||source.breakfast)){
+      return tableBuilder(source,household,finish);
+    }
+    const veggie=shared?source:vegetarian?(parsed[4]?tableMains().find(x=>x.id===parsed[4]):vegetarianMain(source)):null;
+    if(vegetarian&&!veggie)return null;
+    if(!shared&&vegetarian)household.main=veggie.id;
+    const both=!shared&&meat&&vegetarian;
+    const parts=shared?[[source,total,'Everyone']]:[
+      ...(vegetarian?[[veggie,vegetarian,'Vegetarian']]:[]),...(meat?[[source,meat,'Meat']]:[])];
+    const ingredients=[], stages=[], prep={}, batches=[],appliances=new Set(),allergens=new Set();
+    let time=0;
+    for(const [recipe,n,label] of parts){
+      const batchesNeeded=recipe.fixedBatch?Math.ceil(n/recipe.servings):1;
+      const yieldCount=recipe.fixedBatch?recipe.servings:n;
+      if(recipe.fixedBatch)batches.push(label+' · '+batchesNeeded+' full '+(batchesNeeded===1?'batch':'batches')+' of '+yieldCount+'. Cook each batch separately. The list includes any extra portions.');
+      time+=recipe.time*batchesNeeded;
+      (applianceProfile.needsFor(recipe)[0]||[]).forEach(k=>appliances.add(k));
+      (recipe.allergens||[]).forEach(k=>allergens.add(k));
+      for(const i of recipe.ingredients){
+        const [key,name,,,aisle,optional]=i;
+        const measured=recipeItemMeasure(recipe,i,yieldCount);
+        const {unit,qty}=both?normalUnit(measured.unit,measured.qty):measured;
+        const existing=ingredients.find(x=>x[0]===key&&x[3]===unit);
+        if(existing){existing[2]+=qty*batchesNeeded;existing[5]=existing[5]&&optional;}
+        else ingredients.push([key,name,qty*batchesNeeded,unit,aisle,optional]);
+        const note=(both?label+' · ':'')+recipeItemAmount(recipe,i,yieldCount)+(batchesNeeded>1?' per batch':'')+'. '+scaledInstruction(prepNoteForStart(recipe,i),recipe,yieldCount);
+        prep[key+'::'+unit]=[prep[key+'::'+unit],note].filter(Boolean).join(' ');
+      }
+      for(let b=1;b<=batchesNeeded;b++){
+        const prefix=(both?label+' · ':'')+(batchesNeeded>1?'Batch '+b+' of '+batchesNeeded+' · ':'');
+        guideTasks(recipe).forEach((t,index)=>stages.push({...t,part:{recipe,index,yieldCount},
+          title:prefix+scaledInstruction(t.title,recipe,yieldCount),
+          check:t.check&&scaledInstruction(t.check,recipe,yieldCount),
+          instructions:scaledInstruction(t.instructions,recipe,yieldCount)}));
+      }
+    }
+    const base=shared||meat?source:veggie;
+    household.note=(shared?'Everyone eats the same '+source.category.toLowerCase()+' dish. ':vegetarian?
+      'Vegetarian main · '+veggie.title+'. '+(both?'Two separate recipes. Cook and serve the vegetarian meal first, then start the meat meal with clean equipment. ':''):'')+batches.join(' ');
+    household.separate=!!both;
+    const title=both?source.title+' + '+veggie.title:base.title;
+    return finish(base,ingredients,stages,{title,description:household.note,prep,time,firstPrep:[],
+      ingredientRoundUp:undefined,requiredAppliances:[...appliances],allergens:[...allergens],
+      safety:{...base.safety,recipeAllergens:[...allergens],cooking:parts.map(([r])=>r.safety?.cooking).filter(Boolean).join(' ')}});
+  }
+  function tableBuilder(r,h,finish){
+    const {meat,vegetarian}=h,total=meat+vegetarian,roast=!!r.sundayRoast;
+    const meatKeys=roast?['whole-roast-chicken','beef-roasting-joint','dried-rosemary','salt','black-pepper','pigs-in-blankets']:['pork-sausages','back-bacon'];
+    const key=roast?'vegetarian-roast-portions':'vegetarian-sausages';
+    const name=roast?'Individual vegetarian roasts (oven-ready)':'Vegetarian sausages (suitable for pan frying)';
+    const qty=roast?1:r.breakfast.sausage||2;
+    h.meatIngredients=meatKeys;h.vegetarianIngredients=[key];
+    h.note=(roast?'One individual vegetarian roast per vegetarian. ':'Vegetarian sausages · '+qty+' per vegetarian. ')+
+      'Choose vegetarian-friendly sides and keep them away from meat juices. Use separate utensils and serve the vegetarian plates first.';
+    const prep={[key]:'Check the pack for cooking time, storage instructions and allergens.'};
+    const ingredients=[];
+    for(const i of r.ingredients){
+      const n=meatKeys.includes(i[0])?meat:total;
+      if(!n)continue;
+      const item=[...i];item[2]=recipeQuantity(r,i[0],i[2],n);
+      if(['gravy-granules','sage-onion-stuffing','yorkshire-puddings','cheddar','cauliflower-cheese'].includes(i[0]))item[1]+=' (suitable for vegetarians)';
+      ingredients.push(item);prep[i[0]]=scaledInstruction(r.prep[i[0]],r,n);
+    }
+    ingredients.push([key,name,vegetarian*qty,'whole','Chilled']);
+    const stages=[];
+    const add=(title,instructions,tools,uses=[])=>stages.push({title,uses,instructions,tools,skills:[],check:''});
+    add('Plan the vegetarian portions',h.note+' Read the pack now. '+(roast?
+      'Choose a vegetarian roast suitable for the same oven setting as the sides. Set a reminder to put it in on its own tray above the meat so it finishes with the sides. Allow space between trays.':
+      'Use a clean frying pan for the vegetarian sausages. Check when to start them so they finish with the other breakfast items.')+
+      ' Cook in smaller batches if your equipment is too full.',roast?['Separate baking tray','Timer']:['Separate frying pan','Timer']);
+    if(!meat&&roast)add('Preheat and plan the sides','Preheat to the setting on the vegetarian roast pack. Allow time for the longest side before the roast comes out. Work backwards from serving time, allowing 15 minutes to finish the sides after the main oven timer.',['Oven']);
+    if(roast)add('Time the vegetarian roast','At the reminder, put the vegetarian roasts on a separate tray and cook according to their pack until steaming hot throughout. Use a separate timer. Continue with the other steps while waiting.',['Baking tray','Oven gloves'],[key]);
+    let sausage=false;
+    for(const t of guideTasks(r)){
+      if(!meat&&(t.uses.some(k=>meatKeys.includes(k))||t.title==='Set up for the roast'||(!roast&&t===r.beginnerTasks[0])))continue;
+      if(!roast&&!sausage&&t!==r.beginnerTasks[0]){
+        add('Cook the vegetarian sausages','Use a separate clean frying pan and follow the pack for heat and timing. Turn regularly and check the centres are steaming hot. Use clean tongs to serve. Keep meat and its utensils out of this pan.',['Separate frying pan','Clean tongs'],[key]);sausage=true;
+      }
+      if(!roast&&t===r.beginnerTasks.at(-1)){
+        add('Serve the breakfasts','Toast the bread if needed. Split any rolls or muffins and toast the cut faces under the grill, watching constantly. Share the sides and eggs you chose across all plates. Serve the vegetarian sausages first.'+(meat?' Use separate tongs to serve the cooked meat on the remaining plates.':'')+' Switch off the appliances. ',t.tools,t.uses);continue;
+      }
+      const n=t.uses.some(k=>meatKeys.includes(k))?meat:total;
+      let instructions=scaledInstruction(t.instructions,r,n);
+      if(!meat&&roast)instructions=instructions.replace(/the meat is due out/gi,'the main oven timer ends').replace(/(?:as|while) the meat rests/gi,'during the last 15 minutes').replace(/the meat/gi,'the vegetarian roast');
+      if(t.title==='Carve and serve')instructions='Plate the vegetarian roasts and their sides first with clean utensils. '+instructions.replace('between plates','between the remaining plates');
+      stages.push({...t,instructions,...(t.ingredientAmounts?{ingredientAmounts:Object.fromEntries(Object.entries(t.ingredientAmounts).map(([k,q])=>[k,recipeQuantity(r,k,q,n)]))}:{})});
+    }
+    if(roast&&!meat)add('Serve the roast','Check the vegetarian roasts and trimmings are steaming hot. Share between plates and switch off the appliances.',['Plates']);
+    if(roast&&meat)stages.splice(3,0,stages.splice(1,1)[0]);
+    const appliances=new Set(applianceProfile.needsFor(r)[0]);
+    if(!roast){if(!meat){appliances.delete('air');appliances.delete('oven');}appliances.add('hob');}
+    const allergens=[...r.allergens,'Check the vegetarian main and sides for allergens'];
+    return finish(r,ingredients,stages,{prep,allergens,requiredAppliances:[...appliances],title:meat?r.title:roast?'Vegetarian Sunday roast':'Vegetarian breakfast',
+      description:h.note,safety:{...r.safety,recipeAllergens:allergens,...(!meat?{cooking:'Follow the vegetarian product cooking instructions.'}:{})}});
+  }
   const recipeById=id=>RECIPES.find(r=>r.id===id)||
-    (typeof id==='string'&&id.includes('~')&&householdMeals?.resolve(id,RECIPES.find(r=>r.id===id.split('~')[0])))||
+    (typeof id==='string'&&id.includes('~table-')&&tableRecipe(id))||
+    (typeof id==='string'&&id.includes('~')&&householdMeals?.resolve(id,RECIPES.find(r=>r.id===id.split('~')[0]),scaledInstruction))||
     chickenCuts?.resolve(id)||sundayRoasts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
   // A pantry quantity is always stored in the recipe's matching unit.
   // Unknown legacy yes/no choices are kept for review rather than assumed to cover a recipe.
@@ -1242,7 +1458,7 @@ function ingredientPreparationHelp(r,i,portions){
       const [day,id,extra]=key.split('|');
       if(extra!==undefined||!(day==='recipe'||validPlanKey(day))||!id||!val||typeof val!=='object')continue;
       const r=recipeById(id);if(!r)continue;
-      out[key]={instructionsVersion:29,updatedInstructions:val.instructionsVersion!==29,step:val.instructionsVersion===29?Math.min(guideTaskCount(r)+2,Math.max(0,Math.floor(Number(val.step)||0))):0,portions:Math.min(12,Math.max(1,Math.floor(Number(val.portions)||r.servings))),checked:Array.isArray(val.checked)?val.checked.filter(i=>Number.isInteger(i)&&i>=0&&i<r.ingredients.length).slice(0,100):[],prepVisitedV22:!!val.prepVisitedV22,sauceEnabled:!!val.sauceEnabled,sauceTimelineVersion:Number(val.sauceTimelineVersion)===1?1:0,sessionId:/^[0-9]{13}-[a-z0-9]{4,10}$/.test(String(val.sessionId||''))?val.sessionId:null};
+      out[key]={instructionsVersion:29,updatedInstructions:val.instructionsVersion!==29,step:val.instructionsVersion===29?Math.min(guideTaskCount(r)+2,Math.max(0,Math.floor(Number(val.step)||0))):0,portions:r.fixedBatch?r.servings:Math.min(12,Math.max(1,Math.floor(Number(val.portions)||r.servings))),checked:Array.isArray(val.checked)?val.checked.filter(i=>Number.isInteger(i)&&i>=0&&i<r.ingredients.length).slice(0,100):[],prepVisitedV22:!!val.prepVisitedV22,sauceEnabled:!!val.sauceEnabled,sauceTimelineVersion:Number(val.sauceTimelineVersion)===1?1:0,sessionId:/^[0-9]{13}-[a-z0-9]{4,10}$/.test(String(val.sessionId||''))?val.sessionId:null};
     }return out;
   }
   function cleanCooked(v,plan){
@@ -2033,8 +2249,12 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function preparedIngredient(r,i,portions){
     const amount=recipeItemAmount(r,i,portions);
-    const perPerson=recipeItemMeasure(r,i,1);
-    const per=r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">Per person: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
+    const {household}=r;
+    const forMeat=household?.meatIngredients?.includes(i[0]);
+    const forVegetarian=household?.vegetarianIngredients?.includes(i[0]);
+    const perPerson=recipeItemMeasure(r,i,forMeat?portions/household.meat:forVegetarian?portions/household.vegetarian:1);
+    const label=forMeat?'Per meat portion':forVegetarian?'Per vegetarian portion':'Per person';
+    const per=household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${label}: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
     return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
   }
   function matchesRecipeTab(recipe,tab,picker){
@@ -2108,18 +2328,21 @@ function ingredientPreparationHelp(r,i,portions){
     updateCategoryControls('recipe-active-categories',selectedRecipeTabs,'filter');
     document.getElementById('recipe-results').innerHTML=recipeResults();
   }
-  function renderApplianceSetup(isSettings=false){
+  function renderApplianceSetup(isSettings=false,inRecipe=false){
     const selected=Array.isArray(state.appliances)?state.appliances:[];
-    const fields=`<p>Choose the appliances you have and we’ll show you meals you can make with them. If your cooker has an oven and a hob, tick both.</p>
+    const fields=`<p>${inRecipe?'Tap the appliances you can use. We’ll suggest a setup for this meal.':'Tap the appliances you have. If your cooker has an oven and a hob, select both.'}</p>
       <fieldset><legend>Appliances in your kitchen</legend>
-        <div class="appliance-choices">${applianceProfile.options.map(([key,label])=>`<label><input type="checkbox" name="appliance" value="${key}" ${selected.includes(key)?'checked':''}> ${label}</label>`).join('')}</div>
+        <div class="kitchen-appliance-grid">${applianceProfile.options.map(([key,label])=>`<label class="kitchen-appliance-tile">
+          <span class="kitchen-appliance-drawing appliance-drawing-${key}" aria-hidden="true"></span>
+          <span>${label}</span><input type="checkbox" name="appliance" value="${key}" ${selected.includes(key)?'checked':''}>
+        </label>`).join('')}</div>
       </fieldset>
-      <p>Leave the boxes empty to see meals you can make without cooking.</p>
+       ${inRecipe?'':'<p>Leave every box unticked to see meals you can make without cooking.</p>'}
       <div class="appliance-actions">
         ${btn('Save appliances','appliance-save','','btn btn-primary')}
-        ${isSettings?'':btn('Skip for now','appliance-skip')}
+        ${isSettings||inRecipe?'':btn('Skip for now','appliance-skip')}
       </div>`;
-    if(isSettings)return `<div class="appliance-setup">${fields}</div>`;
+    if(isSettings||inRecipe)return `<div class="appliance-setup">${fields}</div>`;
     return `<section class="setting-block appliance-setup" aria-labelledby="appliance-title">
       <h2 id="appliance-title" tabindex="-1">What can you cook with?</h2>
       ${fields}
@@ -2547,7 +2770,7 @@ function ingredientPreparationHelp(r,i,portions){
     const shoppingLists=document.querySelectorAll('#app .shopping-list-choice');
     if(shoppingLists.length)openShoppingLists=new Set([...shoppingLists].filter(list=>list.open).map(list=>list.dataset.shoppingList));
     if(page!=='home')homeFeatureRecipes=null;
-    if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage.day);return;}
+    if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage?.day);return;}
     queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&page==='recipes'?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];
     const dateStrip=document.querySelector('.planner-dates');
     if(dateStrip){
@@ -3251,60 +3474,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     'teriyaki-noodles': ["noodles", "stirfry-veg", "teriyaki"],
     'tortilla-pizzas': ["passata", "peppers", "mozzarella", "sweetcorn"],
   };
-  const PREP_NOTE_OVERRIDES = {
-    'breakfast-full-english': {
-      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
-      tomatoes: 'Rinse and cut in half through the middle.'
-    },
-    'breakfast-veggie-cooked': {
-      mushrooms: 'Wipe clean and slice about the thickness of a pound coin.',
-      tomatoes: 'Rinse and cut in half through the middle.'
-    },
-    'breakfast-sausage-egg-muffin': {cheddar: 'Slice or grate the cheddar for the muffins.'},
-    'breakfast-apple-overnight-oats': {apples: 'Wash, quarter and remove the cores, then grate into a bowl.'},
-    'breakfast-cheesy-beans-toast': {
-      cheddar: 'Grate the cheddar onto a plate.',
-      'bread-slices': 'Set out the bread ready to toast.'
-    },
-    'breakfast-spinach-cheese-omelette': {
-      spinach: 'Wash and shake dry. Divide into one pile per omelette.',
-      cheddar: 'Grate and divide into one pile per omelette.',
-      eggs: 'Set out a bowl and fork to beat the eggs in the next stage.'
-    },
-    'breakfast-tofu-scramble-toast': {
-      'firm-tofu': 'Drain, pat dry with kitchen paper and crumble into bite-size pieces.',
-      spinach: 'Wash and drain before adding to the scramble.'
-    },
-    'breakfast-banana-peanut-toast': {
-      bananas: 'Peel the bananas and slice into rounds.',
-      'bread-slices': 'Set out the bread ready to toast.'
-    },
-    'breakfast-fruit-yoghurt-bowl': {
-      bananas: 'Peel and slice the bananas.',
-      strawberries: 'Rinse, cut away the green tops and quarter large berries.'
-    },
-    'pork-stuffed-courgettes': {
-      courgette: 'Wash the courgettes. In the next stage, you’ll halve and scoop them to make the boats.'
-    },
-    'veggie-stirfry': {
-      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.',
-      garlic: 'Peel and chop the cloves very finely.',
-      ginger: 'Scrape off the skin with a teaspoon and chop the ginger very finely.'
-    },
-    'jacket-potatoes': {
-      potatoes: 'Scrub the skins, dry the potatoes and prick them with a fork.'
-    },
-    'teriyaki-noodles': {
-      'stirfry-veg': 'Set out the stir-fry vegetables and check whether the packet says to wash them.'
-    },
-    'tortilla-pizzas': {
-      peppers: 'Wash, remove the stalk and seeds, then thinly slice.',
-      mozzarella: 'Drain if packed in liquid, then slice or tear into small pieces.',
-      sweetcorn: 'Drain the tin and set the sweetcorn aside for topping the pizzas.'
-    }
-  };
   function prepNoteForStart(recipe,i){
     const baseId = recipe.id.split('~')[0];
+    if(recipe.household?.source&&recipe.prep?.[i[0]+'::'+i[3]])return recipe.prep[i[0]+'::'+i[3]];
+    if(recipe.household?.source&&recipe.prep?.[i[0]])return recipe.prep[i[0]];
     const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
     if(explicit){
       if(/^(?:veg|vegetable|chicken|beef|fish|lamb|pork)-stock$/.test(i[0])&&/^(?:ml|l)$/.test(i[3])&&!/\b(?:cubes?|concentrate|dilut\w*|packet|product instructions|prepared stock)\b/i.test(explicit))return explicit+' If using a stock cube or concentrate, make the stock with water according to its packet, then measure the required liquid amount.';
@@ -3460,7 +3633,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const otherItems = items.filter((_,index)=>!firstPrep.includes(index));
     return `<div class="ready-guide">
       <div class="ready-hero"><span class="ready-icon" aria-hidden="true">🥣</span><div><h3>Get ready to cook</h3><p>Amounts are for <strong>${portions} ${portions===1?'person':'people'}</strong>. Tick off each ingredient as you get it ready.</p></div></div>
-      ${recipe.household?.vegetarian?`<p class="ready-important">${esc(recipe.household.meat+' meat · '+recipe.household.vegetarian+' vegetarian')}${recipe.household.meat?' · Use a separate pan and utensils for each version.':''}</p>`:''}
+      ${recipe.household?.vegetarian?`<p class="ready-important">${esc(recipe.household.meat+' meat · '+recipe.household.vegetarian+' vegetarian')}${recipe.household.note?' · '+esc(recipe.household.note):recipe.household.meat?' · Use a separate pan and utensils for each version.':''}</p>`:''}
+      ${activeKitchenNeeds(recipe).length?`<div class="ready-important"><strong>Appliances for this cook</strong>
+        <p>${esc(applianceNames(activeKitchenNeeds(recipe)))}.</p>
+        ${btn('Change cooking setup','guide-back-recipe','','btn btn-sm')}</div>`:''}
       ${renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard)}
       ${needsChoppingBoard?`<div class="ready-important">${esc(CHOPPING_BOARD_TIP)}</div>`:''}
       <div class="ready-list-header"><h4>${firstPrep.length?'Get these ready first':'Gather your ingredients'}</h4><span>${checked.length} of ${recipe.ingredients.length} checked</span></div>
@@ -3555,23 +3731,99 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(stepIndex===3)return '<div class="beginner-reminder-buttons" role="group" aria-label="Dumpling steaming timer">'+button(900,'Check dumplings at 15 minutes (allow up to 18)')+'<small>Start only after the initial simmer has finished and you have added the dumplings. Keep the lid on. Check a dumpling at 15 minutes; allow up to 18 minutes or longer if needed to cook through.</small></div>';
       return '';
     }
-    if(recipe.id!=='breakfast-strawberry-lemon-baked-oats')return '';
+    if((recipe.household?.source?.id||recipe.id)!=='breakfast-strawberry-lemon-baked-oats')return '';
     if(stepIndex===1)return '<div class="beginner-reminder-buttons" role="group" aria-label="Baked oats cooking timers">'+button(1500,'Check bake at 25 min')+button(1800,'Check bake at 30 min')+'<small>Start when the dish goes into the oven. Choose one timer. Check that the centre is set; cook a little longer if needed.</small></div>';
     if(stepIndex===2)return '<div class="beginner-reminder-buttons" role="group" aria-label="Baked oats resting timer">'+button(180,'Start 3-minute rest')+'<small>Start only after the baked oats are fully cooked and out of the oven.</small></div>';
     return '';
   }
   function renderHouseholdMealChoices(recipe,portions,disabled){
-    const {vegetarian=0,root='parsnips'}=recipe.household||{};
-    const counts=(value,other)=>Array.from({length:13-other},(_,n)=>
+    const {meat,vegetarian,root}=servingCounts(recipe,portions);
+    const counts=(value,other)=>Array.from({length:householdMeals.portionLimit+1},(_,n)=>
       `<option value="${n}"${n===value?' selected':''}${n===0&&other===0?' disabled':''}>${n}</option>`).join('');
     return `<fieldset class="household-meal-choices" ${disabled?'disabled':''}>
       <legend>Who’s eating?</legend>
-      <label>Meat portions <select class="select-field" data-household-choice="meat">${counts(portions-vegetarian,vegetarian)}</select></label>
-      <label>Vegetarian portions <select class="select-field" data-household-choice="vegetarian">${counts(vegetarian,portions-vegetarian)}</select></label>
-      <label class="household-root-choice">Parsnip swap <select class="select-field" data-household-choice="root">${Object.entries(householdMeals.roots).map(([id,{label}])=>
-        `<option value="${id}"${root===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>
-      ${vegetarian&&portions>vegetarian?'<p>Prepare the veg and dough together. Simmer the chicken and bean stews in separate pans.</p>':''}
+      <label>Meat portions <select class="select-field" ${meat?'id="recipe-view-portions"':''} data-household-choice="meat">${counts(meat,vegetarian)}</select></label>
+      <label>Vegetarian portions <select class="select-field" ${!meat?'id="recipe-view-portions"':''} data-household-choice="vegetarian">${counts(vegetarian,meat)}</select></label>
+      ${root?`<label class="household-root-choice">Parsnip swap <select class="select-field" data-household-choice="root">${Object.entries(householdMeals.roots).map(([id,{label}])=>
+        `<option value="${id}"${root===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`:''}
+      ${recipe.household?.main?`<label class="household-root-choice">Separate vegetarian main<select class="select-field" data-household-choice="main">${tableMains().map(x=>`<option value="${x.id}"${x.id===recipe.household.main?' selected':''}>${esc(x.title)}</option>`).join('')}</select></label>`:''}
+      <p>${portions} ${portions===1?'portion':'portions'} total</p>
+      <p>${esc(recipe.household?.note||(meat&&vegetarian?'Cook the meat separately.':!householdMeals.supports(recipe)&&sharedVegetarian(recipe)?'Everyone eats the same vegetarian dish.':!householdMeals.supports(recipe)&&!recipe.breakfast&&!recipe.sundayRoast?'Separate vegetarian main available · '+vegetarianMain(recipe).title:''))}</p>
     </fieldset>`;
+  }
+  function kitchenSuggestion(recipe){
+    const appliances=state.appliances;
+    if(!recipe||!Array.isArray(appliances))return null;
+    if(recipe.household?.source){
+      const adapted=kitchenSuggestion(recipe.household.source);
+      const candidate=adapted&&withCounts(adapted,recipe.household);
+      return candidate&&applianceProfile.supports(candidate,appliances)?candidate:null;
+    }
+    if(recipe.sundayRoast){
+      const suggested=sundayRoasts.forKitchen(recipe,appliances);
+      return applianceProfile.supports(suggested,appliances)?suggested:null;
+    }
+    if(!recipe.breakfast)return applianceProfile.match(recipe,appliances);
+    const air=appliances.includes('air')&&window.CookBreakfast.changed(recipe,'method','air');
+    if(air&&applianceProfile.supports(air,appliances))return air;
+    return applianceProfile.match(recipe,appliances);
+  }
+  function applianceNames(keys){
+    return new Intl.ListFormat('en-GB').format(keys.map(key=>applianceProfile.options.find(([id])=>id===key)?.[1]||key));
+  }
+  function activeKitchenNeeds(recipe){
+    const methods=applianceProfile.needsFor(recipe);
+    return methods.find(a=>a.every(k=>state.appliances?.includes(k)))||methods[0]||[];
+  }
+  function renderRecipeKitchen(recipe,disabled){
+    if(!applianceProfile.needsFor(recipe).some(a=>a.length))return '';
+    const required=activeKitchenNeeds(recipe);
+    const saved=Array.isArray(state.appliances);
+    const missing=saved?required.filter(id=>!state.appliances.includes(id)):[];
+    const suggested=disabled?null:kitchenSuggestion(recipe);
+    const sameSetup=suggested&&(suggested.id===recipe.id||
+      (recipe.breakfast&&suggested.breakfast?.method===recipe.breakfast.method));
+    const changes=suggested?.sundayRoast;
+    const suggestion=changes?[
+      changes.airPotatoes?'air fryer for roast potatoes':'',
+      changes.microwaveGreens?'microwave for the peas or broccoli':''
+    ].filter(Boolean).join(' and '):applianceNames(applianceProfile.needsFor(suggested||recipe)[0]||[]);
+    return `<section class="recipe-kitchen">
+      <details class="recipe-kitchen-profile"${saved?'':' open'}>
+        <summary id="recipe-kitchen-heading">What’s in your kitchen?</summary>
+        ${renderApplianceSetup(false,true)}
+      </details>
+      <p><strong>This setup uses</strong> ${esc(applianceNames(required))}.</p>
+      ${missing.length?`<p class="recipe-kitchen-missing">Your saved kitchen is missing ${esc(applianceNames(missing))} for this setup.</p>`:''}
+      ${suggested&&!sameSetup?`<div class="recipe-kitchen-suggestion"><p>${esc(changes&&suggestion?'Use the '+suggestion+'.':'Suggested setup: '+(suggestion||'use your saved appliances')+'.')}</p>
+        ${btn('Use suggested setup','apply-kitchen-method',`data-id="${esc(suggested.id)}"`,'btn btn-sm')}</div>`:''}
+    </section>`;
+  }
+  function applyRecipeChoice(next,portions,focusSelector){
+    const day=recipePreviewKey?.split('|')[1];
+    const planned=day&&day!=='recipe'&&state.plan[day]?.id===visibleRecipeId;
+    if(planned&&state.cooked?.[day]){
+      toast('This meal is already recorded as cooked. Add it again to change your choices.');
+      return false;
+    }
+    recipePreviewPortions=portions;
+    if(planned){
+      state.plan[day].id=next.id;
+      state.plan[day].servings=portions;
+      if(!sauceFor(next))state.plan[day].sauceEnabled=false;
+      save();
+    }
+    if(recipePage){
+      recipePage.id=next.id;
+      const entry=window.history.state?.cookTogetherRecipe;
+      if(entry)window.history.replaceState({...window.history.state,cookTogetherRecipe:{...entry,id:next.id}},'',recipeHref(next.id));
+    }
+    const scroll=window.scrollY;
+    recipePreviewKey=next.id+'|'+(planned?day:'recipe');
+    showRecipe(next.id,planned?day:null);
+    window.scrollTo?.({top:scroll,behavior:'instant'});
+    document.querySelector(focusSelector)?.focus({preventScroll:true});
+    return true;
   }
   function showRecipe(id,day){renderGlobalBeginnerTimers();const r=recipeById(id);if(!r)return;const tested=kitchenTestFor(r);visibleRecipeId=id;const activeDay=day&&state.plan[day]?.id===id?day:null;const previewKey=id+'|'+(activeDay||'recipe');if(previewKey!==recipePreviewKey){recipePreviewKey=previewKey;recipePreviewPortions=activeDay?state.plan[activeDay].servings:r.servings;}if(r.fixedBatch)recipePreviewPortions=r.servings;const recipePortions=recipePreviewPortions;const defaultDay=pendingDay||orderedDays().find(d=>!state.plan[d])||orderedDays()[0];const origin=recipePage?.page||'recipes';
     const sauce = activeDay && state.plan[activeDay].sauceEnabled ? sauceFor(r) : null;
@@ -3589,7 +3841,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       ${photo?`<div class="recipe-overview-photo">${photo}</div>`:''}
       <div class="recipe-overview-setup">
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
-        ${householdMeals?.supports(r)?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
+        ${householdMeals?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
+        ${renderRecipeKitchen(r,!!(activeDay&&state.cooked?.[activeDay]))}
         ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}
         <div class="recipe-cook-cta"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button>${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(isoDay(pendingDay)?planDayLabel(pendingDay):pendingDay)}</button>`:''}</div>
       </div>
@@ -3608,7 +3861,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   }
   function pickerCard(r,nutritionLabel=''){
     const planned=recipeById(state.plan[pickerDay]?.id);
-    const current=planned&&(planned.id===r.id||planned.chickenCut?.base===r.id||planned.sundayRoast?.base===r.id||planned.household?.base===r.id);
+    const current=planned&&(planned.id===r.id||planned.chickenCut?.base===r.id||planned.sundayRoast?.base===r.id||householdMeals?.sameFamily(planned,r));
     const favourite=state.favorites.includes(r.id);
     const portions = r.fixedBatch ? r.servings : pickerServings;
     const heart = `<button type="button" class="icon-btn heart ${favourite?'is-favourite':''}" data-action="picker-favourite" data-id="${esc(r.id)}" aria-pressed="${favourite}" aria-label="${favourite?'Remove':'Save'} ${esc(r.title)} ${favourite?'from':'to'} favourites">${ic('heart')}</button>`;
@@ -3786,7 +4039,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function planText(){return ['It’s Cooking Simple — Our two-week meal plan','',...orderedDays().map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return planDayLabel(d)+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated ingredient cost '+planPrice(),ESTIMATED_COST_NOTE,'Two-week budget: '+pounds(state.budget*2)].join('\n')}
   async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
   function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup downloaded')}
-  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=out.pantry.filter(x=>typeof x==='string');out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(Object.keys(out.plan).filter(d=>validPlanKey(d)&&out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
+  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=out.pantry.filter(x=>typeof x==='string');out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(Object.keys(out.plan).filter(d=>validPlanKey(d)&&out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:recipeById(out.plan[d].id).fixedBatch?recipeById(out.plan[d].id).servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
   const retailerLinks={tesco:'https://www.tesco.com/groceries/',sainsburys:'https://www.sainsburys.co.uk/gol-ui/groceries',asda:'https://groceries.asda.com/',morrisons:'https://groceries.morrisons.com/'};
   document.addEventListener('toggle',(ev)=>{const current=ev.target;if(current.matches?.('details.focus-technique')&&current.open){current.closest('.focus-help')?.querySelectorAll('details.focus-technique[open]').forEach(other=>{if(other!==current)other.open=false})}},true);
   document.addEventListener('input',(ev)=>{
@@ -3820,9 +4073,17 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       }else state.appliances='all';
       state.useApplianceFilter=true;
       save();
-      if(pickerDay)showMealPicker(pickerDay,pickerPreviousFocus);
+      if(el.closest('.recipe-kitchen')&&visibleRecipeId){
+        showRecipe(visibleRecipeId,recipePage?.day);
+        document.getElementById('recipe-kitchen-heading')?.focus();
+      }else if(pickerDay)showMealPicker(pickerDay,pickerPreviousFocus);
       else{render();document.getElementById(page==='settings'?'settings-appliances-summary':'app')?.focus({preventScroll:true});}
       if(act==='appliance-save')toast('Appliances saved');
+      return;
+    }
+    if(act==='apply-kitchen-method'){
+      const next=kitchenSuggestion(recipeById(visibleRecipeId));
+      if(next?.id===id)applyRecipeChoice(next,recipePreviewPortions,'#recipe-kitchen-heading');
       return;
     }
     if(act==='appliance-toggle'){
@@ -3980,12 +4241,12 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='picker-favourite'){const ix=state.favorites.indexOf(id);if(ix===-1)state.favorites.push(id);else state.favorites.splice(ix,1);save();updatePickerResults();return}
     if(act==='picker-details'){const extra=document.getElementById('picker-detail-'+id);if(!extra)return;extra.hidden=!extra.hidden;el.setAttribute('aria-expanded',String(!extra.hidden));el.innerHTML=(extra.hidden?'Ingredients':'Hide ingredients')+' '+ic('arrow');return}
     if(act==='picker-add'){
-      const recipe=recipeById(id),day=pickerDay,servings=pickerServings;
+      const recipe=recipeById(id),day=pickerDay,servings=Math.min(12,pickerServings);
       if(!day||!recipe)return;
       dismissMealPicker(()=>{
         if(recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
           const planned=recipeById(state.plan[day]?.id);
-          const selectedId=planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||planned?.household?.base===id?planned.id:id;
+          const selectedId=planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
           pendingDay=day;
           recipePreviewKey=selectedId+'|recipe';
           recipePreviewPortions=servings;
@@ -4162,41 +4423,30 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       updatePickerResults(true);
       return;
     }
-    const {breakfastChoice,cookingMethod,recipeSide,chickenCut,sundayChoice,householdChoice}=el.dataset;
-    if((breakfastChoice||cookingMethod||recipeSide||chickenCut||sundayChoice||householdChoice)&&visibleRecipeId){
+    const {breakfastChoice,cookingMethod,recipeSide,chickenCut,sundayChoice,sundayMethod,householdChoice}=el.dataset;
+    if((breakfastChoice||cookingMethod||recipeSide||chickenCut||sundayChoice||sundayMethod||householdChoice)&&visibleRecipeId){
       const r=recipeById(visibleRecipeId);
-      const counts={vegetarian:r.household?.vegetarian||0,root:r.household?.root||'parsnips'};
-      counts.meat=recipePreviewPortions-counts.vegetarian;
+      const counts=householdChoice?servingCounts(r,recipePreviewPortions):{};
       const currentHouseholdValue=counts[householdChoice];
-      if(householdChoice)counts[householdChoice]=householdChoice==='root'?el.value:Number(el.value);
-      const next=householdChoice?recipeById(householdMeals.idFor(counts.meat,counts.vegetarian,counts.root)):
-        sundayChoice?sundayRoasts.changed(r,sundayChoice,el.checked):
+      if(householdChoice)counts[householdChoice]=['root','main'].includes(householdChoice)?el.value:Number(el.value);
+      let next=householdChoice?withCounts(r,counts):
+        sundayChoice?sundayRoasts.changed(r,sundayChoice,el.checked):sundayMethod?sundayRoasts.changeMethod(r,sundayMethod,el.value):
         chickenCut?chickenCuts?.change(r,el.value):
         breakfastChoice?window.CookBreakfast?.changed(r,breakfastChoice,el.value):
         recipeSide?window.CookMethods?.change(r,r.cookingMethod.selected,el.value):window.CookMethods?.change(r,el.value);
-      const currentValue=householdChoice?currentHouseholdValue:sundayChoice?!el.checked:chickenCut?(r.chickenCut?.selected||'thighs'):
+      if(!householdChoice&&r.household?.source)next=withCounts(next,r.household);
+      const currentValue=householdChoice?currentHouseholdValue:sundayChoice?!el.checked:sundayMethod?(r.sundayRoast[sundayMethod]?'on':'off'):chickenCut?(r.chickenCut?.selected||'thighs'):
         breakfastChoice?r.breakfast[breakfastChoice]:recipeSide?r.cookingMethod.side:window.CookMethods?.selectedMethod?.(r);
       if(!next){toast(breakfastChoice?'Keep at least one filling in your sandwich.':'Choose an available option.');if(sundayChoice)el.checked=currentValue;else el.value=String(currentValue);return;}
-      const day=recipePreviewKey?.split('|')[1],planned=day&&day!=='recipe'&&state.plan[day]?.id===visibleRecipeId;
-      if(planned&&state.cooked?.[day]){toast('This meal is already recorded as cooked. Add it again to change your choices.');if(sundayChoice)el.checked=currentValue;else el.value=String(currentValue);return;}
-      if(householdChoice)recipePreviewPortions=counts.meat+counts.vegetarian;
-      if(planned){
-        state.plan[day].id=next.id;
-        if(householdChoice)state.plan[day].servings=recipePreviewPortions;
-        save();
-      }
-      if(recipePage){
-        recipePage.id=next.id;
-        const entry=window.history.state?.cookTogetherRecipe;
-        if(entry)window.history.replaceState({...window.history.state,cookTogetherRecipe:{...entry,id:next.id}},'',recipeHref(next.id));
-      }
-      const scroll=window.scrollY;
-      recipePreviewKey=next.id+'|'+(planned?day:'recipe');
-      showRecipe(next.id,planned?day:null);
-      window.scrollTo?.({top:scroll,behavior:'instant'});
-      const changedField=householdChoice?'[data-household-choice="'+householdChoice+'"]':sundayChoice?'[data-sunday-choice="'+sundayChoice+'"]':chickenCut?'[data-chicken-cut]':breakfastChoice?'[data-breakfast-choice="'+breakfastChoice+'"]':
+      const changedField=householdChoice?'[data-household-choice="'+householdChoice+'"]':sundayChoice?'[data-sunday-choice="'+sundayChoice+'"]':
+        sundayMethod?'[data-sunday-method="'+sundayMethod+'"]':chickenCut?'[data-chicken-cut]':breakfastChoice?'[data-breakfast-choice="'+breakfastChoice+'"]':
         recipeSide?'[data-recipe-side]':'[data-cooking-method]';
-      document.querySelector(changedField)?.focus({preventScroll:true});return;
+      const portions=householdChoice?counts.meat+counts.vegetarian:recipePreviewPortions;
+      if(!applyRecipeChoice(next,portions,changedField)){
+        if(sundayChoice)el.checked=currentValue;
+        else el.value=String(currentValue);
+      }
+      return;
     }
     if(el.matches('[data-cook-sub-unit]')){
       const idx=Number(el.dataset.cookSubUnit),item=cookReviewItems[idx];if(item?.substitute){item.substitute.unit=el.value;updateCookReviewPreview()}return;

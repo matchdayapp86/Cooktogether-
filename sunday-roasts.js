@@ -29,11 +29,14 @@
     id, sides.reduce((mask, [key], index) => keys.includes(key) ? mask | (1 << index) : mask, 0)
   ]));
 
-  function build(base, mask) {
+  function build(base, mask, methods = {}) {
     const [category, emoji, meatId, meatName, meatAmount, meatUnit, time] = meats[base];
     const chicken = category === 'Chicken';
     const selected = new Set(sides.filter((_, index) => mask & (1 << index)).map(([key]) => key));
     const picked = key => selected.has(key);
+    const airPotatoes = picked('roastPotatoes') && !!methods.airPotatoes;
+    const microwaveGreens = (picked('peas') || picked('broccoli')) && !!methods.microwaveGreens;
+    const methodCode = (airPotatoes ? 'a' : '') + (microwaveGreens ? 'm' : '');
     const ingredients = new Map();
     const prep = {};
     const beginnerTasks = [];
@@ -59,7 +62,8 @@
     ingredient('black-pepper', 'Ground black pepper', 0.25, 'tsp', 'Herbs & spices', 'Measure the amount shown to season the roast.');
 
     const trimmings = mask !== 0;
-    const hob = ['roastPotatoes', 'mash', 'peas', 'broccoli', 'gravy', 'stuffing'].some(picked);
+    const hob = ['roastPotatoes', 'mash', 'gravy', 'stuffing'].some(picked) ||
+      (!microwaveGreens && ['peas', 'broccoli'].some(picked));
     task('Set up for the roast', [],
       'Read the meat pack and preheat the oven to its stated temperature. Use the cooking time for the actual weight. ' +
       (chicken ? 'If cooking more than one bird, use similar-sized birds in separate trays with room for hot air to circulate. Plan for separate batches if they won’t fit comfortably.' :
@@ -81,18 +85,25 @@
     if (picked('roastPotatoes') || picked('mash')) {
       const both = picked('roastPotatoes') && picked('mash');
       ingredient('potatoes', 'Floury potatoes', (picked('roastPotatoes') ? 650 : 0) + (picked('mash') ? 600 : 0), 'g', 'Produce',
-        both ? 'Peel and split into two batches. Cut 650g for roasting into 4–5cm chunks. Cut the remaining 600g for mash into 3cm chunks. Keep them in separate pans of cold water until needed.' :
-          picked('roastPotatoes') ? 'Peel and cut into 4–5cm chunks. Keep in a pan of cold water until needed.' :
+        both ? 'Peel and split into two batches. Cut 650g for roasting into '+(airPotatoes?'3cm':'4–5cm')+' chunks. Cut the remaining 600g for mash into 3cm chunks. Keep them in separate pans of cold water until needed.' :
+          picked('roastPotatoes') ? 'Peel and cut into '+(airPotatoes?'3cm':'4–5cm')+' chunks. Keep in a pan of cold water until needed.' :
             'Peel and cut into 3cm chunks. Keep in a pan of cold water until needed.');
     }
     if (picked('roastPotatoes')) {
       ingredient('rapeseed-oil', 'Rapeseed oil', 2, 'tbsp', 'Oils & condiments', 'Measure 2 tbsp for the potatoes if roasting them.');
       task('Part-boil the roast potatoes', ['potatoes'],
-        'Start about 55 minutes before the meat is due out. Cover the roast potatoes with cold water and bring to a boil. Once boiling, cook for 8 minutes. ' +
+        (airPotatoes
+          ? 'Start about 40 minutes before the meat is due out. Allow extra time if the air fryer needs more than one batch. '
+          : 'Start about 55 minutes before the meat is due out. ') +
+        'Cover the roast potatoes with cold water and bring to a boil. Once boiling, cook for 8 minutes. ' +
         'Drain, let the steam escape for a minute, then shake the colander gently to roughen the edges.',
         'The potatoes are soft on the outside and still firm in the middle.',
         ['Saucepan', 'Colander'], {ingredientAmounts:{potatoes:650}});
-      task('Roast the potatoes', ['potatoes', 'rapeseed-oil'],
+      if (airPotatoes) task('Air-fry the roast potatoes', ['potatoes', 'rapeseed-oil'],
+        'Coat the drained potatoes with their measured oil. Set the air fryer to 200°C. Spread in one layer and cook for 18–20 minutes, shaking the basket after 10 minutes. Work in batches if needed. Move on while they cook and check each batch is crisp outside and tender inside before serving.',
+        'The potatoes are crisp and a fork slides through the centre.', ['Air fryer', 'Mixing bowl'],
+        {ingredientAmounts:{potatoes:650,'rapeseed-oil':2},whileCooking:'Move on once the first batch is cooking. Shake the basket halfway through and start any remaining batches promptly.'});
+      else task('Roast the potatoes', ['potatoes', 'rapeseed-oil'],
         'Toss the drained potatoes with their measured oil in a shallow roasting tray. Spread in one layer. ' +
         'Roast for 40–50 minutes at 180°C fan or 200°C conventional. Turn halfway with a clean spatula. Move on while they roast.',
         'The potatoes are in one layer with room to crisp up.',
@@ -165,12 +176,18 @@
     }
     if (picked('broccoli')) {
       ingredient('broccoli', 'Broccoli', 300, 'g', 'Produce', 'Cut into evenly sized florets and rinse in a colander.');
-      task('Boil the broccoli', ['broccoli'], 'Add the florets to boiling water for 4–5 minutes, until a fork goes through a stalk. Drain well.',
+      if (microwaveGreens) task('Microwave the broccoli', ['broccoli'],
+        'While the meat rests, put the florets in a microwave-safe bowl with a splash of water and a vented microwave-safe lid. Microwave on high for 3–5 minutes, checking from 3 minutes. Lift the lid away from you and check a stalk with a fork. Cook in short bursts if it still feels firm. Drain any remaining water.',
+        'The florets are steaming hot and a fork goes through a stalk.', ['Microwave', 'Microwave-safe bowl with vented lid', 'Colander']);
+      else task('Boil the broccoli', ['broccoli'], 'Add the florets to boiling water for 4–5 minutes, until a fork goes through a stalk. Drain well.',
         'The florets are hot and tender.', ['Saucepan', 'Colander']);
     }
     if (picked('peas')) {
       ingredient('frozen-peas', 'Frozen garden peas', 240, 'g', 'Frozen', 'Measure and keep frozen until the last few minutes.');
-      task('Boil the peas', ['frozen-peas'], 'Boil the frozen peas following the pack, usually for 3–4 minutes. Drain well.',
+      if (microwaveGreens) task('Microwave the peas', ['frozen-peas'],
+        'While the meat rests, cook the peas from frozen in a microwave-safe bowl. Follow the pack for the water, timing and amount for your microwave wattage. Cook in batches if the pack specifies a smaller amount. Lift the cover away from you and drain once the peas are steaming hot throughout.',
+        'The peas are steaming hot and drained.', ['Microwave', 'Microwave-safe bowl with vented lid', 'Colander']);
+      else task('Boil the peas', ['frozen-peas'], 'Boil the frozen peas following the pack, usually for 3–4 minutes. Drain well.',
         'The peas are steaming hot and drained.', ['Saucepan', 'Colander']);
     }
     if (picked('mash')) task('Mash the potatoes', ['potatoes', 'butter', 'milk'],
@@ -192,21 +209,26 @@
 
     const title = 'Build your Sunday roast ' + category.toLowerCase();
     return {
-      id: mask === defaultMask[base] ? base : base + '~' + mask.toString(36),
+      id: mask === defaultMask[base] && !methodCode ? base : base + '~' + mask.toString(36) + (methodCode ? '~' + methodCode : ''),
       title, category, emoji, theme:'golden', mealType:'Dinner', servings:4, time, cost:0,
       description:'Choose the trimmings for your Sunday roast ' + category.toLowerCase() + ', then go straight to Get Ready. Allow extra time for a larger roast or if the sides need a separate batch.',
       tags:['Sunday Roasts', category, 'Dinner'],
-      sundayRoast:{base, mask},
+      sundayRoast:{base, mask, airPotatoes, microwaveGreens},
       ingredients:[...ingredients.values()], prep,
       firstPrep:['potatoes', ...roots, 'broccoli'].filter(id => ingredients.has(id)),
       nutritionUnrounded: chicken ? ['whole-roast-chicken'] : undefined,
       ingredientRoundUp: chicken ? {'whole-roast-chicken':1} : undefined,
-      requiredAppliances:['oven', ...(hob ? ['hob'] : [])],
+      requiredAppliances:['oven', ...(hob ? ['hob'] : []), ...(airPotatoes ? ['air'] : []), ...(microwaveGreens ? ['microwave'] : [])],
       beginnerTasks, steps:beginnerTasks.map(({instructions}) => instructions),
       flavour: chicken ? 'Rosemary seasons the chicken while the skin browns in the oven.' : 'A little rosemary and black pepper season the beef as it roasts.',
       family:'Tick any trimmings you want. When cooking a large batch, give the trays room and allow time to cook in batches if needed.',
       reviewStatus:'Kitchen test pending',
       reference:'https://www.food.gov.uk/safety-hygiene/cooking-your-food',
+      references:[
+        ...(airPotatoes?['https://www.tesco.com/recipes/en-GB/recipe/air-fryer-roast-potatoes']:[]),
+        ...(microwaveGreens&&picked('peas')?['https://www.birdseye.co.uk/our-brands/birds-eye-peas']:[]),
+        ...(microwaveGreens&&picked('broccoli')?['https://www.bbcgoodfood.com/howto/guide/how-steam-vegetables']:[])
+      ],
       allergens:[...allergens],
       safety:{
         cooking:'Keep the roast chilled until it goes into the oven. Follow the cooking instructions for its weight and check the centre with a food thermometer.',
@@ -217,12 +239,12 @@
   }
 
   function resolve(id) {
-    const [base, encoded, ...rest] = String(id).split('~');
-    if (!Object.hasOwn(meats, base) || rest.length) return null;
+    const [base, encoded, code = '', ...rest] = String(id).split('~');
+    if (!Object.hasOwn(meats, base) || rest.length || !['','a','m','am'].includes(code)) return null;
     if (encoded === undefined) return build(base, defaultMask[base]);
     if (!/^(?:0|[1-9a-z][0-9a-z]{0,2})$/.test(encoded)) return null;
     const mask = parseInt(encoded, 36);
-    return mask < limit ? build(base, mask) : null;
+    return mask < limit ? build(base, mask, {airPotatoes:code.includes('a'),microwaveGreens:code.includes('m')}) : null;
   }
 
   function changed(recipe, key, checked) {
@@ -230,20 +252,40 @@
     if (!recipe?.sundayRoast || index < 0) return null;
     const {base, mask} = recipe.sundayRoast;
     const bit = 1 << index;
-    return build(base, checked ? mask | bit : mask & ~bit);
+    return build(base, checked ? mask | bit : mask & ~bit, recipe.sundayRoast);
+  }
+
+  function changeMethod(recipe, key, value) {
+    if (!recipe?.sundayRoast || !['airPotatoes', 'microwaveGreens'].includes(key)) return null;
+    const {base, mask} = recipe.sundayRoast;
+    return build(base, mask, {...recipe.sundayRoast, [key]:value === 'on'});
+  }
+
+  function forKitchen(recipe, appliances) {
+    const {base, mask} = recipe.sundayRoast;
+    return build(base, mask, {airPotatoes:appliances.includes('air'), microwaveGreens:appliances.includes('microwave')});
   }
 
   function controls(recipe, disabled) {
     if (!recipe.sundayRoast) return '';
-    const {mask} = recipe.sundayRoast;
+    const {mask, airPotatoes, microwaveGreens} = recipe.sundayRoast;
+    const picked = key => Boolean(mask & (1 << sides.findIndex(([id]) => id === key)));
+    const select = (name,label,active,defaultLabel,alternateLabel) =>
+      '<label>'+label+'<select class="select-field" data-sunday-method="'+name+'">'+
+      '<option value="off"'+(!active?' selected':'')+'>'+defaultLabel+'</option>'+
+      '<option value="on"'+(active?' selected':'')+'>'+alternateLabel+'</option></select></label>';
+    const methods = [
+      picked('roastPotatoes')?select('airPotatoes','Roast potatoes',airPotatoes,'Oven','Air fryer'):'',
+      picked('peas')||picked('broccoli')?select('microwaveGreens','Peas and broccoli',microwaveGreens,'Hob','Microwave'):''
+    ].join('');
     return '<fieldset class="sunday-choices" ' + (disabled ? 'disabled' : '') + '><legend>Choose your trimmings</legend>' +
       '<p>Tick the sides you want with your roast.</p><div class="appliance-choices">' +
       sides.map(([key, label], index) =>
         '<label><input type="checkbox" data-sunday-choice="' + key + '" ' + (mask & (1 << index) ? 'checked' : '') + '> ' + label + '</label>'
-      ).join('') + '</div></fieldset>';
+      ).join('') + '</div>' + (methods?'<div class="breakfast-fields roast-method-fields">'+methods+'</div>':'') + '</fieldset>';
   }
 
   const allTrimmings = Object.keys(meats).map(base => build(base, limit - 1));
-  window.CookSunday = {resolve, changed, controls, allTrimmings};
+  window.CookSunday = {resolve, changed, changeMethod, forKitchen, controls, allTrimmings};
   window.COOK_RECIPES.push(...Object.keys(meats).map(resolve));
 })();

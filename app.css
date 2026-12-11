@@ -1090,3 +1090,59 @@ body.picker-open{overflow:hidden}
 .household-meal-choices select { width: 100%; min-width: 0; min-height: 44px; }
 .household-meal-choices .household-root-choice, .household-meal-choices p { grid-column: 1 / -1; }
 .household-meal-choices p { margin: 0; color: var(--muted); font-size: .875rem; }
+
+.kitchen-appliance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.kitchen-appliance-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  min-height: 64px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffef7;
+  color: var(--deep);
+  cursor: pointer;
+  font-weight: 650;
+}
+.kitchen-appliance-tile:has(:checked) { background: var(--mint); border-color: var(--forest); }
+.kitchen-appliance-tile:focus-within { outline: 2px solid var(--forest); outline-offset: 2px; }
+.kitchen-appliance-tile input { accent-color: var(--forest); width: 18px; height: 18px; margin: 0; }
+.kitchen-appliance-drawing {
+  width: 19px;
+  height: 17px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  position: relative;
+}
+.kitchen-appliance-drawing::before {
+  content: '';
+  position: absolute;
+  inset: 5px 2px 2px;
+  border: 1px solid currentColor;
+  border-radius: inherit;
+}
+.kitchen-appliance-drawing:is(.appliance-drawing-air,.appliance-drawing-pressure,.appliance-drawing-slow,.appliance-drawing-kettle) { border-radius: 7px 7px 5px 5px; }
+.appliance-drawing-hob { height: 13px; background: radial-gradient(circle at 25% 50%, currentColor 2px, transparent 2.5px), radial-gradient(circle at 75% 50%, currentColor 2px, transparent 2.5px); }
+.appliance-drawing-hob::before { display: none; }
+.recipe-kitchen {
+  background: var(--mint);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.recipe-kitchen summary { cursor: pointer; min-height: 44px; align-content: center; color: var(--deep); font-weight: 750; }
+.recipe-kitchen p { margin: 6px 0; }
+.recipe-kitchen-missing { color: var(--deep); background: #fff8df; border-radius: 8px; padding: 8px; }
+.recipe-kitchen-suggestion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.roast-method-fields { margin-top: 12px; }
+@media (max-width: 360px) {
+  .kitchen-appliance-tile { grid-template-columns: minmax(0, 1fr) auto; }
+  .kitchen-appliance-drawing { display: none; }
+}

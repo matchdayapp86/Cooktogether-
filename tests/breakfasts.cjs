@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={withCounts,servingCounts,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -160,3 +160,28 @@ assert.equal(a.getState().plan.Monday.id,'sausage-mash-beans~air');
 assert.equal(a.shop().find(i=>i.id==='baked-beans').qty,300);
 assert(!a.shop().some(i=>i.id==='gravy-granules'));
 console.log('PASS: breakfast quantity combinations; appliance-specific cooking steps and fixed sides; unchanged shopping quantities; backup restore; isolated planned changes; fixed pressure-cooker batch.');
+
+// Exercise the same portion resolver used by the recipe form and saved plans.
+for(const recipe of a.recipes){
+  const {root}=a.servingCounts(recipe,recipe.servings);
+  for(const [meat,vegetarian] of [[2,2],[12,12],[0,12],[12,0]]){
+    const servings=meat+vegetarian;
+    const variant=a.withCounts(recipe,{meat,vegetarian,root});
+    assert(variant,recipe.id);
+    const saved=a.resolve(variant.id);
+    assert(saved,variant.id);
+    if(saved.fixedBatch)assert.equal(saved.servings,servings,variant.id);
+    const split=a.servingCounts(saved,servings);
+    assert.equal(split.meat,meat,variant.id);
+    assert.equal(split.vegetarian,vegetarian,variant.id);
+    const items=a.shop([{id:saved.id,servings}]);
+    assert(items.length&&items.every(i=>Number.isFinite(i.qty)&&i.qty>0),variant.id);
+    if(meat===2){
+      a.show(saved.id);
+      a.setPortions(servings);
+      assert.match(elements.app.innerHTML,/Vegetarian portions/);
+      for(let n=0;n<a.tasks(saved).length;n++)assert(a.render(saved,n),saved.id);
+    }
+  }
+}
+console.log('PASS: mixed and single-group counts, shopping quantities and mixed cooking tasks across '+a.recipes.length+' recipes.');
