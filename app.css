@@ -1281,3 +1281,12 @@ body.picker-open{overflow:hidden}
 .beginner-task .beginner-step-equipment ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .beginner-task .beginner-step-equipment li{display:inline-block;flex:0 1 auto;border:1px solid #cfdfd1;background:#fff;border-radius:8px;padding:5px 9px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .beginner-step-ingredients+.beginner-step-equipment{margin-top:12px}
+
+/* The planner picker uses the same recipe detail page as the catalogue. */
+.recipe-card.picker-card[data-action="picker-preview"] { cursor: pointer; }
+.picker-recipe-link { font: inherit; font-weight: inherit; color: inherit; text-align: left; padding: 0; border: 0; background: transparent; width: 100%; cursor: pointer; }
+.picker-recipe-link:hover { text-decoration: underline; }
+@media (max-width: 480px) {
+  .picker-card .picker-card-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .picker-card .picker-details-btn, .picker-card .picker-choose-btn { width: 100%; min-width: 0; justify-content: center; white-space: normal; overflow-wrap: normal; word-break: normal; }
+}
