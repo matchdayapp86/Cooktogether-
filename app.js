@@ -3826,7 +3826,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   ]);
   const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
   const PREP_EQUIPMENT_OVERRIDES = {
-    "chicken-roast": {tools:["Kitchen scales and measuring spoons","Knife and chopping board","Large baking tray","2 bowls for separate glaze portions","Kitchen paper","Heatproof spatula","Pastry brush and spoon","Oven gloves","Heatproof mat","Food thermometer","Serving plates"]},
+    "chicken-roast": {tools:["Kitchen scales and measuring spoons","Knife and chopping board","Large baking tray","2 bowls for separate glaze portions","Kitchen paper","Heatproof spatula","Pastry brush and spoon","Oven gloves","Heatproof mat","Food thermometer","Serving plates"],note:"Toss the vegetables directly on the tray. Use the spoon for the raw chicken glaze only and keep the reserved glaze and clean brush separate. Wash equipment that touches raw chicken before reusing it."},
     "beef-stew": {tools:["Kitchen scales, measuring spoons and jug","Knife and chopping board","Heavy casserole or saucepan with lid","Bowl for flouring beef","Kitchen paper","Tongs","Plate for browned beef","Heatproof spoon","Fork","Serving bowls"]},
     "tomato-pasta": {tools:["Kitchen scales, measuring spoons and jug","Knife and chopping board","Large saucepan for pasta","Second saucepan for sauce","Colander","Heatproof mug","Heatproof spoon","Clean tasting spoon","Serving bowls"]},
     "halloumi-couscous": {tools:["Kitchen scales, measuring spoons and jug","Knife and chopping board","Grater","Sieve","Can opener (if needed)","Plate and kitchen paper","Large baking tray","Heatproof bowl and cover for couscous","Fork","Non-stick frying pan","Heatproof spatula","Oven gloves","Serving bowls"]},
@@ -3902,7 +3902,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     </section>`;
   }
   function renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard){
-    const override=PREP_EQUIPMENT_OVERRIDES[recipe.id];
+    // Breast and thigh versions of this traybake use identical equipment; other variants keep their own task-derived list.
+    const override=PREP_EQUIPMENT_OVERRIDES[recipe.id==='chicken-roast~breast'?'chicken-roast':recipe.id];
     if(override)return prepEquipmentSection(override.tools,override.note,hasOptionalThermometer(recipe,tasks));
     const equipment = new Map();
     const add = value => {
