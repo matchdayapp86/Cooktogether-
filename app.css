@@ -1218,11 +1218,11 @@ body.picker-open{overflow:hidden}
 /* Shared Kitchen Garden controls. Keep card geometry, native disclosure and timer states. */
 @media screen {
  :root {--control-bg:#eef7e9;--control-text:#153e29;--control-edge:#b9d6bd;--control-active:#095f36}
- body :is(button.btn,.home-preview-cta,.picker-choose-btn,.picker-details-btn,.picker-reset,.picker-foot-close,.guide-soft-button,.guide-prep-shortcut,.filter-btn,.recipe-selected-category,.bought-more,.bought-stock-btn,.bought-undo-btn,.pantry-more,.focus-help-done,.feedback-btn,.vote-btn,.guide-back,.stock-check-link,.cook-sub-trigger):not(.btn-danger):not(.beginner-timer-stop) {
+ body :is(button.btn,.picker-choose-btn,.picker-details-btn,.picker-reset,.picker-foot-close,.guide-soft-button,.guide-prep-shortcut,.filter-btn,.recipe-selected-category,.bought-more,.bought-stock-btn,.bought-undo-btn,.pantry-more,.focus-help-done,.feedback-btn,.vote-btn,.guide-back,.stock-check-link,.cook-sub-trigger):not(.btn-danger):not(.beginner-timer-stop) {
   border-radius:999px;font-weight:750;min-height:44px;white-space:normal;overflow-wrap:anywhere;
   border:1px solid var(--control-edge);background:var(--control-bg);color:var(--control-text)
  }
- body :is(button.btn.btn-primary,.home-preview-cta,.picker-choose-btn,.bought-stock-btn,.btn-cooked,.beginner-timer-start,.filter-btn.active,.recipe-selected-category,button.btn[aria-pressed="true"]):not(.btn-danger):not(.beginner-timer-stop){
+ body :is(button.btn.btn-primary,.picker-choose-btn,.bought-stock-btn,.btn-cooked,.beginner-timer-start,.filter-btn.active,.recipe-selected-category,button.btn[aria-pressed="true"]):not(.btn-danger):not(.beginner-timer-stop){
   background:var(--control-active);color:white;border-color:var(--control-active)
  }
  body :is(.shopping-list-choice,.settings-section,.guide-step-prep,.recipe-category-browser)>summary,
@@ -1237,7 +1237,7 @@ body.picker-open{overflow:hidden}
  body .shopping-list-choice>summary{font-weight:700}
  body .shopping-list-choice>summary strong{font-size:1rem}
  body button:is(.btn-danger,.beginner-timer-stop){border-radius:999px}
- body :is(button,summary,.home-preview-cta):focus-visible{outline:3px solid #196944;outline-offset:2px}
+ body :is(button,summary):focus-visible{outline:3px solid #196944;outline-offset:2px}
  body button:disabled{opacity:.58;cursor:not-allowed}
  @media (hover:hover){body button:enabled:hover,body summary:hover{filter:brightness(.96)}}
 }
@@ -1307,7 +1307,6 @@ body.picker-open{overflow:hidden}
 .simple-extra { border:1px solid var(--simple-line); background:#fff; border-radius:13px; padding:12px; margin:12px 0; min-width:0; }
 .simple-extra > summary { font-weight:750; color:var(--simple-ink); cursor:pointer; min-height:28px; }
 .simple-extra[open] > summary { margin-bottom:12px; }
-.simple-home-intro { color:#536b5a; margin:0 0 14px; }
 .home-start-actions { display:grid; gap:9px; margin:16px 0; }
 .home-start-actions .btn { min-height:50px; width:100%; display:flex; align-items:center; justify-content:flex-start; gap:10px; font-size:15px; }
 .home-start-actions .btn svg:last-child { margin-left:auto; }
@@ -1453,33 +1452,3 @@ body .simple-date-strip button.simple-date-tile[aria-pressed="true"] { backgroun
 .home-task > span:nth-child(2) { flex:1; min-width:0; }
 .home-task strong,.home-task small { display:block; }
 .home-task small { color:#536b5a; font-size:12px; line-height:1.4; margin-top:2px; }
-.home-inspiration-toggle.simple-extra {
-  padding:0;
-  background:#fff;
-}
-.home-inspiration-toggle.simple-extra > summary {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  min-height:54px;
-  padding:12px 16px;
-  color:#173f2c;
-  background:#eef7e9;
-  border-radius:12px;
-  list-style:none;
-  font-size:1rem;
-}
-.home-inspiration-toggle > summary::-webkit-details-marker { display:none; }
-.home-inspiration-toggle > summary::after {
-  content:'';
-  width:9px;
-  height:9px;
-  flex:none;
-  border:solid currentColor;
-  border-width:0 2px 2px 0;
-  transform:translateY(-2px) rotate(45deg);
-}
-.home-inspiration-toggle[open] > summary::after { transform:translateY(2px) rotate(225deg); }
-.home-inspiration-toggle[open] .simple-home-intro { margin:0 12px 12px; }
-.home-inspiration-toggle[open] .home-preview-feature { margin:0 12px 12px; }

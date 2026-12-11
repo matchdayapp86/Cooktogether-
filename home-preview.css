@@ -3,78 +3,11 @@
   margin: 0 auto;
   color: var(--ink);
 }
-.home-inspiration > h1,
-.home-welcome > h2,
-.home-slide h2 {
+.home-welcome > h2 {
   font-family: Georgia, 'Times New Roman', serif;
   letter-spacing: -.035em;
   line-height: 1.1;
 }
-.home-inspiration > h1 {
-  margin: 0 0 16px;
-  color: var(--deep);
-  font-size: clamp(1.8rem, 5vw, 2.85rem);
-}
-.home-preview-feature {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 10px 28px #173a2d14;
-}
-.home-slide {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  background: #fff;
-  touch-action: pan-y;
-  animation: home-slide-in .22s ease-out;
-}
-.home-preview-photo {
-  display: block;
-  width: 100%;
-  height: clamp(204px, 48vw, 400px);
-  object-fit: cover;
-}
-.home-preview-content {
-  padding: clamp(16px, 4vw, 28px);
-  background: var(--mint);
-}
-.home-preview-label {
-  margin: 0 0 7px;
-  color: var(--forest);
-  font-size: .85rem;
-  font-weight: 700;
-}
-.home-slide h2 {
-  max-width: 24ch;
-  margin: 0 0 16px;
-  font-size: clamp(1.55rem, 5vw, 2.65rem);
-}
-.home-preview-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: 8px;
-  background: var(--forest);
-  color: #fff;
-  font-weight: 750;
-}
-.home-preview-cta:hover { background: var(--deep); }
-.home-preview-empty { margin: 0; }
-
-.home-slide-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 4px clamp(12px, 3vw, 24px);
-  color: #506258;
-}
-.home-slide-count { font-size: .9rem; font-variant-numeric: tabular-nums; }
-.home-slide-buttons { display: flex; gap: 4px; }
-.home-slide-buttons .btn { min-width: 44px; min-height: 44px; color: var(--deep); }
-.home-slide-buttons .btn[aria-label] { font-size: 1.45rem; line-height: 1; }
 .home-diners { margin-top: 8px; font-size: .9rem; }
 .home-diners summary, .food-preferences summary {
   padding: 10px 12px;
@@ -129,5 +62,3 @@
   .main-shell:has(.home-preview) > main { padding-top: 14px; }
   .main-shell:has(.home-preview) > .topbar { height: 56px; }
 }
-@keyframes home-slide-in { from { opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { .home-slide { animation: none; } }
