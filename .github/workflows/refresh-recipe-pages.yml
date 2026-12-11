@@ -12,6 +12,7 @@ on:
       - 'meat-recipes.js'
       - 'tests/household-split.cjs'
       - 'tests/mixed-method-warning.cjs'
+      - 'tests/easy-soups.cjs'
       - 'everyday-meals.js'
       - 'sunday-roasts.js'
       - 'recipe-page-data.js'
@@ -36,6 +37,8 @@ jobs:
         run: node tests/household-split.cjs
       - name: Check generic mixed-method timing disclosures
         run: node tests/mixed-method-warning.cjs
+      - name: Check Easy Soups shortcut content
+        run: node tests/easy-soups.cjs
       - name: Generate all public and saved recipe pages
         run: |
           node scripts/build-recipe-pages.cjs
