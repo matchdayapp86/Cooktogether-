@@ -1343,7 +1343,7 @@ function ingredientPreparationHelp(r,i,portions){
         add('Cook the vegetarian sausages','Use a separate clean frying pan and follow the pack for heat and timing. Turn regularly and check the centres are steaming hot. Use clean tongs to serve. Keep meat and its utensils out of this pan.',['Separate frying pan','Clean tongs'],[key]);sausage=true;
       }
       if(!roast&&t===r.beginnerTasks.at(-1)){
-        add('Serve the breakfasts','Toast the bread if needed. Split any rolls or muffins and toast the cut faces under the grill, watching constantly. Share the sides and eggs you chose across all plates. Serve the vegetarian sausages first.'+(meat?' Use separate tongs to serve the cooked meat on the remaining plates.':'')+' Switch off the appliances. ',t.tools,t.uses);continue;
+        add('Serve the breakfasts',(r.breakfast.method==='oven-air'?'Toast the bread in a dry frying pan on the hob over medium heat, turning when golden. ':t.tools.includes('Grill')?'Split the rolls or muffins and toast the cut faces under the grill, watching constantly. ':'Toast the bread if needed. ')+'Share the sides and eggs you chose across all plates. Serve the vegetarian sausages first.'+(meat?' Use separate tongs to serve the cooked meat on the remaining plates.':'')+' Switch off the appliances. ',t.tools,t.uses);continue;
       }
       const n=t.uses.some(k=>meatKeys.includes(k))?meat:total;
       let instructions=scaledInstruction(t.instructions,r,n);
@@ -1638,7 +1638,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   migrateOldShoppingTicks();
   const legacyUnconfirmed=()=>[...new Set(state.pantry)].filter(id=>!Object.keys(state.inventory||{}).some(k=>k.startsWith(id+'::'))).map(id=>CATALOGUE.find(c=>c.id===id)).filter(Boolean);
-  function pageHead(eye,title,sub,action=''){return `<div class="page-head"><div>${eye?`<div class="eyebrow">${esc(eye)}</div>`:''}<h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>${action}</div>`}
+  function pageHead(eye,title,sub,action='',art=page){return `<div class="page-head"><div>${eye?`<div class="eyebrow">${esc(eye)}</div>`:''}<h1 class="garden-title garden-${esc(art)}">${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>${action}</div>`}
   const btn=(text,action,extra='',cls='btn')=>`<button type="button" class="${cls}" data-action="${action}" ${extra}>${text}</button>`;
   const isKitchenTested = recipe => Boolean(recipe.reviewStatus?.startsWith('Kitchen-tested'));
   function kitchenTestFor(recipe){
@@ -2120,7 +2120,7 @@ function ingredientPreparationHelp(r,i,portions){
     const recipes=homeFeatureRecipes;
     return `<div class="home-preview">
       <section class="home-inspiration" aria-labelledby="home-inspiration-title">
-        <h1 id="home-inspiration-title">Fancy some inspiration?</h1>
+        <h1 class="garden-title garden-home" id="home-inspiration-title">Fancy some inspiration?</h1>
         <div class="home-preview-feature" id="home-feature" data-rotates="${recipes.length>1}">
           ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content home-preview-empty">No suggested recipes match your current preferences and appliances.</p>'}
           ${recipes.length>1?`<div class="home-slide-controls">
@@ -2328,15 +2328,63 @@ function ingredientPreparationHelp(r,i,portions){
     updateCategoryControls('recipe-active-categories',selectedRecipeTabs,'filter');
     document.getElementById('recipe-results').innerHTML=recipeResults();
   }
+  function recipeStencil(r){
+    const ids=r.ingredients.map(i=>i[0]).join(' ');
+    return /lemon|lime|orange/.test(ids)?'lemon':/tomato/.test(ids)?'tomato':'home';
+  }
+  function applianceCount(n){return n+' appliance'+(n===1?'':'s')+' selected';}
+  function kitchenIcon(key){
+    const paths={
+      hob:'M3 4H29V28H3Z M11 11a2.5 2.5 0 1 0 0 .1M24 11a3 3 0 1 0 0 .1M13 21a3.5 3.5 0 1 0 0 .1M25 21a2.5 2.5 0 1 0 0 .1',
+      oven:'M4 3H28V29H4ZM4 10H28M9 14H23V24H9ZM9 6h1m5 0h1m5 0h1',
+      air:'M5 15Q5 3 12 3H20Q27 3 27 15L25 26Q25 29 21 29H11Q7 29 7 26ZM5 15H27M18 9a2 2 0 1 0 0 .1M14 16H18V24H14Z',
+      microwave:'M2 6H30V26H2ZM6 10H21V22H6ZM25 11h1m-1 5h1m-1 5h1',
+      toaster:'M4 28V15Q4 11 9 11H23Q28 11 28 15V28ZM9 11V8C4 2 28 2 23 8V11M9 17H23M10 22h1',
+      kettle:'M8 27L12 9H22L26 27ZM10 14L3 9L9 21M22 10Q34 8 25 22M12 5H21M16 13V21',
+      grill:'M3 4H29V28H3ZM7 9l3 4 3-4 3 4 3-4 3 4 3-4M7 21H25',
+      pressure:'M5 9H27V24Q27 29 22 29H10Q5 29 5 24ZM3 9H29M8 5H24M12 14H20V21H12Z',
+      slow:'M5 13H27V22Q27 28 20 28H12Q5 28 5 22ZM1 15H5M27 15H31M6 12Q16 2 26 12M14 5H18M18 20a2 2 0 1 0 0 .1'
+    };
+    return '<svg class="kitchen-icon" aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+(paths[key]||paths.oven)+'"/></svg>';
+  }
+  function applianceCards(recipe,required){
+    const jobs={};
+    const add=(key,item)=>{if(item)(jobs[key]??=[]).push(item);};
+    const has=id=>recipe.ingredients.some(i=>i[0]===id);
+    const b=recipe.breakfast, roast=recipe.sundayRoast;
+    if(roast){
+      if(has('whole-roast-chicken'))add('oven','chicken');
+      if(has('beef-roasting-joint'))add('oven','beef');
+      if(has('vegetarian-roast-portions'))add('oven','vegetarian roast');
+      for(const [id,label] of [['carrots','carrots'],['parsnips','parsnips'],['yorkshire-puddings','Yorkshires'],['pigs-in-blankets','pigs in blankets'],['cauliflower-cheese','cauliflower cheese'],['sage-onion-stuffing','stuffing']])if(has(id))add('oven',label);
+      if(roast.mask&1){add('hob','parboil potatoes');add(roast.airPotatoes?'air':'oven','crisp roast potatoes');}
+      if(roast.mask&2)add('hob','mash');
+      if(has('gravy-granules'))add('hob','gravy');
+      for(const [id,label] of [['frozen-peas','peas'],['broccoli','broccoli']])if(has(id))add(roast.microwaveGreens?'microwave':'hob',label);
+    }else if(b&&b.base!=='breakfast-steel-cut-oats'){
+      if(has('pork-sausages'))add(b.method==='air'?'air':b.method==='hob'?'hob':'oven','sausages');
+      if(has('vegetarian-sausages'))add(recipe.household?.vegetarian?'hob':b.method==='air'?'air':'oven','vegetarian sausages');
+      if(has('back-bacon'))add(['air','oven-air'].includes(b.method)?'air':b.method==='bacon-oven'?'oven':'hob','bacon');
+      for(const id of ['eggs','mushrooms','tomatoes','baked-beans'])if(has(id))add('hob',id==='baked-beans'?'beans':id);
+      if(has('baked-beans'))add(b.method==='oven-air'?'hob':'toaster','toast');
+      if(has('bread-rolls')||has('english-muffins'))add('grill',has('bread-rolls')?'rolls':'muffins');
+    }
+    return '<ul class="cook-appliances">'+required.map(key=>{
+      const detail=jobs[key]?.join(', ')||'';
+      const missing=Array.isArray(state.appliances)&&!state.appliances.includes(key);
+      return '<li>'+kitchenIcon(key)+'<div><strong>'+esc(applianceNames([key]))+'</strong>'+(detail?'<span>'+esc(detail[0].toUpperCase()+detail.slice(1))+'</span>':'')+'</div>'+(missing?'<span class="kitchen-warning" aria-label="Missing">!</span>':Array.isArray(state.appliances)?'<span class="kitchen-check" aria-hidden="true">✓</span>':'')+'</li>';
+    }).join('')+'</ul>';
+  }
   function renderApplianceSetup(isSettings=false,inRecipe=false){
     const selected=Array.isArray(state.appliances)?state.appliances:[];
     const fields=`<p>${inRecipe?'Select all you can use together. You can pick the hob, oven and air fryer at the same time.':'Tap the appliances you have. If your cooker has an oven and a hob, select both.'}</p>
       <fieldset><legend>Appliances in your kitchen</legend>
         <div class="kitchen-appliance-grid">${applianceProfile.options.map(([key,label])=>`<label class="kitchen-appliance-tile">
-          <span class="kitchen-appliance-drawing appliance-drawing-${key}" aria-hidden="true"></span>
+          ${kitchenIcon(key)}
           <span>${label}</span><input type="checkbox" name="appliance" value="${key}" ${selected.includes(key)?'checked':''}>
         </label>`).join('')}</div>
       </fieldset>
+      <output class="appliance-count" aria-live="polite">${applianceCount(selected.length)}</output>
        ${inRecipe?'':'<p>Leave every box unticked to see meals you can make without cooking.</p>'}
       <div class="appliance-actions">
         ${btn('Save appliances','appliance-save','','btn btn-primary')}
@@ -2344,7 +2392,7 @@ function ingredientPreparationHelp(r,i,portions){
       </div>`;
     if(isSettings||inRecipe)return `<div class="appliance-setup">${fields}</div>`;
     return `<section class="setting-block appliance-setup" aria-labelledby="appliance-title">
-      <h2 id="appliance-title" tabindex="-1">What can you cook with?</h2>
+      <h2 class="garden-title garden-settings" id="appliance-title" tabindex="-1">What’s in your kitchen?</h2>
       ${fields}
       <p>You can change your choices in Settings at any time.</p>
     </section>`;
@@ -2592,7 +2640,7 @@ function ingredientPreparationHelp(r,i,portions){
     const all=pending+complete;
     const boughtRow=i=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(i.name)}</strong><small>${ingredientAmount(i.qty,i.unit)} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="purchased-to-pantry" data-key="${esc(i.key)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-purchase" data-key="${esc(i.key)}">Undo</button></div></div>`;
     const boughtManualRow=m=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(m.name)}</strong><small>${esc(m.qty||'Amount to confirm')} · bought</small></div><div class="bought-actions"><button type="button" class="bought-stock-btn" data-action="manual-to-pantry" data-id="${esc(m.id)}">+ Pantry</button><button type="button" class="bought-undo-btn" data-action="undo-manual" data-id="${esc(m.id)}">Undo</button></div></div>`;
-    return `${pageHead('','Shopping list','Tick items as you shop, then add them to Pantry when you get home.')}
+    return `${pageHead('','Shopping list','Tick items as you shop, then add them to Pantry when you get home.','',!pending&&complete?'bags':selected?'basket':'trolley')}
     <div class="shopping-scope">
       <label for="shopping-day">List for</label>
       <select class="select-field" id="shopping-day">
@@ -3635,7 +3683,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       <div class="ready-hero"><span class="ready-icon" aria-hidden="true">🥣</span><div><h3>Get ready to cook</h3><p>Amounts are for <strong>${portions} ${portions===1?'person':'people'}</strong>. Tick off each ingredient as you get it ready.</p></div></div>
       ${recipe.household?.vegetarian?`<p class="ready-important">${esc(recipe.household.meat+' meat · '+recipe.household.vegetarian+' vegetarian')}${recipe.household.note?' · '+esc(recipe.household.note):recipe.household.meat?' · Use a separate pan and utensils for each version.':''}</p>`:''}
       ${activeKitchenNeeds(recipe).length?`<div class="ready-important"><strong>Appliances for this cook</strong>
-        <p>${esc(applianceNames(activeKitchenNeeds(recipe)))}.</p>
+        ${applianceCards(recipe,activeKitchenNeeds(recipe))}
         ${btn('Change cooking setup','guide-back-recipe','','btn btn-sm')}</div>`:''}
       ${renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard)}
       ${needsChoppingBoard?`<div class="ready-important">${esc(CHOPPING_BOARD_TIP)}</div>`:''}
@@ -3686,7 +3734,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       :`${renderBeginnerTask(r,taskIndex)}${step===lastStep?`<div class="guide-safety-final"><strong>Before serving:</strong> ${esc(r.safety?.cooking||'Check this food is cooked through before serving.')}${renderThermometerAlternative(thermometerAlternative(r,r.safety?.cooking||''))}</div>`:''}${hasSauce&&step+1===sauceSlot?`<div class="guide-sauce-timing"><strong>🍋 Up next: ${esc(currentSauce.name)}</strong><p>${esc(currentSauce.timingCue||'Make this optional sauce now, before the next main task.')}</p></div>`:''}<div class="guide-tools"><button type="button" class="guide-soft-button" data-action="guide-toggle-ingredients" aria-expanded="${guideShowIngredients}">${guideShowIngredients?'Hide':'Show'} all ingredients &amp; amounts</button></div>${guideShowIngredients?checklist:''}`;
     document.getElementById('modal-root').innerHTML=`<div class="modal-overlay guide-overlay" id="guide-backdrop"><section class="guide-shell" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="guide-scroller" id="guide-scroller">
-        <header class="guide-header"><div class="guide-header-main"><button class="guide-back" type="button" data-action="guide-back-recipe">← Recipe</button><button class="guide-close" type="button" data-action="guide-close" aria-label="Close cooking guide">×</button></div><h2 id="guide-title">${esc(r.title)}</h2><div class="guide-meta"><span>⏱ About ${recipeDuration(r)} total</span><span>${guideServings} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}</span>${guideDay?`<span>${esc(isoDay(guideDay)?planDayLabel(guideDay):guideDay)}'s planned recipe</span>`:''}</div><div class="guide-track" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="guide-fill" style="width:${progress}%"></div></div><div class="guide-progress-label" aria-live="polite">${reviewing?`Reviewing prep · task ${p.step} saved`:finished?'All steps viewed':step===0?'Get ready':sauceStage?'Optional sauce · extra stage':`Task ${taskIndex+1} of ${n}`}${reviewing?` <button type="button" class="guide-prep-shortcut" data-action="guide-resume-prep">Return to task ${p.step}</button>`:step>=1&&!finished?' <button type="button" class="guide-prep-shortcut" data-action="guide-prep">Review prep</button>':''}</div></header>
+        <header class="guide-header"><div class="guide-header-main"><button class="guide-back" type="button" data-action="guide-back-recipe">← Recipe</button><button class="guide-close" type="button" data-action="guide-close" aria-label="Close cooking guide">×</button></div><h2 class="garden-title garden-school" id="guide-title">${esc(r.title)}</h2><div class="guide-meta"><span>⏱ About ${recipeDuration(r)} total</span><span>${guideServings} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}</span>${guideDay?`<span>${esc(isoDay(guideDay)?planDayLabel(guideDay):guideDay)}'s planned recipe</span>`:''}</div><div class="guide-track" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="guide-fill" style="width:${progress}%"></div></div><div class="guide-progress-label" aria-live="polite">${reviewing?`Reviewing prep · task ${p.step} saved`:finished?'All steps viewed':step===0?'Get ready':sauceStage?'Optional sauce · extra stage':`Task ${taskIndex+1} of ${n}`}${reviewing?` <button type="button" class="guide-prep-shortcut" data-action="guide-resume-prep">Return to task ${p.step}</button>`:step>=1&&!finished?' <button type="button" class="guide-prep-shortcut" data-action="guide-prep">Review prep</button>':''}</div></header>
         <div class="guide-content">${p.updatedInstructions&&step===0?'<p class="beginner-update-note">This guide has been rewritten. Review Get Ready before continuing; your meal plan and cooked records are unchanged.</p>':''}${content}<details class="focus-fine-print"><summary>Recipe notes &amp; limitations</summary><p>Measure loose ingredients with kitchen scales or ask the butcher or shop to weigh them. Check allergens with the seller and follow UK food-safety guidance. These recipes remain development recipes and require physical testing.</p></details></div>
       </div>
       <div id="guide-timer-rack">${renderBeginnerTimers()}</div>
@@ -3797,7 +3845,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         <summary id="recipe-kitchen-heading">What’s in your kitchen?</summary>
         ${renderApplianceSetup(false,true)}
       </details>
-      <p><strong>This setup uses</strong> ${esc(applianceNames(required))}.</p>
+      <h3>Your cooking setup</h3>${applianceCards(recipe,required)}
       ${recipe.sundayRoast&& !disabled ? '<p>'+(recipe.sundayRoast.airPotatoes?'The meat roasts in the oven. Part-boil the potatoes on the hob, then crisp them in the air fryer.':'To use the hob, oven and air fryer together, tick Crispy roast potatoes below and choose Air fryer under Roast potatoes.')+'</p>':''}
       ${missing.length?`<p class="recipe-kitchen-missing">Your saved kitchen is missing ${esc(applianceNames(missing))} for this setup.</p>`:''}
       ${suggested&&!sameSetup?`<div class="recipe-kitchen-suggestion"><p>${esc(changes&&suggestion?'Use the '+suggestion+'.':'Suggested setup: '+(suggestion||'use your saved appliances')+'.')}</p>
@@ -3839,7 +3887,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     <div class="recipe-page-links"><a class="recipe-back" href="${origin==='recipes'?'recipes/':'#'+origin}" data-action="close-modal">← Back to ${backLabel}</a><button type="button" class="btn btn-sm" data-action="copy-recipe-link" data-id="${esc(r.id)}">Copy recipe link</button></div>
     <div class="recipe-overview ${photo?'has-photo':''}">
       <header class="recipe-detail-header">
-        <h1 id="recipe-title" tabindex="-1">${esc(r.title)}</h1>
+        <h1 class="garden-title garden-${recipeStencil(r)}" id="recipe-title" tabindex="-1">${esc(r.title)}</h1>
         <span class="recipe-detail-time">${ic('clock')} ${recipeDuration(r)}</span>
         <p>${esc(r.description)}</p>
       </header>
@@ -3918,7 +3966,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       <div class="picker-scroll" id="picker-scroll" tabindex="-1">
         <div class="picker-top">
           <div class="picker-handle" aria-hidden="true"></div>
-          <div class="picker-heading-row"><h2 id="picker-title">What's for <span>${esc(isoDay(day)?planDayLabel(day):day)}</span>?</h2><button class="picker-close" type="button" data-action="close-picker" aria-label="Close meal picker">×</button></div>
+          <div class="picker-heading-row"><h2 class="garden-title garden-planner" id="picker-title"><span>What’s for ${esc(isoDay(day)?planDayLabel(day):day)}?</span></h2><button class="picker-close" type="button" data-action="close-picker" aria-label="Close meal picker">×</button></div>
           <p id="picker-description" class="picker-subtitle">Choose a meal for ${planDayLabel(day)}. We’ll add its ingredients to your shopping list.</p>
           ${state.appliances===null?renderApplianceSetup():`<div class="picker-toolbar"><label class="picker-search">${ic('search')}<input type="search" id="picker-search" placeholder="Search meals…" autocomplete="off" aria-label="Search recipes, ingredients or dietary tags"><button id="picker-clear-search" type="button" data-action="picker-clear-search" aria-label="Clear search" hidden>×</button></label><label class="picker-portions"><span>Portions</span><select id="picker-portions" aria-label="Number of portions">${Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===pickerServings?'selected':''}>${n}</option>`).join('')}</select></label></div>
           <div id="picker-appliance-filter">${renderApplianceFilter()}</div>
@@ -4410,6 +4458,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   });
   document.addEventListener('change',async(e)=>{
     const el=e.target;
+    if(el.name==='appliance'){
+      const root=el.closest('.appliance-setup');
+      if(root)root.querySelector('.appliance-count').textContent=applianceCount(root.querySelectorAll('input[name="appliance"]:checked').length);
+      return;
+    }
     if(el.id==='shopping-day'){
       shoppingDay=orderedDays().includes(el.value)?el.value:null;
       render();
