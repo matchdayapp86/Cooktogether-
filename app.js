@@ -4201,6 +4201,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         <div class="recipe-cook-cta"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button>${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(isoDay(pendingDay)?planDayLabel(pendingDay):pendingDay)}</button>`:''}</div>
       </div>
     </div>
+    <section class="recipe-quick-plan" aria-label="Add this recipe to your meal planner"><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedDays().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></section>
     <div class="summary-strip"><span class="badge-soft">${cost > 0 ? 'Estimated ingredient cost ' + pounds(cost) + ' total' : 'Estimated cost unavailable'}</span>${cost > 0 ? `<span class="badge-soft">${pounds(cost / recipePortions)} per ${r.fixedBatch ? 'portion' : 'person'}</span>` : ''}</div>${cost > 0 ? estimatedCostNote() : ''}
     <p class="recipe-portions-note">${r.fixedBatch?(r.batchNote||'This is a fixed baking batch. Ingredient quantities are not automatically scaled down, because small fractions can make the bake unreliable.') :'Amounts below update for the number of people eating.'} ${activeDay?(state.cooked?.[activeDay]?'This dinner is already recorded as cooked.':'Changing portions also updates your meal plan and shopping list.'):'Add to your weekly plan to include these amounts in shopping.'}</p>
     ${tested?`<p class="recipe-test-note">${esc(tested.reviewStatus)}</p>`:""}
@@ -4208,6 +4209,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     document.title=r.title+' | It’s Cooking Simple';
     const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
   }
+  document.addEventListener('change',event=>{const source=event.target;if(!['meal-day','meal-day-top','meal-portions','meal-portions-top'].includes(source?.id))return;const other=document.getElementById(({ 'meal-day':'meal-day-top','meal-day-top':'meal-day','meal-portions':'meal-portions-top','meal-portions-top':'meal-portions'})[source.id]);if(other)other.value=source.value;});
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
   function filteredPickerRecipes(){
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
@@ -4642,9 +4644,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='fill-day'||act==='change-day'){openMealPicker(day,el);return}
     if(act==='add-meal'){
       if(recipePage?.closing)return;
-      const day=el.dataset.day||document.getElementById('meal-day').value,recipe=recipeById(id);
+      const quick=el.closest('.recipe-quick-plan');const day=el.dataset.day||document.getElementById(quick?'meal-day-top':'meal-day').value,recipe=recipeById(id);
       if(!orderedDays().includes(day)||!recipe||recipe.withdrawn)return;
-      const portions=recipe.fixedBatch?recipe.servings:Number(document.getElementById('meal-portions').value);
+      const portions=recipe.fixedBatch?recipe.servings:Number(document.getElementById(quick?'meal-portions-top':'meal-portions').value);
       const previous=state.plan[day],same=previous?.id===id;
       state.plan[day]={id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)};
       delete state.cooked[day];pendingDay=null;save();
