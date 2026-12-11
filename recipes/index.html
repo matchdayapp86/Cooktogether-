@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#146349" />
-  <meta name="description" content="Browse 436 family recipes with ingredients and step-by-step cooking instructions.">
+  <meta name="description" content="Browse 466 family recipes with ingredients and step-by-step cooking instructions.">
   <meta name="color-scheme" content="light" />
 <link rel="stylesheet" href="app.css?v=20261211-step-equipment">
   <title>Easy recipes and cooking guides | It’s Cooking Simple</title>
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="home-preview.css?v=20261210-kitchen-layout">
 <style>.breakfast-options{padding:18px;margin:18px 0;border:1px solid #c9ddd1;border-radius:16px;background:#f0f6f0}.breakfast-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.breakfast-fields label{font-weight:700;display:grid;gap:7px}.breakfast-options p{font-size:.92rem}</style>
 <style>
-.meal-sides{min-width:0;margin:12px 0;padding:0;border:0;display:grid;gap:8px;text-align:left;color:#164530}.meal-sides legend{font-weight:800;padding:6px 0}.meal-sides .side-option{display:flex;gap:10px;align-items:center;background:white;border:1px solid #cfdfd4;border-radius:14px;padding:12px;cursor:pointer}.meal-sides .side-option:has(:checked){background:#edf8e8;border-color:#106747}.side-option input{width:19px;height:19px;flex:none;accent-color:#106747}.side-option small:not(:empty){display:block;margin-top:4px;font-size:.89rem;line-height:1.4;font-weight:400}.meal-sides div{font-size:.9rem;line-height:1.45}.meal-sides ul{margin:6px 0;padding-left:20px}
+ .planned-extras{display:grid;gap:7px;line-height:1.4;overflow-wrap:anywhere}.day-card>.planned-extras{background:#eff7ec;border:1px solid #cee4d1;border-radius:14px;padding:12px;margin:10px 0 14px;color:#224635;font-size:.94rem}.planned-extras b{color:#116044;margin-right:5px}.day-card>.planned-extras>span{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:5px}.planner-overview-copy>.planned-extras{margin-top:3px;gap:3px;color:#305041}.drink-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.recipe-browse-links .btn[data-action="browse-drinks"]{border:2px solid #5a9275;padding:10px 16px;min-height:46px;border-radius:12px;font-weight:800;background:white;color:#174e3b}.recipe-card .recipe-picture:has(.drink-image){aspect-ratio:1}.drink-image{display:block;background-size:300% 500%;background-repeat:no-repeat;clip-path:inset(1% round 10px)}.drink-detail{aspect-ratio:1;width:100%;max-width:430px;margin:auto}.meal-sides{min-width:0;margin:12px 0;padding:0;border:0;display:grid;gap:8px;text-align:left;color:#164530}.meal-sides legend{font-weight:800;padding:6px 0}.meal-sides .side-option{display:flex;gap:10px;align-items:center;background:white;border:1px solid #cfdfd4;border-radius:14px;padding:12px;cursor:pointer}.meal-sides .side-option:has(:checked){background:#edf8e8;border-color:#106747}.side-option input{width:19px;height:19px;flex:none;accent-color:#106747}.side-option small:not(:empty){display:block;margin-top:4px;font-size:.89rem;line-height:1.4;font-weight:400}.meal-sides div{font-size:.9rem;line-height:1.45}.meal-sides ul{margin:6px 0;padding-left:20px}
 .recipe-nutrition{margin:16px 0;padding:14px;border:1px solid var(--line,#ddd);border-radius:12px}
 .recipe-nutrition summary{cursor:pointer;font-weight:700}
 .recipe-nutrition h3{margin:1em 0 .5em}
@@ -38,7 +38,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="It’s Cooking Simple">
 <meta property="og:title" content="Easy recipes and cooking guides | It’s Cooking Simple">
-<meta property="og:description" content="Browse 436 family recipes with ingredients and step-by-step cooking instructions.">
+<meta property="og:description" content="Browse 466 family recipes with ingredients and step-by-step cooking instructions.">
 <meta property="og:url" content="https://matchdayapp86.github.io/Cooktogether-/recipes/">
 </head>
 <body data-app-page="recipes">
@@ -58,6 +58,7 @@
 <li><a href="recipes/pork-apple-meatballs/">Apple &amp; sage pork meatballs with mash</a></li>
 <li><a href="recipes/breakfast-apple-oat-pancakes/">Apple and cinnamon oat pancakes</a></li>
 <li><a href="recipes/breakfast-apple-overnight-oats/">Apple and cinnamon overnight oats</a></li>
+<li><a href="recipes/drink-apple-ginger/">Apple ginger fizz</a></li>
 <li><a href="recipes/breakfast-avocado-burritos/">Avocado and scrambled egg breakfast burritos</a></li>
 <li><a href="recipes/breakfast-bacon-egg-muffin/">Bacon and egg breakfast muffin</a></li>
 <li><a href="recipes/bacon-leek-creamy-spaghetti/">Bacon and leek spaghetti</a></li>
@@ -68,6 +69,7 @@
 <li><a href="recipes/balsamic-dressing/">Balsamic vinaigrette</a></li>
 <li><a href="recipes/breakfast-steel-cut-oats/">Banana and cinnamon steel-cut oats</a></li>
 <li><a href="recipes/breakfast-banana-peanut-toast/">Banana and peanut butter toast</a></li>
+<li><a href="recipes/drink-banana-shake/">Banana milkshake</a></li>
 <li><a href="recipes/barbecue-turkey-loaded-wedges/">Barbecue turkey loaded potato wedges</a></li>
 <li><a href="recipes/turkey-bbq-meatloaf/">Barbecue turkey meatloaf with beans</a></li>
 <li><a href="recipes/basil-pesto-pasta/">Basil pesto and cherry tomato pasta</a></li>
@@ -101,6 +103,8 @@
 <li><a href="recipes/breakfast-berry-overnight-oats/">Berry and yoghurt overnight oats</a></li>
 <li><a href="recipes/black-bean-salsa-nachos/">Black bean and salsa nachos</a></li>
 <li><a href="recipes/lunch-lime-black-bean-sweetcorn-bowls/">Black bean and sweetcorn salsa bowls</a></li>
+<li><a href="recipes/drink-blackberry/">Blackberry and apple smoothie</a></li>
+<li><a href="recipes/drink-blueberry-oat/">Blueberry oat smoothie</a></li>
 <li><a href="recipes/bakery-apple-crumble/">Bramley apple crumble — serves 6</a></li>
 <li><a href="recipes/lemon-chickpea-orzo/">Bright lemon chickpea &amp; spinach orzo</a></li>
 <li><a href="recipes/broccoli-cheddar-pasta-bake/">Broccoli and cheddar pasta bake</a></li>
@@ -112,7 +116,9 @@
 <li><a href="recipes/buttery-chicken-broccoli-new-potatoes/">Buttery chicken and broccoli with new potatoes</a></li>
 <li><a href="recipes/caesar-style-dressing/">Caesar-style dressing</a></li>
 <li><a href="recipes/cajun-chicken-corn-potato-skillet/">Cajun chicken with buttery corn and potatoes</a></li>
+<li><a href="recipes/drink-caramel/">Caramel swirl milkshake</a></li>
 <li><a href="recipes/lunch-carrot-coriander-soup/">Carrot and coriander soup with bread</a></li>
+<li><a href="recipes/drink-carrot-orange/">Carrot and orange smoothie</a></li>
 <li><a href="recipes/breakfast-carrot-cinnamon-overnight-oats/">Carrot cake overnight oats</a></li>
 <li><a href="recipes/chicken-cashew-lettuce-cups/">Cashew chicken lettuce cups with rice</a></li>
 <li><a href="recipes/breakfast-cheddar-sweetcorn-fritters/">Cheddar and sweetcorn breakfast fritters</a></li>
@@ -160,15 +166,19 @@
 <li><a href="recipes/bakery-chocolate-brownies/">Chocolate brownies — makes 12 squares</a></li>
 <li><a href="recipes/bakery-chocolate-chip-cookies/">Chocolate chip cookies — makes 12 large cookies</a></li>
 <li><a href="recipes/breakfast-chocolate-orange-porridge/">Chocolate orange porridge</a></li>
+<li><a href="recipes/drink-choc-peanut/">Chocolate peanut butter shake</a></li>
 <li><a href="recipes/chunky-guacamole/">Chunky lime guacamole</a></li>
 <li><a href="recipes/breakfast-cinnamon-french-toast/">Cinnamon French toast with berries</a></li>
+<li><a href="recipes/drink-vanilla-shake/">Classic vanilla milkshake</a></li>
 <li><a href="recipes/coconut-lime-turkey-rice/">Coconut and lime turkey curry with rice</a></li>
 <li><a href="recipes/coconut-lamb-spinach-curry/">Coconut lamb and spinach curry</a></li>
 <li><a href="recipes/chicken-coconut-lime-soup/">Coconut-lime chicken noodle soup</a></li>
+<li><a href="recipes/drink-cookies-cream/">Cookies and cream milkshake</a></li>
 <li><a href="recipes/corned-beef-potato-bean-hash/">Corned beef hash with baked beans</a></li>
 <li><a href="recipes/lunch-coronation-chicken-sandwiches/">Coronation chicken sandwiches</a></li>
 <li><a href="recipes/cottage-cheese-chive-jackets/">Cottage cheese and chive jacket potatoes</a></li>
 <li><a href="recipes/lunch-courgette-feta-fritters/">Courgette and feta fritters with yoghurt</a></li>
+<li><a href="recipes/drink-cranberry/">Cranberry orange spritz</a></li>
 <li><a href="recipes/breakfast-banana-porridge/">Creamy banana and cinnamon porridge</a></li>
 <li><a href="recipes/pesto-chicken/">Creamy basil chicken pasta with burst tomatoes</a></li>
 <li><a href="recipes/creamy-beef-leeks-mash/">Creamy beef and leeks with mash</a></li>
@@ -201,10 +211,13 @@
 <li><a href="recipes/breakfast-pepper-potato-hash/">Crispy potato, pepper and egg hash</a></li>
 <li><a href="recipes/breakfast-apple-peanut-pittas/">Crunchy apple and peanut butter pittas</a></li>
 <li><a href="recipes/breakfast-granola-yoghurt-pots/">Crunchy seed granola with yoghurt and berries</a></li>
+<li><a href="recipes/drink-cucumber/">Cucumber and lime cooler</a></li>
 <li><a href="recipes/mint-tzatziki/">Cucumber and mint tzatziki</a></li>
 <li><a href="recipes/beef-cumin-patties-tomato-rice/">Cumin beef patties with tomato rice</a></li>
 <li><a href="recipes/cumin-lamb-carrot-pilaf/">Cumin lamb and carrot pilaf</a></li>
+<li><a href="recipes/drink-decaf/">Decaf coffee milkshake</a></li>
 <li><a href="recipes/shepherds-pie/">Deeply savoury shepherd’s pie</a></li>
+<li><a href="recipes/drink-chocolate-shake/">Double chocolate milkshake</a></li>
 <li><a href="recipes/easy-egg-fried-rice/">Easy egg fried rice with peas</a></li>
 <li><a href="recipes/oven-fish-chips-peas/">Easy oven fish and chips with peas</a></li>
 <li><a href="recipes/easy-peanut-butter-noodles/">Easy peanut butter and lime noodles</a></li>
@@ -231,6 +244,7 @@
 <li><a href="recipes/pork-chops/">Golden pork chops with sticky apple-mustard pan sauce</a></li>
 <li><a href="recipes/bakery-golden-flapjack/">Golden syrup flapjack — 12 squares</a></li>
 <li><a href="recipes/lunch-greek-salad-flatbread/">Greek salad with warm flatbreads</a></li>
+<li><a href="recipes/drink-apple-spinach/">Green apple and spinach smoothie</a></li>
 <li><a href="recipes/halloumi-pepper-mushroom-skewers/">Halloumi, pepper and mushroom skewers</a></li>
 <li><a href="recipes/ham-cheddar-omelette-toast/">Ham and cheddar omelette with toast</a></li>
 <li><a href="recipes/ham-cheddar-pickle-baguettes/">Ham, cheddar and pickle baguettes</a></li>
@@ -257,6 +271,7 @@
 <li><a href="recipes/tuna-sweetcorn-microwave-jackets/">Jacket potatoes with tuna and sweetcorn</a></li>
 <li><a href="recipes/beef-japanese-style-curry/">Japanese-style beef, carrot and potato curry</a></li>
 <li><a href="recipes/jerk-chicken-rice-beans/">Jerk-style chicken with coconut rice and beans</a></li>
+<li><a href="recipes/drink-kiwi-pear/">Kiwi and pear smoothie</a></li>
 <li><a href="recipes/lamb-broccoli-parsley-pan-potatoes/">Lamb and broccoli with parsley pan juices</a></li>
 <li><a href="recipes/lamb-cabbage-potato-hash-eggs/">Lamb and cabbage potato hash with eggs</a></li>
 <li><a href="recipes/lamb-shepherds-pie-cabbage-thyme/">Lamb and cabbage shepherd’s pie</a></li>
@@ -300,10 +315,13 @@
 <li><a href="recipes/lentil-aubergine-moussaka/">Lentil and aubergine moussaka</a></li>
 <li><a href="recipes/lentil-cottage-pie/">Lentil cottage pie with cheesy mash</a></li>
 <li><a href="recipes/lime-beef-lettuce-cups/">Lime and coriander beef lettuce cups</a></li>
+<li><a href="recipes/drink-mango-pineapple/">Mango and pineapple smoothie</a></li>
 <li><a href="recipes/bakery-cheddar-chive-scones/">Mature cheddar and chive scones — makes 6</a></li>
 <li><a href="recipes/microwave-mug-omelette/">Microwave pepper and cheese mug omelette</a></li>
 <li><a href="recipes/mild-butter-chicken-rice/">Mild butter chicken with basmati rice</a></li>
 <li><a href="recipes/chicken-lentil-spinach-dhal/">Mild chicken, red lentil and spinach dhal</a></li>
+<li><a href="recipes/drink-mint-lime/">Mint and lime fizz</a></li>
+<li><a href="recipes/drink-mint-chip/">Mint chocolate chip milkshake</a></li>
 <li><a href="recipes/mint-lamb-meatballs/">Minty lamb meatballs with lemon couscous</a></li>
 <li><a href="recipes/miso-beef-cabbage-noodle-soup/">Miso beef, mushroom and cabbage noodle soup</a></li>
 <li><a href="recipes/miso-salmon-rice/">Miso-glazed salmon &amp; crunchy cucumber rice</a></li>
@@ -314,6 +332,7 @@
 <li><a href="recipes/lunch-tomato-pea-feta-orzo/">One-pan tomato, pea and feta orzo</a></li>
 <li><a href="recipes/one-pot-cheesy-broccoli-pasta/">One-pot cheesy broccoli pasta</a></li>
 <li><a href="recipes/orange-soy-chicken-noodles/">Orange and soy chicken noodles</a></li>
+<li><a href="recipes/drink-sunrise/">Orange sunrise</a></li>
 <li><a href="recipes/oven-crispy-turkey-cutlets/">Oven-crisp turkey cutlets with cucumber salad</a></li>
 <li><a href="recipes/lunch-bacon-sweetcorn-cheddar-toasties/">Pan-fried bacon, sweetcorn and cheddar toasties</a></li>
 <li><a href="recipes/lunch-apple-cheddar-mustard-toasties/">Pan-fried cheddar, apple and mustard toasties</a></li>
@@ -325,7 +344,10 @@
 <li><a href="recipes/paprika-chicken-cauliflower-tray/">Paprika chicken and cauliflower traybake</a></li>
 <li><a href="recipes/paprika-chicken-chips-beans/">Paprika chicken with chips and baked beans</a></li>
 <li><a href="recipes/pork-parsley-crumb-broccoli-potatoes/">Parsley crumbed pork with broccoli and new potatoes</a></li>
+<li><a href="recipes/drink-peach-tea/">Peach and mint iced tea</a></li>
+<li><a href="recipes/drink-peach/">Peach yoghurt smoothie</a></li>
 <li><a href="recipes/lunch-peanut-crunch-noodle-salad/">Peanut and lime crunch noodle salad</a></li>
+<li><a href="recipes/drink-banana-peanut/">Peanut butter and banana smoothie</a></li>
 <li><a href="recipes/beef-pepper-peanut-satay-rice/">Peanut satay beef and peppers with rice</a></li>
 <li><a href="recipes/chicken-satay-cucumber-rice/">Peanut satay chicken with cucumber rice</a></li>
 <li><a href="recipes/peppercorn-steak-rosemary-chips/">Peppercorn steak with rosemary oven chips</a></li>
@@ -335,6 +357,8 @@
 <li><a href="recipes/chicken-adobo-rice/">Peppery vinegar-and-soy chicken adobo with rice</a></li>
 <li><a href="recipes/peri-peri-chicken-wedges/">Peri-peri chicken with sweet potato wedges</a></li>
 <li><a href="recipes/chicken-pesto-tomato-melts/">Pesto, tomato and mozzarella chicken melts</a></li>
+<li><a href="recipes/drink-coconut/">Pineapple coconut cooler</a></li>
+<li><a href="recipes/drink-pomegranate/">Pomegranate mint fizz</a></li>
 <li><a href="recipes/pork-cider-apple-casserole/">Pork and apple casserole with cider vinegar</a></li>
 <li><a href="recipes/pork-cabbage-pan-dumplings/">Pork and cabbage pan-steamed dumplings</a></li>
 <li><a href="recipes/pork-carrot-mustard-gravy-mash/">Pork and carrots in mustard gravy with mash</a></li>
@@ -370,6 +394,8 @@
 <li><a href="recipes/pork-leek-potato-mustard-stew/">Quick pork, leek and potato stew</a></li>
 <li><a href="recipes/beef-rump-carrot-potato-stew/">Quick rump steak, carrot and potato stew</a></li>
 <li><a href="recipes/quick-teriyaki-veg-noodles/">Quick teriyaki vegetable noodles</a></li>
+<li><a href="recipes/drink-raspberry-lime/">Raspberry and lime smoothie</a></li>
+<li><a href="recipes/drink-raspberry-shake/">Raspberry ripple milkshake</a></li>
 <li><a href="recipes/rice-chickpea-stuffed-peppers/">Rice and chickpea stuffed peppers</a></li>
 <li><a href="recipes/beef-chilli/">Rich smoky beef chilli with lime rice</a></li>
 <li><a href="recipes/bakery-banana-muffins/">Ripe banana muffins — makes 12</a></li>
@@ -451,7 +477,10 @@
 <li><a href="recipes/pork-stirfry/">Sticky ginger-lime pork noodle stir-fry</a></li>
 <li><a href="recipes/sticky-honey-soy-pork-shoulder/">Sticky honey and soy pork shoulder with rice</a></li>
 <li><a href="recipes/chicken-roast/">Sticky honey-mustard chicken traybake</a></li>
+<li><a href="recipes/drink-strawberry-banana/">Strawberry and banana smoothie</a></li>
 <li><a href="recipes/breakfast-strawberry-lemon-baked-oats/">Strawberry and lemon baked oats</a></li>
+<li><a href="recipes/drink-berry-lemon/">Strawberry lemonade</a></li>
+<li><a href="recipes/drink-strawberry-shake/">Strawberry milkshake</a></li>
 <li><a href="recipes/beef-bolognese/">Sunday-style rich beef bolognese</a></li>
 <li><a href="recipes/sweet-potato-peanut-stew/">Sweet potato and peanut stew with rice</a></li>
 <li><a href="recipes/pork-sweet-sour-pineapple/">Sweet-and-sour pork with pineapple rice</a></li>
@@ -490,6 +519,7 @@
 <li><a href="recipes/lunch-vegetable-minestrone/">Vegetable and white bean minestrone</a></li>
 <li><a href="recipes/bakery-victoria-sponge/">Victoria sponge — makes 10 slices</a></li>
 <li><a href="recipes/chicken-caesar-salad/">Warm chicken Caesar-style salad with croutons</a></li>
+<li><a href="recipes/drink-watermelon/">Watermelon lime cooler</a></li>
 <li><a href="recipes/cod-parcels/">Zesty lemon-herb cod parcels</a></li>
 </ul>
 </main>
@@ -511,7 +541,7 @@
 <script src="recipes-november.js?v=20261211-garlic"></script>
 <script src="meat-recipes.js?v=20261211-split-sync1"></script>
 <script src="sunday-roasts.js?v=20261211-three"></script>
-<script src="accompaniments.js?v=20261211-first"></script>
+<script src="accompaniments.js?v=20261211-drinks1"></script>
 <script src="everyday-meals.js?v=20261209-baked-oats-timers"></script>
 <script src="chicken-cuts.js?v=20261211-slowveg"></script>
 <script src="recipe-appliances.js?v=20261211-slowveg"></script>
@@ -519,6 +549,6 @@
 <script src="nutrition.js?v=20261203-sunday"></script>
 <script src="recipe-page-data.js?v=20261210-serving-photos-420"></script>
 <script src="recipe-search.js?v=20261203"></script>
-<script src="app.js?v=20261211-pairing1"></script>
+<script src="app.js?v=20261211-planned-drinks"></script>
 </body>
 </html>
