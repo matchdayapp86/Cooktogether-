@@ -8138,7 +8138,7 @@
           "dried-apricots",
           "chickpeas"
         ],
-        "instructions": "Peel and finely dice the onion. Peel and crush the garlic. Peel the carrots and cut them into 1 cm cubes. Halve the apricots. Drain and rinse the chickpeas.",
+        "instructions": "Peel and finely dice the onion. Peel the garlic and crush it with the flat side of the knife, keeping fingers clear of the blade, or finely chop it. Peel the carrots and cut them into 1 cm cubes. Halve the apricots. Drain and rinse the chickpeas.",
         "check": "The vegetables, apricots and chickpeas are ready before you handle the chicken.",
         "skills": [],
         "tools": [

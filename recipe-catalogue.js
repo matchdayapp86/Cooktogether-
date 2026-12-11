@@ -6859,7 +6859,7 @@ window.COOK_RECIPES = [
     ],
     "steps": [
       "Wash, deseed and slice the peppers into strips. Peel and thinly slice the onions. Wipe and slice the mushrooms. Peel and crush garlic; drain and rinse the canned black beans. Dice the tomatoes and chop the coriander for the salsa.",
-      "Mix smoked paprika and cumin with one tablespoon of oil and toss through the peppers, onions and mushrooms. Heat a large frying pan over medium-high heat and cook the vegetables in two batches for 6–8 minutes each, turning occasionally, until tender with golden edges.",
+      "Mix smoked paprika and cumin with half the measured rapeseed oil and toss through the peppers, onions and mushrooms. Heat a large frying pan over medium-high heat and cook the vegetables in two batches for 6–8 minutes each, turning occasionally, until tender with golden edges.",
       "Return all the vegetables to the pan, add the garlic and cook gently for 1 minute. Add a squeeze of lime. If the pan becomes dry, add a small splash of water rather than letting spices burn.",
       "In a separate small saucepan, warm the drained black beans with the remaining oil, a small pinch of salt and a splash of water for around 5 minutes, stirring until thoroughly hot.",
       "Mix the diced tomatoes, chopped coriander and the juice of half a lime for a fresh salsa. Warm tortillas according to the packet instructions, checking they are heated properly.",
@@ -6889,7 +6889,7 @@ window.COOK_RECIPES = [
     },
     "methodBeforeBeginner": [
       "Wash, deseed and slice the peppers into strips. Peel and thinly slice the onions. Wipe and slice the mushrooms. Peel and crush garlic; drain and rinse the canned black beans. Dice the tomatoes and chop the coriander for the salsa.",
-      "Mix smoked paprika and cumin with one tablespoon of oil and toss through the peppers, onions and mushrooms. Heat a large frying pan over medium-high heat and cook the vegetables in two batches for 6–8 minutes each, turning occasionally, until tender with golden edges.",
+      "Mix smoked paprika and cumin with half the measured rapeseed oil and toss through the peppers, onions and mushrooms. Heat a large frying pan over medium-high heat and cook the vegetables in two batches for 6–8 minutes each, turning occasionally, until tender with golden edges.",
       "Return all the vegetables to the pan, add the garlic and cook gently for 1 minute. Add a squeeze of lime. If the pan becomes dry, add a small splash of water rather than letting spices burn.",
       "In a separate small saucepan, warm the drained black beans with the remaining oil, a small pinch of salt and a splash of water for around 5 minutes, stirring until thoroughly hot.",
       "Mix the diced tomatoes, chopped coriander and the juice of half a lime for a fresh salsa. Warm tortillas according to the packet instructions, checking they are heated properly.",
@@ -6987,7 +6987,7 @@ window.COOK_RECIPES = [
         "instructions": "Dice the tomatoes and chop the coriander for the salsa."
       },
       {
-        "title": "Mix smoked paprika and cumin with one tablespoon of oil and…",
+        "title": "Season the vegetables with half the oil",
         "uses": [
           "peppers",
           "mushrooms",
@@ -7001,12 +7001,11 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Large mixing bowl",
+          "Heatproof spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Mix smoked paprika and cumin with one tablespoon of oil and toss through the peppers, onions and mushrooms."
+        "instructions": "In a large mixing bowl, stir the smoked paprika and cumin into half the measured rapeseed oil. Keep the other half for the beans. Toss the peppers, onions and mushrooms in the spiced oil."
       },
       {
         "title": "Heat a large frying pan over medium-high heat and cook the…",
@@ -7020,10 +7019,12 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Check that tender with golden edges.",
         "tools": [
-          "Large frying pan"
+          "Large frying pan",
+          "Heatproof spoon",
+          "Large mixing bowl"
         ],
         "sourceStage": 1,
-        "instructions": "Heat a large frying pan over medium-high heat and cook the vegetables in two batches for 6–8 minutes each, turning occasionally, until tender with golden edges."
+        "instructions": "Heat a large frying pan over medium-high heat and cook the vegetables in two batches for 6–8 minutes each, turning occasionally, until tender with golden edges. Put the first batch back in the mixing bowl while you fry the second."
       },
       {
         "title": "Return all the vegetables to the pan, add the garlic and cook…",
@@ -7059,19 +7060,17 @@ window.COOK_RECIPES = [
           "black-beans",
           "rapeseed-oil"
         ],
-        "skills": [
-          "canned-beans"
-        ],
+        "skills": [],
         "check": "The beans are steaming hot throughout.",
         "tools": [
-          "Sieve",
-          "Can opener"
+          "Small saucepan",
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
         "instructions": "Put the drained black beans into a small saucepan with the remaining measured oil, a small pinch of salt and a splash of water. Heat gently for around 5 minutes and stir across the base with a spoon. Split one bean with the edge of the spoon to check it is hot in the middle."
       },
       {
-        "title": "Mix the diced tomatoes, chopped coriander and the juice of…",
+        "title": "Mix the tomato and lime salsa",
         "uses": [
           "lime",
           "tomatoes",
@@ -7082,12 +7081,11 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Small bowl",
+          "Clean spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Mix the diced tomatoes, chopped coriander and the juice of half a lime for a fresh salsa."
+        "instructions": "Use the small bowl that held the garlic. Mix the diced tomatoes, chopped coriander and the juice of half a lime for a fresh salsa."
       },
       {
         "title": "Warm the tortillas",
@@ -7097,13 +7095,13 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The tortillas bend without cracking.",
         "tools": [
-          "Frying pan",
+          "Large frying pan",
           "Tongs",
           "Plate",
           "Clean tea towel"
         ],
         "sourceStage": 4,
-        "instructions": "Look for the warming method on the tortilla packet. If it gives a hob method, warm one tortilla at a time in a clean dry frying pan and turn it with tongs. Lift it out when warm and flexible. Stack the warmed tortillas under a clean tea towel while you fill them."
+        "instructions": "Transfer the cooked vegetables to the large mixing bowl and cover with a clean plate to keep warm. Look for the warming method on the tortilla packet. If it gives a hob method, warm one tortilla at a time in the same large frying pan after washing and drying it and turn it with tongs. Lift it out when warm and flexible. Stack the warmed tortillas under a clean tea towel while you fill them."
       },
       {
         "title": "Fill the tortillas with vegetables and beans",
@@ -32518,8 +32516,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Large saucepan",
-          "Heatproof spoon or spatula"
+          "Large saucepan with lid for the stew",
+          "Heatproof spoon"
         ],
         "sourceStage": 0,
         "instructions": "Heat oil in a large saucepan over medium heat."
@@ -32532,8 +32530,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The onion is slightly see-through and soft enough to crush with the back of a spoon.",
         "tools": [
-          "Large saucepan",
-          "Heatproof spoon or spatula"
+          "Large saucepan with lid for the stew",
+          "Heatproof spoon"
         ],
         "sourceStage": 0,
         "instructions": "Add the diced onion to the pan and cook for 8 minutes. Sweep a heatproof spoon round the base regularly to stop the pieces sticking. Turn the heat down slightly if the onion darkens before it is soft."
@@ -32547,7 +32545,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Heatproof spoon or spatula"
+          "Heatproof spoon"
         ],
         "sourceStage": 0,
         "instructions": "Stir in cumin and chilli powder for 30 seconds."
@@ -32562,8 +32560,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Large saucepan",
-          "Heatproof spoon or spatula"
+          "Large saucepan with lid for the stew",
+          "Heatproof spoon"
         ],
         "sourceStage": 1,
         "instructions": "Add sweet potato, tomatoes and stock."
@@ -32580,11 +32578,11 @@ window.COOK_RECIPES = [
         ],
         "check": "The liquid bubbles gently. It is not spitting vigorously or catching on the pan base.",
         "tools": [
-          "Saucepan or casserole",
+          "Large saucepan with lid for the stew",
           "Heatproof spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Bring to a simmer and cook partly covered for 15 minutes."
+        "instructions": "Bring to a gentle simmer in the same large saucepan. Slide the lid slightly to one side to leave a gap and cook partly covered for 15 minutes."
       },
       {
         "title": "Stir in finely chopped peanuts",
@@ -32594,7 +32592,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Heatproof spoon or spatula"
+          "Heatproof spoon"
         ],
         "sourceStage": 2,
         "instructions": "Stir in finely chopped peanuts."
@@ -32610,7 +32608,7 @@ window.COOK_RECIPES = [
         ],
         "check": "The liquid bubbles gently. It is not spitting vigorously or catching on the pan base.",
         "tools": [
-          "Saucepan or casserole",
+          "Large saucepan with lid for the stew",
           "Heatproof spoon"
         ],
         "sourceStage": 2,
@@ -32626,12 +32624,12 @@ window.COOK_RECIPES = [
         ],
         "check": "A grain is tender with no hard centre; any required resting time is complete.",
         "tools": [
-          "Saucepan and lid",
+          "Separate saucepan with lid for the rice",
           "Measuring jug",
           "Fork"
         ],
         "sourceStage": 2,
-        "instructions": "Meanwhile cook rice following pack instructions."
+        "instructions": "Meanwhile cook rice following pack instructions in a separate saucepan. Include any resting time on the packet. Keep the stew simmering and return to it when its 15-minute timer ends."
       },
       {
         "title": "Add kale and simmer for 8–10 minutes until leaves are tender…",
@@ -32644,7 +32642,7 @@ window.COOK_RECIPES = [
         ],
         "check": "Check that leaves are tender and sweet potato crushes easily.",
         "tools": [
-          "Saucepan or casserole",
+          "Large saucepan with lid for the stew",
           "Heatproof spoon"
         ],
         "sourceStage": 3,
@@ -32659,11 +32657,11 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "A small addition of water has loosened the sauce; stop before it becomes watery.",
         "tools": [
-          "Large saucepan",
-          "Heatproof spoon or spatula"
+          "Large saucepan with lid for the stew",
+          "Heatproof spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Loosen with hot water if needed."
+        "instructions": "If the stew is too thick to stir easily, stir in a tablespoon of hot water. Repeat only if needed until the stew drops easily from the spoon."
       },
       {
         "title": "Taste and adjust the salt or pepper",

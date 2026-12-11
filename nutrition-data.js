@@ -465,6 +465,7 @@ window.CookNutritionData = {
     "capers, drained": "capers",
     "cherry tomatoes": "cherry-tomatoes",
     "chicken stock": "chicken-stock",
+    "prepared chicken or vegetable stock": "chicken-stock",
     "cornflour": "cornflour",
     "dijon mustard": "dijon-mustard",
     "dried dill": "dried-dill",

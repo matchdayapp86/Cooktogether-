@@ -12,7 +12,7 @@ const css=fs.readFileSync(path.join(root,'sauce-options.css'),'utf8');
 const sandbox={window:{}};
 vm.runInNewContext(script,sandbox,{filename:'sauce-options.js'});
 const sauces=sandbox.window.COOK_OPTIONAL_SAUCES;
-const ids=['chicken-roast','greek-lamb-traybake','dinner-sausage-veg-traybake','pork-schnitzel-potatoes','tuna-pea-fishcakes','beef-burgers-wedges','mushroom-spinach-wellingtons','beef-pepper-skillet','beef-sesame-rice','breakfast-avocado-burritos','breakfast-pepper-potato-hash','breakfast-potato-spinach-frittata','lunch-lemon-chickpea-couscous','bakery-apple-crumble'];
+const ids=['crispy-garlic-chicken-crushed-potatoes','chicken-roast','greek-lamb-traybake','dinner-sausage-veg-traybake','pork-schnitzel-potatoes','tuna-pea-fishcakes','beef-burgers-wedges','mushroom-spinach-wellingtons','beef-pepper-skillet','beef-sesame-rice','breakfast-avocado-burritos','breakfast-pepper-potato-hash','breakfast-potato-spinach-frittata','lunch-lemon-chickpea-couscous','bakery-apple-crumble'];
 assert.deepEqual(Object.keys(sauces).sort(),ids.sort());
 assert.match(html,/<script src="sauce-options\.js\?v=[^"]+"><\/script>/);
 assert.match(html,/<link rel="stylesheet" href="sauce-options\.css\?v=[^"]+">/);
@@ -28,14 +28,14 @@ for(const [id,s] of Object.entries(sauces)){
   }
 }
 
-const recipeStart=catalogue.indexOf('window.COOK_RECIPES = ')+ 'window.COOK_RECIPES = '.length;
-const recipeEnd=catalogue.indexOf(';'+String.fromCharCode(10)+'window.COOK_LEGACY_RECIPES',recipeStart);
-assert(recipeStart>0&&recipeEnd>recipeStart,'Cannot audit primary recipes');
-const recipes=JSON.parse(catalogue.slice(recipeStart,recipeEnd));
-assert.equal(recipes.length,118,'Recipe inventory changed; refresh the audit');
+for(const file of ['recipe-catalogue.js','breakfast-options.js','recipe-methods.js','recipes-november.js','meat-recipes.js','sunday-roasts.js','everyday-meals.js']){
+  vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+}
+const recipes=sandbox.window.COOK_RECIPES;
+assert.equal(new Set(recipes.map(r=>r.id)).size, recipes.length);
 assert(ids.every(id=>recipes.some(r=>r.id===id)),'Optional sauce assigned to missing recipe');
 assert(!Object.keys(sauces).some(id=>['salmon-traybake','fish-pie-cheddar-mash','pork-chops','lamb-koftas','pesto-chicken','chicken-fajitas','chicken-tikka-masala-rice','lentil-cottage-pie','chicken-poondu-milagu-kuzhambu'].includes(id)),'Existing sauce duplicated');
-assert(Object.keys(sauces).length===14,'Expected 14 optional sauces');
+assert(Object.keys(sauces).length===15,'Expected 15 optional sauces');
 assert.match(sauces['chicken-roast'].steps.join(' '),/raw chicken/i,'Raw chicken marinade protection missing');
 assert.match(catalogue,/"id": "chicken-roast"[\s\S]{0,8500}?"time": 55/,'Original traybake cooking time changed');
 assert.ok(css.includes('.optional-sauce-card'));

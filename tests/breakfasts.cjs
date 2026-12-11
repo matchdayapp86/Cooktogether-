@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={withCounts,servingCounts,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={canOfferSharedMeal,withCounts,servingCounts,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -43,13 +43,13 @@ const ovenMuffin=b.changed(a.resolve('breakfast-bacon-egg-muffin'),'method','bac
 assert.match(ovenMuffin.steps[0],/oven.*bacon.*hob for the eggs/);
 assert.equal(b.changed(ovenMuffin,'bacon','0').breakfast.method,'oven');
 const ovenEnglish=b.changed(a.resolve('breakfast-full-english'),'method','bacon-oven');
-assert.deepEqual(Array.from(ovenEnglish.beginnerTasks[1].uses),['pork-sausages','back-bacon']);
-assert.match(ovenEnglish.steps[1],/sausage tray in by itself for 15 minutes/);
-assert.match(ovenEnglish.steps[1],/separate shelf/);
+assert.deepEqual(Array.from(ovenEnglish.beginnerTasks[2].uses),['pork-sausages','back-bacon']);
+assert.match(ovenEnglish.steps[2],/sausage tray in by itself for 15 minutes/);
+assert.match(ovenEnglish.steps[2],/separate shelf/);
 for(const r of [ovenButty,ovenMuffin,ovenEnglish]){
- assert.match(r.steps[1],/thinner rashers for about 10–15 minutes/);
- assert.match(r.steps[1],/thicker rashers for about 12–20 minutes/);
- const guide=a.render(r,1);
+ assert.match(r.steps[r===ovenEnglish?2:1],/thinner rashers for about 10–15 minutes/);
+ assert.match(r.steps[r===ovenEnglish?2:1],/thicker rashers for about 12–20 minutes/);
+ const guide=a.render(r,r===ovenEnglish?2:1);
  assert.match(guide,/data-seconds="600"[^>]*>[^<]*Check at 10 minutes \(range 10–15 minutes\) \+ 1 action reminder/);
  assert.match(guide,/data-seconds="720"[^>]*>[^<]*Check at 12 minutes \(range 12–20 minutes\) \+ 1 action reminder/);
  assert.match(guide,/Turn the bacon at 5 minutes/);
@@ -57,10 +57,10 @@ for(const r of [ovenButty,ovenMuffin,ovenEnglish]){
  a.show(r.id);
  assert.match(elements.app.innerHTML,/<ol class="steps-list">.*thinner rashers for about 10–15 minutes.*thicker rashers for about 12–20 minutes/);
 }
-assert.match(a.render(ovenEnglish,1),/Start timer · 15 minutes<\/button>/);
+assert.match(a.render(ovenEnglish,2),/Start timer · 15 minutes<\/button>/);
 const hobEnglish=b.changed(a.resolve('breakfast-full-english'),'method','hob');
 assert.match(hobEnglish.steps[0],/Use the hob for the sausages, bacon, eggs/);
-assert.match(hobEnglish.steps[1],/Fry for about 15–20 minutes/);
+assert.match(hobEnglish.steps[2],/Fry for about 15–20 minutes/);
 assert.equal(b.changed(hobEnglish,'sausage','0').breakfast.method,'oven');
 const sausageBap=a.resolve('breakfast-sausage-bap');
 assert.doesNotMatch(sausageBap.steps.join(' '),/\b(?:bacon|eggs?|muffins?|vegetables?|holding dish)\b/i);
@@ -88,12 +88,12 @@ a.getState().favorites=[first];assert(a.favourites().includes(first));
 const backup=a.validate({...a.defaults(),version:1,plan:a.getState().plan});assert.equal(backup.plan.Monday.id,first);assert.equal(backup.plan.Tuesday.id,second);
 a.show(first,'Monday');assert(elements.app.innerHTML.includes('For 2 people: 6 sausages, 2 bacon rashers, 4 eggs'));
 // Real change handler must change only this plan entry and preserve the servings.
-listeners.change({target:{dataset:{breakfastChoice:'bacon'},value:'0'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{breakfastChoice:'bacon'},value:'0'}});
 assert.equal(a.getState().plan.Monday.id,'breakfast-full-english~3~0~2~air');assert.equal(a.getState().plan.Monday.servings,2);assert.equal(a.getState().plan.Tuesday.id,second);
 assert(!a.shop().some(i=>i.id==='back-bacon'));
 a.getState().plan.Monday={id:'breakfast-bacon-sandwich',servings:2};
 a.show('breakfast-bacon-sandwich','Monday');
-listeners.change({target:{dataset:{breakfastChoice:'method'},value:'bacon-oven'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{breakfastChoice:'method'},value:'bacon-oven'}});
 assert.equal(a.getState().plan.Monday.id,ovenButty.id);
 assert.equal(a.getState().plan.Monday.servings,2);
 assert.equal(a.shop().find(i=>i.id==='back-bacon').qty,4);
@@ -129,19 +129,19 @@ for(const [method,needed] of [['oven','Oven'],['air','Air fryer'],['hob','Non-st
 a.getState().plan={Monday:{id:dinner.id,servings:3}};a.getState().cooked={};
 a.show(dinner.id,'Monday');
 const dinnerShopping=JSON.stringify(a.shop());
-listeners.change({target:{dataset:{cookingMethod:'true'},value:'air'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{cookingMethod:'true'},value:'air'}});
 assert.equal(a.getState().plan.Monday.id,'sausage-mash-beans~air');
 assert.equal(a.getState().plan.Monday.servings,3);
 assert.equal(JSON.stringify(a.shop()),dinnerShopping);
 assert.equal(a.validate({...a.defaults(),version:1,plan:a.getState().plan}).plan.Monday.id,'sausage-mash-beans~air');
-listeners.change({target:{dataset:{cookingMethod:'true'},value:'oven'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{cookingMethod:'true'},value:'oven'}});
 assert.equal(a.getState().plan.Monday.id,dinner.id);
-listeners.change({target:{dataset:{recipeSide:'true'},value:'gravy'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{recipeSide:'true'},value:'gravy'}});
 assert.equal(a.getState().plan.Monday.id,'sausage-mash-beans~oven~gravy');
 assert.equal(a.getState().plan.Monday.servings,3);
 assert.equal(a.shop().find(i=>i.id==='gravy-granules').qty,15);
 assert(!a.shop().some(i=>i.id==='baked-beans'));
-listeners.change({target:{dataset:{cookingMethod:'true'},value:'air'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{cookingMethod:'true'},value:'air'}});
 const gravyId='sausage-mash-beans~air~gravy';
 assert.equal(a.getState().plan.Monday.id,gravyId);
 const gravy=a.resolve(gravyId);
@@ -155,7 +155,7 @@ const gravyKey='Monday|'+gravyId;
 const gravyBackup=a.validate({...a.defaults(),version:1,plan:a.getState().plan,cookAlong:{[gravyKey]:{instructionsVersion:29,portions:3,step:4,checked:[0]}}});
 assert.equal(gravyBackup.plan.Monday.id,gravyId);
 assert.equal(gravyBackup.cookAlong[gravyKey].step,4);
-listeners.change({target:{dataset:{recipeSide:'true'},value:'beans'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{recipeSide:'true'},value:'beans'}});
 assert.equal(a.getState().plan.Monday.id,'sausage-mash-beans~air');
 assert.equal(a.shop().find(i=>i.id==='baked-beans').qty,300);
 assert(!a.shop().some(i=>i.id==='gravy-granules'));
@@ -163,6 +163,7 @@ console.log('PASS: breakfast quantity combinations; appliance-specific cooking s
 
 // Exercise the same portion resolver used by the recipe form and saved plans.
 for(const recipe of a.recipes){
+  if(!a.canOfferSharedMeal(recipe)){assert.equal(a.withCounts(recipe,{meat:2,vegetarian:2}),null,recipe.id);continue;}
   const {root}=a.servingCounts(recipe,recipe.servings);
   for(const [meat,vegetarian] of [[2,2],[12,12],[0,12],[12,0]]){
     const servings=meat+vegetarian;
@@ -184,4 +185,4 @@ for(const recipe of a.recipes){
     }
   }
 }
-console.log('PASS: mixed and single-group counts, shopping quantities and mixed cooking tasks across '+a.recipes.length+' recipes.');
+console.log('PASS: mixed and single-group counts, shopping quantities and mixed cooking tasks where available across '+a.recipes.length+' recipes.');

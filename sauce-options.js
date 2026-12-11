@@ -5,6 +5,7 @@
 window.COOK_OPTIONAL_SAUCES = Object.freeze({
   "crispy-garlic-chicken-crushed-potatoes": {
     name:"Quick lemon-garlic butter sauce", minutes:5, afterTask:4,
+    equipment:["Small saucepan with lid (keep the other pan for the peas)","Measuring jug and spoons","Clean stirring spoon and tasting teaspoon","Small serving jug"],
     timingCue:"After the smashed potatoes have had their halfway garlic-butter baste, make this sauce in a clean small saucepan while the chicken and potatoes finish roasting. You can warm it again over low heat when the peas are cooking.",
     why:"A little warm, pourable garlic-and-lemon sauce adds moisture without making the crispy chicken crumb or smashed potatoes soggy.",
     ingredients:[["Prepared chicken or vegetable stock (extra)",150,"ml"],["Unsalted butter (extra)",30,"g"],["Garlic clove (extra)",1,"cloves"],["Lemon juice (extra)",10,"ml"]],
@@ -16,7 +17,7 @@ window.COOK_OPTIONAL_SAUCES = Object.freeze({
     ],
     check:"A warm, pourable sauce that coats a spoon lightly, with mellow garlic and a little lemon. The chicken coating stays crisp when the sauce is served separately.",
     safety:"Contains milk from butter. Check stock labels for celery and other allergens. Use clean sauce utensils, and never add juices or butter that have touched raw chicken.",
-    sources:[]
+    sources:["https://sparespoonskitchen.com/chicken-piccata"]
   },
   "chicken-roast": {
     name:"Lemon, honey & mustard sauce", minutes:5, afterTask:10, timingCue:"Make this 5-minute sauce during the chicken's final glazing period, before resting and serving. Keep raw-chicken marinade out of the saucepan.",

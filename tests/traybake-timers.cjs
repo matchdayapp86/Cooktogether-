@@ -40,7 +40,7 @@ for(const index of [3,8]){
  turn.deadline=Date.now()-100;api.tick();
  assert.equal(turn.alertedAt,turn.deadline);assert.equal(cook.alertedAt,undefined);
  api.dismiss(turn.id);assert(api.timers().some(t=>t.id===cook.id));assert.equal(cook.deadline,end);
- api.extend(cook.id,2);assert.equal(cook.deadline,end+120000);
+ api.extend(cook.id,2);assert.equal(api.timers().find(t=>t.id===cook.id).deadline,end+120000);
  api.dismiss(cook.id);
 }
 // Ordinary timers retain their original single-timer behaviour and title.
@@ -76,9 +76,9 @@ try {
  assert.equal(stir(),undefined,'missed reminders must not play in a backlog');
  api.extend(main.id,2);
  assert.equal(stir().deadline,started+1260000);
- now=main.deadline;api.tick();
+ const extended=api.timers().find(t=>t.id===main.id);now=extended.deadline;api.tick();
  assert.equal(stir(),undefined,'stir alerts stop when the simmer timer ends');
- assert.equal(main.alertedAt,now);
+ assert.equal(extended.alertedAt,now);
  api.start(chilli,simmer,simmerIndex,1200,option);
  const restarted=api.timers().find(t=>!t.simmerTimerId);
  api.dismiss(restarted.id);

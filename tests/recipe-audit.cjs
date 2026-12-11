@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,guideTimerOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -15,7 +15,7 @@ assert.deepEqual(Object.keys(fresh.plan),[]);
 assert.deepEqual(Object.keys(fresh.inventory),[]);
 assert.equal(fresh.favorites.length,0);
 assert.equal(a.shoppingTotal(),0);
-assert.match(a.renderPlanner(),/0 of 7 days/);
+assert.match(a.renderPlanner(),/0 of 14 days/);
 assert.match(a.renderShopping(),/Your shopping list is empty/);
 assert.match(a.renderPantry(),/Your pantry is ready to fill/);
 let savedData=null;
@@ -66,7 +66,7 @@ for(const r of a.recipes){
    assert.equal((rendered.match(/<section class="beginner-amounts beginner-step-needs"/g)||[]).length,2,r.id+' step needs must appear at top and bottom');
    assert(!stepBox[0].includes('<li>undefined</li>'),r.id+' has unspecified tool');
   }
-  const options=a.reminders(t.instructions);
+  const options=a.guideTimerOptions(r,t,t.instructions);
   const shownTimes=Array.from(rendered.matchAll(/data-action="beginner-start-timer" data-seconds="(\d+)"/g),match=>Number(match[1]));
   assert.deepEqual(shownTimes,Array.from(options,option=>option.seconds),r.id+' timer placement changed the available durations');
   for(const option of options){const cues=a.actions(r,t,option.seconds);if(cues.length)actionSteps++;for(const c of cues)assert(c.seconds>0&&c.seconds<option.seconds,r.id+' reminder outside cooking period');}
@@ -108,17 +108,17 @@ assert(!bakingTools.includes('Food thermometer'));
 const satay=a.resolve('chicken-satay-cucumber-rice');
 const satayTools=prepEquipment(satay);
 assert.equal(satayTools.length,9);
-for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer']){
+for(const item of ['2 bowls (one with a cover for the chicken)','2 saucepans (one with a lid for the rice, one for the satay sauce)','Knife and 2 chopping boards (one for raw chicken)','Grater','Food thermometer (optional)']){
  assert(satayTools.includes(item),item+' missing from satay prep');
 }
 assert.match(a.prep(satay,4,[]),/Wash the bowl you mixed the sauce in before using it for the cucumber/);
 assert(!prepEquipment(a.resolve('pesto-chicken')).some(item=>['Fridge','Clean spoon','Clean chopping board'].includes(item)));
 
-assert.deepEqual(Array.from(a.tasks(satay)[5].uses),['cucumber','rice-vinegar']);
-assert.match(a.render(satay,5),/Put the thinly sliced cucumber into a clean bowl away from the raw chicken/);
-assert.match(a.render(satay,7),/data-seconds="480"/);
-assert.match(a.render(satay,8),/Internal temperature <strong>75°C for 30 seconds/);
-assert.doesNotMatch(a.render(satay,8),/data-seconds="30"/);
+assert.deepEqual(Array.from(a.tasks(satay)[4].uses),['cucumber','rice-vinegar']);
+assert.match(a.render(satay,4),/Put the thinly sliced cucumber into a clean bowl away from the raw chicken/);
+assert.match(a.render(satay,6),/data-seconds="480"/);
+assert.match(a.render(satay,7),/Internal temperature <strong>75°C for 30 seconds/);
+assert.doesNotMatch(a.render(satay,7),/data-seconds="30"/);
 a.setPortions(3);
 assert.match(a.render(a.resolve('lamb-koftas'),4),/Plan on two koftas per person/);
 a.setPortions(4);
@@ -168,12 +168,12 @@ for(const [id,index,expected] of [
  ['paprika-chicken-chips-beans',0,/After 15 minutes, turn the chips/],
  ['turkey-bbq-meatloaf',3,/Wait 10 minutes/],
  ['sunday-roast-chicken',1,/55 minutes left on its timer/],
- ['pork-apple-meatballs',7,/go straight to the next task to dice the apple/],
- ['chicken-satay-cucumber-rice',7,/check it’s cooked through/],
- ['chicken-satay-cucumber-rice',8,/cooked and checked every batch/],
- ['lamb-koftas',3,/finished this task/],
- ['slow-beef-black-bean',5,/finished this task/],
- ['sausage-mash-beans~hob',2,/finished this task/]
+ ['pork-apple-meatballs',7,/Move on now to dice the apple.*11 minutes/],
+ ['chicken-satay-cucumber-rice',6,/check it’s cooked through/],
+ ['chicken-satay-cucumber-rice',7,/cooked and checked every batch/],
+ ['lamb-koftas',3,/seasonings are distributed/],
+ ['slow-beef-black-bean',5,/Check the rice packet now/],
+ ['sausage-mash-beans~hob',2,/Move on once the sausages are cooking/]
 ]){
  assert.match(a.handoff(a.resolve(id),index),expected,id);
 }
@@ -208,3 +208,12 @@ for(const recipe of a.recipes){
 }
 console.log('Verified visual doneness advice for '+cookChecks+' temperature-check tasks.');
 console.log(`PASS: ${a.recipes.length} recipes, ${taskCount} tasks rendered; all ingredients linked; ${actionSteps} timed action steps; kofta schedules, halfway deadlines and independent dismissal.`);
+
+const stewTools=prepEquipment(a.resolve('sweet-potato-peanut-stew'));
+assert.equal(stewTools.filter(t=>/saucepan/.test(t)).length,2);
+for(const id of ['veggie-fajitas','veggie-fajitas~split-2-2']){
+ const meal=a.resolve(id),beans=a.tasks(meal).find(t=>t.title==='Warm the black beans');
+ assert.deepEqual(Array.from(beans.tools),['Small saucepan','Heatproof spoon']);
+ assert.equal(prepEquipment(meal).filter(t=>/frying pan/i.test(t)).length,id.includes('split')?2:1);
+}
+require('./mobile-render.cjs');

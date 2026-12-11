@@ -6,12 +6,12 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{selectedPickerTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedPickerTabs,tab);pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{selectedRecipeTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedRecipeTabs,tab);search=q;return recipeResults()},renderRecipeSearch,taskHeat,taskInternalTemperature,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={selectDay:d=>plannerDay=d,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{selectedPickerTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedPickerTabs,tab);pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{selectedRecipeTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedRecipeTabs,tab);search=q;return recipeResults()},renderRecipeSearch,taskHeat,taskInternalTemperature,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
 
-const added=a.recipes.filter(r=>r.instructionVersion===31),slow=added.filter(r=>r.cookingMethod==='Slow Cooker');
+const added=a.recipes.filter(r=>[31,32].includes(r.instructionVersion)),slow=added.filter(r=>r.cookingMethod==='Slow Cooker');
 assert.equal(added.length,44);assert.equal(slow.length,14);
 for(const cat of ['Chicken','Pork','Beef'])assert.equal(added.filter(r=>r.category===cat&&!r.cookingMethod).length,10);
 assert.equal(new Set(a.recipes.map(r=>r.id)).size,a.recipes.length);
@@ -58,7 +58,7 @@ assert.equal([...a.browse('English Favourites').matchAll(/<article[^>]*data-id="
 const kitchenTestedIds = [
   'chicken-roast', 'beef-stew', 'sausage-gnocchi', 'lentil-bolognese', 'three-bean-chilli',
   'ginger-chicken-rice', 'pork-apple-meatballs', 'beef-pepper-skillet', 'chicken-katsu-rice',
-  'chicken-souvlaki-pittas', 'lamb-keema-peas', 'slow-chicken-apricot'
+  'chicken-souvlaki-pittas', 'lamb-keema-peas', 'slow-chicken-apricot', 'slow-beef-brisket'
 ];
 const testedCards = [...a.browse('All').matchAll(/<article[^>]*data-id="([^"]+)"[^>]*>[\s\S]*?<\/article>/g)]
   .filter(([card]) => card.includes('class="pill kitchen-tested-pill">Kitchen-tested'))
@@ -67,7 +67,7 @@ assert.deepEqual(testedCards.sort(), kitchenTestedIds.sort());
 a.show('lamb-keema-peas');
 assert.match(elements.app.innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*Optional extra chilli/);
 a.show('slow-chicken-apricot');
-assert.match(elements.app.innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*couscous[^<]*mash and wedges are pending/);
+assert.match(elements.app.innerHTML, /class="recipe-test-note">Kitchen-tested[^<]*couscous[^<]*potato sides still need a kitchen test/);
 assert.match(a.browse('All','souvlaki'), /Kitchen-tested \(breast\)/);
 a.show('chicken-souvlaki-pittas');
 assert.match(elements.app.innerHTML, /Kitchen test pending for the chicken thigh method/);
@@ -107,12 +107,10 @@ const titleWithComma=a.recipes.find(r=>r.title==='Sausage, pepper and potato tra
 assert(cardIds(a.browse('All',titleWithComma.title)).includes(titleWithComma.id));
 
 const easy=a.picker('Easy');
-assert.equal(easy.length,9);
-assert.equal(easy[0].id,'sausage-mash-beans~air');
-assert(easy.every(r=>r.time<=30&&r.beginnerTasks.length>0));
-assert.deepEqual(cardIds(a.browse('Easy')),Array.from(easy,r=>r.id));
-assert.deepEqual(cardIds(a.browse('Easy','baked beans')),['sausage-mash-beans~air','breakfast-cheesy-beans-toast']);
-assert.deepEqual(cardIds(a.browse('Easy','chicken')),[]);
+assert.equal(easy.length,0);
+assert(a.picker('Easy Soups').length>0);
+assert.deepEqual(cardIds(a.browse('Easy Soups')),Array.from(a.picker('Easy Soups'),r=>r.id));
+assert(a.picker('Quick').every(r=>r.time<=30));
 assert(cardIds(a.browse('Dinner')).includes('sausage-mash-beans'));
 
 const equipment=sandbox.window.CookAppliances;
@@ -135,7 +133,7 @@ a.getState().appliances=['air'];
 assert.deepEqual(cardIds(a.browse('All')),Array.from(a.picker('All'),r=>r.id));
 assert.equal(a.picker('All').filter(r=>r.id.startsWith('sausage-mash')).length,0);
 a.getState().appliances=['hob','air'];
-assert(a.picker('Easy').some(r=>r.id==='sausage-mash-beans~air'));
+assert(a.picker('Quick').some(r=>r.id==='sausage-mash-beans~air'));
 a.getState().appliances=[];
 assert.equal(a.picker('All').length,13);
 assert.deepEqual(Array.from(a.picker('Everyday Meals'), r => r.id), [
@@ -182,9 +180,9 @@ const paprikaChicken = a.resolve('paprika-chicken-chips-beans');
 assert.equal(recipeCost(paprikaChicken, 2).toFixed(2), '3.08');
 assert.equal(recipeCost(paprikaChicken, 4), recipeCost(paprikaChicken, 2) * 2);
 a.getState().plan = {Sunday: {id: paprikaChicken.id, servings: 3}};
-assert.match(a.renderPlanner(), /ESTIMATED MEAL COST<\/small><strong>£4\.61/);
+assert(a.renderPlanner().includes("<strong>£4.61</strong> estimated"));
 a.show(paprikaChicken.id, 'Sunday');
-assert.match(elements.app.innerHTML, /Estimated cost £4\.61 total/);
+assert.match(elements.app.innerHTML, /Estimated ingredient cost £4\.61 total/);
 assert.match(elements.app.innerHTML, /£1\.54 per person/);
 a.getState().plan = {};
 
@@ -220,12 +218,12 @@ assert.equal(equipment.match(a.resolve('chilli-cheddar-jacket-potatoes'), ['oven
 assert.equal(equipment.match(a.resolve('chilli-cheddar-jacket-potatoes'), ['oven','hob']).id, 'chilli-cheddar-jacket-potatoes~slow-oven');
 a.getState().plan = {Sunday: {id: tunaJacket.id, servings: 3}};
 a.show(tunaJacket.id, 'Sunday');
-listeners.change({target:{dataset:{cookingMethod:'true'},value:'slow-oven'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{cookingMethod:'true'},value:'slow-oven'}});
 assert.equal(a.getState().plan.Sunday.id, slowTuna.id);
 assert.equal(a.getState().plan.Sunday.servings, 3);
 assert.equal(a.validate({...a.defaults(), plan:a.getState().plan}).plan.Sunday.id, slowTuna.id);
 assert.equal(a.shop().find(item => item.id === 'olive-oil')?.qty, 0.5);
-listeners.change({target:{dataset:{cookingMethod:'true'},value:'microwave'}});
+listeners.change({target:{hasAttribute:()=>false,dataset:{cookingMethod:'true'},value:'microwave'}});
 assert.equal(a.getState().plan.Sunday.id, tunaJacket.id);
 assert(!a.shop().some(item => item.id === 'olive-oil'));
 
@@ -259,7 +257,7 @@ let missingNutrition=new Set();
 for(const r of added){
  assert(r.ingredients.every(i=>i[2]>0&&Number.isFinite(i[2])));
  assert(r.beginnerTasks.length>=5);
- assert.equal(r.reviewStatus.startsWith('Kitchen-tested'),r.id==='slow-chicken-apricot');
+ assert.equal(r.reviewStatus.startsWith('Kitchen-tested'),['slow-chicken-apricot','slow-beef-brisket'].includes(r.id));
  assert.equal(r.steps.join('|'),r.beginnerTasks.map(t=>t.instructions).join('|'));
  for(const n of (r.fixedBatch?[4]:[1,2,4,6])){
   a.setPortions(n);for(let index=0;index<r.beginnerTasks.length;index++){const html=a.render(r,index);assert(!html.includes('undefined'));assert(html.includes('Do this'));}
@@ -275,7 +273,7 @@ for(const r of added){
   assert(a.reminders(cooking.instructions).some(t=>t.seconds===(r.category==='Chicken'||r.category==='Vegetarian'?21600:28800)));
  }
 }
-console.log('PASS: 30 distinct standard recipes + 15 slow-cooker recipes; browse/picker, step rendering at portions, shopping, fixed batches and long timers.');
+console.log('PASS: 30 distinct standard recipes + 14 slow-cooker recipes; browse/picker, step rendering at portions, shopping, fixed batches and long timers.');
 console.log('Nutrition references not yet available for: '+[...missingNutrition].join(', '));
 
 async function verifyChickenCuts(){
@@ -332,7 +330,7 @@ async function verifyChickenCuts(){
   assert.match(chickenCheck,/Internal temperature <strong>75°C for 30 seconds<\/strong>/);
   assert.match(chickenCheck,/Wait for the baking timer to reach the first check/);
   assert.doesNotMatch(chickenCheck,/Heat: <strong>75°C/);
-  assert.doesNotMatch(chickenCheck,/id="guide-task-amounts"/);
+  assert.match(chickenCheck,/id="guide-task-amounts"[^>]*aria-label="Equipment needed/);
   assert.doesNotMatch(a.render(souvlaki,7),/Internal temperature/);
   a.getState().plan={Monday:{id,servings:3}};
   const amounts=Object.fromEntries(a.shop().map(i=>[i.id,i.qty]));
@@ -357,21 +355,22 @@ async function verifyChickenCuts(){
  state.plan={Monday:{id:'chicken-roast',servings:3,sauceEnabled:true}};state.cooked={};
  a.show('chicken-roast','Monday');
  assert.match(elements.app.innerHTML,/value="thighs" selected/);
- await listeners.change({target:{dataset:{chickenCut:'true'},value:'breast'}});
+ await listeners.change({target:{hasAttribute:()=>false,dataset:{chickenCut:'true'},value:'breast'}});
  assert.equal(state.plan.Monday.id,tray.id);
  assert.equal(state.plan.Monday.servings,3);
  assert.equal(state.plan.Monday.sauceEnabled,true);
  assert.equal(a.shop().find(i=>i.id==='chicken-breast').qty,525);
  assert(!a.shop().some(i=>i.id==='chicken-thighs'));
  assert.match(elements.app.innerHTML,/value="breast" selected/);
+ a.selectDay('Monday');
  assert.match(a.renderPlanner(),/Chicken breast ·/);
  assert.equal(a.validate(state).plan.Monday.id,tray.id);
- await listeners.change({target:{dataset:{chickenCut:'true'},value:'thighs'}});
+ await listeners.change({target:{hasAttribute:()=>false,dataset:{chickenCut:'true'},value:'thighs'}});
  assert.equal(state.plan.Monday.id,'chicken-roast');
  assert.equal(a.shop().find(i=>i.id==='chicken-thighs').qty,525);
 
  a.show('chicken-roast');
- await listeners.change({target:{dataset:{chickenCut:'true'},value:'breast'}});
+ await listeners.change({target:{hasAttribute:()=>false,dataset:{chickenCut:'true'},value:'breast'}});
  assert.equal(state.plan.Monday.id,'chicken-roast');
  assert.match(elements.app.innerHTML,/guide-start" data-id="chicken-roast~breast"/);
  console.log('PASS: all 13 chicken breast methods, portion scaling, nutrition, appliance filters, Cook Along, backup and planned chicken swaps.');
