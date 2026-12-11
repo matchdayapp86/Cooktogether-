@@ -384,7 +384,7 @@ function plannedHandoff(recipe,index,task,next){
   if(/^Bake the stuffing|pigs in blankets/i.test(b))return 'Check the pack now. Count back its cooking time from serving and start then, keeping the roast timer running.';
   if(/^Warm the Yorkshire/.test(a)&&/^Boil/.test(b))return 'Boil the water now. Start the veg when its cooking time remains before serving. Check the puddings at their pack time.';
  }
- if(id.startsWith('breakfast-full-english')){
+ if(id.startsWith('breakfast-full-english')||id.startsWith('breakfast-veggie-cooked')){
   if(/^Check your quantities/.test(a))return /^Slice the mushrooms/.test(b)?'Prepare and slice the vegetables now, before handling raw meats. The oven can preheat while you do this. Wait until it reaches the required setting before loading meat.':'Get the equipment ready now. Wait for any required preheating before putting food in.';
   if(/^Cook the sausages/.test(a)&&/preheated oven/.test(s)&&/^Cook the bacon/.test(b)&&/frying pan/.test(next.instructions))return 'Keep the sausages cooking and turn them halfway. Start bacon with about 10–12 minutes left on the sausage timer, allowing extra time for batches. Once the bacon is cooking, move to vegetables in a separate clean pan if space allows; keep both meat timers running.';
   if(/^Slice the mushrooms/.test(a)&&currentBeginnerTask(recipe,index-1)?.whileCooking?.includes('10 minutes remain'))return 'Start frying the vegetables with about 10 minutes left on the sausage timer.';
