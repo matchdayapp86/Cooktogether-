@@ -94,11 +94,32 @@ function cooked(id,s,c){
    const bacon=tasks.splice(tasks.findIndex(t=>t.title==='Cook the bacon'),1)[0];
    const vegPan=tasks.find(t=>t.title==='Soften the mushrooms and tomatoes');
    const beans=tasks.find(t=>t.title==='Heat the beans');
-   sausages.whileCooking='While the sausages roast, slice the vegetables. Turn the sausages halfway and start the vegetables when about 10 minutes remain.';
+   sausages.whileCooking='Vegetables are already sliced. Turn the sausages halfway; start the mushrooms and tomatoes with about 18–20 minutes left on the sausage timer. Allow longer if several batches are needed.';
    vegPan.whileCooking='Start the beans on a second hob ring once the vegetables have cooked for about 4 minutes.';
    beans.whileCooking='Start the air fryer bacon now. Keep stirring the beans.';
    bacon.whileCooking=c.eggs?'Fry the eggs while the bacon cooks. Check the bacon after 4 minutes.':'Check the bacon after 4 minutes and finish the vegetables.';
    tasks.splice(tasks.indexOf(beans)+1,0,bacon);
+ }
+
+ // Complete vegetable knife work before raw-meat cooking, then overlap hot stages.
+ if(s.sides){
+   const earlyPrep=tasks.find(t=>t.title==='Slice the mushrooms and tomatoes');
+   tasks.splice(tasks.indexOf(earlyPrep),1);
+   tasks.splice(1,0,earlyPrep);
+   if(!split){
+     const sausageTask=tasks.find(t=>t.title==='Cook the sausages');
+     const baconTask=tasks.find(t=>t.title==='Cook the bacon');
+     const vegetableTask=tasks.find(t=>t.title==='Soften the mushrooms and tomatoes');
+     const beanTask=tasks.find(t=>t.title==='Heat the beans');
+     if(sausageTask)sausageTask.whileCooking=baconTask
+       ? 'Start the bacon with about 10–12 minutes left on the sausage timer, allowing longer for batches. Continue the vegetables in a separate clean pan while both meats cook; keep checking and turning the meats.'
+       : 'With about 12–15 minutes left on the sausage timer, start the mushrooms and tomatoes. Allow longer if using multiple batches.';
+     if(baconTask)baconTask.whileCooking='Once the bacon is cooking, begin the vegetables in a separate clean pan on a free hob ring. Keep checking and turning the bacon. If you cannot safely run both pans, cook in batches and hold completed food safely hot rather than assuming everything will finish together.';
+     if(vegetableTask)vegetableTask.whileCooking='Once the vegetables are cooking, start the beans on another hob ring if possible. Continue turning the tomatoes and stirring the mushrooms.';
+     if(beanTask)beanTask.whileCooking=c.eggs
+       ? 'Start the eggs with at least 3–5 minutes left before serving, longer for fully set yolks or multiple batches. Keep the beans gently hot and stir them.'
+       : 'Keep the beans gently hot and stir them while you finish checking the meats and vegetables before toasting.';
+   }
  }
  const serve=s.sides?'Toast the bread in a clean, dry frying pan on the hob over medium heat, turning when golden. Work in batches. If you have a toaster, you can use it instead. Divide the cooked breakfast between plates and serve with the toast.':s.roll||s.muffin
   ?`Split the ${breadName} in half and toast the cut sides under a medium grill, watching constantly. ${s.cheese?'Slice or grate the cheddar and put it on the hot muffin bases. ':''}Divide the ${fillings} between the ${breadName} and put the tops back on.`
