@@ -1271,3 +1271,13 @@ body.picker-open{overflow:hidden}
 .recipe-quick-plan-title{font-size:1.05rem;letter-spacing:-.02em;color:var(--deep,#174e3d);margin:0}
 .recipe-overview-setup>.recipe-quick-plan{margin:0 0 14px;border-color:#80b396;box-shadow:0 3px 12px rgba(14,74,48,.08)}
 @media(max-width:380px){.recipe-quick-plan .modal-control{grid-template-columns:1fr}}
+
+/* Cook Along: current step ingredients and the exact tools share one compact box. */
+
+.beginner-step-needs h4{margin:0 0 10px}
+.beginner-step-needs h5{font-size:13px;font-weight:800;line-height:1.5;color:#275941;margin:0 0 6px}
+.beginner-step-equipment{margin-top:12px;padding-top:10px;border-top:1px solid #d5e4d6}
+.beginner-step-equipment:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.beginner-task .beginner-step-equipment ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.beginner-task .beginner-step-equipment li{display:inline-block;flex:0 1 auto;border:1px solid #cfdfd1;background:#fff;border-radius:8px;padding:5px 9px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.beginner-step-ingredients+.beginner-step-equipment{margin-top:12px}
