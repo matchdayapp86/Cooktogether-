@@ -55,6 +55,17 @@ for(const r of a.recipes){
   for(const id of t.uses){assert(ids.includes(id),r.id+' unknown '+id);used.add(id);}
   const rendered=a.render(r,n);assert(rendered.includes('Do this'));
   assert(!rendered.includes('undefined'),r.id+' undefined UI');
+  // Step box must show only the ingredients and tools authored for this task.
+  const stepBox=rendered.match(/<section class="beginner-amounts beginner-step-needs"[^>]*>[\s\S]*?<\/section>/);
+  const hasIngredients=t.uses.length>0,hasTools=t.tools.length>0;
+  assert.equal(Boolean(stepBox),hasIngredients||hasTools,r.id+' task '+n+' missing/extra step needs');
+  if(stepBox){
+   assert(stepBox.index<rendered.indexOf('<div class="beginner-do"'),r.id+' step needs appear after instructions');
+   assert.equal(stepBox[0].includes('<h5>Ingredients</h5>'),hasIngredients,r.id+' ingredients incorrect at task '+n);
+   assert.equal(stepBox[0].includes('<h5>Equipment</h5>'),hasTools,r.id+' equipment incorrect at task '+n);
+   assert.equal((rendered.match(/<section class="beginner-amounts beginner-step-needs"/g)||[]).length,2,r.id+' step needs must appear at top and bottom');
+   assert(!stepBox[0].includes('<li>undefined</li>'),r.id+' has unspecified tool');
+  }
   const options=a.reminders(t.instructions);
   const shownTimes=Array.from(rendered.matchAll(/data-action="beginner-start-timer" data-seconds="(\d+)"/g),match=>Number(match[1]));
   assert.deepEqual(shownTimes,Array.from(options,option=>option.seconds),r.id+' timer placement changed the available durations');
