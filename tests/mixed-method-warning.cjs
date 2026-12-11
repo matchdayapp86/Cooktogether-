@@ -110,3 +110,26 @@ for(const c of [
  }
 }
 console.log('PASS: '+breakfastSplits+' mixed Full English zero-sausage and quantity/step regressions.');
+
+let breakfastOrder=0, jointMethods=0;
+for(const key of ['breakfast-full-english','breakfast-veggie-cooked']){
+ for(let sausage=0;sausage<=4;sausage++)for(let bacon=0;bacon<=(key==='breakfast-veggie-cooked'?0:4);bacon++)
+ for(let eggs=0;eggs<=4;eggs++)for(const method of ['oven','bacon-oven','hob','air','oven-air']){
+  const id=[key,sausage,bacon,eggs,method].join('~');
+  const recipe=resolve(id);if(!recipe)continue;
+  const titles=recipe.beginnerTasks.map(t=>t.title);
+  assert.equal(titles[1],'Slice the mushrooms and tomatoes',id+' should prepare vegetables before meat');
+  const firstMeat=titles.findIndex(t=>/^(Cook the sausages|Cook the bacon|Bake the sausages and bacon)/.test(t));
+  if(firstMeat!==-1)assert(firstMeat>1,id+' raw meat started before knife prep');
+  const intro=handoff(recipe,0);
+  assert.match(intro,/vegetables|slice/i,id+' top-level handoff omits early vegetable prep');
+  const iBacon=titles.indexOf('Cook the bacon'),iVeg=titles.indexOf('Soften the mushrooms and tomatoes');
+  if(iBacon!==-1&&iVeg!==-1){
+    assert.match(recipe.beginnerTasks[iBacon].whileCooking||'',/vegetables|Fry the eggs|finish the vegetables/i,id+' bacon and vegetable overlap missing');
+    jointMethods++;
+  }
+  breakfastOrder++;
+ }
+}
+assert.equal(breakfastOrder,580);
+console.log('PASS: '+breakfastOrder+' Full English and vegetarian breakfast variants have vegetable prep ahead of meat; '+jointMethods+' bacon+veg handoffs checked.');
