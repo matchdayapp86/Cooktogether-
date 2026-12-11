@@ -186,3 +186,113 @@
       ['Add the Parmesan','parmesan water',mix,'Whisk in the finely grated Parmesan. Add the measured water a little at a time, whisking to loosen the dressing. Serve chilled.','The dressing should cling lightly to the whisk with fine flecks of cheese.']
     ]);
 })();
+
+// Quantities and ingredient cost estimates are for one glass. The photo index is stable.
+(() => {
+  const foods={
+    milk:['Semi-skimmed milk','ml','Chilled','Measure cold from the fridge.','Milk'],
+    'plain-yoghurt':['Plain yoghurt','g','Chilled','Keep chilled until blending.','Milk'],
+    'vanilla-ice':['Vanilla ice cream','g','Frozen','Weigh just before blending. Check the tub for egg.','Milk, possible egg'],
+    'strawberry-ice':['Strawberry ice cream','g','Frozen','Weigh just before blending. Check the tub for egg.','Milk, possible egg'],
+    'choc-ice':['Chocolate ice cream','g','Frozen','Weigh just before blending. Check the tub for egg.','Milk, possible egg'],
+    strawberries:['Fresh strawberries','g',null,'Rinse, remove green tops and halve.'],
+    banana:['Banana flesh','g',null,'Peel, slice and weigh the flesh.'],
+    blueberries:['Fresh blueberries','g',null,'Rinse and drain.'],
+    mango:['Ripe mango flesh','g',null,'Peel, remove the stone and dice into 2 cm pieces.'],
+    pineapple:['Pineapple chunks in juice, drained','g','Cupboard','Drain the chunks in a sieve.'],
+    raspberries:['Fresh raspberries','g',null,'Rinse gently and drain.'],
+    blackberries:['Fresh blackberries','g',null,'Rinse gently and drain.'],
+    'baby-spinach':['Baby spinach','g',null,'Wash well and drain.'],
+    apples:['Apple','g',null,'Wash, remove the core and dice finely.'],
+    pears:['Ripe pear','g',null,'Wash, remove the core and dice finely.'],
+    kiwi:['Kiwi flesh','g',null,'Peel and slice.'],
+    peaches:['Ripe peach','g',null,'Wash, remove the stone and slice thinly.'],
+    carrots:['Carrot','g',null,'Wash, trim and finely grate.'],
+    'fresh-mint':['Fresh mint leaves','g',null,'Rinse and pick the leaves off the stems.'],
+    cucumber:['Cucumber','g',null,'Wash and peel into long ribbons with a vegetable peeler.'],
+    'porridge-oats':['Porridge oats','g','Cupboard','Weigh out the dry oats.','Oats'],
+    'peanut-butter':['Smooth peanut butter','g','Cupboard','Stir in any separated oil before weighing.','Peanuts'],
+    cocoa:['Cocoa powder','g','Cupboard','Break up any lumps with a teaspoon.'],
+    'chocolate-biscuits':['Chocolate sandwich biscuits','g','Cupboard','Break into small crumbs in a bowl.','Wheat, check for milk and soya'],
+    caramel:['Caramel sauce','g','Cupboard','Weigh into a small bowl.','Check for milk'],
+    'choc-chips':['Chocolate chips','g','Cupboard','Use small chips suitable for blending.','Check for milk and soya'],
+    'decaf-coffee':['Chilled decaf black coffee','ml','Chilled','Use ready-made cold decaf coffee.'],
+    'caster-sugar':['Caster sugar','g','Cupboard','Weigh into a small bowl.'],
+    'orange-juice':['Orange juice','ml'], 'apple-juice':['Apple juice','ml'],
+    'lime-juice':['Lime juice','ml'], 'lemon-juice':['Lemon juice','ml'],
+    'pineapple-juice':['Pineapple juice','ml'], 'coconut-drink':['Coconut drink','ml'],
+    'sparkling-water':['Sparkling water','ml'], 'ginger-ale':['Alcohol-free ginger ale','ml'],
+    'cranberry-juice':['Cranberry juice drink','ml'], 'melon-juice':['Watermelon juice','ml'],
+    'peach-tea':['Alcohol-free peach iced tea','ml'], 'pomegranate-juice':['Pomegranate juice','ml'],
+    grenadine:['Alcohol-free grenadine syrup','ml','Cupboard','Measure separately for the sunrise layer.']
+  };
+  const groups=['Smoothies','Milkshakes','Mocktails'];
+  function add(index,slug,title,minutes,cost,amounts,flavour,method,finish){
+    const type=groups[Math.floor(index/10)],shake=type==='Milkshakes',mock=type==='Mocktails';
+    const blender=!mock, tools=new Set(blender?['Blender with lid','Spoon']:['Mixing jug','Long spoon']);
+    const prep={},warnings=new Set();
+    const ingredients=Object.entries(amounts).map(([key,qty])=>{
+      const [name,unit,aisle,note,allergen]=foods[key];
+      prep[key]=note||'Measure chilled and keep separate until needed.';
+      if(allergen)warnings.add(allergen);
+      if(unit==='ml')tools.add('Measuring jug');
+      if(unit==='g')tools.add('Kitchen scales');
+      if(/halve|slice|dice|core|stone|trim/.test(note)){tools.add('Knife');tools.add('Chopping board');}
+      if(/peeler/.test(note))tools.add('Vegetable peeler');
+      if(/grate/.test(note))tools.add('Grater');
+      if(/sieve/.test(note))tools.add('Sieve');
+      if(/teaspoon/.test(note))tools.add('Teaspoon');
+      if(/bowl/.test(note))tools.add('Small bowl');
+      return [key,name,qty,unit,aisle||(unit==='ml'?'Drinks':'Fresh produce')];
+    });
+    tools.add('Serving glasses');
+    const keys=Object.keys(amounts),last=mock?keys.slice(-1):[];
+    const stages=mock?[
+      ['Mix the base',keys.slice(0,-1),['Mixing jug','Long spoon'],method,'The flavours should be mixed through the cold base.'],
+      ['Finish in the glass',last,['Serving glasses','Long spoon'],finish,'Serve straight away while chilled.']
+    ]:[
+      ['Fill the blender',keys,['Blender with lid','Spoon'],'Use a clean blender with the motor off. '+method+' Keep below the maximum fill line. For several glasses, divide every ingredient evenly between batches.','Remove the spoon and secure the lid before switching on.'],
+      [shake?'Blend briefly':'Blend until smooth',[],['Blender with lid','Serving glasses'],shake?
+       'Blend on low for 10–15 seconds. Stop and check. Use short pulses if you can still see lumps of ice cream. Let the blades stop before lifting the lid. Pour into glasses and serve immediately.':
+       'Start on low, then blend on high for 30–45 seconds. Switch off and wait for the blades to stop before lifting the lid. If large pieces remain, replace the lid and blend for another 10 seconds. Pour into glasses.',
+       shake?'The shake should pour in a thick, even stream.':flavour+' Small seeds or flecks of fruit skin are fine.']
+    ];
+    const beginnerTasks=stages.map(([title,uses,tools,instructions,check],sourceStage)=>({title,uses,tools,instructions,check,skills:[],sourceStage}));
+    const allergens=[...warnings],equipment=blender?'Blender needed':'No blender needed';
+    window.COOK_RECIPES.push({id:'drink-'+slug,title,drink:true,drinkIndex:index,blender,emoji:['🍓','🥤','🍹'][Math.floor(index/10)],
+      mealType:type,category:'Drinks',theme:'sage',tags:[type,equipment,'Drinks','Quick','New to test'],
+      time:minutes,cost,servings:1,flavour,description:flavour+' '+equipment+'.',ingredients,prep,firstPrep:keys,accompanimentTools:[...tools],requiredAppliances:[],
+      reviewStatus:'Kitchen test pending',beginnerTasks,steps:beginnerTasks.map(t=>t.instructions),allergens,
+      safety:{recipeAllergens:allergens,checkLabels:['Check labels for allergens and use alcohol-free ingredients.'],cooking:blender?'Use cold ingredients. Keep fingers and utensils out of the blender while connected to power.':'Use clean glasses and keep the ingredients chilled.'}});
+  }
+  add(0,'strawberry-banana','Strawberry and banana smoothie',5,.79,{milk:120,strawberries:90,banana:60},'Ripe banana gives the berries a creamy finish.','Pour in the milk, then add the banana and strawberries.');
+  add(1,'mango-pineapple','Mango and pineapple smoothie',7,1.05,{'orange-juice':100,mango:90,pineapple:80},'Tangy pineapple balances sweet mango.','Add the juice, mango and drained pineapple.');
+  add(2,'blueberry-oat','Blueberry oat smoothie',5,.85,{milk:160,blueberries:80,'porridge-oats':15},'Oats give the berries a thicker texture.','Pour the milk over the oats, then add the blueberries.');
+  add(3,'apple-spinach','Green apple and spinach smoothie',6,.54,{'apple-juice':130,apples:80,'baby-spinach':25,banana:45},'Apple brightens the mild green leaves.','Add juice, banana and apple. Press the spinach lightly on top with the spoon.');
+  add(4,'peach','Peach yoghurt smoothie',5,.83,{milk:80,'plain-yoghurt':80,peaches:120},'Tangy yoghurt brings out the sweetness of ripe peach.','Pour in milk, spoon in the yoghurt and add the peach.');
+  add(5,'raspberry-lime','Raspberry and lime smoothie',5,1.02,{'apple-juice':120,raspberries:100,banana:45,'lime-juice':5},'Lime gives the raspberries a sharper finish.','Add both juices, the banana and raspberries.');
+  add(6,'banana-peanut','Peanut butter and banana smoothie',4,.47,{milk:150,banana:100,'peanut-butter':15},'Ripe banana balances the roasted peanut flavour.','Add milk and banana, then spoon the peanut butter into the middle.');
+  add(7,'carrot-orange','Carrot and orange smoothie',7,.59,{'orange-juice':160,carrots:50,pineapple:70},'Sweet pineapple softens the earthy carrot.','Add orange juice, drained pineapple and finely grated carrot.');
+  add(8,'kiwi-pear','Kiwi and pear smoothie',6,.78,{'apple-juice':110,kiwi:65,pears:95},'Soft pear rounds out the sharp kiwi.','Add the juice, pear and kiwi slices.');
+  add(9,'blackberry','Blackberry and apple smoothie',5,1.08,{'apple-juice':110,blackberries:90,banana:60},'Sweet apple juice complements tart blackberries.','Pour in apple juice and add banana and blackberries.');
+  add(10,'strawberry-shake','Strawberry milkshake',5,.88,{milk:125,strawberries:75,'strawberry-ice':75},'Fresh strawberries sharpen the creamy ice cream.','Add milk and strawberries, then spoon in the strawberry ice cream.');
+  add(11,'chocolate-shake','Double chocolate milkshake',4,.61,{milk:150,cocoa:4,'choc-ice':90},'Cocoa adds a deeper chocolate flavour.','Stir cocoa into the milk in the measuring jug. Pour in and add chocolate ice cream.');
+  add(12,'vanilla-shake','Classic vanilla milkshake',3,.52,{milk:140,'vanilla-ice':110},'A generous scoop of vanilla ice cream gives a thick shake.','Pour in the milk, then spoon in the vanilla ice cream.');
+  add(13,'banana-shake','Banana milkshake',4,.57,{milk:125,banana:85,'vanilla-ice':65},'A spotty, ripe banana makes a sweeter shake.','Add milk, banana slices and vanilla ice cream.');
+  add(14,'cookies-cream','Cookies and cream milkshake',5,.65,{milk:150,'vanilla-ice':80,'chocolate-biscuits':25},'Dark biscuit crumbs contrast with the vanilla.','Add the milk, biscuit crumbs and ice cream.');
+  add(15,'caramel','Caramel swirl milkshake',4,.66,{milk:150,caramel:20,'vanilla-ice':85},'Caramel adds a buttery toffee flavour.','Pour in the milk, spoon in the caramel and add ice cream.');
+  add(16,'choc-peanut','Chocolate peanut butter shake',4,.72,{milk:150,'peanut-butter':15,'choc-ice':85},'Salty peanut butter balances sweet chocolate.','Add milk and chocolate ice cream. Spoon peanut butter into the centre.');
+  add(17,'mint-chip','Mint chocolate chip milkshake',5,.73,{milk:140,'fresh-mint':2,'choc-chips':12,'vanilla-ice':85},'Fresh mint cuts through the sweet chocolate chips.','Pour in milk, tear in the mint leaves and add the chips and ice cream. Small chocolate flecks will remain.');
+  add(18,'raspberry-shake','Raspberry ripple milkshake',4,.95,{milk:125,raspberries:75,'vanilla-ice':75},'Sharp raspberries balance the vanilla.','Add milk, berries and vanilla ice cream. Tiny berry seeds are normal.');
+  add(19,'decaf','Decaf coffee milkshake',4,.89,{milk:100,'decaf-coffee':60,'vanilla-ice':90},'Cold coffee gives the vanilla a roasted flavour.','Pour in the cold coffee and milk, then add ice cream.');
+  add(20,'mint-lime','Mint and lime fizz',4,.38,{'lime-juice':25,'caster-sugar':10,'fresh-mint':3,'sparkling-water':200},'Lime and fresh mint give a crisp finish.','Stir sugar into lime juice until dissolved. Press the mint gently into the juice with the spoon.','Divide the lime and mint between glasses. Top up slowly with sparkling water and stir once.');
+  add(21,'sunrise','Orange sunrise',3,.52,{'orange-juice':150,'sparkling-water':80,grenadine:15},'Pomegranate syrup settles into a sunset layer.','Pour chilled orange juice into the jug and gently stir in the sparkling water.','Divide between glasses. Pour grenadine slowly over the back of the spoon into each glass. Leave the red layer at the bottom.');
+  add(22,'berry-lemon','Strawberry lemonade',6,.76,{strawberries:65,'lemon-juice':20,'caster-sugar':12,'sparkling-water':175},'Crushed strawberries colour this sharp lemonade pink.','Press berries against the jug with the spoon. Stir in lemon juice and sugar until no grains remain.','Divide the crushed berries and juice between glasses. Pour in the sparkling water gradually and stir gently.');
+  add(23,'cucumber','Cucumber and lime cooler',5,.41,{cucumber:45,'lime-juice':20,'apple-juice':60,'sparkling-water':150},'Cucumber keeps this lightly sweet cooler fresh.','Toss cucumber ribbons with lime and apple juices in the jug.','Share the ribbons and juice between glasses and pour in the sparkling water.');
+  add(24,'coconut','Pineapple coconut cooler',3,.62,{'pineapple-juice':150,'lime-juice':10,'coconut-drink':100},'Lime balances the sweet tropical fruit.','Stir the pineapple and lime juices together.','Shake the closed coconut drink carton. Stir the drink into the juice until evenly cloudy and pour into glasses.');
+  add(25,'apple-ginger','Apple ginger fizz',4,.48,{'apple-juice':120,'lemon-juice':10,'ginger-ale':110},'A ginger kick balances the apple.','Mix the apple and lemon juices in the jug.','Divide between glasses. Top up slowly with alcohol-free ginger ale and stir once.');
+  add(26,'cranberry','Cranberry orange spritz',3,.52,{'cranberry-juice':100,'orange-juice':70,'sparkling-water':80},'Orange mellows the tart cranberry.','Stir the cranberry and orange juices together in the jug.','Share between glasses and top each one up with sparkling water.');
+  add(27,'watermelon','Watermelon lime cooler',4,.87,{'melon-juice':170,'lime-juice':15,'sparkling-water':70},'A squeeze of lime sharpens sweet watermelon.','Stir watermelon juice and lime juice together.','Pour into glasses and add the sparkling water slowly.');
+  add(28,'peach-tea','Peach and mint iced tea',5,.63,{peaches:50,'fresh-mint':2,'lemon-juice':10,'peach-tea':200},'Fresh peach and mint lift chilled tea.','Press the peach slices and mint lightly against the jug with the spoon. Stir in lemon juice.','Stir in the cold peach iced tea. Divide the fruit, mint and tea between glasses.');
+  add(29,'pomegranate','Pomegranate mint fizz',4,.66,{'pomegranate-juice':120,'fresh-mint':3,'lime-juice':10,'sparkling-water':110},'Mint complements the tangy pomegranate.','Press the mint leaves gently with the spoon in the lime juice. Stir in pomegranate juice.','Divide between glasses and slowly top up with sparkling water.');
+})();

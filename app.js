@@ -250,13 +250,21 @@
     "changes": "No edits by this app"
   }
 });
+  function drinkPhoto(recipe,detail=false){
+    const i=recipe.drinkIndex,asset=i<15?'smooth':'fizz';
+    const position=(i%3)*50+'% '+Math.floor(i%15/3)*25+'%';
+    const photo='<span role="img" aria-label="'+esc(recipe.title)+'" class="drink-image '+(detail?'drink-detail':'recipe-card-photo')+'" style="background-image:url(assets/'+asset+'.webp);background-position:'+position+'"></span>';
+    return detail?'<figure class="recipe-photo-figure">'+photo+'<figcaption>AI serving suggestion. Garnishes are optional.</figcaption></figure>':photo;
+  }
   function recipeCardPhoto(id){
+    if(id.startsWith('drink-'))return drinkPhoto(recipeById(id));
     const selected=typeof id==='string'&&id.includes('~')?recipeById(id):null;
     if(selected?.household?.vegetarian&&!selected.household.meat)return '';
-    const local = localRecipePhoto(selected?.main?.id||selected?.household?.base||selected?.yorkshireBase||id);
+    const local = localRecipePhoto(selected?.sip&&baseMeal(selected).id||selected?.main?.id||selected?.household?.base||selected?.yorkshireBase||id);
     return local ? `<img data-recipe-photo class="recipe-card-photo" src="${esc(local)}" alt="" loading="lazy" decoding="async" >` : stockPhoto(id,true);
   }
   function recipeDetailPhoto(recipe){
+    if(recipe.drink)return drinkPhoto(recipe,true);
     if(recipe.main)return recipeDetailPhoto(recipe.main);
     if(recipe.household?.vegetarian&&!recipe.household.meat)return '';
     const generated = generatedRecipePhoto(recipe.household?.base||recipe.yorkshireBase||recipe.sundayRoast?.base||recipe.breakfast?.base||recipe.id);
@@ -481,6 +489,13 @@ function stageAdvice(recipe,task,next){
  return 'Move straight on after this action. Keep any earlier timers running.';
 }
 function nextTaskTiming(recipe,index,nextIsSauce=false){
+ if(recipe.sip){
+  const a=taskOrigin(recipe,index),b=taskOrigin(recipe,index+1);
+  if(index+1<guideTaskCount(recipe)&&b.recipe===recipe.sip&&a.recipe!==recipe.sip)return 'Finish the drink now, then serve your meal.';
+  if(a.recipe===recipe.sip&&index+1===recipe.leadCount)return 'Chill the drink as directed and start the food now.';
+  if(a.recipe===recipe.sip)return nextTaskTiming(a.recipe,a.index);
+  return nextTaskTiming(recipe.main,index-recipe.leadCount);
+ }
  if(recipe.side){
   const count=guideTaskCount(recipe.side);
   if(index===count-1)return 'Set the extra aside as directed. Start the main meal now.';
@@ -1211,7 +1226,7 @@ const GENERIC_TASK_CHECKS = new Set([
 function renderBeginnerTask(r,index){
  const t=currentBeginnerTask(r,index);if(!t)return '';
  const text=scaledInstruction(t.instructions,r,guideServings).replace(/^While the main dish finishes, cook the measured rice/, 'Cook the measured rice'),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=guideTimerOptions(r,t,text);
- const original=r.side&&(index<guideTaskCount(r.side)?{recipe:r.side,index}:{recipe:r.main,index:index-guideTaskCount(r.side)});
+ const original=r.side&&taskOrigin(r,index);
  const illustrationContext={recipeId:original?.recipe.id||t.part?.recipe.id||r.chickenCut?.base||r.household?.base||r.id,taskIndex:original?.index??t.part?.index??index,skills:t.skills};
  const authoredActions=t.instructions.trim().split(GUIDE_ACTION_BREAK);
  const actions=text.trim().split(GUIDE_ACTION_BREAK);
@@ -1343,6 +1358,7 @@ function ingredientPreparationHelp(r,i,portions){
       ? 'Estimate incomplete' : pounds(costs.reduce((total, cost) => total + cost, 0));
   }
   const recipeHref = id => {
+    if(id.startsWith('drink-'))return '?drink='+encodeURIComponent(id);
     const [slug, ...options] = id.split('~');
     return 'recipes/'+slug+'/'+(options.length?'?variant='+encodeURIComponent(options.join('~')):'');
   };
@@ -1652,6 +1668,80 @@ function ingredientPreparationHelp(r,i,portions){
     ['cajun-chicken-corn-potato-skillet',[[salsa,'Fresh lime and tomato balance the sweetcorn.'],[mayo,'Cool the Cajun heat with a creamy potato dip.']]],
     ['chicken-black-bean-burrito-bowls',[[salsa,'Bright tomato and lime lift the beans and rice.'],[guac,'Avocado adds a creamy contrast to the crunchy cucumber.']]]
   ]);
+  // Small, explicit pairings. Keep a drink independent of any sauce choice.
+  const drinkMatches=new Map([
+    ['oven-fish-chips-peas',['cucumber','berry-lemon']],
+    ['salt-pepper-chicken-wedges',['mint-lime','watermelon']],
+    ['paprika-chicken-chips-beans',['apple-ginger','berry-lemon']],
+    ['lemon-crumbed-chicken-peas-potatoes',['cucumber','peach-tea']],
+    ['turkey-apple-burgers-slaw',['apple-ginger','cranberry']],
+    ['turkey-sweetcorn-potato-hash',['mint-lime','cranberry']],
+    ['pork-chorizo-pepper-skewers',['pomegranate','apple-ginger']],
+    ['lamb-feta-roasted-pepper-burgers',['pomegranate','cucumber']],
+    ['turkish-style-lamb-flatbreads',['mint-lime','pomegranate']],
+    ['halloumi-pepper-mushroom-skewers',['watermelon','cucumber']],
+    ['chicken-cheddar-quesadillas',['mint-lime','watermelon']],
+    ['lunch-black-bean-quesadillas',['mint-lime','berry-lemon']],
+    ['beef-sweetcorn-quesadillas',['watermelon','pomegranate']],
+    ['chicken-fajita-rice-bowls',['mint-lime','coconut']],
+    ['cajun-chicken-corn-potato-skillet',['peach-tea','coconut']],
+    ['chicken-black-bean-burrito-bowls',['mint-lime','watermelon']],
+    ['breakfast-eggs-toast',['strawberry-banana','apple-spinach']],
+    ['breakfast-apple-oat-pancakes',['blackberry','blueberry-oat']],
+    ['breakfast-spinach-cheese-omelette',['mango-pineapple','carrot-orange']],
+    ['avocado-fried-egg-toast',['raspberry-lime','kiwi-pear']],
+    ['lunch-egg-cress-sandwiches',['cucumber','peach']],
+    ['lunch-cheddar-tomato-toasties',['apple-ginger','berry-lemon']],
+    ['ham-cheddar-pickle-baguettes',['vanilla-shake','strawberry-shake']],
+    ['lunch-hummus-crunch-pittas',['pomegranate','mint-lime']]
+  ]);
+  const baseMeal=r=>r.sip?r.main.main||r.main:r.main||r;
+  function withDrink(id){
+    const [meal,key,...more]=id.split('~sip-');
+    if(more.length||!drinkMatches.get(meal.split('~')[0])?.includes(key))return;
+    const main=recipeById(meal),sip=recipeById('drink-'+key);
+    if(!main||!sip||(!main.side&&meal.includes('~')))return;
+    const prefix=k=>'sip-'+k;
+    const extra=sip.ingredients.map(([k,name,q,...tail])=>[prefix(k),name+' (drink)',q*main.servings,...tail]);
+    const stages=guideTasks(sip).map(t=>({...t,title:sip.title+' · '+t.title,uses:t.uses.map(prefix)}));
+    const mealTasks=guideTasks(main).slice();
+    // Only suggest milkshakes with a cold sandwich. Make them last.
+    const late=sip.mealType==='Milkshakes',split=sip.mealType==='Mocktails';
+    if(split)stages[0].instructions+=' Cover the jug and chill it while you prepare the meal. Keep the final ingredient separate.';
+    if(!split&&!late)stages[1].instructions+=' Cover and chill until the meal is ready. Stir before serving.';
+    const lead=late?[]:split?stages.slice(0,1):stages;
+    const tail=late?stages:split?stages.slice(1):[];
+    if(tail.length){
+      const last=mealTasks.length-1;
+      mealTasks[last]={...mealTasks[last],instructions:mealTasks[last].instructions+' Finish the drink just before serving.'};
+    }
+    const tasks=[...lead,...mealTasks,...tail],cost=recipeCost(main,main.servings);
+    const allergens=[...new Set([...(main.safety?.recipeAllergens||main.allergens||[]),...sip.allergens])];
+    return {...main,id,main,sip,leadCount:lead.length,side:sip,title:main.title+' + '+sip.title,
+      reviewStatus:'Kitchen test pending',ingredients:[...main.ingredients,...extra],
+      time:main.time+sip.time,cost:cost==null?null:cost+sip.cost*main.servings,
+      prep:{...main.prep,...Object.fromEntries(sip.ingredients.map(([k])=>[prefix(k),sip.prep[k]]))},
+      get firstPrep(){return [...extra.map(i=>i[0]),...(main.firstPrep||FIRST_PREP_INGREDIENTS[meal]||[])];},
+      requiredAppliances:applianceProfile.needsFor(main)[0]||[],beginnerTasks:tasks,steps:tasks.map(t=>t.instructions),
+      allergens,safety:{...main.safety,recipeAllergens:allergens}};
+  }
+  function taskOrigin(r,index){
+    if(!r.side)return {recipe:r,index};
+    const lead=r.sip?r.leadCount:guideTaskCount(r.side);
+    if(index<lead)return {recipe:r.side,index};
+    const pos=index-lead,n=guideTaskCount(r.main);
+    return pos<n?taskOrigin(r.main,pos):{recipe:r.side,index:index-n};
+  }
+  function drinkChoices(r,n,day){
+    const meal=r.sip?r.main:r,choices=drinkMatches.get(baseMeal(r).id);
+    if(!choices)return '';
+    const option=(id,title,details)=>'<label class="side-option"><input type="radio" name="meal-drink" value="'+esc(id)+'" '+(r.id===id?'checked':'')+'><span><strong>'+esc(title)+'</strong><small>'+esc(details)+'</small></span></label>';
+    return '<fieldset class="meal-sides" '+(day&&state.cooked[day]?'disabled':'')+'><legend>Fancy a drink with that?</legend>'+
+      option(meal.id,'No drink','')+choices.map(key=>{
+        const d=recipeById('drink-'+key);
+        return option(meal.id+'~sip-'+key,d.title,d.flavour+' +'+d.time+' min · est. '+pounds(d.cost*n)+' extra · '+(d.blender?'Blender needed':'No blender'));
+      }).join('')+(r.sip?'<div aria-live="polite"><strong>For '+n+(n===1?' glass':' glasses')+'</strong><ul>'+r.sip.ingredients.map(i=>'<li>'+esc(i[1])+' · '+esc(recipeItemAmount(r.sip,i,n))+'</li>').join('')+'</ul>'+esc(r.sip.allergens.join(', '))+'</div>':'')+'</fieldset>';
+  }
   function pairedRecipe(id){
     const [base,key,...rest]=id.split('~side-');
     if(rest.length||!mealSides.get(base)?.some(([k])=>k===key))return;
@@ -1675,13 +1765,15 @@ function ingredientPreparationHelp(r,i,portions){
   }
   // Keep extra prep amounts distinct in Cook Along but use the original pantry keys for shopping.
   function stockRows(r){
-    return r.side?[...r.main.ingredients,...r.side.ingredients.map(([k,name,q,...tail])=>[k,name,q*r.servings/r.side.servings,...tail])]:r.ingredients;
+    return r.side?[...stockRows(r.main),...r.side.ingredients.map(([k,name,q,...tail])=>[k,name,q*r.servings/r.side.servings,...tail])]:r.ingredients;
   }
   function sideChoices(r,n,day){
+    const sip=r.sip;
+    if(sip)r=r.main;
     const base=r.main?.id||r.id,options=mealSides.get(base);
     if(!options)return '';
     const picked=r.side;
-    const row=(id,label,info)=>'<label class="side-option"><input type="radio" name="meal-side" value="'+esc(id)+'" '+(id===r.id?'checked':'')+'><span><strong>'+esc(label)+'</strong><small>'+esc(info)+'</small></span></label>';
+    const row=(id,label,info)=>'<label class="side-option"><input type="radio" name="meal-side" value="'+esc(id+(sip?'~sip-'+sip.id.slice(6):''))+'" '+(id===r.id?'checked':'')+'><span><strong>'+esc(label)+'</strong><small>'+esc(info)+'</small></span></label>';
     return '<fieldset class="meal-sides" '+(day&&state.cooked[day]?'disabled':'')+'><legend>Fancy an extra?</legend>'+
       row(base,'Just the meal','')+options.map(([key,why])=>{
         const side=recipeById(key);
@@ -1689,7 +1781,7 @@ function ingredientPreparationHelp(r,i,portions){
       }).join('')+'<div aria-live="polite">'+(picked?'<strong>Extra ingredients for '+n+'</strong><ul>'+picked.ingredients.filter(i=>i[4]!=='Kitchen').map(i=>'<li>'+esc(i[1])+' · '+esc(recipeItemAmount(picked,i,n))+'</li>').join('')+'</ul>'+(picked.allergens.length?'Check allergens including '+esc(picked.allergens.join(', '))+'. ':''):'')+
       (day?'Changes update this meal and your shopping list.':'Add the meal to your week to update your shopping list.')+'</div></fieldset>';
   }
-  const recipeById=id=>typeof id==='string'&&id.includes('~side-')?pairedRecipe(id):typeof id==='string'&&id.endsWith(yorkshireSuffix)?resolveYorkshires(id):RECIPES.find(r=>r.id===id)||
+  const recipeById=id=>typeof id==='string'&&id.includes('~sip-')?withDrink(id):typeof id==='string'&&id.includes('~side-')?pairedRecipe(id):typeof id==='string'&&id.endsWith(yorkshireSuffix)?resolveYorkshires(id):RECIPES.find(r=>r.id===id)||
     (typeof id==='string'&&id.includes('~table-')&&tableRecipe(id))||
     (typeof id==='string'&&id.includes('~')&&householdMeals?.resolve(id,RECIPES.find(r=>r.id===id.split('~')[0]),scaledInstruction))||
     chickenCuts?.resolve(id)||sundayRoasts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
@@ -2032,7 +2124,7 @@ function ingredientPreparationHelp(r,i,portions){
   function recipeStock(r,portions=state.servings){
     portions=r.fixedBatch?r.servings:portions;
     const requiredItems=new Map();
-    for(const ingredient of r.ingredients){
+    for(const ingredient of stockRows(r)){
       const [id,name,,,aisle,optional]=ingredient;
       if(optional||aisle==='Kitchen')continue;
       const {unit,qty}=recipeStockMeasure(r,ingredient,portions),key=pantryKey(id,unit);
@@ -2150,7 +2242,7 @@ function ingredientPreparationHelp(r,i,portions){
     cookReviewPlanDate=plan?.date;cookReviewPortions=portions;
     const prev=new Map((prior?.used||[]).map(i=>[i.key,i]));
     const priorExtras=new Map((prior?.extras||[]).map(i=>[i.sourceKey,i]));
-    cookReviewItems=(recipe.main||recipe).ingredients.map(ingredient=>{
+    cookReviewItems=baseMeal(recipe).ingredients.map(ingredient=>{
       const [ingredientId,name,,,aisle,optional]=ingredient;
       const normal=recipeStockMeasure(recipe,ingredient,portions),key=pantryKey(ingredientId,normal.unit),previous=prev.get(key),extra=priorExtras.get(key);
       return {id:ingredientId,key,name,unit:normal.unit,aisle,recipeQty:Math.round(normal.qty*100)/100,
@@ -2158,7 +2250,7 @@ function ingredientPreparationHelp(r,i,portions){
         substitute:extra?{name:extra.name,unit:extra.unit,qty:extra.qty}:null};
     });
     if(recipe.side||(day&&plan?.sauceEnabled)){
-      const extras=recipe.side?shopIngredients([{id:recipe.side.id,servings:portions}]):sauceItemsForPlan(plan);
+      const extras=recipe.side?shopIngredients([recipe.side,recipe.sip&&recipe.main.side].filter(Boolean).map(x=>({id:x.id,servings:portions}))):sauceItemsForPlan(plan);
       for(const extra of extras){
         const existing=cookReviewItems.find(x=>x.key===extra.key);
         const previous=prev.get(extra.key),replaced=priorExtras.get(extra.key);
@@ -2530,16 +2622,18 @@ function ingredientPreparationHelp(r,i,portions){
     'pork-cabbage-potato-soup',
     'sausage-minestrone-pasta'
   ]);
-  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy Soups'];
+  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Drinks','Easy Soups'];
+  const DRINK_TABS=['Smoothies','Milkshakes','Mocktails'];
   const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Easy Soups','Curry','Slow Cooker','Bakery'];
   const ACCOMPANIMENT_TABS=['Sauces','Dips','Dressings'];
   const RECIPE_GROUPS=[
+    ['Drinks',DRINK_TABS],
     ['Sauces, dips and dressings',ACCOMPANIMENT_TABS],
     ['Main ingredient or diet',RECIPE_PROTEIN_TABS],
     ['Collections',RECIPE_COLLECTION_TABS],
     ['Quick filters',['Quick','Budget','New to test','Favourites']]
   ];
-  const RECIPE_ALTERNATIVE_TABS=[[...RECIPE_MEAL_TABS,...ACCOMPANIMENT_TABS],RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
+  const RECIPE_ALTERNATIVE_TABS=[[...RECIPE_MEAL_TABS,...ACCOMPANIMENT_TABS,'Drinks',...DRINK_TABS],RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
   function recipeTabLabel(tab){
     return {Curry:'Curries',Family:'Family picks',Budget:`Budget (under £${BUDGET_LIMIT_PER_PERSON.toFixed(2)} per person)`}[tab]||tab;
   }
@@ -2642,6 +2736,8 @@ function ingredientPreparationHelp(r,i,portions){
     return tab==='All'?tabs.size===0:tabs.has(tab);
   }
   function toggleRecipeTab(tabs,tab){
+    if(DRINK_TABS.includes(tab))tabs.delete('Drinks');
+    if(tab==='Drinks')for(const key of DRINK_TABS)tabs.delete(key);
     if(tab==='All')tabs.clear();
     else if(tabs.has(tab))tabs.delete(tab);
     else tabs.add(tab);
@@ -2657,7 +2753,13 @@ function ingredientPreparationHelp(r,i,portions){
     }
     region.innerHTML=selectedCategoryButtons(tabs,action);
   }
+  function drinkTabs(){
+    if(!['Drinks',...DRINK_TABS].some(k=>selectedRecipeTabs.has(k)))return '';
+    return '<div class="drink-tabs" role="group" aria-label="Choose a drink category">'+['Drinks',...DRINK_TABS].map(k=>'<button type="button" class="recipe-category-button '+(selectedRecipeTabs.has(k)?'active':'')+'" data-action="drink-tab" data-tab="'+k+'" aria-pressed="'+selectedRecipeTabs.has(k)+'">'+(k==='Drinks'?'All drinks':k)+' · '+recipesInTab(k).length+'</button>').join('')+'</div>';
+  }
   function updateRecipeFilters(){
+    const tabs=document.getElementById('drink-menu');
+    if(tabs)tabs.innerHTML=drinkTabs();
     updateCategoryControls('recipe-active-categories',selectedRecipeTabs,'filter');
     document.getElementById('recipe-results').innerHTML=recipeResults();
   }
@@ -2849,11 +2951,12 @@ function ingredientPreparationHelp(r,i,portions){
       <div class="recipe-browse-tools">
         <div class="filters-row">${renderRecipeCategories()}${renderRecipeSearch()}</div>
         <div class="recipe-browse-links">
+          ${btn('Drinks '+ic('arrow'),'browse-drinks','','btn btn-plain')}
           ${btn('Cooking School '+ic('arrow'),'go-school','','btn btn-plain')}
           <details><summary>About estimated costs</summary>${estimatedCostNote()}</details>
         </div>
       </div>
-      <div id="recipe-results" class="recipes-grid">${recipeResults()}</div>
+      <div id="drink-menu">${drinkTabs()}</div><div id="recipe-results" class="recipes-grid">${recipeResults()}</div>
       <div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`;
   }
   // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
@@ -4027,6 +4130,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const nameKey = name.toLowerCase();
       if(!equipment.has(nameKey))equipment.set(nameKey,name);
     };
+    if(recipe.sip&&recipe.main.side){
+      recipe.main.side.accompanimentTools.filter(x=>x!=='Knife and chopping board'&&x!=='Measuring jug or measuring spoons').forEach(add);
+      if(recipe.main.side.requiredAppliances.includes('hob'))add('Heatproof serving bowl');
+    }
     if(recipe.side){
       recipe.side.accompanimentTools.filter(x=>!['Knife and chopping board','Measuring jug or measuring spoons'].includes(x)).forEach(add);
       if(recipe.side.requiredAppliances.includes('hob'))add('Heatproof serving bowl');
@@ -4184,7 +4291,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }else exitGuide();
   }
   function renderRecipeNutrition(recipe, portions, day){
-    if(recipe.side)return '<p class="recipe-portions-note">Nutrition covers the main meal only. The optional extra is excluded.</p>'+renderRecipeNutrition(recipe.main,portions,null);
+    if(recipe.drink&&window.CookNutrition.calculate(recipe,portions).batch[0]===null)return '<p class="recipe-portions-note">Full nutrition estimates aren’t available for this drink yet.</p>'+window.CookNutrition.render(recipe,portions,null,false,false);
+    if(recipe.side)return '<p class="recipe-portions-note">Nutrition covers the main meal only. Extras are excluded.</p>'+renderRecipeNutrition(baseMeal(recipe),portions,null);
     const previous=document.querySelector('.recipe-nutrition');
     const keepOpen=previous?.open&&previous.dataset.nutritionRecipe===(recipe.breakfast?.base||recipe.id);
     return window.CookNutrition.render(recipe,portions,sauceFor(recipe),Boolean(day&&state.plan[day]?.sauceEnabled),keepOpen);
@@ -4299,7 +4407,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     return true;
   }
   function keepMealDay(day){
-    if(day&&document.querySelector('.meal-sides'))document.querySelectorAll('[data-plan-sync="day"]').forEach(el=>el.value=day);
+    if(day&&(document.querySelector('.meal-sides')||visibleRecipeId?.startsWith('drink-')))document.querySelectorAll('[data-plan-sync="day"]').forEach(el=>el.value=day);
   }
   function showRecipe(id,day){renderGlobalBeginnerTimers();const r=recipeById(id);if(!r)return;const tested=kitchenTestFor(r);visibleRecipeId=id;const activeDay=day&&state.plan[day]?.id===id?day:null;const previewKey=id+'|'+(activeDay||'recipe');if(previewKey!==recipePreviewKey){recipePreviewKey=previewKey;recipePreviewPortions=activeDay?state.plan[activeDay].servings:r.servings;}if(r.fixedBatch)recipePreviewPortions=r.servings;const recipePortions=recipePreviewPortions;const defaultDay=activeDay||pendingDay||orderedDays().find(d=>!state.plan[d])||orderedDays()[0];const origin=recipePage?.page||'recipes';
     const sauce = activeDay && state.plan[activeDay].sauceEnabled ? sauceFor(r) : null;
@@ -4316,7 +4424,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       </header>
       ${photo?`<div class="recipe-overview-photo">${photo}</div>`:''}
       <div class="recipe-overview-setup">
-    <section class="recipe-quick-plan" aria-label="Add this recipe to your meal planner"><h2 class="recipe-quick-plan-title">Add to your week</h2><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedDays().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div>${sideChoices(r,recipePortions,activeDay)}<button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></section>
+    <section class="recipe-quick-plan" aria-label="Add this recipe to your meal planner"><h2 class="recipe-quick-plan-title">Add to your week</h2><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedDays().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div>${sideChoices(r,recipePortions,activeDay)}${drinkChoices(r,recipePortions,activeDay)}<button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></section>
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
         ${canOfferSharedMeal(r)?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
         ${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
@@ -4333,7 +4441,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
   }
   document.addEventListener('change',event=>{const source=event.target;if(!['meal-day','meal-day-top','meal-portions','meal-portions-top'].includes(source?.id))return;const other=document.getElementById(({ 'meal-day':'meal-day-top','meal-day-top':'meal-day','meal-portions':'meal-portions-top','meal-portions-top':'meal-portions'})[source.id]);if(other)other.value=source.value;
-    if(source.id.startsWith('meal-portions')&&document.querySelector('.meal-sides')){
+    if(source.id.startsWith('meal-portions')&&(document.querySelector('.meal-sides')||visibleRecipeId?.startsWith('drink-'))){
       const view=document.getElementById('recipe-view-portions');
       view.value=source.value;view.dispatchEvent(new Event('change',{bubbles:true}));
       document.getElementById(source.id)?.focus({preventScroll:true});
@@ -4729,9 +4837,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const recipe=recipeById(id),day=pickerDay,servings=Math.min(12,pickerServings);
       if(!day||!recipe)return;
       dismissMealPicker(()=>{
-        if(mealSides.has(id)||yorkshireBase(recipe)||recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
+        if(recipe.drink||drinkMatches.has(id)||mealSides.has(id)||yorkshireBase(recipe)||recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
           const planned=recipeById(state.plan[day]?.id);
-          const selectedId=planned?.main?.id===id||planned?.yorkshireBase===id||planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
+          const selectedId=planned?.sip&&baseMeal(planned).id===id||planned?.main?.id===id||planned?.yorkshireBase===id||planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
           pendingDay=day;
           recipePreviewKey=selectedId+'|recipe';
           recipePreviewPortions=servings;
@@ -4749,6 +4857,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(act==='school-filter'){schoolFilter=el.dataset.filter;render();return}
+    if(act==='browse-drinks'){
+      selectedRecipeTabs.clear();selectedRecipeTabs.add('Drinks');search='';nutritionSort='';render();
+      document.querySelector('.drink-tabs button')?.focus({preventScroll:true});return;
+    }
+    if(act==='drink-tab'){
+      selectedRecipeTabs.clear();selectedRecipeTabs.add(el.dataset.tab);updateRecipeFilters();return;
+    }
     if(act==='filter'){toggleRecipeTab(selectedRecipeTabs,el.dataset.filter);updateRecipeFilters();return}
     if(act==='remove-filter'){
       selectedRecipeTabs.delete(el.dataset.filter);updateRecipeFilters();
@@ -4777,6 +4892,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(!orderedDays().includes(day)||!recipe||recipe.withdrawn)return;
       const portions=recipe.fixedBatch?recipe.servings:Number(document.getElementById(quick?'meal-portions-top':'meal-portions').value);
       const previous=state.plan[day],same=previous?.id===id;
+      if(recipe.drink&&previous&&!same&&!window.confirm('Replace '+recipeById(previous.id).title+' on '+planDayLabel(day)+' with just this drink? Choose Cancel to keep your meal.'))return;
       state.plan[day]={id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)};
       delete state.cooked[day];pendingDay=null;save();
       const showPlan=()=>{
@@ -4913,9 +5029,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       updatePickerResults(true);
       return;
     }
-    if(el.name==='meal-side'&&visibleRecipeId){
+    if(['meal-side','meal-drink'].includes(el.name)&&visibleRecipeId){
       const next=recipeById(el.value);
-      if(next)applyRecipeChoice(next,recipePreviewPortions,'[name="meal-side"]:checked');
+      if(next)applyRecipeChoice(next,recipePreviewPortions,'[name="'+el.name+'"]:checked');
       return;
     }
     if(el.hasAttribute('data-yorkshires')&&visibleRecipeId){
@@ -5102,10 +5218,12 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   schedulePlanDateRefresh();
   window.addEventListener('hashchange',()=>{const id=location.hash.slice(1)||document.body.dataset.appPage||'home';if(id!==page&&navItems.some(n=>n[0]===id)){page=id;render()}});
   const initial=location.hash.slice(1);
+  if(initial==='recipes'&&new URLSearchParams(location.search).get('menu')==='drinks')selectedRecipeTabs.add('Drinks');
   const base=document.querySelector('base');
   if(base)base.href=base.href; // Keep assets and links rooted on same-document recipe navigation.
   page=navItems.some(n=>n[0]===initial)?initial:(document.body.dataset.appPage||'home');
-  const recipeSlug=document.body.dataset.recipeId;
+  const requestedDrink=!initial&&new URLSearchParams(location.search).get('drink');
+  const recipeSlug=RECIPES.find(r=>r.drink&&r.id===requestedDrink)?.id||document.body.dataset.recipeId;
   if(recipeSlug&&!window.history.state?.cookTogetherRecipe){
     const variant=new URLSearchParams(location.search).get('variant');
     const candidate=variant?recipeSlug+'~'+variant:recipeSlug;
