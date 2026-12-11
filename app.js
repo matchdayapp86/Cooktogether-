@@ -3013,7 +3013,7 @@ function ingredientPreparationHelp(r,i,portions){
         </button>
         ${plannedExtras(r,p)}
         <div class="simple-plan-cook">${btn('Start Cook Along '+ic('arrow'),'guide-start',`data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}`,'btn btn-primary')}</div>
-        <details class="simple-extra simple-meal-options"><summary>Meal options · edit, portions &amp; more</summary>
+        <details class="simple-extra simple-meal-options" data-slot="${day}"><summary>Meal options · edit, portions &amp; more</summary>
         ${sauceFor(r)?`<div class="plan-sauce-setting"><span><strong>${p.sauceEnabled?'Added sauce':'Optional sauce'}</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
         <div class="plan-primary-actions">
           <div class="plan-edit-actions">
@@ -3173,7 +3173,7 @@ function ingredientPreparationHelp(r,i,portions){
     if(!item)return;
     pantryReturnFocus=document.activeElement;
     const existing=stockAmount(key),planned=needsForPlan().find(i=>i.key===key);
-    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-edit-title"><div style="display:flex;justify-content:space-between;align-items:start;gap:12px"><div><div class="eyebrow">KITCHEN STOCK</div><h2 id="pantry-edit-title">${esc(item.name)}</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close pantry editor">×</button></div><p>Enter what you have at home. Your shopping list will update automatically.</p>${planned?`<div class="pantry-detail">Your planned dinners require <strong>${ingredientAmount(planned.qty,planned.unit)}</strong>.</div>`:''}<form id="pantry-stock-form" data-key="${esc(key)}"><label class="field-label" for="pantry-quantity">Amount in stock (${esc(item.unit)})</label><input class="text-field" id="pantry-quantity" name="quantity" inputmode="decimal" type="number" min="0" max="100000" step="any" required value="${existing||0}"><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Save amount</button></div></form>${existing?`<button class="btn btn-danger btn-sm" style="margin-top:10px" data-action="pantry-remove" data-key="${esc(key)}">Remove from pantry</button>`:''}</section></div>`;
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-edit-title"><div style="display:flex;justify-content:space-between;align-items:start;gap:12px"><div><div class="eyebrow">KITCHEN STOCK</div><h2 id="pantry-edit-title">${esc(item.name)}</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close pantry editor">×</button></div><p>Enter what you have at home. Your shopping list will update automatically.</p>${planned?`<div class="pantry-detail">Your planned meals require <strong>${ingredientAmount(planned.qty,planned.unit)}</strong>.</div>`:''}<form id="pantry-stock-form" data-key="${esc(key)}"><label class="field-label" for="pantry-quantity">Amount in stock (${esc(item.unit)})</label><input class="text-field" id="pantry-quantity" name="quantity" inputmode="decimal" type="number" min="0" max="100000" step="any" required value="${existing||0}"><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Save amount</button></div></form>${existing?`<button class="btn btn-danger btn-sm" style="margin-top:10px" data-action="pantry-remove" data-key="${esc(key)}">Remove from pantry</button>`:''}</section></div>`;
     document.querySelector('#pantry-quantity')?.focus();document.querySelector('#pantry-quantity')?.select();
   }
   function openPantryAdd(manual=null){
@@ -3290,6 +3290,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function render(){
     refreshPlanDate();
+    const expandedMealOptions=[...document.querySelectorAll('.simple-meal-options[open]')].map(el=>el.dataset.slot);
     const previousDateStrip=document.querySelector('.planner-dates');
     const dateScrollLeft=previousDateStrip?.scrollLeft||0;
     const shoppingLists=document.querySelectorAll('#app .shopping-list-choice');
@@ -3297,6 +3298,7 @@ function ingredientPreparationHelp(r,i,portions){
     if(page!=='home')homeFeatureRecipes=null;
     if(recipePage&&visibleRecipeId){renderNav();showRecipe(visibleRecipeId,recipePage?.day);return;}
     queueMicrotask(scheduleHomeFeature);const categoriesOpen=document.querySelector('.filters-row .recipe-category-browser')?.open;renderNav();document.getElementById('app').innerHTML=state.appliances===null&&page==='recipes'?renderApplianceSetup():({home:renderHome,tonight:renderTonight,recipes:renderRecipes,school:renderSchool,planner:renderPlanner,shopping:renderShopping,pantry:renderPantry,household:renderHousehold,settings:renderSettings}[page]||renderHome)();const categoryBrowser=document.querySelector('.filters-row .recipe-category-browser');if(categoryBrowser)categoryBrowser.open=!!categoriesOpen;renderGlobalBeginnerTimers();document.title='It’s Cooking Simple · '+(navItems.find(n=>n[0]===page)||navItems[0])[1];
+    for(const el of document.querySelectorAll('.simple-meal-options'))if(expandedMealOptions.includes(el.dataset.slot))el.open=true;
     const dateStrip=document.querySelector('.planner-dates');
     if(dateStrip){
       dateStrip.scrollLeft=dateScrollLeft;
@@ -4459,7 +4461,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function keepMealDay(day){
     if(day&&(recipePage?.pickerSlot||document.querySelector('.meal-sides')||visibleRecipeId?.startsWith('drink-')))document.querySelectorAll('[data-plan-sync="day"]').forEach(el=>el.value=day);
   }
-  function showRecipe(id,day){renderGlobalBeginnerTimers();const r=recipeById(id);if(!r)return;const tested=kitchenTestFor(r);visibleRecipeId=id;const activeDay=day&&state.plan[day]?.id===id?day:null;const previewKey=id+'|'+(activeDay||'recipe');if(previewKey!==recipePreviewKey){recipePreviewKey=previewKey;recipePreviewPortions=activeDay?state.plan[activeDay].servings:r.servings;}if(r.fixedBatch)recipePreviewPortions=r.servings;const recipePortions=recipePreviewPortions;const preferredSlots=orderedSlots().filter(d=>slotType(d)===(['Breakfast','Lunch'].includes(mealSection(r))?mealSection(r):'Dinner'));const defaultDay=activeDay||pendingDay||recipePage?.pickerSlot||preferredSlots.find(d=>!state.plan[d])||preferredSlots[0];const origin=recipePage?.page||'recipes';
+  function showRecipe(id,day){renderGlobalBeginnerTimers();const r=recipeById(id);if(!r)return;const tested=kitchenTestFor(r);visibleRecipeId=id;const activeDay=day&&state.plan[day]?.id===id?day:null;const previewKey=id+'|'+(activeDay||'recipe');if(previewKey!==recipePreviewKey){recipePreviewKey=previewKey;recipePreviewPortions=activeDay?state.plan[activeDay].servings:r.servings;}if(r.fixedBatch)recipePreviewPortions=r.servings;const recipePortions=recipePreviewPortions;const preferredSlots=orderedSlots().filter(d=>slotType(d)===(['Breakfast','Lunch'].includes(mealSection(r))?mealSection(r):'Dinner'));const defaultDay=activeDay||pendingDay||recipePage?.pickerSlot||preferredSlots.find(d=>!state.plan[d])||preferredSlots[0];const origin=recipePage?.page||'recipes';const priorPlan=document.querySelector('.recipe-quick-plan');const priorOptions=document.querySelector('.simple-recipe-options');const planOpen=Boolean(priorPlan?.open||pendingDay||recipePage?.pickerSlot),optionsOpen=Boolean(priorOptions?.open);
     const sauce = activeDay && state.plan[activeDay].sauceEnabled ? sauceFor(r) : null;
     const cost = recipeCost(r, recipePortions, sauce);
     const photo = recipeDetailPhoto(r);
@@ -4474,13 +4476,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       </header>
       ${photo?`<div class="recipe-overview-photo">${photo}</div>`:''}
       <div class="recipe-overview-setup">
-    <section class="recipe-quick-plan" aria-label="Add this recipe to your meal planner"><h2 class="recipe-quick-plan-title">Add to your week</h2><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day &amp; meal</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedSlots().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div>${sideChoices(r,recipePortions,activeDay)}${drinkChoices(r,recipePortions,activeDay)}<button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></section>
+
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
         ${canOfferSharedMeal(r)?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
-        ${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
+        <details class="simple-extra simple-recipe-options" ${optionsOpen||pendingDay?'open':''}><summary>Cooking methods &amp; options</summary>${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
         ${renderRecipeKitchen(r,!!(activeDay&&state.cooked?.[activeDay]))}
-        ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}
+        ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}</details>
         <div class="recipe-cook-cta"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button>${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(planDayLabel(pendingDay))}</button>`:''}</div>
+    <details class="recipe-quick-plan simple-extra" aria-label="Add this recipe to your meal planner" ${planOpen?'open':''}><summary class="recipe-quick-plan-title">Add to meal plan</summary><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day &amp; meal</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedSlots().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div>${sideChoices(r,recipePortions,activeDay)}${drinkChoices(r,recipePortions,activeDay)}<button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></details>
       </div>
     </div>
     <div class="summary-strip"><span class="badge-soft">${cost > 0 ? 'Estimated ingredient cost ' + pounds(cost) + ' total' : 'Estimated cost unavailable'}</span>${cost > 0 ? `<span class="badge-soft">${pounds(cost / recipePortions)} per ${r.fixedBatch ? 'portion' : 'person'}</span>` : ''}</div>${cost > 0 ? estimatedCostNote() : ''}
@@ -4885,7 +4888,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='favorite'){toggleFav(id);return}
     if(act==='plan-open'){openRecipeDetails(id,el.querySelector('.plan-meal-trigger')||el,day);return}
-    if(act==='recipe-plan-preview'){openRecipeDetails(id,el);const target=document.querySelector('.recipe-quick-plan');if(target){target.scrollIntoView({block:'start'});document.getElementById('meal-day-top')?.focus({preventScroll:true});}return}
+    if(act==='recipe-plan-preview'){openRecipeDetails(id,el);const target=document.querySelector('.recipe-quick-plan');if(target){target.open=true;target.scrollIntoView({block:'start'});document.getElementById('meal-day-top')?.focus({preventScroll:true});}return}
     if(act==='recipe'){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openRecipeDetails(id,el);return}
     if(act==='close-modal'){ev.preventDefault();dismissRecipeDetails();return}
     if(act==='close-picker'){dismissMealPicker();return}
