@@ -455,7 +455,7 @@
     'veggie-fajitas',
   ]);
   const generatedPhotoNote = 'AI-generated serving illustration';
-  const generatedRecipePhoto = id => generatedPhotoIds.has(id) ? 'assets/recipes/'+id+'.webp' : '';
+  const generatedRecipePhoto = id => generatedPhotoIds.has(id) ? 'assets/recipes/'+id+'.webp?v=20261211-photo-refresh' : '';
   const localRecipePhoto = id => generatedRecipePhoto(id) || (homePhotos[id] ? 'assets/home/'+homePhotos[id] : '');
   const cookingSafetyUrl = 'https://www.gov.uk/government/publications/cooking-your-food/cooking-your-food';
   const thermometerCheck = /\b(?:thermometer|probe)\b|\b(?:60|65|70|71|72|74|75|80)\s*°C(?!\w)/i;
