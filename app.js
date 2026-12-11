@@ -2985,6 +2985,15 @@ function ingredientPreparationHelp(r,i,portions){
       </div></section></div>`;
     document.querySelector('[data-action="plan-sauce-yes"]')?.focus();
   }
+  function plannedExtras(recipe,meal,compact=false){
+    const extra=recipe.sip?recipe.main.side:recipe.side;
+    const rows=[];
+    if(extra)rows.push([({Dips:'Added dip',Dressings:'Added dressing'})[extra.mealType]||'Added sauce',extra.title]);
+    if(recipe.sip)rows.push(['Added drink',recipe.sip.title]);
+    if(compact&&meal.sauceEnabled&&sauceFor(recipe))rows.push(['Added sauce',sauceFor(recipe).name]);
+    if(!rows.length)return '';
+    return '<span class="planned-extras">'+rows.map(([label,name])=>'<span><b>'+label+'</b> '+esc(name)+'</span>').join('')+'</span>';
+  }
   function renderPlanner(){
     const days=orderedDays();
     const day=days.includes(plannerDay)?plannerDay:
@@ -3004,7 +3013,7 @@ function ingredientPreparationHelp(r,i,portions){
       const meal=state.plan[d],recipe=recipeById(meal.id);
       return `<li><button type="button" class="planner-overview-meal" data-action="planner-day" data-day="${d}" ${d===day?'aria-current="true"':''}>
         <span class="planner-overview-photo theme-${recipe.theme}" aria-hidden="true">${recipe.emoji}${recipeCardPhoto(recipe.id)}</span>
-        <span class="planner-overview-copy"><small>${planDayLabel(d)}</small><strong>${esc(recipe.title)}</strong><span>${portionLabel(meal.servings)}${state.cooked?.[d]?' · Cooked':''}</span></span>
+        <span class="planner-overview-copy"><small>${planDayLabel(d)}</small><strong>${esc(baseMeal(recipe).title)}</strong><span>${portionLabel(meal.servings)}${state.cooked?.[d]?' · Cooked':''}</span>${plannedExtras(recipe,meal,true)}</span>
         <span class="plan-open-indicator" aria-hidden="true">→</span>
       </button></li>`;
     }).join('');
@@ -3022,9 +3031,11 @@ function ingredientPreparationHelp(r,i,portions){
         ${r?`
         <button type="button" class="plan-meal-trigger" data-action="plan-open" data-id="${mealId}" data-day="${day}" aria-label="Open ${esc(r.title)} recipe for ${isoDay(day)?planDayLabel(day):day}">
           <span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span>
-          <span class="plan-meal-copy"><strong>${esc(r.title)}</strong><small>${r.chickenCut?'Chicken breast · ':''}${portionLabel(p.servings)} · ${recipeDuration(r)} · ${recipePrice(r,p.servings,p.sauceEnabled?sauceFor(r):null)}</small>${r.withdrawn?'<span class="plan-card-hint">Recipe withdrawn · choose another meal</span>':''}</span>
+          <span class="plan-meal-copy"><strong>${esc(baseMeal(r).title)}</strong><small>${r.chickenCut?'Chicken breast · ':''}${portionLabel(p.servings)} · ${recipeDuration(r)} · ${recipePrice(r,p.servings,p.sauceEnabled?sauceFor(r):null)}</small>${r.withdrawn?'<span class="plan-card-hint">Recipe withdrawn · choose another meal</span>':''}</span>
           <span class="plan-open-indicator" aria-hidden="true">→</span>
         </button>
+        ${plannedExtras(r,p)}
+        ${sauceFor(r)?`<div class="plan-sauce-setting"><span><strong>${p.sauceEnabled?'Added sauce':'Optional sauce'}</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
         <div class="plan-primary-actions">
           <button type="button" class="btn plan-cook-button" data-action="guide-start" data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}>Start Cook Along ${ic('arrow')}</button>
           <div class="plan-edit-actions">
@@ -3032,7 +3043,6 @@ function ingredientPreparationHelp(r,i,portions){
             ${btn('Remove meal','remove-day',`data-day="${day}" aria-label="Remove ${isoDay(day)?planDayLabel(day):day} meal"`,'btn btn-plain plan-remove-button')}
           </div>
         </div>
-        ${sauceFor(r)?`<div class="plan-sauce-setting"><span>🍋 <strong>${p.sauceEnabled?'With sauce':'Optional sauce'}:</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
         <div class="plan-management-row">
           <div class="servings-control"><span>${r?.fixedBatch&&!r.household?'Fixed batch':'Portions'}</span><button type="button" data-action="portion-minus" data-day="${day}" aria-label="Reduce ${isoDay(day)?planDayLabel(day):day} portions" ${p.servings<=1||r?.fixedBatch?'disabled':''}>−</button><strong>${p.servings}</strong><button type="button" data-action="portion-plus" data-day="${day}" aria-label="Increase ${isoDay(day)?planDayLabel(day):day} portions" ${p.servings>=12||r?.fixedBatch?'disabled':''}>+</button></div>
           <div class="day-actions">
