@@ -111,7 +111,7 @@ for(const c of [
 }
 console.log('PASS: '+breakfastSplits+' mixed Full English zero-sausage and quantity/step regressions.');
 
-let breakfastOrder=0, jointMethods=0;
+let breakfastOrder=0, jointMethods=0, combinedOvenMethods=0;
 for(const key of ['breakfast-full-english','breakfast-veggie-cooked']){
  for(let sausage=0;sausage<=4;sausage++)for(let bacon=0;bacon<=(key==='breakfast-veggie-cooked'?0:4);bacon++)
  for(let eggs=0;eggs<=4;eggs++)for(const method of ['oven','bacon-oven','hob','air','oven-air']){
@@ -128,8 +128,11 @@ for(const key of ['breakfast-full-english','breakfast-veggie-cooked']){
     assert.match(recipe.beginnerTasks[iBacon].whileCooking||'',/vegetables|Fry the eggs|finish the vegetables/i,id+' bacon and vegetable overlap missing');
     jointMethods++;
   }
+  const ovenBoth=recipe.beginnerTasks.find(t=>t.title==='Bake the sausages and bacon');
+  if(ovenBoth){assert.match(ovenBoth.whileCooking||'',/Once both trays are in the oven/,id+' lacks oven + hob overlap cue');combinedOvenMethods++;}
   breakfastOrder++;
  }
 }
+assert(combinedOvenMethods>0,'No combined oven breakfast variants were checked');
 assert.equal(breakfastOrder,580);
 console.log('PASS: '+breakfastOrder+' Full English and vegetarian breakfast variants have vegetable prep ahead of meat; '+jointMethods+' bacon+veg handoffs checked.');
