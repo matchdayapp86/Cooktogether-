@@ -7,7 +7,8 @@ assert(source,'Easy Soups category not defined');
 const selected=[...source[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
 assert(selected.length>=5,'Easy Soups should have a useful set of recipes');
 assert.equal(new Set(selected).size,selected.length,'Duplicate easy soup option');
-assert(app.includes("'Easy','Easy Soups'"),'Easy Soups shortcut not on Recipes screen');
+assert(app.includes("const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy Soups'];"),'Easy Soups shortcut not on Recipes screen');
+assert(!/RECIPE_SHORTCUTS=\[[^\]]*'Easy'\s*[,\]]/.test(app),'Removed Easy shortcut must not return');
 assert(app.includes("if(tab==='Easy Soups')return EASY_SOUP_IDS.has(recipe.id.split('~')[0]);"),'Easy Soups filter not connected');
 const sandbox={window:{}};vm.createContext(sandbox);
 for(const path of ['recipe-catalogue.js','breakfast-options.js','recipe-methods.js','recipes-november.js','meat-recipes.js','everyday-meals.js','sunday-roasts.js'])
