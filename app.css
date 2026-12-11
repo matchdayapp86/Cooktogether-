@@ -1248,3 +1248,19 @@ body.picker-open{overflow:hidden}
  body .mobile-nav button[aria-current="page"]{box-shadow:inset 0 0 0 2px var(--control-active)}
  body .mobile-nav button.active svg{background:transparent;outline:none}
 }
+
+/* 2026-12-11: stronger recipe navigation contrast and a recognisable Settings gear */
+.recipe-browse-tools .recipe-category-browser > summary {
+  background:#ffffff; border:2px solid #5a9275; color:#174e3b;
+  box-shadow:0 2px 7px #173f2c14; padding:10px 16px;
+  border-radius:12px; font-weight:800;
+}
+.recipe-browse-tools .recipe-category-browser[open] > summary {background:#e7f2e8;border-color:#176b4e}
+.recipe-browse-links .btn[data-action="go-school"] {
+  background:#ffffff; border:2px solid #5a9275; color:#174e3b;
+  padding:10px 16px; min-height:46px; border-radius:12px;
+  box-shadow:0 2px 7px #173f2c14; font-weight:800;
+}
+.recipe-browse-links .btn[data-action="go-school"]:hover {background:#e7f2e8;border-color:#176b4e}
+.garden-title.garden-settings {--garden-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2338652c%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M27%206h10l2%207%206%203%207-3%207%208-4%207%201%207%205%205-5%209-8-1-5%204-2%207H27l-2-7-6-4-8%201-5-9%205-5%201-7-4-7%207-8%207%203%206-3z%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+.garden-title.garden-settings::after {opacity:.27;height:1.25em;max-height:64px}
