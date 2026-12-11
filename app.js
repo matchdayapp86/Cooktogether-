@@ -253,12 +253,12 @@
   function recipeCardPhoto(id){
     const selected=typeof id==='string'&&id.includes('~')?recipeById(id):null;
     if(selected?.household?.vegetarian&&!selected.household.meat)return '';
-    const local = localRecipePhoto(selected?.household?.base||id);
+    const local = localRecipePhoto(selected?.household?.base||selected?.yorkshireBase||id);
     return local ? `<img data-recipe-photo class="recipe-card-photo" src="${esc(local)}" alt="" loading="lazy" decoding="async" >` : stockPhoto(id,true);
   }
   function recipeDetailPhoto(recipe){
     if(recipe.household?.vegetarian&&!recipe.household.meat)return '';
-    const generated = generatedRecipePhoto(recipe.household?.base||recipe.sundayRoast?.base||recipe.breakfast?.base||recipe.id);
+    const generated = generatedRecipePhoto(recipe.household?.base||recipe.yorkshireBase||recipe.sundayRoast?.base||recipe.breakfast?.base||recipe.id);
     if(generated)return `<figure class="recipe-photo-figure"><img data-recipe-photo class="recipe-detail-photo" src="${esc(generated)}" alt="${esc(recipe.household?'Serving suggestion for the base recipe':recipe.title)}" width="768" height="512"><figcaption><small>${esc(recipe.household?'Serving suggestion for the base recipe. '+generatedPhotoNote:generatedPhotoNote)}</small></figcaption></figure>`;
     if(stockRecipePhotos[recipe.id])return stockPhoto(recipe.id)+stockPhotoCredit(recipe.id);
     const local = localRecipePhoto(recipe.id);
@@ -293,7 +293,7 @@
 
   // Research-informed sauce add-ons never alter base ingredients, timed cooking tasks, or recipe status.
   const OPTIONAL_SAUCES=window.COOK_OPTIONAL_SAUCES||{};
-  function sauceFor(r){return r&&OPTIONAL_SAUCES[r.chickenCut?.base||r.id]||null;}
+  function sauceFor(r){return r&&OPTIONAL_SAUCES[r.chickenCut?.base||r.yorkshireBase||r.id]||null;}
   function sauceIngredientsHtml(s,portions){
     return '<ul class="optional-sauce-ingredients">'+s.ingredients.map(i=>'<li><span>'+esc(i[0])+'</span><strong>'+ingredientAmount(i[1]*portions/4,i[2])+'</strong></li>').join('')+'</ul>';
   }
@@ -475,6 +475,8 @@ function stageAdvice(recipe,task,next){
 function nextTaskTiming(recipe,index,nextIsSauce=false){
  const task=currentBeginnerTask(recipe,index),next=currentBeginnerTask(recipe,index+1);
  if(!task)return '';
+ if(task.yorkshireBake)return 'Wait until the puddings are hot and crisp. Serve with the hot main dish.';
+ if(next?.yorkshireBake)return 'Open the next step when the oven is hot and the main dish has the baking time on the bag left to cook. Return here to finish the checks before serving.';
  if(nextIsSauce)return sauceFor(recipe)?.timingCue||'Read the optional sauce task for when to start it. Keep following this task’s timers and checks.';
  if(task.part&&next){
   if(task.part.recipe!==next.part?.recipe)return 'Serve the vegetarian meal, then use clean equipment for the meat meal.';
@@ -698,8 +700,9 @@ function packetTimerActionIndex(text,actions){
 }
 function renderPacketTimer(index,action){
  const rice=/\brice\b(?![\s-]+noodles?\b)/i.test(action);
- const label=rice?'Enter rice cooking time (minutes)':'Packet cooking time (minutes)';
- const button=rice?'Start rice timer':'Start packet timer';
+ const yorkshire=/Yorkshire pudding/i.test(action);
+ const label=yorkshire?'Yorkshire pudding time on pack (minutes)':rice?'Enter rice cooking time (minutes)':'Packet cooking time (minutes)';
+ const button=yorkshire?'Start Yorkshire pudding timer':rice?'Start rice timer':'Start packet timer';
  const help=rice?'Use the time on your rice packet, with any adjustment shown in this step.':'Use your packet’s time, including any adjustment in this instruction.';
  return `<div class="beginner-packet-timer"><label for="beginner-packet-minutes">${label}</label><input type="number" id="beginner-packet-minutes" min="0.5" max="180" step="0.5" inputmode="decimal" aria-describedby="beginner-packet-help"${rice?'':' placeholder="Read packet"'}><button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-packet-timer" data-task-index="${index}">${button}</button><small id="beginner-packet-help">${help}</small></div>`;
 }
@@ -1371,6 +1374,10 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function withCounts(r,counts){
     if(!r)return null;
+    if(r.yorkshireBase){
+      const changed=withCounts(recipeById(r.id.slice(0,-yorkshireSuffix.length)),counts);
+      return addYorkshires(changed)||changed;
+    }
     const {meat:m,vegetarian:v}=counts;
     if(householdMeals.supports(r))return recipeById(householdMeals.idFor(r,counts));
     const source=r.household?.source||r;
@@ -1519,7 +1526,62 @@ function ingredientPreparationHelp(r,i,portions){
     return finish(r,ingredients,stages,{prep,allergens,requiredAppliances:[...appliances],title:meat?r.title:roast?'Vegetarian Sunday roast':'Vegetarian breakfast',
       description:h.note,safety:{...r.safety,recipeAllergens:allergens,...(!meat?{cooking:'Follow the vegetarian product cooking instructions.'}:{})}});
   }
-  const recipeById=id=>RECIPES.find(r=>r.id===id)||
+  // Explicit pairings only. Sunday roasts have their own trimmings builder.
+  const yorkshireDinners = new Set([
+    'beef-stew','slow-beef-brisket','slow-beef-wine-olive','slow-lamb-rosemary-potatoes',
+    'slow-pork-pear','slow-pork-mushroom-mustard','beef-rump-carrot-potato-stew',
+    'quick-lamb-pea-potato-stew','chicken-sweetcorn-potato-stew','pork-leek-potato-mustard-stew'
+  ]);
+  const yorkshireSuffix='~yorkshires';
+  function yorkshireBase(r){
+    if(!r||r.withdrawn||(r.household&&!r.household.meat))return null;
+    const base=r.household?.base||r.yorkshireBase||r.id;
+    return yorkshireDinners.has(base)?base:null;
+  }
+  function yorkshireChoice(r,portions,disabled){
+    if(!yorkshireBase(r))return '';
+    const n=r.household?.meat||portions;
+    return '<fieldset class="sunday-choices" '+(disabled?'disabled':'')+'><legend>Optional side</legend>'+
+      '<div class="appliance-choices"><label><input type="checkbox" data-yorkshires '+(r.yorkshireBase?'checked':'')+'> Add Yorkshire puddings</label></div>'+
+      '<p>'+n+' frozen Yorkshire pudding'+(n===1?'':'s')+' · One per '+(r.household?.vegetarian?'meat portion':'person')+' · Oven needed</p></fieldset>';
+  }
+  function addYorkshires(r){
+    const base=yorkshireBase(r);
+    if(!base||r.yorkshireBase)return null;
+    const key='yorkshire-puddings', n=r.household?.meat||r.servings;
+    const side=[key,'Frozen Yorkshire puddings',n,'whole','Frozen'];
+    const warning='Wheat, egg and milk (Yorkshire puddings, check the pack)';
+    const tasks=guideTasks(r).map(t=>({...t}));
+    const slow=base.startsWith('slow-');
+    const insert=tasks.length-(slow?1:0);
+    const cue=slow?guideTasks(recipeById(base)).findLastIndex(t=>/LOW/.test(t.title)):base==='beef-stew'?7:0;
+    const preheat='Preheat the oven to the temperature on the Yorkshire pudding bag ';
+    const when=slow?'as the slow cook nears its end.':base==='beef-stew'?'while the potatoes simmer.':'as you start the broth.';
+    const note=preheat+when+' Allow time for the oven to heat up and for the baking time on the bag.';
+    const cueIndex=r.household?tasks.findLastIndex(t=>t.part?.recipe.id===base&&t.part.index===cue):cue;
+    const start=tasks[Math.max(0,cueIndex)];
+    start.instructions+=' '+note;
+    tasks.splice(insert,0,{
+      title:'Bake the Yorkshire puddings',yorkshireBake:true,uses:[key],tools:['Baking tray','Oven gloves'],skills:[],
+      instructions:'Once the oven is hot, space the frozen Yorkshire puddings on a baking tray. Put the tray of Yorkshire puddings in the oven and start the timer for the cooking time on the packet. Keep the main dish hot while they bake. Use oven gloves to remove the tray when the puddings are crisp and hot throughout.'+(slow?'':' Serve straight away with the stew.'),
+      check:'The puddings are hot and crisp and the main dish has passed its cooking checks.'
+    });
+    tasks.forEach((task,index)=>{task.sourceStage=index;});
+    return {...r,id:r.id+yorkshireSuffix,yorkshireBase:base,cost:0,
+      title:r.title+' with Yorkshire puddings',
+      ingredients:[...r.ingredients,side],
+      prep:{...r.prep,[key]:'Keep frozen until baking. Check the oven temperature and cooking time on the bag before starting.'},
+      requiredAppliances:[...new Set([...(applianceProfile.needsFor(r)[0]||[]),'oven'])],
+      allergens:[...(r.allergens||[]),warning],
+      safety:{...r.safety,recipeAllergens:[...(r.safety?.recipeAllergens||r.allergens||[]),warning]},
+      beginnerTasks:tasks,steps:tasks.map(t=>t.instructions)};
+  }
+  function resolveYorkshires(id){
+    const plain=id.slice(0,-yorkshireSuffix.length);
+    if(!yorkshireDinners.has(plain.split('~')[0])||plain.includes(yorkshireSuffix))return null;
+    return addYorkshires(recipeById(plain));
+  }
+  const recipeById=id=>typeof id==='string'&&id.endsWith(yorkshireSuffix)?resolveYorkshires(id):RECIPES.find(r=>r.id===id)||
     (typeof id==='string'&&id.includes('~table-')&&tableRecipe(id))||
     (typeof id==='string'&&id.includes('~')&&householdMeals?.resolve(id,RECIPES.find(r=>r.id===id.split('~')[0]),scaledInstruction))||
     chickenCuts?.resolve(id)||sundayRoasts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
@@ -2514,6 +2576,7 @@ function ingredientPreparationHelp(r,i,portions){
     const add=(key,item)=>{if(item)(jobs[key]??=[]).push(item);};
     const has=id=>recipe.ingredients.some(i=>i[0]===id);
     const b=recipe.breakfast, roast=recipe.sundayRoast;
+    if(recipe.yorkshireBase)add('oven','Yorkshire puddings');
     if(roast){
       if(has('whole-roast-chicken'))add('oven','chicken');
       if(has('beef-roasting-joint'))add('oven','beef');
@@ -4063,6 +4126,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       <div class="recipe-overview-setup">
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
         ${householdMeals?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
+        ${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
         ${renderRecipeKitchen(r,!!(activeDay&&state.cooked?.[activeDay]))}
         ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}
         <div class="recipe-cook-cta"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button>${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(isoDay(pendingDay)?planDayLabel(pendingDay):pendingDay)}</button>`:''}</div>
@@ -4082,7 +4146,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   }
   function pickerCard(r,nutritionLabel=''){
     const planned=recipeById(state.plan[pickerDay]?.id);
-    const current=planned&&(planned.id===r.id||planned.chickenCut?.base===r.id||planned.sundayRoast?.base===r.id||householdMeals?.sameFamily(planned,r));
+    const current=planned&&(planned.id===r.id||planned.yorkshireBase===r.id||planned.chickenCut?.base===r.id||planned.sundayRoast?.base===r.id||householdMeals?.sameFamily(planned,r));
     const favourite=state.favorites.includes(r.id);
     const portions = r.fixedBatch ? r.servings : pickerServings;
     const heart = `<button type="button" class="icon-btn heart ${favourite?'is-favourite':''}" data-action="picker-favourite" data-id="${esc(r.id)}" aria-pressed="${favourite}" aria-label="${favourite?'Remove':'Save'} ${esc(r.title)} ${favourite?'from':'to'} favourites">${ic('heart')}</button>`;
@@ -4465,9 +4529,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const recipe=recipeById(id),day=pickerDay,servings=Math.min(12,pickerServings);
       if(!day||!recipe)return;
       dismissMealPicker(()=>{
-        if(recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
+        if(yorkshireBase(recipe)||recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
           const planned=recipeById(state.plan[day]?.id);
-          const selectedId=planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
+          const selectedId=planned?.yorkshireBase===id||planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
           pendingDay=day;
           recipePreviewKey=selectedId+'|recipe';
           recipePreviewPortions=servings;
@@ -4647,6 +4711,12 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(el.id==='picker-nutrition-sort'&&(el.value===''||Object.hasOwn(window.CookNutrition.sortOptions,el.value))){
       pickerNutritionSort=el.value;
       updatePickerResults(true);
+      return;
+    }
+    if(el.hasAttribute('data-yorkshires')&&visibleRecipeId){
+      const r=recipeById(visibleRecipeId);
+      const next=el.checked?addYorkshires(r):recipeById(r.id.slice(0,-yorkshireSuffix.length));
+      if(!next||!applyRecipeChoice(next,recipePreviewPortions,'[data-yorkshires]'))el.checked=!!r.yorkshireBase;
       return;
     }
     const {breakfastChoice,cookingMethod,recipeSide,chickenCut,sundayChoice,sundayMethod,householdChoice}=el.dataset;
