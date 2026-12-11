@@ -8109,7 +8109,7 @@
     ],
     "steps": [
       "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
-      "Peel and finely dice the onion. Peel and crush the garlic. Peel the carrots and cut them into 1 cm cubes. Halve the apricots. Drain and rinse the chickpeas.",
+      "Peel and finely dice the onion. Peel the garlic and crush it with the flat side of the knife, keeping fingers clear of the blade, or finely chop it. Peel the carrots and cut them into 1 cm cubes. Halve the apricots. Drain and rinse the chickpeas.",
       "Leave the boneless, skinless chicken thighs whole and chilled until the vegetables are in the cooker.",
       "Put the carrots in the bottom of the slow cooker. Add the onion, garlic, dried apricots and chickpeas on top.",
       "Use a large jug. Stir the cumin, cinnamon and chopped tomatoes into the chicken stock. Place the raw whole chicken thighs on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
@@ -8144,7 +8144,6 @@
         "tools": [
           "Non-slip board",
           "Knife",
-          "Garlic press",
           "Sieve"
         ],
         "sourceStage": 1
