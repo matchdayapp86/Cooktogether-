@@ -3793,6 +3793,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ['separate board', 'Separate chopping board for raw meat or fish'],
     ['separate raw-chicken board', 'Separate chopping board for raw meat or fish'],
     ['garlic press or knife', 'Knife'],
+    ['wooden spoon', 'Heatproof spoon'],
+    ['oven-safe baking dish', 'Baking dish'],
+    ['ovenproof dish', 'Baking dish'],
+    ['slow cooker and its manual', 'Slow cooker'],
+    ['slow cooker and manual', 'Slow cooker'],
+    ['large measuring jug', 'Measuring jug'],
+    ['baking paper', 'Baking parchment'],
+    ['kitchen foil', 'Foil'],
+    ['knife and stable board', 'Chopping board and knife'],
+    ['knife and chopping board', 'Chopping board and knife'],
     ['sharp knife', 'Knife'],
     ['clean knife', 'Knife'],
     ['clean bowl', 'Bowl'],
@@ -3816,7 +3826,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   ]);
   const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
   const PREP_EQUIPMENT_OVERRIDES = {
-    'lunch-cheddar-tomato-toasties': {tools:['Kitchen scales','Grater','Chopping board and knife','Kitchen paper','Small bowl and table knife','Large non-stick frying pan','Wide spatula'],note:'Soften the butter before assembling the sandwiches.'},
+    'lunch-cheddar-tomato-toasties': {tools:['Kitchen scales','Grater','Chopping board and knife','Kitchen paper','Bowl for the grated cheese','Table knife','Large non-stick frying pan','Wide spatula'],note:'Soften the butter before assembling the sandwiches.'},
     'chicken-satay-cucumber-rice': {
       tools: [
         '2 bowls (one with a cover for the chicken)',
@@ -3861,25 +3871,36 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(recipe.ingredients.some(([, , , unit])=>unit==='g'||unit==='kg'))add('Kitchen scales');
     if(recipe.ingredients.some(([, , , unit])=>unit==='tsp'||unit==='tbsp'))add('Measuring spoons');
-    if(recipe.ingredients.some(([, , , unit])=>unit==='ml'||unit==='l'))add('Measuring jug');
+    if(recipe.ingredients.some(([, , , unit])=>['ml','l','litre'].includes(unit)))add('Measuring jug');
     if(prepNotes.some(note=>/\b(?:grate|grater|grating)\b/i.test(note)))add('Grater');
 
     for(const task of tasks){
       for(const tool of task.tools){
-        if(/^non-slip board and knife$/i.test(tool)){
+        if(/^(?:non-slip board and knife|knife and stable board|knife and chopping board|chopping board and knife)$/i.test(tool)){
           add('Chopping board');
           add('Knife');
           continue;
         }
         if(/^clean food thermometer$/i.test(tool)&&/^\s*(?:heat|preheat) (?:the )?oven\b/i.test(task.instructions)
            && !/\b(?:probe|thermometer)\b/i.test(task.instructions))continue;
+        // A generic mixing tool is not a second vessel when the action explicitly returns food to existing cookware.
+        if(/^bowl or pan$/i.test(tool)&&/^(?:return|fold|stir|toss|add|mix|combine)\b/i.test(task.instructions.trim())&&/\b(?:back|already|return|cooked|drained|off the heat|through|with (?:the )?sauce|in (?:the |a )?(?:baking dish|pan|wok|tray))\b/i.test(task.instructions)&&! /\b(?:in|into|using) (?:a |another |a clean |a separate )?bowl\b/i.test(task.instructions))continue;
         add(tool);
       }
     }
     if(equipment.has('saucepan and lid'))equipment.delete('saucepan');
     if([...equipment.keys()].some(name=>/\bsaucepan (?:and|with) lid$/.test(name)))equipment.delete('saucepan lid');
     if(equipment.has('tongs (clean before handling cooked food)'))equipment.delete('tongs');
-    if(equipment.has('kitchen scales')&&equipment.has('measuring jug'))equipment.delete('kitchen scales or measuring jug');
+    if(equipment.has('kitchen scales')||equipment.has('measuring jug'))equipment.delete('kitchen scales or measuring jug');
+    // An ordinary large heatproof spoon can do the same stirring and mixing jobs.
+    if(equipment.has('heatproof spoon')||equipment.has('heatproof spoon or spatula'))equipment.delete('large spoon');
+    if(equipment.has('heatproof spoon')||equipment.has('spatula')||equipment.has('spatula (turner)'))equipment.delete('heatproof spoon or spatula');
+    if(equipment.has('heatproof spoon')||equipment.has('spoon')||equipment.has('spatula')||equipment.has('spatula (turner)'))equipment.delete('spoon or spatula');
+    // Keep explicitly separate vessels, raw-food boards and counted utensils intact.
+    if(equipment.has('mixing bowl')||equipment.has('bowl')||equipment.has('small bowl')){
+      const hasPan=[...equipment.keys()].some(name=>/\b(?:saucepan|frying pan|wok|casserole)\b/.test(name));
+      if(hasPan)equipment.delete('bowl or pan');
+    }
     if(equipment.has('mixing bowl'))equipment.delete('bowl');
     if(equipment.has('heatproof spoon or spatula'))equipment.delete('spoon or spatula');
     if(!equipment.size)return '';
