@@ -6,6 +6,7 @@ const context = vm.createContext({window:{}});
 for (const file of ['recipe-catalogue.js','breakfast-options.js','recipe-methods.js','recipes-november.js','meat-recipes.js']) {
   vm.runInContext(fs.readFileSync(file, 'utf8'), context, {filename:file});
 }
+vm.runInContext(fs.readFileSync('sunday-roasts.js', 'utf8'), context, {filename:'sunday-roasts.js'});
 const kitchen = context.window;
 const find = id => kitchen.COOK_RECIPES.find(recipe => recipe.id === id);
 const household = kitchen.CookHouseholdMeals;
@@ -61,4 +62,22 @@ for (const root of ['parsnips','carrots','potatoes']) {
     }
   }
 }
+let roastCount=0, yorkshireCount=0;
+for (const base of ['sunday-roast-chicken','sunday-roast-beef']) {
+  for (let mask=0; mask<2048; mask++) {
+    const roast=kitchen.CookSunday.resolve(base+'~'+mask.toString(36));
+    assert(roast,'Sunday roast variant missing: '+base+'/'+mask);
+    const titles=roast.beginnerTasks.map(t=>t.title);
+    assert.equal(titles.at(-1),'Carve and serve', 'Sunday roast serving step must be last');
+    const yorkshire=titles.indexOf('Warm the Yorkshire puddings');
+    if(yorkshire!==-1) {
+      assert.equal(yorkshire,titles.length-2,'Yorkshire puddings must finish after the other sides: '+base+'/'+mask);
+      yorkshireCount++;
+    }
+    roastCount++;
+  }
+}
+assert.equal(roastCount,4096);
+assert.equal(yorkshireCount,2048);
+console.log('PASS: '+roastCount+' Sunday roast side selections: Yorkshire puddings immediately before carving in '+yorkshireCount+' configurations.');
 console.log('PASS: '+checked+' split-meal variants: quantities, steps, meal coordination and ingredient references.');
