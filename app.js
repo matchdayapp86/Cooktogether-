@@ -2422,18 +2422,6 @@ function ingredientPreparationHelp(r,i,portions){
   });
   const RECIPE_MEAL_TABS=['Breakfast','Lunch','Dinner'];
   const RECIPE_PROTEIN_TABS=['Chicken','Beef','Pork','Lamb','Turkey','Fish','Vegetarian','Vegan'];
-  // A starter collection based on familiar ingredients and basic cooking techniques.
-  const EASY_RECIPES=[
-    'sausage-mash-beans~air',
-    'breakfast-cheesy-beans-toast',
-    'breakfast-eggs-toast',
-    'breakfast-bacon-sandwich',
-    'lunch-cheddar-tomato-toasties',
-    'breakfast-banana-porridge',
-    'lunch-egg-cress-sandwiches',
-    'breakfast-creamy-mushroom-toast',
-    'breakfast-spinach-cheese-omelette'
-  ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
   // A curated soup collection: familiar methods, existing complete Cook Along
   // instructions and no recipe longer than 45 minutes. Do not duplicate meals.
   const EASY_SOUP_IDS=new Set([
@@ -2446,7 +2434,7 @@ function ingredientPreparationHelp(r,i,portions){
     'pork-cabbage-potato-soup',
     'sausage-minestrone-pasta'
   ]);
-  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy','Easy Soups'];
+  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy Soups'];
   const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Easy Soups','Curry','Slow Cooker','Bakery'];
   const RECIPE_GROUPS=[
     ['Main ingredient or diet',RECIPE_PROTEIN_TABS],
@@ -2522,7 +2510,6 @@ function ingredientPreparationHelp(r,i,portions){
     return recipes.map(recipe=>applianceProfile.match(recipe,state.appliances)).filter(Boolean);
   }
   function recipesInTab(tab,picker=false,kitchen){
-    if(tab==='Easy')return recipesForKitchen(EASY_RECIPES).filter(recipe=>recipe.time<=30);
     if(tab==='Favourites'){
       const saved=state.favorites.map(recipeById).filter(recipe=>recipe&&!recipe.withdrawn);
       return state.useApplianceFilter&&Array.isArray(state.appliances)
@@ -2532,20 +2519,17 @@ function ingredientPreparationHelp(r,i,portions){
     return tab==='All'?recipes:recipes.filter(recipe=>matchesRecipeTab(recipe,tab,picker));
   }
   function recipesInSelectedTabs(tabs=selectedRecipeTabs,picker=false){
-    const source=tabs.has('Favourites')?'Favourites':tabs.has('Easy')?'Easy':'All';
+    const source=tabs.has('Favourites')?'Favourites':'All';
     // Options in a group are alternatives. A recipe must match every selected group.
     const alternatives=new Map();
     for(const tab of tabs){
-      if(tab===source||tab==='Easy')continue;
+      if(tab===source)continue;
       const group=RECIPE_ALTERNATIVE_TABS.find(options=>options.includes(tab))||tab;
       if(!alternatives.has(group))alternatives.set(group,[]);
       alternatives.get(group).push(tab);
     }
     const groups=[...alternatives.values()];
-    const easyIds=source==='Favourites'&&tabs.has('Easy')
-      ?new Set(EASY_RECIPES.map(recipe=>recipe.id.split('~')[0])):null;
     const matches=recipesInTab(source,picker).filter(recipe=>{
-      if(easyIds&&(recipe.time>30||!easyIds.has(recipe.id.split('~')[0])))return false;
       return groups.every(group=>group.some(tab=>matchesRecipeTab(recipe,tab,picker)));
     });
     // Prioritise dinners in Budget's default order, keeping catalogue order within each group.
