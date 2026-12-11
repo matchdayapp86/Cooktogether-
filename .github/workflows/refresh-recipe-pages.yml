@@ -11,6 +11,7 @@ on:
       - 'recipes-november.js'
       - 'meat-recipes.js'
       - 'tests/household-split.cjs'
+      - 'tests/mixed-method-warning.cjs'
       - 'everyday-meals.js'
       - 'sunday-roasts.js'
       - 'recipe-page-data.js'
@@ -33,6 +34,8 @@ jobs:
           persist-credentials: true
       - name: Check mixed meat and vegetarian recipe variants
         run: node tests/household-split.cjs
+      - name: Check generic mixed-method timing disclosures
+        run: node tests/mixed-method-warning.cjs
       - name: Generate all public and saved recipe pages
         run: |
           node scripts/build-recipe-pages.cjs
