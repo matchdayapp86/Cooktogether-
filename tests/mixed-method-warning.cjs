@@ -76,7 +76,7 @@ for(const c of [
  {sausage:2,bacon:2,eggs:1,method:'oven-air'},
  {sausage:4,bacon:0,eggs:4,method:'hob'}
 ]) {
- const id='breakfast-full-english~'+c.sausage+'-'+c.bacon+'-'+c.eggs+'~'+c.method;
+ const id='breakfast-full-english~'+c.sausage+'~'+c.bacon+'~'+c.eggs+'~'+c.method;
  const base=resolve(id);
  assert(base,'Full English choice did not resolve: '+id);
  for(const [meat,vegetarian] of [[3,1],[1,3],[2,2],[0,4],[6,6]]) {
