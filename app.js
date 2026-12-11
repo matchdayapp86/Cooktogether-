@@ -1512,10 +1512,10 @@ function ingredientPreparationHelp(r,i,portions){
     if(qty)ingredients.push([key,name,vegetarian*qty,'whole','Chilled']);
     const stages=[];
     const add=(title,instructions,tools,uses=[])=>stages.push({title,uses,instructions,tools,skills:[],check:''});
-    add('Plan the vegetarian portions',h.note+' Read the pack now. '+(roast?
+    add('Plan the vegetarian portions',h.note+(qty?' Read the pack now. ':' ')+(roast?
       'Choose a vegetarian roast suitable for the same oven setting as the sides. Set a reminder to put it in on its own tray above the meat so it finishes with the sides. Allow space between trays.':
       (qty?'Use a clean frying pan for the vegetarian sausages. Check when to start them so they finish with the other breakfast items.':'No vegetarian sausage cooking step is needed because zero sausages were selected.'))+
-      ' Cook in smaller batches if your equipment is too full.',roast?['Separate baking tray','Timer']:['Separate frying pan','Timer']);
+      ' Cook in smaller batches if your equipment is too full.',roast?['Separate baking tray','Timer']:qty?['Separate frying pan','Timer']:[]);
     if(!meat&&roast)add('Preheat and plan the sides','Preheat to the setting on the vegetarian roast pack. Allow time for the longest side before the roast comes out. Work backwards from serving time, allowing 15 minutes to finish the sides after the main oven timer.',['Oven']);
     if(roast)add('Time the vegetarian roast','At the reminder, put the vegetarian roasts on a separate tray and cook according to their pack until steaming hot throughout. Use a separate timer. Continue with the other steps while waiting.',['Baking tray','Oven gloves'],[key]);
     let sausage=false;
