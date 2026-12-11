@@ -1371,8 +1371,8 @@ body .simple-shop-tabs button.shop-metric[aria-pressed="true"] :is(strong,small)
 .beginner-how.simple-extra { padding:12px; }
 @media(max-width:880px){
  body .mobile-nav { gap:3px; padding-inline:5px; }
- body .mobile-nav button[data-page] { background:transparent; border:0; border-radius:10px; min-width:0; font-size:10px; padding:7px 2px; box-shadow:none; }
- body .mobile-nav button[aria-current="page"] { background:#e3f0dd; color:#146349; box-shadow:none; }
+ body .mobile-nav button[data-page] { background:#e3f0dd; color:#146349; border:0; border-radius:10px; min-width:0; font-size:10px; padding:7px 2px; box-shadow:none; }
+ body .mobile-nav button[aria-current="page"] { box-shadow:inset 0 0 0 2px #146349; }
  body .mobile-nav button svg { width:21px; height:21px; }
  .recipe-browse-tools .filters-row { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
  .recipe-browse-tools .recipe-search { width:100%; }
