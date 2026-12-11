@@ -1266,3 +1266,8 @@ body.picker-open{overflow:hidden}
 .garden-title.garden-settings::after {opacity:.27;height:1.25em;max-height:64px}
 
 .recipe-quick-plan{margin:16px 0 20px;padding:16px;border:1.5px solid #b7d2be;border-radius:18px;background:#f3f8ef;display:grid;gap:12px}.recipe-quick-plan .modal-control{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}.recipe-quick-plan .modal-control>div{min-width:0}.recipe-quick-plan .select-field{width:100%;max-width:100%}.recipe-quick-plan>.btn{width:100%;justify-content:center}@media(max-width:360px){.recipe-quick-plan{padding:12px}}
+
+/* Keep the meal-plan control visible before optional cooking settings. */
+.recipe-quick-plan-title{font-size:1.05rem;letter-spacing:-.02em;color:var(--deep,#174e3d);margin:0}
+.recipe-overview-setup>.recipe-quick-plan{margin:0 0 14px;border-color:#80b396;box-shadow:0 3px 12px rgba(14,74,48,.08)}
+@media(max-width:380px){.recipe-quick-plan .modal-control{grid-template-columns:1fr}}
