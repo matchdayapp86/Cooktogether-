@@ -70,7 +70,7 @@
     capers:'Drain before measuring.', artichokes:'Drain and roughly chop.', 'roasted-peppers':'Drain and cut into strips.'
   };
   const task = (title, uses, instructions, check, tools) => ({
-    title, uses:uses.split(' '), instructions, check, tools, skills:[]
+    title, uses:uses.split(' ').filter(Boolean), instructions, check, tools, skills:[]
   });
 
   function add(category, id, title, time, description, flavour, amounts, firstPrep, tasks, options={}) {
@@ -1964,7 +1964,7 @@
       'The vegetarian portions are served separately and the meat portions are hot.', ['Separate serving spoon','Plates']);
     const stages = veggieTasks.slice(0,finishIndex);
     if (total>8) stages.unshift(task('Plan your batches','',
-      'Set out roomy pans and work in batches as needed. Cook and safely serve one batch before starting another if your equipment cannot hold the full amounts. Divide the prep amounts evenly over the batches, keeping the meat separate.',
+      'Set out enough roomy pans so the vegetarian base, the separate meat and any rice, pasta or tortillas can finish together. Divide preparation quantities by batch before you start. If you cannot cook all portions at once, work out how you will keep finished food safely hot; never leave cooked batches standing at room temperature. Use separate utensils and do not plate either version until both are ready.',
       'You know how many batches you need.',[]));
     // The rice or spaghetti must already be cooking when the meat starts, so
     // both components finish near the same time. Warming tortillas is a short
