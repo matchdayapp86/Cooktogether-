@@ -170,9 +170,6 @@
     if (picked('yorkshires')) {
       ingredient('yorkshire-puddings', 'Frozen Yorkshire puddings', 4, 'whole', 'Frozen', 'Count one per person and keep frozen until the final few minutes.');
       allergens.add('Wheat, egg and milk (Yorkshire puddings)');
-      task('Warm the Yorkshire puddings', ['yorkshire-puddings'],
-        'In the last few minutes before serving, bake the Yorkshire puddings from frozen according to the pack. They usually need about 6 minutes at 180°C fan or 200°C conventional. Move on while they are in the oven.',
-        'The Yorkshire puddings are crisp and hot when they come out.', ['Baking tray', 'Oven gloves']);
     }
     if (picked('broccoli')) {
       ingredient('broccoli', 'Broccoli', 300, 'g', 'Produce', 'Cut into evenly sized florets and rinse in a colander.');
@@ -199,6 +196,11 @@
       task('Make the gravy', ['gravy-granules'],
         'Put the measured granules into a heatproof jug. Check the pack for the amount of boiling water, then pour it in gradually while stirring. If you want it thinner, stir in a tablespoon of extra hot water and check the consistency again.',
         'The gravy is smooth and pours easily from a spoon.', ['Kettle or saucepan', 'Heatproof jug', 'Spoon']);
+    }
+    if (picked('yorkshires')) {
+      task('Warm the Yorkshire puddings', ['yorkshire-puddings'],
+        'In the last few minutes before serving, bake the Yorkshire puddings from frozen according to the pack. They usually need about 6 minutes at 180°C fan or 200°C conventional. Move on while they are in the oven.',
+        'The Yorkshire puddings are crisp and hot when they come out.', ['Baking tray', 'Oven gloves']);
     }
     task('Carve and serve', [meatId],
       (trimmings ? 'Check each of your chosen sides is hot and ready before carving. ' : '') +
