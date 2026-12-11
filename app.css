@@ -1396,3 +1396,25 @@ details.recipe-quick-plan[open] > .btn { margin-top:12px; width:100%; }
 .simple-recipe-options { margin:10px 0; }
 .recipe-overview-setup > .recipe-cook-cta { margin:12px 0; }
 .recipe-overview-setup > .recipe-cook-cta .btn-primary { width:100%; min-height:48px; }
+
+/* Horizontal date chooser: one selected day, with all three meal slots below. */
+.simple-plan-summary .simple-plan-note { color:#f0f7ef; }
+body .simple-plan-summary .planner-shopping-actions .btn { background:#fff; color:#145639; border-color:#fff; }
+.simple-planner-calendar { max-width:760px; min-width:0; margin:16px 0 14px; }
+.simple-calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 7px; }
+.simple-calendar-heading h2 { font-size:1.1rem; margin:0; color:var(--simple-ink); }
+.simple-calendar-heading > span { font-size:12px; color:#536b5a; white-space:nowrap; }
+.simple-calendar-row { display:grid; grid-template-columns:32px minmax(0,1fr) 32px; align-items:center; gap:5px; min-width:0; }
+.simple-calendar-arrow { min-height:48px; padding:0; border:1px solid var(--simple-line); border-radius:10px; background:#fff; color:var(--simple-ink); font-size:26px; line-height:1; }
+.simple-calendar-arrow:disabled { opacity:.4; }
+.simple-calendar-row .planner-dates.simple-date-strip { display:grid; grid-auto-flow:column; grid-auto-columns:64px; gap:6px; overflow-x:auto; min-width:0; width:100%; padding:4px 3px 8px; overscroll-behavior-x:contain; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+body .simple-date-strip button.simple-date-tile { min-height:88px; display:grid; align-content:center; justify-items:center; gap:2px; padding:6px 2px; border:1px solid #c5d8c6; border-radius:12px; background:#fff; color:#173f2c; scroll-snap-align:start; }
+body .simple-date-strip button.simple-date-tile[aria-pressed="true"] { background:#146349; color:#fff; border-color:#146349; box-shadow:none; }
+.simple-date-tile strong { font-size:1.2rem; }
+.simple-date-tile small { font-size:11px; color:inherit; }
+.simple-date-count { font-size:10px; color:inherit; opacity:.9; }
+.simple-selected-date { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:13px 14px; background:#e4efdd; color:#173f2c; }
+.simple-selected-date h2 { margin:0; font-size:1rem; }
+.simple-selected-date > span { font-size:12px; white-space:nowrap; font-weight:700; }
+.simple-planner-calendar + .simple-plan-day { max-width:760px; }
+@media(max-width:380px){ .simple-calendar-row { grid-template-columns:28px minmax(0,1fr) 28px; gap:3px; } .simple-calendar-row .planner-dates.simple-date-strip { grid-auto-columns:58px; } }
