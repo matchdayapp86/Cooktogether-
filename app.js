@@ -1018,11 +1018,9 @@ function beginnerIngredientRows(r,task,portions,tools=[],optionalThermometer=fal
  if(!items.length&&!equipment.length)return '';
  const notes=task.ingredientNotes;
  const amounts=task.ingredientAmounts;
- const heading=items.length&&equipment.length?'Ingredients and equipment needed for this step':
+ const heading=items.length&&equipment.length?'You’ll need for this step':
    items.length?'Ingredients needed for this step':'Equipment needed for this step';
- const explanation=notes?'Use only the amount shown for this step.':
-   amounts?'Use the amounts shown here for this task.':
-   `Recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. For split ingredients, use only the amount in the instruction.`;
+ const explanation=notes||amounts?'Use the stated step amounts.':`Recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}; use the instruction for split amounts.`;
  return `<section class="beginner-amounts beginner-step-needs" id="guide-task-amounts" tabindex="-1" aria-label="${esc(heading)}"><h4>${heading}</h4>${items.length?`<div class="beginner-step-ingredients"><h5>Ingredients</h5><p>${explanation}</p><ul>${items.map(i=>{
    const note=notes?.[i[0]];
    const measured=Object.hasOwn(amounts||{},i[0])?[i[0],i[1],amounts[i[0]],i[3]]:i;
@@ -1249,16 +1247,15 @@ function renderBeginnerTask(r,index){
    renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
    (actionIndex===packetAction?renderPacketTimer(index,actions[actionIndex]):'')+
    (checkAction===actionIndex?renderThermometerAlternative(alternative):''));
- return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">TASK ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${amounts.replace(' id="guide-task-amounts"','')}${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
+ return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">STEP ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${amounts}${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
  <div class="beginner-do"><h4>Do this</h4>${actionMarkup}</div>
- <div class="beginner-amounts-reminder"><span>${needsReminder}</span><button type="button" data-action="guide-jump-amounts">${needsButton}</button></div>
- ${instructions.length?`<div class="beginner-how"><h4>How to do it</h4>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</div>`:''}
+ <div class="beginner-amounts-reminder"><button type="button" data-action="guide-jump-amounts">${needsButton.replace('↓','')}</button></div>
+ ${instructions.length?`<details class="beginner-how simple-extra"><summary>Need help with this technique?</summary>${instructions.map(info=>`<section><strong>${esc(info.title)}</strong><ol>${info.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>`).join('')}</details>`:''}
  ${t.check&&!GENERIC_TASK_CHECKS.has(t.check)?`<div class="beginner-check"><strong>Check before moving on</strong><p>${esc(scaledInstruction(t.check,r,guideServings))}</p></div>`:''}
  ${checkAction<0?renderThermometerAlternative(alternative):''}
  ${reminders.some(o=>simmerStirAllowed(r,t,o))?`<p class="beginner-turn-help">When the stir reminder sounds, gently sweep a heatproof spoon along the bottom and edges of the pan so the food doesn’t catch. Tap <strong>Stirred</strong> to clear the alert. Follow the recipe if it calls for more frequent stirring.</p>`:''}
  ${t.optionalTemperatureCheck?`<details class="beginner-sources"><summary>Optional: check with a thermometer</summary><p>A clean food thermometer can confirm the centre is hot enough. Put the probe into the filling at the centre, avoiding the dish. One FSA combination is 75°C maintained for 30 seconds; another is 70°C for 2 minutes. This is the food’s centre temperature, not an oven setting. If it has not reached the target, continue baking and check again with a clean probe.</p><a href="https://www.food.gov.uk/safety-hygiene/cooking-your-food" target="_blank" rel="noopener noreferrer">FSA cooking advice ↗</a></details>`:''}
- ${amounts}
  ${instructions.some(i=>i.source)?`<details class="beginner-sources"><summary>Technique references</summary>${[...new Set(instructions.map(i=>i.source).filter(Boolean))].map(url=>`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Published technique ↗</a></p>`).join('')}</details>`:''}</section>`;
 }
 function ingredientPreparationHelp(r,i,portions){
@@ -1333,7 +1330,7 @@ function ingredientPreparationHelp(r,i,portions){
   };
   const ic=(n)=>`<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${iconPaths[n]||iconPaths.sparkle}</svg>`;
   const navItems=[['home','Your kitchen','home'],['tonight','Cook tonight','sparkle'],['recipes','Find recipes','book'],['school','Cooking School','book'],['planner','Meal planner','calendar'],['shopping','Shopping list','cart'],['pantry','My pantry','pantry'],['household','Household','people'],['settings','Settings','settings']];
-  const mobileLabels={home:'Home',recipes:'Recipes',planner:'Meal Planning',shopping:'Shopping',pantry:'Pantry',settings:'Settings'};
+  const mobileLabels={home:'Home',recipes:'Recipes',planner:'Plan',shopping:'Shopping',pantry:'Pantry',settings:'Settings'};
   const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pounds=n=>'£'+Number(n||0).toFixed(2);
   const recipeDuration=r=>r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min';
@@ -1951,7 +1948,7 @@ function ingredientPreparationHelp(r,i,portions){
   let pickerNutritionSort='';
   let pantryShowAll=false,pantryShowCovered=false,pantryShowLegacy=false,pantrySearch='',pantryReturnFocus=null,boughtShowAll=false,tonightFilter='all';
   let openShoppingLists=null;
-  let plannerDay=null,shoppingDay=null;
+  let plannerDay=null,shoppingDay=null,shoppingView='buy';
   const shortPlanDate=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short'});
   const planDayName=day=>currentDay(new Date(planDate(day)+'T12:00:00'));
   const calendarDayLabel=day=>planDayName(day)+' '+shortPlanDate.format(new Date(planDate(day)+'T12:00:00'));
@@ -2118,6 +2115,7 @@ function ingredientPreparationHelp(r,i,portions){
         ${recipeCardMeta(r,r.servings)}
         ${recipeCardTags(r)}
         ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
+        <div class="simple-recipe-actions">${btn('View recipe','recipe',`data-id="${esc(r.id)}"`,'btn btn-sm')}${btn('Add to plan','recipe-plan-preview',`data-id="${esc(r.id)}"`,'btn btn-primary btn-sm')}</div>
       </div>
     </article>`;
   }
@@ -2551,9 +2549,9 @@ function ingredientPreparationHelp(r,i,portions){
       homeFeatureIndex=0;
     }
     const recipes=homeFeatureRecipes;
-    return `<div class="home-preview">
+    return `<div class="home-preview simple-home">
       <section class="home-inspiration" aria-labelledby="home-inspiration-title">
-        <h1 class="garden-title garden-home" id="home-inspiration-title">Fancy some inspiration?</h1>
+        <h1 class="garden-title garden-home" id="home-inspiration-title">What shall we cook today?</h1><p class="simple-home-intro">Find inspiration, plan ahead or use what you already have.</p>
         <div class="home-preview-feature" id="home-feature" data-rotates="${recipes.length>1}">
           ${recipes.length?homeSuggestionCard(recipes[homeFeatureIndex]):'<p class="home-preview-content home-preview-empty">No suggested recipes match your current preferences and appliances.</p>'}
           ${recipes.length>1?`<div class="home-slide-controls">
@@ -2565,6 +2563,7 @@ function ingredientPreparationHelp(r,i,portions){
             </div>
           </div>`:''}
         </div>
+        <div class="home-start-actions" aria-label="Where to start">${btn(ic('search')+' Find a recipe '+ic('arrow'),'go-recipes','','btn btn-primary')}${btn(ic('calendar')+' Plan meals '+ic('arrow'),'go-planner')}${btn(ic('pantry')+' Use my pantry '+ic('arrow'),'go-pantry')}</div>
         <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
           <div class="home-diner-options">${btn('Just me','home-diners-me','','btn btn-sm')}${btn('Everyone','home-diners-all','','btn btn-sm')}
             ${state.members.map((name,index)=>`<label><input type="checkbox" data-home-diner="${index}" ${homeDiners.includes(name)?'checked':''}> ${esc(name)}</label>`).join('')}
@@ -2574,11 +2573,11 @@ function ingredientPreparationHelp(r,i,portions){
       <section class="home-welcome" aria-labelledby="home-preview-title">
         <h2 id="home-preview-title">Welcome to It’s Cooking Simple</h2>
         <p class="home-welcome-intro">Wondering what to cook? Start with what you’ve already got. Find a meal you fancy, work out what you still need to buy and follow the recipe one step at a time.</p>
-        <p>Browse breakfast, lunch and dinner ideas, or search for an ingredient you want to use up. Keep your <strong>Pantry</strong> up to date and tap <strong>Cook with what’s in my pantry</strong> to find meals you can make now or with one or two more ingredients.</p>
+        <details class="simple-extra home-help"><summary>How the app works &amp; food waste tips</summary><p>Browse breakfast, lunch and dinner ideas, or search for an ingredient you want to use up. Keep your <strong>Pantry</strong> up to date and tap <strong>Cook with what’s in my pantry</strong> to find meals you can make now or with one or two more ingredients.</p>
         <p>Plan a meal or a whole week and choose your portions. Your <strong>Shopping List</strong> checks the amounts saved in Pantry. If dinner needs three peppers and you already have two, the list shows one to buy. Estimated recipe costs cover the ingredients used, rather than the full packs you may need to buy.</p>
         <img class="home-welcome-illustration" src="assets/techniques/slice-onion.webp" alt="Illustrated Cook Along tip for slicing an onion. Halve a peeled onion, flat side down. Use a claw grip to slice thin half moons." width="512" height="512" loading="lazy">
         <p>When you’re ready, choose <strong>Start Cook Along</strong> from a recipe. <strong>Get Ready</strong> shows what to prep and which equipment to get out. <strong>Cook Along</strong> takes you through each task, with illustrations, timers and tips on what to look for as you cook.</p>
-        <p class="home-food-waste"><strong>Less waste, lower shopping bills.</strong> Keeping the quantities in your Pantry accurate and up to date helps you plan meals around food you already have, buy only what you need and use up food before it goes to waste. This can help reduce your grocery bills as well as food waste. In 2022, households accounted for 60% of the estimated 1.05 billion tonnes of food waste from homes, food service and retail worldwide, according to the <a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index</a>.</p>
+        <p class="home-food-waste"><strong>Less waste, lower shopping bills.</strong> Keeping the quantities in your Pantry accurate and up to date helps you plan meals around food you already have, buy only what you need and use up food before it goes to waste. This can help reduce your grocery bills as well as food waste. In 2022, households accounted for 60% of the estimated 1.05 billion tonnes of food waste from homes, food service and retail worldwide, according to the <a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener noreferrer">UNEP Food Waste Index</a>.</p></details>
       </section>
     </div>`;
   }
@@ -2864,11 +2863,10 @@ function ingredientPreparationHelp(r,i,portions){
     };
     const shortcuts=`<div class="recipe-category-shortcuts">${RECIPE_SHORTCUTS.map(categoryButton).join('')}</div>`;
     return `<div class="recipe-categories" role="group" aria-label="${picker?'Filter meals':'Recipe categories'}">
-      ${picker?shortcuts:''}
+      ${shortcuts}
       <div id="${picker?'picker':'recipe'}-active-categories" class="recipe-selected-categories" role="group" aria-label="Selected categories">${selectedCategoryButtons(selected,action)}</div>
       <details class="recipe-category-browser">
         <summary>${picker?'Browse categories':'Filter and sort recipes'}</summary>
-        ${picker?'':shortcuts}
         <div class="recipe-category-groups">${RECIPE_GROUPS.map(([title,tabs])=>{
           const options=picker&&title==='Quick filters'?[...tabs,'Family']:tabs;
           return `<fieldset><legend>${title}</legend><div class="recipe-category-options">${options.map(categoryButton).join('')}</div></fieldset>`;
@@ -2956,12 +2954,12 @@ function ingredientPreparationHelp(r,i,portions){
   function renderRecipes(){
     return `${pageHead('','Recipes',`${RECIPES.length} recipes with step-by-step cooking guides.`)}
       <div class="recipe-browse-tools">
-        <div class="filters-row">${renderRecipeCategories()}${renderRecipeSearch()}</div>
-        <div class="recipe-browse-links">
+        <div class="filters-row">${renderRecipeSearch()}${renderRecipeCategories()}</div>
+        <details class="simple-extra recipe-browse-more"><summary>More to explore</summary><div class="recipe-browse-links">
           ${btn('Drinks '+ic('arrow'),'browse-drinks','','btn btn-plain')}
           ${btn('Cooking School '+ic('arrow'),'go-school','','btn btn-plain')}
           <details><summary>About estimated costs</summary>${estimatedCostNote()}</details>
-        </div>
+        </div></details>
       </div>
       <div id="drink-menu">${drinkTabs()}</div><div id="recipe-results" class="recipes-grid">${recipeResults()}</div>
       <div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`;
@@ -3014,9 +3012,10 @@ function ingredientPreparationHelp(r,i,portions){
           <span class="plan-open-indicator" aria-hidden="true">→</span>
         </button>
         ${plannedExtras(r,p)}
+        <div class="simple-plan-cook">${btn('Start Cook Along '+ic('arrow'),'guide-start',`data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}`,'btn btn-primary')}</div>
+        <details class="simple-extra simple-meal-options"><summary>Meal options · edit, portions &amp; more</summary>
         ${sauceFor(r)?`<div class="plan-sauce-setting"><span><strong>${p.sauceEnabled?'Added sauce':'Optional sauce'}</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
         <div class="plan-primary-actions">
-          <button type="button" class="btn plan-cook-button" data-action="guide-start" data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}>Start Cook Along ${ic('arrow')}</button>
           <div class="plan-edit-actions">
             ${btn('Edit meal','change-day',`data-day="${day}"`,'btn plan-recipe-button')}
             ${btn('Remove meal','remove-day',`data-day="${day}" aria-label="Remove ${planDayLabel(day)} meal"`,'btn btn-plain plan-remove-button')}
@@ -3027,8 +3026,9 @@ function ingredientPreparationHelp(r,i,portions){
           <div class="day-actions">
             ${!state.cooked?.[day]?`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · check ingredients</button>`:`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · ${Array.isArray(state.cooked[day].used)?'Adjust amounts':'View stock note'}</button>`}
           </div>
-        </div>`:`<div class="meal-empty"><p>No ${slotType(day).toLowerCase()} planned.</p>${btn(ic('plus')+' Add '+slotType(day).toLowerCase(),'fill-day',`data-day="${day}"`,'btn btn-primary')}</div>`}
-        ${r&&!state.cooked?.[day]?`<div class="planner-shopping-actions">${btn(ic('cart')+' View shopping list','plan-shopping',`data-day="${day}"`,'btn btn-sm')}</div>`:''}
+        </div>
+        ${!state.cooked?.[day]?btn(ic('cart')+' Shopping list for this meal','plan-shopping',`data-day="${day}"`,'btn btn-sm'):''}
+        </details>`:`<div class="meal-empty">${btn(ic('plus')+' Add '+slotType(day).toLowerCase(),'fill-day',`data-day="${day}"`,'btn btn-primary')}</div>`}
       </article>
 `;
   }
@@ -3037,39 +3037,17 @@ function ingredientPreparationHelp(r,i,portions){
     const day=days.includes(plannerDay)?plannerDay:
       (plannerDay&&days.find(d=>planDate(d)===planDate(plannerDay)))||days[0];
     const planned=plannedEntries();
-    const portionLabel=servings=>servings+(servings===1?' portion':' portions');
-    const weekStrip=days.map(d=>{
-      const date=planDate(d),selected=d===day;
-      const count=slotsForDay(d).filter(slot=>state.plan[slot]).length;
-      const status=count?count+' meal'+(count===1?'':'s')+' planned':'no meals planned';
-      return `<button type="button" class="planner-date" data-action="planner-day" data-day="${d}" aria-pressed="${selected}" aria-label="${calendarDayLabel(d)}${d===days[0]?', today':''}, ${status}">
-        <span>${d===days[0]?'Today':planDayName(d).slice(0,3)}</span><strong>${Number(date.slice(-2))}</strong><span class="planner-date-dot ${count?'has-meal':''}" aria-hidden="true"></span>
-      </button>`;
-    }).join('');
-    const weekMeals=orderedSlots().filter(d=>state.plan[d]&&recipeById(state.plan[d].id)).map(d=>{
-      const meal=state.plan[d],recipe=recipeById(meal.id);
-      return `<li><button type="button" class="planner-overview-meal" data-action="planner-day" data-day="${dayForSlot(d)}" ${dayForSlot(d)===day?'aria-current="true"':''}>
-        <span class="planner-overview-photo theme-${recipe.theme}" aria-hidden="true">${recipe.emoji}${recipeCardPhoto(recipe.id)}</span>
-        <span class="planner-overview-copy"><small>${planDayLabel(d)}</small><strong>${esc(baseMeal(recipe).title)}</strong><span>${portionLabel(meal.servings)}${state.cooked?.[d]?' · Cooked':''}</span>${plannedExtras(recipe,meal,true)}</span>
-        <span class="plan-open-indicator" aria-hidden="true">→</span>
-      </button></li>`;
-    }).join('');
-    return `${pageHead('','Meal planning','Plan your meals for the next two weeks.')}
-    <p class="notice">Meals automatically drop off the planner and shopping list once their day has passed, even if you haven’t marked them as cooked. They won’t roll into the next week.</p>
-    <div class="planner-week">
-      <div class="planner-week-summary">
-        <span><strong>${planned.length} meal${planned.length===1?'':'s'}</strong> planned</span>
-        <span><strong>${planPrice()}</strong> estimated · ${pounds(state.budget*2)} two-week target</span>
-      </div>
-      <div class="planner-dates" role="group" aria-label="Choose a day">${weekStrip}</div>
-    </div>
-    <div class="planner-shopping-actions">${btn(ic('cart')+' View shopping list for all meals','plan-shopping','','btn btn-primary')}</div>
-    <div class="planner-day">
-      <h2 id="planner-selected-day" tabindex="-1">${calendarDayLabel(day)}</h2>
-      <div style="display:grid;gap:12px">${slotsForDay(day).map(renderPlanSlot).join('')}</div>
-      ${weekMeals?`<section class="planner-overview" aria-labelledby="planner-overview-title"><h2 id="planner-overview-title">Planned meals</h2><ul>${weekMeals}</ul></section>`:''}
-      ${estimatedCostNote()}
-    </div>`;
+    const dayRow=d=>{
+      const active=d===day,slots=slotsForDay(d),count=slots.filter(slot=>recipeById(state.plan[slot]?.id)).length;
+      const names=slots.map(slot=>{const r=recipeById(state.plan[slot]?.id);return r?esc(baseMeal(r).title):''}).filter(Boolean);
+      return `<section class="simple-plan-day${active?' is-open':''}"><button type="button" class="planner-date simple-day-toggle" data-action="planner-day" data-day="${d}" aria-pressed="${active}" aria-expanded="${active}"><span><strong>${d===days[0]?'Today · ':''}${calendarDayLabel(d)}</strong><small>${count?names.join(' · '):'No meals planned'}</small></span><span class="simple-day-count">${count}/3 <span aria-hidden="true">${active?'⌃':'⌄'}</span></span></button>${active?`<div class="simple-day-content" id="planner-selected-day" tabindex="-1">${slots.map(renderPlanSlot).join('')}</div>`:''}</section>`;
+    };
+    return `${pageHead('','Meal plan','Choose breakfast, lunch or dinner for any day.')}
+    <div class="planner-week simple-plan-summary"><div class="planner-week-summary"><span><strong>${planned.length} meal${planned.length===1?'':'s'}</strong> planned</span><span><strong>${planPrice()}</strong> estimated · ${pounds(state.budget*2)} two-week target</span></div>
+    <div class="planner-shopping-actions">${btn(ic('cart')+' View shopping list','plan-shopping','','btn btn-primary')}</div>
+    <p class="simple-plan-note">Meals drop off after their day has passed, even if not marked cooked. They won’t roll into the next week.</p></div>
+    <div class="simple-plan-days"><h2>Next 7 days</h2>${days.slice(0,7).map(dayRow).join('')}<h2>Following 7 days</h2>${days.slice(7).map(dayRow).join('')}</div>
+    <details class="simple-extra"><summary>About estimated costs</summary>${estimatedCostNote()}</details>`;
   }
   function shoppingBuyRow(item,day=''){
     const id=`shop-${day?day+'-':''}${item.key}`;
@@ -3090,7 +3068,7 @@ function ingredientPreparationHelp(r,i,portions){
     return `<details class="shopping-list-choice shopping-meal-list" id="shopping-meal-${day}" data-shopping-list="${day}"${selected||openShoppingLists?.has(day)?' open':''}${shoppingDay&&!selected?' hidden':''}>
       <summary><span>${planDayLabel(day)} <strong>${esc(recipeById(id).title)}</strong></span><span class="shopping-list-count">${toBuy.length} to buy</span></summary>
       <div class="shopping-list-body">
-        ${toBuy.length?shoppingGroups(toBuy,day):'<p class="shopping-list-empty">Nothing left to buy for this meal.</p>'}
+        <div class="meal-buy-items">${toBuy.length?shoppingGroups(toBuy,day):'<p class="shopping-list-empty">Nothing left to buy for this meal.</p>'}</div>
         ${selected||pantry.length?`<div class="shopping-pantry-check" id="shopping-meal-pantry-${day}"><h3>Covered by pantry for this meal</h3><p>${pantry.length?'Check you still have these amounts before you shop.':'No ingredients have been allocated from Pantry for this meal.'}</p>
           <ul>${pantry.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>${ingredientAmount(item.fromPantry,item.unit)} from Pantry</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul></div>`:''}
       </div></details>`;
@@ -3114,9 +3092,9 @@ function ingredientPreparationHelp(r,i,portions){
         ${meals.map(({meal})=>`<option value="${meal.day}" ${meal.day===shoppingDay?'selected':''}>${planDayLabel(meal.day)} · ${esc(recipeById(meal.id).title)}</option>`).join('')}
       </select>
     </div>
-    <div class="shopping-top"><button type="button" class="shop-metric shop-metric-link" data-action="shopping-jump" data-target="${selected?'shopping-meal-'+shoppingDay:'shopping-to-buy'}" aria-controls="${selected?'shopping-meal-'+shoppingDay:'shopping-to-buy'}"><strong>${toBuyCount}</strong><small>Still to buy</small><span class="shop-metric-arrow" aria-hidden="true">↓</span></button><button type="button" class="shop-metric shop-metric-link" data-action="shopping-jump" data-target="shopping-bought" aria-controls="shopping-bought"><strong>${complete}</strong><small>${selected?'Bought · all meals':'Bought'}</small><span class="shop-metric-arrow" aria-hidden="true">↓</span></button><button type="button" class="shop-metric shop-metric-link" data-action="shopping-jump" data-target="${selected?'shopping-meal-pantry-'+shoppingDay:'shopping-covered'}" aria-controls="${selected?'shopping-meal-pantry-'+shoppingDay:'shopping-covered'}"><strong>${pantryCount}</strong><small>Covered by pantry</small><span class="shop-metric-arrow" aria-hidden="true">↓</span></button></div>
-    <div class="shopping-grid"><div>
-    <div class="shopping-side-actions">${btn(ic('printer')+' Print list','print','','btn btn-sm')}${btn('Copy whole plan','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div>
+    <div class="shopping-top simple-shop-tabs" role="group" aria-label="Shopping list view">${[['buy','Still to buy',toBuyCount],['bought',selected?'Bought · all meals':'Bought',complete],['covered','Covered by pantry',pantryCount]].map(([view,label,count])=>`<button type="button" class="shop-metric" data-action="shopping-view" data-view="${view}" aria-pressed="${shoppingView===view}"><strong>${count}</strong><small>${label}</small></button>`).join('')}</div>
+    <div class="shopping-grid simple-shopping" data-view="${shoppingView}" data-scope="${selected?'meal':'all'}"><div>
+    <details class="simple-extra shopping-tools"><summary>More shopping options</summary><div class="shopping-side-actions">${btn(ic('printer')+' Print list','print','','btn btn-sm')}${btn('Copy whole plan','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div></details>
     <details id="shopping-to-buy" class="shopping-list-choice shopping-all-list" data-shopping-list="all"${(openShoppingLists===null||openShoppingLists.has('all'))?' open':''}${selected?' hidden':''}>
       <summary><strong>All ingredients for all meals</strong><span class="shopping-list-count">${pending} to buy</span></summary>
       <div class="shopping-list-body">
@@ -3125,7 +3103,7 @@ function ingredientPreparationHelp(r,i,portions){
         ${manualToBuy.length?`<section class="shopping-group"><h3>Added by you <span>${manualToBuy.length} item${manualToBuy.length===1?'':'s'}</span></h3>${manualToBuy.map(m=>`<div class="shopping-item"><input class="check-round" id="manual-${esc(m.id)}" type="checkbox" data-action="tick-manual" data-id="${esc(m.id)}"><label for="manual-${esc(m.id)}">${esc(m.name)}</label><span class="item-qty">${esc(m.qty)}</span><button class="icon-btn" data-action="delete-manual" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" style="width:27px;height:27px">${ic('trash')}</button></div>`).join('')}</section>`:''}
         ${stocked().length||partialStock().length?`<div class="notice" style="margin-top:14px"><strong>Check your pantry:</strong> The list subtracts the amounts saved in Pantry. Confirm you still have them before you shop. ${btn('Update pantry','go-pantry','','btn btn-sm')}</div>`:''}
       </div></details>
-    ${meals.map(renderShoppingMeal).join('')}
+    ${selected?renderShoppingMeal(selected):`<details class="simple-extra shopping-individual"><summary>Shopping lists by meal</summary>${meals.map(renderShoppingMeal).join('')}</details>`}
     <section id="shopping-bought" class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><div class="shop-section-kicker" style="margin:0">BOUGHT · READY TO PUT AWAY</div><h2 id="bought-heading">Your basket <span>${complete}</span></h2><p>Ticked items move here. When your shopping is home, review the actual quantities and add them together.</p></div></div>
       ${bought.length?btn(ic('pantry')+' Add bought items to Pantry','bulk-pantry-open','','btn btn-primary bulk-pantry-button'):''}
       ${complete?(boughtShowAll?[...bought.map(boughtRow),...manualBought.map(boughtManualRow)]:[...bought.map(boughtRow),...manualBought.map(boughtManualRow)].slice(0,3)).join(''):'<p class="shopping-list-empty">Nothing bought yet. Tick items on your shopping list to move them here.</p>'}
@@ -3139,8 +3117,14 @@ function ingredientPreparationHelp(r,i,portions){
         <div style="margin-top:12px">${btn('View pantry','go-pantry','','btn btn-sm')}</div></div></div>
     </details>
     ${!selected&&all?`<div class="progress-track" style="margin-bottom:18px"><div class="progress-fill" style="width:${(complete/all*100).toFixed(1)}%"></div></div>`:''}
-    </div><aside class="shopping-aside"><section class="retailer-card"><div class="eyebrow">READY TO SHOP?</div><h3>Choose your supermarket</h3><p>Open your chosen supermarket to do your shopping and arrange delivery there.</p><label class="field-label" for="retailer">Preferred retailer</label><select class="select-field" id="retailer"><option value="tesco" ${state.retailer==='tesco'?'selected':''}>Tesco</option><option value="sainsburys" ${state.retailer==='sainsburys'?'selected':''}>Sainsbury’s</option><option value="asda" ${state.retailer==='asda'?'selected':''}>Asda</option><option value="morrisons" ${state.retailer==='morrisons'?'selected':''}>Morrisons</option></select><button class="btn btn-primary" style="width:100%;margin-top:12px" data-action="open-retailer">Open supermarket ${ic('external')}</button><p class="hint" style="margin:11px 0 0"><strong>Demo limitation:</strong> Your basket does not transfer automatically. Copy your list and add products on the retailer's site. Orders and delivery are not processed by this app.</p></section>
-    <section class="surface"><h3>Add something extra</h3><p style="font-size:12px">Milk, snacks or anything not part of a recipe.</p><form id="add-item-form"><label class="field-label" for="extra-name">Item</label><input class="text-field" id="extra-name" name="name" required maxlength="65" placeholder="e.g. Milk"><label class="field-label" for="extra-qty" style="margin-top:10px">Quantity (optional)</label><input class="text-field" id="extra-qty" name="qty" maxlength="30" placeholder="e.g. 2 litres"><button class="btn btn-primary" style="margin-top:12px;width:100%" type="submit">${ic('plus')} Add to list</button></form></section></aside></div>`;
+    </div><aside class="shopping-aside"><details class="retailer-card simple-extra"><summary>Shop online</summary><p>Open your chosen supermarket to do your shopping and arrange delivery there.</p><label class="field-label" for="retailer">Preferred retailer</label><select class="select-field" id="retailer"><option value="tesco" ${state.retailer==='tesco'?'selected':''}>Tesco</option><option value="sainsburys" ${state.retailer==='sainsburys'?'selected':''}>Sainsbury’s</option><option value="asda" ${state.retailer==='asda'?'selected':''}>Asda</option><option value="morrisons" ${state.retailer==='morrisons'?'selected':''}>Morrisons</option></select><button class="btn btn-primary" style="width:100%;margin-top:12px" data-action="open-retailer">Open supermarket ${ic('external')}</button><p class="hint" style="margin:11px 0 0"><strong>Demo limitation:</strong> Your basket does not transfer automatically. Copy your list and add products on the retailer's site. Orders and delivery are not processed by this app.</p></details>
+    <details class="surface simple-extra"><summary>Add something extra</summary><p style="font-size:12px">Milk, snacks or anything not part of a recipe.</p><form id="add-item-form"><label class="field-label" for="extra-name">Item</label><input class="text-field" id="extra-name" name="name" required maxlength="65" placeholder="e.g. Milk"><label class="field-label" for="extra-qty" style="margin-top:10px">Quantity (optional)</label><input class="text-field" id="extra-qty" name="qty" maxlength="30" placeholder="e.g. 2 litres"><button class="btn btn-primary" style="margin-top:12px;width:100%" type="submit">${ic('plus')} Add to list</button></form></details></aside></div>`;
+  }
+  function renderPantryNearIdeas(hasStock){
+    if(!hasStock)return '';
+    const options=suggestedRecipes().filter(info=>info.ready||(info.near&&info.details.some(i=>i.have>0))).slice(0,3);
+    if(!options.length)return '';
+    return `<section class="pantry-panel simple-pantry-ideas"><h2>Ready &amp; nearly there</h2><p>Meals that match your recorded stock.</p>${options.map(({recipe:r,missing})=>`<button type="button" class="simple-pantry-recipe" data-action="recipe" data-id="${esc(r.id)}"><span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span><span><strong>${esc(r.title)}</strong><small>${missing.length?missing.length+' ingredient'+(missing.length===1?'':'s')+' missing':'Ready to cook'} · ${recipeDuration(r)}</small></span>${ic('arrow')}</button>`).join('')}${btn('See all pantry meal ideas','pantry-recipes','','btn') }</section>`;
   }
   function renderPantry(){
     const planned=needsForPlan(),missing=planned.filter(i=>i.missing>.001),covered=planned.filter(i=>i.missing<.001),inventory=Object.entries(state.inventory||{}).filter(([k,i])=>i&&i.qty>0).map(([key,item])=>({...item,key})).sort((a,b)=>a.aisle.localeCompare(b.aisle)||a.name.localeCompare(b.name));
@@ -3165,22 +3149,24 @@ function ingredientPreparationHelp(r,i,portions){
       ${btn(ic('plus')+' Add food','pantry-add','','btn')}
     </div>`;
     return `${pageHead('','My pantry','See what you have and what your meal plan still needs.',pantryActions)}
-      <div class="pantry-insight"><strong>Accurate pantry, less waste.</strong> Record the quantities you actually have, including opened packs, and update them when you buy or use food. This helps you find meals using existing stock, avoid unnecessary purchases and reduce food waste and shopping costs.</div>
+      <p class="simple-pantry-intro">Keep your stock up to date so you only buy what you need.</p>
       <div class="pantry-snapshot" aria-label="Pantry overview">
         <button type="button" class="pantry-stat pantry-stat-link" data-action="pantry-jump" data-target="pantry-stock-section" aria-controls="pantry-stock-section"><span>In stock</span><strong>${inventory.length}</strong><small>Tracked items</small><span class="pantry-stat-arrow" aria-hidden="true">↓</span></button>
         <button type="button" class="pantry-stat pantry-stat-link" data-action="pantry-jump" data-target="pantry-covered-section" aria-controls="pantry-covered-section" aria-expanded="${pantryShowCovered}"><span>Already covered</span><strong>${covered.length}</strong><small>Recipe ingredients</small><span class="pantry-stat-arrow" aria-hidden="true">↓</span></button>
         <button type="button" class="pantry-stat pantry-stat-link" data-action="pantry-jump" data-target="pantry-needed-section" aria-controls="pantry-needed-section"><span>Still to buy</span><strong>${missing.length}</strong><small>Recipe ingredients</small><span class="pantry-stat-arrow" aria-hidden="true">↓</span></button>
       </div>
       ${old.length?`<div class="pantry-insight warning" role="status"><strong>${old.length} old pantry item${old.length===1?'':'s'} need checking.</strong> The old app didn't save amounts, so these are not deducted yet. <button class="pantry-more" style="padding:0 4px" data-action="pantry-legacy-toggle">${pantryShowLegacy?'Hide':'Review amounts'}</button>${pantryShowLegacy?`<div class="pantry-legacy-check">${old.map(i=>`<button class="pantry-tap" style="margin:0 6px 6px 0" data-action="pantry-edit" data-key="${esc(i.key)}">${esc(i.name)} · Check amount</button>`).join('')}</div>`:''}</div>`:''}
-      <section class="pantry-panel" id="pantry-needed-section" aria-labelledby="pantry-week-title"><div class="pantry-panel-head"><div><h2 id="pantry-week-title">Needed for your meal plan</h2><p>Calculated from the meals and portions you've chosen.</p></div><span class="pantry-count">${missing.length} to buy</span></div>
-      ${missing.length?`<div class="pantry-insight">💡 Got an ingredient already? Choose <strong>Set amount</strong> to count what you have, or <strong>Have enough</strong> if you have the full amount for this week's meals.</div>${visible.map(needRow).join('')}${missing.length>5?`<button class="pantry-more" data-action="pantry-toggle-all">${pantryShowAll?'Show fewer':'Show all '+missing.length+' needed ingredients'} ${ic('arrow')}</button>`:''}`:`<div class="pantry-empty">${planned.length?'✓ Your confirmed pantry quantities cover every ingredient in your current meal plan.':'Plan a meal to see which ingredients you’ll need.'}</div>`}
-      <section id="pantry-covered-section" aria-labelledby="pantry-covered-title"><div class="pantry-compact-heading"><strong id="pantry-covered-title">✓ ${covered.length} ingredients covered</strong><button type="button" class="pantry-more" data-action="pantry-covered" aria-expanded="${pantryShowCovered}" aria-controls="pantry-covered-rows">${pantryShowCovered?'Hide':'Show'} covered</button></div><div id="pantry-covered-rows"${pantryShowCovered?'':' hidden'}>${pantryShowCovered?(covered.length?covered.map(i=>`<div class="pantry-line is-covered"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><small>Need ${ingredientAmount(i.qty,i.unit)} · Have ${ingredientAmount(i.have,i.unit)}</small></div><button class="pantry-tap" data-action="pantry-edit" data-key="${esc(i.key)}">Edit</button></div>`).join(''):'<p class="pantry-empty">No planned ingredients are fully covered by your recorded pantry yet.</p>'):''}</div></section>
-      <div style="margin-top:18px">${btn(ic('cart')+' See shopping list','go-shopping','','btn btn-primary')}</div></section>
       <section class="pantry-panel" id="pantry-stock-section" aria-labelledby="pantry-stock-title"><div class="pantry-panel-head"><div><h2 id="pantry-stock-title">What’s in your kitchen</h2><p>Keep track of the amounts you actually have. <strong>Check use-by dates and storage separately.</strong></p></div><span class="pantry-count">${inventory.length} stocked</span></div>
       <div class="pantry-stock-tools"><label style="width:100%"><span class="sr-only">Find pantry stock</span><input id="pantry-search" class="pantry-search" type="search" placeholder="Search your pantry" value="${esc(pantrySearch)}" aria-label="Search pantry items"></label></div>
       <div id="pantry-stock-rows">${inventory.length?stockRows:`<div class="pantry-empty">Your pantry is ready to fill. Add what you have at home so It’s Cooking Simple can avoid unnecessary shopping.</div>`}</div>
       <div style="margin-top:14px">${btn(ic('plus')+' Add something to the pantry','pantry-add','','btn')}</div>
-      </section><p class="footer-note">Quantities are saved only in this browser. After cooking, use “✓ Cooked” on the meal plan to deduct recorded stock once. Add your bought groceries together using “Add bought items to Pantry” on the shopping list, or add individual items. Update amounts when your supplies change.</p>`;
+      </section>
+      ${renderPantryNearIdeas(inventory.length)}
+      <section class="pantry-panel" id="pantry-needed-section" aria-labelledby="pantry-week-title"><div class="pantry-panel-head"><div><h2 id="pantry-week-title">Needed for your meal plan</h2><p>Calculated from the meals and portions you've chosen.</p></div><span class="pantry-count">${missing.length} to buy</span></div>
+      ${missing.length?`<div class="pantry-insight">💡 Got an ingredient already? Choose <strong>Set amount</strong> to count what you have, or <strong>Have enough</strong> if you have the full amount for this week's meals.</div>${visible.map(needRow).join('')}${missing.length>5?`<button class="pantry-more" data-action="pantry-toggle-all">${pantryShowAll?'Show fewer':'Show all '+missing.length+' needed ingredients'} ${ic('arrow')}</button>`:''}`:`<div class="pantry-empty">${planned.length?'✓ Your confirmed pantry quantities cover every ingredient in your current meal plan.':'Plan a meal to see which ingredients you’ll need.'}</div>`}
+      <section id="pantry-covered-section" aria-labelledby="pantry-covered-title"><div class="pantry-compact-heading"><strong id="pantry-covered-title">✓ ${covered.length} ingredients covered</strong><button type="button" class="pantry-more" data-action="pantry-covered" aria-expanded="${pantryShowCovered}" aria-controls="pantry-covered-rows">${pantryShowCovered?'Hide':'Show'} covered</button></div><div id="pantry-covered-rows"${pantryShowCovered?'':' hidden'}>${pantryShowCovered?(covered.length?covered.map(i=>`<div class="pantry-line is-covered"><div class="pantry-line-copy"><strong>${esc(i.name)}</strong><small>Need ${ingredientAmount(i.qty,i.unit)} · Have ${ingredientAmount(i.have,i.unit)}</small></div><button class="pantry-tap" data-action="pantry-edit" data-key="${esc(i.key)}">Edit</button></div>`).join(''):'<p class="pantry-empty">No planned ingredients are fully covered by your recorded pantry yet.</p>'):''}</div></section>
+      <div style="margin-top:18px">${btn(ic('cart')+' See shopping list','go-shopping','','btn btn-primary')}</div></section>
+<p class="footer-note">Quantities are saved only in this browser. After cooking, use “✓ Cooked” on the meal plan to deduct recorded stock once. Add your bought groceries together using “Add bought items to Pantry” on the shopping list, or add individual items. Update amounts when your supplies change.</p>`;
   }
   function openPantryEditor(key){
     const item=(state.inventory||{})[key]||catalogByKey(key)||needsForPlan().find(i=>i.key===key);
@@ -4307,7 +4293,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       :`${renderBeginnerTask(r,taskIndex)}${step===lastStep?`<div class="guide-safety-final"><strong>Before serving:</strong> ${esc(r.safety?.cooking||'Check this food is cooked through before serving.')}${renderThermometerAlternative(thermometerAlternative(r,r.safety?.cooking||''))}</div>`:''}${hasSauce&&step+1===sauceSlot?`<div class="guide-sauce-timing"><strong>🍋 Up next: ${esc(currentSauce.name)}</strong><p>${esc(currentSauce.timingCue||'Make this optional sauce now, before the next main task.')}</p></div>`:''}<div class="guide-tools"><button type="button" class="guide-soft-button" data-action="guide-toggle-ingredients" aria-expanded="${guideShowIngredients}">${guideShowIngredients?'Hide':'Show'} all ingredients &amp; amounts</button></div>${guideShowIngredients?checklist:''}`;
     document.getElementById('modal-root').innerHTML=`<div class="modal-overlay guide-overlay" id="guide-backdrop"><section class="guide-shell" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="guide-scroller" id="guide-scroller">
-        <header class="guide-header"><div class="guide-header-main"><button class="guide-back" type="button" data-action="guide-back-recipe">← Recipe</button><button class="guide-close" type="button" data-action="guide-close" aria-label="Close cooking guide">×</button></div><h2 class="garden-title garden-school" id="guide-title">${esc(r.title)}</h2><div class="guide-meta"><span>⏱ About ${recipeDuration(r)} total</span><span>${guideServings} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}</span>${guideDay?`<span>${esc(isoDay(guideDay)?planDayLabel(guideDay):guideDay)}'s planned recipe</span>`:''}</div><div class="guide-track" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="guide-fill" style="width:${progress}%"></div></div><div class="guide-progress-label" aria-live="polite">${reviewing?`Reviewing prep · task ${p.step} saved`:finished?'All steps viewed':step===0?'Get ready':sauceStage?'Optional sauce · extra stage':`Task ${taskIndex+1} of ${n}`}${reviewing?` <button type="button" class="guide-prep-shortcut" data-action="guide-resume-prep">Return to task ${p.step}</button>`:step>=1&&!finished?' <button type="button" class="guide-prep-shortcut" data-action="guide-prep">Review prep</button>':''}</div></header>
+        <header class="guide-header"><div class="guide-header-main"><button class="guide-back" type="button" data-action="guide-back-recipe">← Recipe</button><button class="guide-close" type="button" data-action="guide-close" aria-label="Close cooking guide">×</button></div><h2 class="garden-title garden-school" id="guide-title">${esc(r.title)}</h2><div class="guide-meta"><span>⏱ About ${recipeDuration(r)} total</span><span>${guideServings} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}</span>${guideDay?`<span>${esc(planDayLabel(guideDay))}</span>`:''}</div><div class="guide-track" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="guide-fill" style="width:${progress}%"></div></div><div class="guide-progress-label" aria-live="polite">${reviewing?`Reviewing prep · task ${p.step} saved`:finished?'All steps viewed':step===0?'Get ready':sauceStage?'Optional sauce · extra stage':`Step ${taskIndex+1} of ${n}`}${reviewing?` <button type="button" class="guide-prep-shortcut" data-action="guide-resume-prep">Return to task ${p.step}</button>`:step>=1&&!finished?' <button type="button" class="guide-prep-shortcut" data-action="guide-prep">Review prep</button>':''}</div></header>
         <div class="guide-content">${p.updatedInstructions&&step===0?'<p class="beginner-update-note">This guide has been rewritten. Review Get Ready before continuing; your meal plan and cooked records are unchanged.</p>':''}${content}<details class="focus-fine-print"><summary>Recipe notes &amp; limitations</summary><p>Measure loose ingredients with kitchen scales or ask the butcher or shop to weigh them. Check allergens with the seller and follow UK food-safety guidance. These recipes remain development recipes and require physical testing.</p></details></div>
       </div>
       <div id="guide-timer-rack">${renderBeginnerTimers()}</div>
@@ -4899,6 +4885,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='favorite'){toggleFav(id);return}
     if(act==='plan-open'){openRecipeDetails(id,el.querySelector('.plan-meal-trigger')||el,day);return}
+    if(act==='recipe-plan-preview'){openRecipeDetails(id,el);const target=document.querySelector('.recipe-quick-plan');if(target){target.scrollIntoView({block:'start'});document.getElementById('meal-day-top')?.focus({preventScroll:true});}return}
     if(act==='recipe'){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openRecipeDetails(id,el);return}
     if(act==='close-modal'){ev.preventDefault();dismissRecipeDetails();return}
     if(act==='close-picker'){dismissMealPicker();return}
@@ -4964,7 +4951,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(act==='plan-shopping'){
-      shoppingDay=orderedSlots().includes(day)?day:null;
+      shoppingView='buy';shoppingDay=orderedSlots().includes(day)?day:null;
       openShoppingLists=new Set([shoppingDay||'all']);
       navigate('shopping');return;
     }
@@ -4998,6 +4985,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='purchased-to-pantry'){purchasedToPantry(el.dataset.key);return}
     if(act==='undo-purchase'){undoPurchase(el.dataset.key);return}
     if(act==='manual-to-pantry'){const m=state.manual.find(x=>x.id===id&&x.checked);if(m)openPantryAdd(m);return}
+    if(act==='shopping-view'){
+      const view=el.dataset.view;if(!['buy','bought','covered'].includes(view))return;
+      shoppingView=view;if(view==='bought')boughtShowAll=true;
+      if(view==='covered')openShoppingLists?.add('covered');
+      render();
+      if(view==='covered')document.getElementById(shoppingDay?'shopping-meal-'+shoppingDay:'shopping-covered')?.setAttribute('open','');
+      document.querySelector('[data-action="shopping-view"][aria-pressed="true"]')?.focus({preventScroll:true});return;
+    }
     if(act==='shopping-jump'){
       const targetId=el.dataset.target;
       const targets=shoppingDay?['shopping-meal-'+shoppingDay,'shopping-bought','shopping-meal-pantry-'+shoppingDay]:['shopping-to-buy','shopping-bought','shopping-covered'];
@@ -5097,7 +5092,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(el.id==='shopping-day'){
-      shoppingDay=orderedSlots().includes(el.value)?el.value:null;
+      shoppingView='buy';shoppingDay=orderedSlots().includes(el.value)?el.value:null;
       render();
       document.getElementById('shopping-day')?.focus({preventScroll:true});
       if(!shoppingDay)document.getElementById('shopping-to-buy').open=true;
