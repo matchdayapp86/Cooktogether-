@@ -68,7 +68,7 @@
       'Read the meat pack and preheat the oven to its stated temperature. Use the cooking time for the actual weight. ' +
       (chicken ? 'If cooking more than one bird, use similar-sized birds in separate trays with room for hot air to circulate. Plan for separate batches if they won’t fit comfortably.' :
         'For larger portions, use two smaller joints if they fit with space around them, and check each joint separately.') +
-      (trimmings ? ' Read the cooking times on your chosen sides now so you know when each needs to go in. The oven sides here are based on 180°C fan or 200°C conventional. Choose packs that can cook at the same temperature as the meat, or make room to finish them in a separate batch. Set out a timer, clean plate and food thermometer.' :
+      (trimmings ? ' Read the cooking times on your chosen sides now so you know when each needs to go in. The oven sides here are based on 180°C fan or 200°C conventional. Choose packs that can cook at the same temperature as the meat, or make room to finish them in a separate batch. Count the oven shelves, trays and hob rings needed for all selected sides; if they will not fit, choose fewer sides or allow extra batches rather than assuming all components will finish together. Set out a timer, clean plate and food thermometer.' :
         ' Set out a timer, clean plate and food thermometer.'),
       'The oven is heating and you know when to first check the meat.',
       ['Oven', 'Roasting tin', 'Oven gloves', 'Timer', 'Food thermometer']);
@@ -105,9 +105,9 @@
         {ingredientAmounts:{potatoes:650,'rapeseed-oil':2},whileCooking:'Move on once the first batch is cooking. Shake the basket halfway through and start any remaining batches promptly.'});
       else task('Roast the potatoes', ['potatoes', 'rapeseed-oil'],
         'Toss the drained potatoes with their measured oil in a shallow roasting tray. Spread in one layer. ' +
-        'Roast for 40–50 minutes at 180°C fan or 200°C conventional. Turn halfway with a clean spatula. Move on while they roast.',
+        'Roast for 40–50 minutes at 180°C fan or 200°C conventional. Turn halfway with a clean spatula. Keep the timer running and move on to the other sides at their stated start times.',
         'The potatoes are in one layer with room to crisp up.',
-        ['Roasting tray', 'Oven gloves', 'Spatula'], {ingredientAmounts:{potatoes:650,'rapeseed-oil':2}});
+        ['Roasting tray', 'Oven gloves', 'Spatula'], {ingredientAmounts:{potatoes:650,'rapeseed-oil':2},whileCooking:'Continue while the potatoes roast, keeping their timer running. Start the next selected side at its scheduled time; turn the potatoes halfway and check they are crisp before serving.'});
     }
 
     if (picked('cheese')) {
@@ -116,7 +116,7 @@
       task('Bake the cauliflower cheese', ['cauliflower-cheese'],
         'Start about 35–40 minutes before the meat is due out, or use the time on your pack to finish it during the resting time. Put the frozen cauliflower cheese in a shallow ovenproof dish and bake according to the pack. Look for bubbling sauce and check that the middle is steaming hot before serving.',
         'The cauliflower cheese is in the oven. Check the middle is hot before serving.',
-        ['Ovenproof dish', 'Oven gloves']);
+        ['Ovenproof dish', 'Oven gloves'], {whileCooking:'Continue with the next selected side while the cauliflower cheese bakes. Check the centre is hot at its packet time.'});
     }
 
     const roots = ['carrots', 'parsnips'].filter(picked);
@@ -131,7 +131,7 @@
         'Start about 30 minutes before the meat is due out. Toss the prepared ' + rootName +
         ' with their measured oil on a separate tray. Roast in one layer for 30–35 minutes at 180°C fan or 200°C conventional. Turn them halfway. Move on while they roast.',
         'The batons are spaced out so they roast evenly.',
-        ['Roasting tray', 'Oven gloves', 'Spatula'], {ingredientAmounts:{'rapeseed-oil':1}});
+        ['Roasting tray', 'Oven gloves', 'Spatula'], {ingredientAmounts:{'rapeseed-oil':1},whileCooking:'Move on while the roots roast; keep the timer running and turn them halfway. Start the next selected side at its scheduled time.'});
     }
     if (picked('stuffing')) {
       ingredient('sage-onion-stuffing', 'Sage and onion stuffing mix (dry)', 85, 'g', 'Tins & jars', 'Measure the dry mix. Read the pack for the amount of boiling water it needs.');
@@ -139,7 +139,7 @@
       task('Bake the stuffing separately', ['sage-onion-stuffing'],
         'Aim to finish the stuffing shortly after the meat comes out. Use the pack to work backwards from that time. Mix with the amount of boiling water the pack gives for the dry mix you measured. Let it stand as directed. Shape or spread it in a separate ovenproof dish and bake following the pack.',
         'The stuffing is baking in its own dish. Check it is steaming hot in the middle at the end.',
-        ['Mixing bowl', 'Measuring jug', 'Ovenproof dish', 'Oven gloves']);
+        ['Mixing bowl', 'Measuring jug', 'Ovenproof dish', 'Oven gloves'], {whileCooking:'Continue the next selected side while stuffing bakes. Follow the packet, and check the centre is hot before serving.'});
     }
     if (picked('pigs')) {
       ingredient('pigs-in-blankets', 'Pigs in blankets (chilled)', 8, 'whole', 'Meat & fish', 'Keep chilled and count them out just before roasting.');
@@ -147,14 +147,14 @@
       task('Roast the pigs in blankets', ['pigs-in-blankets'],
         'Cook on a separate rimmed tray following the pack. Start them so they finish as the meat rests. Turn them halfway if the pack directs. Wash your hands and utensils after touching the raw sausages. Before serving, probe a thick sausage in the centre. It should reach 75°C and stay there for 30 seconds.',
         'The sausages are in the oven on their own tray. Check them before serving.',
-        ['Rimmed tray', 'Oven gloves', 'Tongs', 'Food thermometer']);
+        ['Rimmed tray', 'Oven gloves', 'Tongs', 'Food thermometer'], {whileCooking:'Move on to the next selected side while the pigs in blankets roast, keeping their own timer running. Check their centres are safely cooked before serving.'});
     }
     if (picked('mash')) {
       ingredient('butter', 'Butter', 25, 'g', 'Dairy & eggs', 'Measure the amount for the mash.');
       ingredient('milk', 'Semi-skimmed milk', 60, 'ml', 'Dairy & eggs', 'Measure the amount and keep chilled until mashing.');
       allergens.add('Milk (mash)');
       task('Put the mash potatoes on', ['potatoes'],
-        'Start about 15 minutes before the meat is due out. Bring the mash potatoes to a boil in fresh water. Once boiling, cook for 15–20 minutes until a fork slides through the largest piece. Move on while they cook.',
+        'Start about 30 minutes before the meat is due out; allow longer for bigger batches or a slow hob. Bring the mash potatoes to a boil in fresh water, then cook for 15–20 minutes after boiling until a fork slides through the largest piece. Move on while they cook, and mash them during the meat’s resting time.',
         'The mash potatoes are simmering in their own pan.', ['Saucepan'], {ingredientAmounts:{potatoes:600}});
     }
 
