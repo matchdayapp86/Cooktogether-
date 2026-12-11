@@ -253,10 +253,11 @@
   function recipeCardPhoto(id){
     const selected=typeof id==='string'&&id.includes('~')?recipeById(id):null;
     if(selected?.household?.vegetarian&&!selected.household.meat)return '';
-    const local = localRecipePhoto(selected?.household?.base||selected?.yorkshireBase||id);
+    const local = localRecipePhoto(selected?.main?.id||selected?.household?.base||selected?.yorkshireBase||id);
     return local ? `<img data-recipe-photo class="recipe-card-photo" src="${esc(local)}" alt="" loading="lazy" decoding="async" >` : stockPhoto(id,true);
   }
   function recipeDetailPhoto(recipe){
+    if(recipe.main)return recipeDetailPhoto(recipe.main);
     if(recipe.household?.vegetarian&&!recipe.household.meat)return '';
     const generated = generatedRecipePhoto(recipe.household?.base||recipe.yorkshireBase||recipe.sundayRoast?.base||recipe.breakfast?.base||recipe.id);
     if(generated)return `<figure class="recipe-photo-figure"><img data-recipe-photo class="recipe-detail-photo" src="${esc(generated)}" alt="${esc(recipe.household?'Serving suggestion for the base recipe':recipe.title)}" width="768" height="512"><figcaption><small>${esc(recipe.household?'Serving suggestion for the base recipe. '+generatedPhotoNote:generatedPhotoNote)}</small></figcaption></figure>`;
@@ -480,6 +481,11 @@ function stageAdvice(recipe,task,next){
  return 'Move straight on after this action. Keep any earlier timers running.';
 }
 function nextTaskTiming(recipe,index,nextIsSauce=false){
+ if(recipe.side){
+  const count=guideTaskCount(recipe.side);
+  if(index===count-1)return 'Set the extra aside as directed. Start the main meal now.';
+  return index<count?nextTaskTiming(recipe.side,index):nextTaskTiming(recipe.main,index-count);
+ }
  const task=currentBeginnerTask(recipe,index),next=currentBeginnerTask(recipe,index+1);
  if(!task)return '';
  if(task.yorkshireBake)return 'Wait until the puddings are hot and crisp. Serve with the hot main dish.';
@@ -1205,7 +1211,8 @@ const GENERIC_TASK_CHECKS = new Set([
 function renderBeginnerTask(r,index){
  const t=currentBeginnerTask(r,index);if(!t)return '';
  const text=scaledInstruction(t.instructions,r,guideServings).replace(/^While the main dish finishes, cook the measured rice/, 'Cook the measured rice'),heat=taskHeat(text),internalTemperature=taskInternalTemperature(text),reminders=guideTimerOptions(r,t,text);
- const illustrationContext={recipeId:t.part?.recipe.id||r.chickenCut?.base||r.household?.base||r.id,taskIndex:t.part?.index??index,skills:t.skills};
+ const original=r.side&&(index<guideTaskCount(r.side)?{recipe:r.side,index}:{recipe:r.main,index:index-guideTaskCount(r.side)});
+ const illustrationContext={recipeId:original?.recipe.id||t.part?.recipe.id||r.chickenCut?.base||r.household?.base||r.id,taskIndex:original?.index??t.part?.index??index,skills:t.skills};
  const authoredActions=t.instructions.trim().split(GUIDE_ACTION_BREAK);
  const actions=text.trim().split(GUIDE_ACTION_BREAK);
  const actionIllustrations=CookIllustrations.selectTaskActions?.(t.instructions,authoredActions,illustrationContext)
@@ -1623,7 +1630,66 @@ function ingredientPreparationHelp(r,i,portions){
     if(!yorkshireDinners.has(plain.split('~')[0])||plain.includes(yorkshireSuffix))return null;
     return addYorkshires(recipeById(plain));
   }
-  const recipeById=id=>typeof id==='string'&&id.endsWith(yorkshireSuffix)?resolveYorkshires(id):RECIPES.find(r=>r.id===id)||
+  // Each option is reviewed against a specific meal. Never auto-select a side.
+  const mayo='garlic-mayo-dip', bbq='smoky-barbecue-sauce', ketchup='homemade-tomato-ketchup',
+    mintDip='mint-tzatziki', hummusDip='fork-mashed-hummus', tahiniDip='lemon-tahini-dressing',
+    salsa='fresh-lime-salsa', guac='chunky-guacamole', honeyDressing='honey-mustard-dressing';
+  const mealSides=new Map([
+    ['oven-fish-chips-peas',[[mayo,'Lemon brightens the fish and creamy garlic goes well with crisp chips.'],[ketchup,'Tangy tomato cuts through the crunchy coating.']]],
+    ['salt-pepper-chicken-wedges',[[mayo,'A cooling dip for peppery wedges.'],[bbq,'Sweet, smoky tomato balances the chilli.']]],
+    ['paprika-chicken-chips-beans',[[bbq,'Smoky tomato builds on the paprika.'],[mayo,'A creamy lemon dip for the chips.']]],
+    ['lemon-crumbed-chicken-peas-potatoes',[[mayo,'Echo the lemon in the crumb with a creamy dip.'],[honeyDressing,'Drizzle over the warm potatoes for a sweet mustard bite.']]],
+    ['turkey-apple-burgers-slaw',[[bbq,'Smoky tomato works with sweet apple and sage.'],[honeyDressing,'Spoon a little over the burger to bring out the apple.']]],
+    ['turkey-sweetcorn-potato-hash',[[ketchup,'Tangy tomato complements the egg and crispy potatoes.'],[salsa,'Lime and chilli wake up the sweetcorn.']]],
+    ['pork-chorizo-pepper-skewers',[[mayo,'Lemon and garlic cut through rich chorizo.'],['balsamic-dressing','Drizzle over the peppers to bring out their sweetness.']]],
+    ['lamb-feta-roasted-pepper-burgers',[[mintDip,'Cool cucumber balances salty feta.'],[hummusDip,'Spread on the bun under the roasted peppers.']]],
+    ['turkish-style-lamb-flatbreads',[[mintDip,'Mint freshens the spiced lamb.'],[tahiniDip,'Drizzle nutty sesame and lemon over the cumin filling.']]],
+    ['halloumi-pepper-mushroom-skewers',[[mintDip,'Cool cucumber balances salty halloumi.'],[hummusDip,'Spread inside the pitta before adding the grilled vegetables.']]],
+    ['chicken-cheddar-quesadillas',[[salsa,'Sharp lime cuts through melted cheddar.'],[guac,'Creamy avocado softens the smoky paprika.']]],
+    ['lunch-black-bean-quesadillas',[[salsa,'Fresh tomatoes lift the earthy beans.'],[guac,'A creamy dip for the crisp tortilla wedges.']]],
+    ['beef-sweetcorn-quesadillas',[[salsa,'Sharp tomato and chilli balance the sweetcorn.'],[guac,'Cool avocado complements the spiced mince.']]],
+    ['chicken-fajita-rice-bowls',[[salsa,'Spoon over the rice for a juicy tomato topping.'],[guac,'Cool avocado balances the fajita spices.']]],
+    ['cajun-chicken-corn-potato-skillet',[[salsa,'Fresh lime and tomato balance the sweetcorn.'],[mayo,'Cool the Cajun heat with a creamy potato dip.']]],
+    ['chicken-black-bean-burrito-bowls',[[salsa,'Bright tomato and lime lift the beans and rice.'],[guac,'Avocado adds a creamy contrast to the crunchy cucumber.']]]
+  ]);
+  function pairedRecipe(id){
+    const [base,key,...rest]=id.split('~side-');
+    if(rest.length||!mealSides.get(base)?.some(([k])=>k===key))return;
+    const main=recipeById(base),side=recipeById(key);
+    if(!main||!side)return;
+    const prefix=k=>'side-'+k, hot=side.requiredAppliances.includes('hob');
+    const extra=side.ingredients.map(([k,name,q,...tail])=>[prefix(k),name+' (extra)',q*main.servings/side.servings,...tail]);
+    const before=guideTasks(side).map((t,i,list)=>({...t,title:side.title+' · '+t.title,uses:t.uses.map(prefix),
+      instructions:i!==list.length-1?t.instructions:hot?
+        t.instructions.replace('Serve warm.','')+' Set aside in a heatproof bowl to cool while you make the meal.':
+        t.instructions+' Cover and refrigerate until serving.'}));
+    const tasks=[...before,...guideTasks(main).map((t,i,list)=>({...t,instructions:t.instructions+(i===list.length-1?' Serve with the '+side.title.toLowerCase()+' on the side.':'')}))];
+    const allergens=[...new Set([...(main.safety?.recipeAllergens||main.allergens||[]),...side.allergens])];
+    const cost=recipeCost(main,main.servings);
+    return {...main,id,main,side,reviewStatus:'Kitchen test pending',title:main.title+' + '+side.title,time:main.time+side.time,
+      cost:cost==null?null:cost+recipeCost(side,main.servings),ingredients:[...main.ingredients,...extra],
+      prep:{...main.prep,...Object.fromEntries(side.ingredients.map(([k])=>[prefix(k),side.prep[k]]))},
+      get firstPrep(){return [...extra.map(i=>i[0]),...(main.firstPrep||FIRST_PREP_INGREDIENTS[base]||[])];},
+      beginnerTasks:tasks,steps:tasks.map(t=>t.instructions),allergens,safety:{...main.safety,recipeAllergens:allergens},
+      requiredAppliances:[...new Set([...(applianceProfile.needsFor(main)[0]||[]),...side.requiredAppliances])]};
+  }
+  // Keep extra prep amounts distinct in Cook Along but use the original pantry keys for shopping.
+  function stockRows(r){
+    return r.side?[...r.main.ingredients,...r.side.ingredients.map(([k,name,q,...tail])=>[k,name,q*r.servings/r.side.servings,...tail])]:r.ingredients;
+  }
+  function sideChoices(r,n,day){
+    const base=r.main?.id||r.id,options=mealSides.get(base);
+    if(!options)return '';
+    const picked=r.side;
+    const row=(id,label,info)=>'<label class="side-option"><input type="radio" name="meal-side" value="'+esc(id)+'" '+(id===r.id?'checked':'')+'><span><strong>'+esc(label)+'</strong><small>'+esc(info)+'</small></span></label>';
+    return '<fieldset class="meal-sides" '+(day&&state.cooked[day]?'disabled':'')+'><legend>Fancy an extra?</legend>'+
+      row(base,'Just the meal','')+options.map(([key,why])=>{
+        const side=recipeById(key);
+        return row(base+'~side-'+key,side.title,why+' +'+side.time+' min · est. '+pounds(recipeCost(side,n))+' extra'+(side.requiredAppliances.includes('hob')?' · Hob needed':''));
+      }).join('')+'<div aria-live="polite">'+(picked?'<strong>Extra ingredients for '+n+'</strong><ul>'+picked.ingredients.filter(i=>i[4]!=='Kitchen').map(i=>'<li>'+esc(i[1])+' · '+esc(recipeItemAmount(picked,i,n))+'</li>').join('')+'</ul>'+(picked.allergens.length?'Check allergens including '+esc(picked.allergens.join(', '))+'. ':''):'')+
+      (day?'Changes update this meal and your shopping list.':'Add the meal to your week to update your shopping list.')+'</div></fieldset>';
+  }
+  const recipeById=id=>typeof id==='string'&&id.includes('~side-')?pairedRecipe(id):typeof id==='string'&&id.endsWith(yorkshireSuffix)?resolveYorkshires(id):RECIPES.find(r=>r.id===id)||
     (typeof id==='string'&&id.includes('~table-')&&tableRecipe(id))||
     (typeof id==='string'&&id.includes('~')&&householdMeals?.resolve(id,RECIPES.find(r=>r.id===id.split('~')[0]),scaledInstruction))||
     chickenCuts?.resolve(id)||sundayRoasts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
@@ -1653,7 +1719,7 @@ function ingredientPreparationHelp(r,i,portions){
   // Ingredient rows may set a sixth value of true for an optional ingredient.
   function ingredientCatalogue(){
     const map=new Map();
-    for(const r of [...RECIPES,...(sundayRoasts?.allTrimmings||[]),...(window.COOK_LEGACY_RECIPES||[])])for(const ingredient of r.ingredients){
+    for(const r of [...RECIPES,...(sundayRoasts?.allTrimmings||[]),...(window.COOK_LEGACY_RECIPES||[])])for(const ingredient of stockRows(r)){
       const [id,name,,,aisle,optional]=ingredient;
       if(aisle==='Kitchen')continue;
       const {unit}=recipeStockMeasure(r,ingredient,r.servings),key=pantryKey(id,unit);
@@ -1737,7 +1803,7 @@ function ingredientPreparationHelp(r,i,portions){
       // Old cooked markers have no itemised stock record; never re-deduct them on upgrade.
       if(Array.isArray(row.used)){
         const recipe=recipeById(row.id);
-        const allowed=new Set([...recipe.ingredients.map(i=>pantryKey(i[0],recipeStockMeasure(recipe,i,recipe.servings).unit)),...(planned.sauceEnabled?sauceItemsForPlan(planned).map(x=>x.key):[])]);
+        const allowed=new Set([...stockRows(recipe).map(i=>pantryKey(i[0],recipeStockMeasure(recipe,i,recipe.servings).unit)),...(planned.sauceEnabled?sauceItemsForPlan(planned).map(x=>x.key):[])]);
         const seen=new Set(),used=[];
         for(const part of row.used.slice(0,80)){
           if(typeof part?.key!=='string')continue;
@@ -1842,7 +1908,7 @@ function ingredientPreparationHelp(r,i,portions){
     const add=item=>{const existing=items.get(item.key);if(existing)existing.qty+=item.qty;else items.set(item.key,{...item})};
     meals.forEach(p=>{
       const r=recipeById(p.id);
-      r.ingredients.forEach(ingredient=>{
+      stockRows(r).forEach(ingredient=>{
         const [id,name,,,aisle,optional]=ingredient;
         if(optional||aisle==='Kitchen')return;
         const measure=recipeStockMeasure(r,ingredient,p.servings);
@@ -2084,15 +2150,16 @@ function ingredientPreparationHelp(r,i,portions){
     cookReviewPlanDate=plan?.date;cookReviewPortions=portions;
     const prev=new Map((prior?.used||[]).map(i=>[i.key,i]));
     const priorExtras=new Map((prior?.extras||[]).map(i=>[i.sourceKey,i]));
-    cookReviewItems=recipe.ingredients.map(ingredient=>{
+    cookReviewItems=(recipe.main||recipe).ingredients.map(ingredient=>{
       const [ingredientId,name,,,aisle,optional]=ingredient;
       const normal=recipeStockMeasure(recipe,ingredient,portions),key=pantryKey(ingredientId,normal.unit),previous=prev.get(key),extra=priorExtras.get(key);
       return {id:ingredientId,key,name,unit:normal.unit,aisle,recipeQty:Math.round(normal.qty*100)/100,
         used:previous?previous.qty:optional?0:Math.round(normal.qty*100)/100,
         substitute:extra?{name:extra.name,unit:extra.unit,qty:extra.qty}:null};
     });
-    if(day&&plan?.sauceEnabled){
-      for(const extra of sauceItemsForPlan(plan)){
+    if(recipe.side||(day&&plan?.sauceEnabled)){
+      const extras=recipe.side?shopIngredients([{id:recipe.side.id,servings:portions}]):sauceItemsForPlan(plan);
+      for(const extra of extras){
         const existing=cookReviewItems.find(x=>x.key===extra.key);
         const previous=prev.get(extra.key),replaced=priorExtras.get(extra.key);
         if(existing){
@@ -3960,7 +4027,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const nameKey = name.toLowerCase();
       if(!equipment.has(nameKey))equipment.set(nameKey,name);
     };
-    if(needsChoppingBoard){
+    if(recipe.side){
+      recipe.side.accompanimentTools.filter(x=>!['Knife and chopping board','Measuring jug or measuring spoons'].includes(x)).forEach(add);
+      if(recipe.side.requiredAppliances.includes('hob'))add('Heatproof serving bowl');
+    }
+    if(needsChoppingBoard||recipe.side?.accompanimentTools.includes('Knife and chopping board')){
       add('Chopping board');
       add('Knife');
     }
@@ -4113,6 +4184,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }else exitGuide();
   }
   function renderRecipeNutrition(recipe, portions, day){
+    if(recipe.side)return '<p class="recipe-portions-note">Nutrition covers the main meal only. The optional extra is excluded.</p>'+renderRecipeNutrition(recipe.main,portions,null);
     const previous=document.querySelector('.recipe-nutrition');
     const keepOpen=previous?.open&&previous.dataset.nutritionRecipe===(recipe.breakfast?.base||recipe.id);
     return window.CookNutrition.render(recipe,portions,sauceFor(recipe),Boolean(day&&state.plan[day]?.sauceEnabled),keepOpen);
@@ -4205,6 +4277,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       toast('This meal is already recorded as cooked. Add it again to change your choices.');
       return false;
     }
+    const chosenDay=document.getElementById('meal-day-top')?.value;
     recipePreviewPortions=portions;
     if(planned){
       state.plan[day].id=next.id;
@@ -4220,11 +4293,15 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const scroll=window.scrollY;
     recipePreviewKey=next.id+'|'+(planned?day:'recipe');
     showRecipe(next.id,planned?day:null);
+    keepMealDay(chosenDay);
     window.scrollTo?.({top:scroll,behavior:'instant'});
     document.querySelector(focusSelector)?.focus({preventScroll:true});
     return true;
   }
-  function showRecipe(id,day){renderGlobalBeginnerTimers();const r=recipeById(id);if(!r)return;const tested=kitchenTestFor(r);visibleRecipeId=id;const activeDay=day&&state.plan[day]?.id===id?day:null;const previewKey=id+'|'+(activeDay||'recipe');if(previewKey!==recipePreviewKey){recipePreviewKey=previewKey;recipePreviewPortions=activeDay?state.plan[activeDay].servings:r.servings;}if(r.fixedBatch)recipePreviewPortions=r.servings;const recipePortions=recipePreviewPortions;const defaultDay=pendingDay||orderedDays().find(d=>!state.plan[d])||orderedDays()[0];const origin=recipePage?.page||'recipes';
+  function keepMealDay(day){
+    if(day&&document.querySelector('.meal-sides'))document.querySelectorAll('[data-plan-sync="day"]').forEach(el=>el.value=day);
+  }
+  function showRecipe(id,day){renderGlobalBeginnerTimers();const r=recipeById(id);if(!r)return;const tested=kitchenTestFor(r);visibleRecipeId=id;const activeDay=day&&state.plan[day]?.id===id?day:null;const previewKey=id+'|'+(activeDay||'recipe');if(previewKey!==recipePreviewKey){recipePreviewKey=previewKey;recipePreviewPortions=activeDay?state.plan[activeDay].servings:r.servings;}if(r.fixedBatch)recipePreviewPortions=r.servings;const recipePortions=recipePreviewPortions;const defaultDay=activeDay||pendingDay||orderedDays().find(d=>!state.plan[d])||orderedDays()[0];const origin=recipePage?.page||'recipes';
     const sauce = activeDay && state.plan[activeDay].sauceEnabled ? sauceFor(r) : null;
     const cost = recipeCost(r, recipePortions, sauce);
     const photo = recipeDetailPhoto(r);
@@ -4239,7 +4316,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       </header>
       ${photo?`<div class="recipe-overview-photo">${photo}</div>`:''}
       <div class="recipe-overview-setup">
-    <section class="recipe-quick-plan" aria-label="Add this recipe to your meal planner"><h2 class="recipe-quick-plan-title">Add to your week</h2><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedDays().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></section>
+    <section class="recipe-quick-plan" aria-label="Add this recipe to your meal planner"><h2 class="recipe-quick-plan-title">Add to your week</h2><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedDays().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div>${sideChoices(r,recipePortions,activeDay)}<button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></section>
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
         ${canOfferSharedMeal(r)?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
         ${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
@@ -4255,7 +4332,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     document.title=r.title+' | It’s Cooking Simple';
     const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
   }
-  document.addEventListener('change',event=>{const source=event.target;if(!['meal-day','meal-day-top','meal-portions','meal-portions-top'].includes(source?.id))return;const other=document.getElementById(({ 'meal-day':'meal-day-top','meal-day-top':'meal-day','meal-portions':'meal-portions-top','meal-portions-top':'meal-portions'})[source.id]);if(other)other.value=source.value;});
+  document.addEventListener('change',event=>{const source=event.target;if(!['meal-day','meal-day-top','meal-portions','meal-portions-top'].includes(source?.id))return;const other=document.getElementById(({ 'meal-day':'meal-day-top','meal-day-top':'meal-day','meal-portions':'meal-portions-top','meal-portions-top':'meal-portions'})[source.id]);if(other)other.value=source.value;
+    if(source.id.startsWith('meal-portions')&&document.querySelector('.meal-sides')){
+      const view=document.getElementById('recipe-view-portions');
+      view.value=source.value;view.dispatchEvent(new Event('change',{bubbles:true}));
+      document.getElementById(source.id)?.focus({preventScroll:true});
+    }
+  });
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
   function filteredPickerRecipes(){
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
@@ -4646,9 +4729,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const recipe=recipeById(id),day=pickerDay,servings=Math.min(12,pickerServings);
       if(!day||!recipe)return;
       dismissMealPicker(()=>{
-        if(yorkshireBase(recipe)||recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
+        if(mealSides.has(id)||yorkshireBase(recipe)||recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
           const planned=recipeById(state.plan[day]?.id);
-          const selectedId=planned?.yorkshireBase===id||planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
+          const selectedId=planned?.main?.id===id||planned?.yorkshireBase===id||planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
           pendingDay=day;
           recipePreviewKey=selectedId+'|recipe';
           recipePreviewPortions=servings;
@@ -4830,6 +4913,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       updatePickerResults(true);
       return;
     }
+    if(el.name==='meal-side'&&visibleRecipeId){
+      const next=recipeById(el.value);
+      if(next)applyRecipeChoice(next,recipePreviewPortions,'[name="meal-side"]:checked');
+      return;
+    }
     if(el.hasAttribute('data-yorkshires')&&visibleRecipeId){
       const r=recipeById(visibleRecipeId);
       const next=el.checked?addYorkshires(r):recipeById(r.id.slice(0,-yorkshireSuffix.length));
@@ -4874,7 +4962,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         state.plan[day].servings=n;save();
       }
       const scroll=window.scrollY;
+      const chosenDay=document.getElementById('meal-day-top')?.value;
       showRecipe(visibleRecipeId,day!=='recipe'?day:null);
+      keepMealDay(chosenDay);
       window.scrollTo?.({top:scroll,behavior:'instant'});
       document.getElementById('recipe-view-portions')?.focus({preventScroll:true});
       return;
