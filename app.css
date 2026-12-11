@@ -1290,3 +1290,14 @@ body.picker-open{overflow:hidden}
   .picker-card .picker-card-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
   .picker-card .picker-details-btn, .picker-card .picker-choose-btn { width: 100%; min-width: 0; justify-content: center; white-space: normal; overflow-wrap: normal; word-break: normal; }
 }
+
+/* Keep everyday actions and step quantities readable on narrow screens. */
+.bulk-pantry-button { width:100%; margin: 0 0 12px; }
+.bulk-pantry-list { display:grid; gap:8px; max-height:48vh; overflow:auto; }
+.bulk-pantry-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:10px; border:1px solid #dce8d8; border-radius:10px; }
+.bulk-pantry-row small { display:block; color:#536b5a; }
+.bulk-pantry-row input { width:76px; max-width:100%; padding:8px 4px; border:1px solid #b8cdb9; border-radius:8px; font-size:16px; }
+.steps-list .overview-ingredient-chips { list-style:none; display:flex; flex-wrap:wrap; gap:6px; margin:9px 0 4px; padding:0; }
+.steps-list .overview-ingredient-chips li { list-style:none; display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:3px; margin:0; padding:5px 8px; border:1px solid #d9e5d6; border-radius:8px; background:#f0f6ec; font-size:12px; line-height:1.4; color:#315d46; }
+.steps-list .overview-ingredient-chips li::before { content:none; }
+.overview-ingredient-chips small { font-size:10px; color:#536b5a; }
