@@ -3826,6 +3826,10 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   ]);
   const PREP_TOOL_PLACEHOLDERS = /^(?:fridge|cookware already in use|pan from the previous step|clean utensils for the action described|clean hands or utensils|soap and running water)$|\balready in use$/i;
   const PREP_EQUIPMENT_OVERRIDES = {
+    'shepherds-pie': {tools:['Large saucepan with lid','Large frying pan','Ovenproof baking dish','Baking tray','Peeler','Chopping board','Knife','Kitchen scales, measuring spoons and jug','Bowl for the vegetables','Plate for the browned mince','Heatproof spoon','Clean spoon','Fork','Colander','Masher','Oven gloves','Heatproof mat','Serving spoon and plates'],note:'Use the same saucepan for boiling and mashing the potatoes. Use the same frying pan for browning the mince and making the filling. Wash utensils that touched raw mince before using them for cooked food.'},
+    'lamb-koftas': {tools:['Kitchen scales and measuring spoons','Knife and chopping board','Box grater (fine and coarse sides)','3 bowls (yoghurt, raw lamb and salad)','Cover for the yoghurt bowl','Spoon','Large non-stick frying pan','Tongs','Food thermometer','Skewers (optional)'],note:'Grate the onion into the bowl you will use for the mince, or finely dice it. Keep the yoghurt and salad away from raw mince; wash your hands and utensils after handling it. Clean and dry the frying pan before warming the flatbreads.'},
+    'pesto-chicken': {tools:['Kitchen scales and measuring spoons','Large saucepan','Large frying pan with lid (lid only if needed to wilt spinach)','Knife and 2 chopping boards (one for raw chicken)','Small bowl or dish','Colander','Heatproof mug for pasta water','Oven gloves for draining','Heatproof spatula','Tongs','Spoon','Serving bowls','Food thermometer'],note:'Cook the pasta in the saucepan while preparing the chicken and vegetables. Keep the raw chicken board separate and wash the knife and tongs before using them for cooked food.'},
+    'beef-bolognese': {tools:['Kitchen scales, measuring spoons and jug','Chopping board and knife','Grater','Deep frying pan or casserole with lid','Large saucepan for spaghetti','Heatproof spoon','Clean plate for browned mince','Colander','Heatproof mug for pasta water','Clean tasting spoon','Serving plates'],note:'Use one deep pan for browning the mince and cooking the sauce, plus a separate saucepan for the spaghetti. Wash utensils after raw mince contact.'},
     'lunch-cheddar-tomato-toasties': {tools:['Kitchen scales','Grater','Chopping board and knife','Kitchen paper','Bowl for the grated cheese','Table knife','Large non-stick frying pan','Wide spatula'],note:'Soften the butter before assembling the sandwiches.'},
     'chicken-satay-cucumber-rice': {
       tools: [
@@ -3894,8 +3898,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(equipment.has('kitchen scales')||equipment.has('measuring jug'))equipment.delete('kitchen scales or measuring jug');
     // An ordinary large heatproof spoon can do the same stirring and mixing jobs.
     if(equipment.has('heatproof spoon')||equipment.has('heatproof spoon or spatula'))equipment.delete('large spoon');
-    if(equipment.has('heatproof spoon')||equipment.has('spatula')||equipment.has('spatula (turner)'))equipment.delete('heatproof spoon or spatula');
-    if(equipment.has('heatproof spoon')||equipment.has('spoon')||equipment.has('spatula')||equipment.has('spatula (turner)'))equipment.delete('spoon or spatula');
+    if(equipment.has('heatproof spoon')||equipment.has('spatula'))equipment.delete('heatproof spoon or spatula');
+    if(equipment.has('heatproof spoon')||equipment.has('spoon')||equipment.has('spatula'))equipment.delete('spoon or spatula');
     // Keep explicitly separate vessels, raw-food boards and counted utensils intact.
     if(equipment.has('mixing bowl')||equipment.has('bowl')||equipment.has('small bowl')){
       const hasPan=[...equipment.keys()].some(name=>/\b(?:saucepan|frying pan|wok|casserole)\b/.test(name));
