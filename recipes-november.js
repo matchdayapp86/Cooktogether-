@@ -7211,13 +7211,6 @@
         "Fresh produce"
       ],
       [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
-      ],
-      [
         "peppers",
         "Mixed peppers",
         250,
@@ -7275,21 +7268,21 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Keep the lime juice covered in the fridge until serving.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the onion, garlic, peppers and cannellini beans in the slow cooker.",
+      "Use a large jug. Stir the cumin and chilli flakes into the chicken stock. Place the raw chicken pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Switch off the cooker, then stir in the measured sour cream. Do not boil after adding it. Just before serving, stir in a little of the measured lime juice and taste. Add more a little at a time if you want more lime flavour.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
+      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -7305,8 +7298,8 @@
           "peppers",
           "lime"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Lime: Wash, cut in half and squeeze into a bowl; remove pips. Keep the lime juice covered in the fridge until serving.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -7320,7 +7313,7 @@
         "uses": [
           "chicken-thighs"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -7330,38 +7323,37 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "chicken-thighs",
-          "olive-oil"
+          "onion",
+          "garlic",
+          "peppers",
+          "cannellini-beans"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the onion, garlic, peppers and cannellini beans in the slow cooker.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker",
+          "Sieve"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "peppers",
-          "cannellini-beans",
+          "chicken-thighs",
           "ground-cumin",
           "chilli-flakes",
           "chicken-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Stir the cumin and chilli flakes into the chicken stock. Place the raw chicken pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -7412,7 +7404,7 @@
       {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once.",
+        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -7426,7 +7418,6 @@
       "chicken-thighs": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "peppers": "Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
       "cannellini-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "ground-cumin": "Measure the amount shown.",
@@ -7439,7 +7430,7 @@
     "flavour": "A mild, creamy white-bean chilli with lime.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)",
@@ -7503,13 +7494,6 @@
         "Fresh produce"
       ],
       [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
-      ],
-      [
         "carrots",
         "Carrots",
         300,
@@ -7560,21 +7544,21 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Put the carrots in the bottom of the slow cooker. Add the onion and garlic on top.",
+      "Use a large jug. Mix the soy sauce, honey and cider vinegar with the chicken stock. Place the raw chicken pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
+      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -7589,8 +7573,8 @@
           "garlic",
           "carrots"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -7603,7 +7587,7 @@
         "uses": [
           "chicken-thighs"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -7613,38 +7597,36 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "chicken-thighs",
-          "olive-oil"
+          "carrots",
+          "onion",
+          "garlic"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Put the carrots in the bottom of the slow cooker. Add the onion and garlic on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "carrots",
+          "chicken-thighs",
           "soy-sauce",
           "honey",
           "cider-vinegar",
           "chicken-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the soy sauce, honey and cider vinegar with the chicken stock. Place the raw chicken pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -7694,7 +7676,7 @@
       {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once.",
+        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -7708,7 +7690,6 @@
       "chicken-thighs": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "soy-sauce": "Measure the amount shown.",
       "honey": "Measure the amount shown.",
@@ -7720,7 +7701,7 @@
     "flavour": "Sweet garlic-soy sauce, thickened at the end.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Soya",
@@ -8065,7 +8046,7 @@
       [
         "olive-oil",
         "Olive oil",
-        2,
+        1,
         "tbsp",
         "Cupboard"
       ],
@@ -8127,11 +8108,11 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
       "Peel and finely dice the onion. Peel and crush the garlic. Peel the carrots and cut them into 1 cm cubes. Halve the apricots. Drain and rinse the chickpeas.",
-      "Keep the boneless, skinless chicken thighs whole. Take them out of the fridge when you are ready to load the slow cooker or to brown them first. Wash your hands after handling raw chicken.",
-      "You can put the raw thighs straight into the slow cooker. For extra colour and flavour, heat 1 tbsp of the olive oil in a heavy frying pan over medium-high heat. Brown the whole thighs for 5–7 minutes per batch, turning to colour both sides, then move straight on to load the cooker.",
-      "Put the diced carrots at the bottom of the slow cooker. Add the whole thighs straight from the fridge, or add the browned thighs and any juices if you chose to brown them. Add the onion, garlic, chickpeas, apricots, cumin, cinnamon, tomatoes and stock. If you skipped browning, add 1 tbsp of the olive oil now. Spoon some of the liquid over the thighs and fit the lid.",
+      "Leave the boneless, skinless chicken thighs whole and chilled until the vegetables are in the cooker.",
+      "Put the carrots in the bottom of the slow cooker. Add the onion, garlic, dried apricots and chickpeas on top.",
+      "Use a large jug. Stir the cumin, cinnamon and chopped tomatoes into the chicken stock. Place the raw whole chicken thighs on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for about 6 hours with the lid on. Do not use WARM to cook raw food. Once the cooker is running, read the next step so you know when to start your side. When the chicken is due to finish, check it as follows. Check the thickest part of the largest thighs with a clean food thermometer. It should reach at least 75°C for 30 seconds. If the chicken is below temperature or still firm, carry on cooking and check again.",
       "Choose either mash or wedges and start your side while the chicken finishes. For wedges, allow about three quarters of an hour including prep and preheating. Heat the oven to 180°C fan. Scrub the potatoes and cut them lengthways into wedges about 2 cm thick at the widest point. Toss with the tablespoon of olive oil reserved for the side and spread in one layer on a lined tray. Roast for 25–30 minutes, turning halfway through, until golden and tender. For mash, allow about half an hour including prep. Peel the potatoes, cut them into 2.5 cm chunks and cover them with cold water in a saucepan. Bring to the boil, then simmer for 15–20 minutes until a fork slides in easily. Save a little cooking water, drain the potatoes and let them steam-dry briefly. Mash with the tablespoon of olive oil reserved for the side and add a splash of the cooking water if needed.",
       "Serve the chicken and its sauce with your mash or wedges. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -8140,7 +8121,7 @@
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -8173,7 +8154,7 @@
         "uses": [
           "chicken-thighs"
         ],
-        "instructions": "Keep the boneless, skinless chicken thighs whole. Take them out of the fridge when you are ready to load the slow cooker or to brown them first. Wash your hands after handling raw chicken.",
+        "instructions": "Leave the boneless, skinless chicken thighs whole and chilled until the vegetables are in the cooker.",
         "check": "The thighs are whole and ready for the cooker.",
         "skills": [],
         "tools": [
@@ -8182,42 +8163,38 @@
         "sourceStage": 2
       },
       {
-        "title": "Optional: brown the whole thighs",
+        "title": "Layer the vegetables",
         "uses": [
-          "chicken-thighs",
-          "olive-oil"
+          "carrots",
+          "onion",
+          "garlic",
+          "dried-apricots",
+          "chickpeas"
         ],
-        "instructions": "You can put the raw thighs straight into the slow cooker. For extra colour and flavour, heat 1 tbsp of the olive oil in a heavy frying pan over medium-high heat. Brown the whole thighs for 5–7 minutes per batch, turning to colour both sides, then move straight on to load the cooker.",
-        "check": "Go straight to the next step, whether you browned the thighs or kept them raw.",
+        "instructions": "Put the carrots in the bottom of the slow cooker. Add the onion, garlic, dried apricots and chickpeas on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy frying pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "carrots",
           "chicken-thighs",
-          "onion",
-          "garlic",
-          "chickpeas",
-          "dried-apricots",
           "ground-cumin",
           "ground-cinnamon",
           "chopped-tomatoes",
-          "chicken-stock",
-          "olive-oil"
+          "chicken-stock"
         ],
-        "instructions": "Put the diced carrots at the bottom of the slow cooker. Add the whole thighs straight from the fridge, or add the browned thighs and any juices if you chose to brown them. Add the onion, garlic, chickpeas, apricots, cumin, cinnamon, tomatoes and stock. If you skipped browning, add 1 tbsp of the olive oil now. Spoon some of the liquid over the thighs and fit the lid.",
+        "instructions": "Use a large jug. Stir the cumin, cinnamon and chopped tomatoes into the chicken stock. Place the raw whole chicken thighs on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The ingredients are in the slow cooker and within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -8268,7 +8245,7 @@
       "chicken-thighs": "Keep the boneless, skinless thighs whole and chilled until you are ready to cook.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure 1 tbsp for the chicken and set aside a second tablespoon for your chosen potato side.",
+      "olive-oil": "Reserve 1 tbsp for the mash or wedges.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "chickpeas": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "dried-apricots": "Cut each apricot in half with clean kitchen scissors.",
@@ -8280,8 +8257,8 @@
     },
     "flavour": "Apricots add gentle sweetness to a cumin-spiced chicken stew.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
-    "reviewStatus": "Kitchen-tested at home with couscous on 26 November 2026. The tester found the original quantities and timings accurate. The mash and wedges are pending a kitchen test.",
-    "instructionVersion": 31,
+    "reviewStatus": "Kitchen-tested with couscous on 26 November 2026. The revised method and potato sides still need a kitchen test.",
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)"
@@ -8310,7 +8287,7 @@
     "time": 530,
     "servings": 4,
     "cost": 0,
-    "description": "Pears soften into a savoury pork and thyme sauce. Slow cooker: LOW for 8 hours, plus preparation and finishing. Fixed four-portion batch.",
+    "description": "Pears soften into a savoury pork and thyme sauce. The potatoes cook in the sauce. Slow cooker: LOW for 8 hours, plus preparation and finishing. Fixed four-portion batch.",
     "tags": [
       "Pork",
       "Slow Cooker",
@@ -8341,13 +8318,6 @@
         3,
         "cloves",
         "Fresh produce"
-      ],
-      [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
       ],
       [
         "pears",
@@ -8400,21 +8370,20 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Pears: Wash, core and cut into 2cm chunks. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
-      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Pears: Wash, core and cut into 2cm chunks. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Put the potatoes and carrots in the bottom of the slow cooker. Add the onion, garlic and pears on top.",
+      "Use a large jug. Mix the thyme and cider vinegar with the chicken stock. Place the raw pork pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
+      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots. If still firm, cover and continue on LOW until tender.",
       "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened.",
-      "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
+      "Spoon the meat, potatoes and vegetables into bowls and ladle the sauce over them. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -8431,8 +8400,8 @@
           "carrots",
           "potatoes"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Pears: Wash, core and cut into 2cm chunks. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Pears: Wash, core and cut into 2cm chunks. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -8445,7 +8414,7 @@
         "uses": [
           "pork-shoulder"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -8455,38 +8424,37 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "pork-shoulder",
-          "olive-oil"
+          "potatoes",
+          "carrots",
+          "onion",
+          "garlic",
+          "pears"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Put the potatoes and carrots in the bottom of the slow cooker. Add the onion, garlic and pears on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "pears",
-          "carrots",
+          "pork-shoulder",
           "dried-thyme",
           "cider-vinegar",
           "chicken-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the thyme and cider vinegar with the chicken stock. Place the raw pork pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -8495,12 +8463,13 @@
         "uses": [
           "pork-shoulder"
         ],
-        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
+        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots. If still firm, cover and continue on LOW until tender.",
         "check": "The dish is hot throughout and its meat or vegetables are fully tender.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Food thermometer"
+          "Food thermometer",
+          "Fork"
         ],
         "sourceStage": 5
       },
@@ -8519,49 +8488,34 @@
         "sourceStage": 6
       },
       {
-        "title": "Boil potatoes",
-        "uses": [
-          "potatoes"
-        ],
-        "instructions": "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-        "check": "Potatoes are tender.",
-        "skills": [],
-        "tools": [
-          "Saucepan",
-          "Colander"
-        ],
-        "sourceStage": 7
-      },
-      {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating.",
+        "instructions": "Spoon the meat, potatoes and vegetables into bowls and ladle the sauce over them. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
           "Clean serving utensils",
           "Plates or bowls"
         ],
-        "sourceStage": 8
+        "sourceStage": 7
       }
     ],
     "prep": {
       "pork-shoulder": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "pears": "Wash, core and cut into 2cm chunks.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "dried-thyme": "Measure the amount shown.",
       "cider-vinegar": "Measure the amount shown.",
       "chicken-stock": "Measure prepared liquid, not dry stock powder; make stock to the packet dilution.",
       "cornflour": "Measure the amount shown.",
-      "potatoes": "Peel and cut into 2cm chunks."
+      "potatoes": "Peel and cut into 2 cm chunks for the bottom of the slow cooker."
     },
     "flavour": "Pears soften into a savoury pork and thyme sauce.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Sulphites (check vinegar)",
@@ -8623,13 +8577,6 @@
         "Fresh produce"
       ],
       [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
-      ],
-      [
         "peppers",
         "Mixed peppers",
         250,
@@ -8680,11 +8627,11 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Put the onion, garlic and peppers in the slow cooker.",
+      "Use a large jug. Mix the orange juice, cumin, smoked paprika and tomato purée with the chicken stock. Place the raw pork pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Use two clean forks to pull the cooked pork into small strands. Moisten with its hot sauce, fill the split rolls and serve immediately."
@@ -8693,7 +8640,7 @@
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -8708,8 +8655,8 @@
           "garlic",
           "peppers"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -8722,7 +8669,7 @@
         "uses": [
           "pork-shoulder"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -8732,39 +8679,37 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "pork-shoulder",
-          "olive-oil"
+          "onion",
+          "garlic",
+          "peppers"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Put the onion, garlic and peppers in the slow cooker.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "peppers",
+          "pork-shoulder",
           "ground-cumin",
           "smoked-paprika",
           "tomato-puree",
           "orange",
           "chicken-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the orange juice, cumin, smoked paprika and tomato purée with the chicken stock. Place the raw pork pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -8813,7 +8758,6 @@
       "pork-shoulder": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "peppers": "Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
       "ground-cumin": "Measure the amount shown.",
       "smoked-paprika": "Measure the amount shown.",
@@ -8825,7 +8769,7 @@
     "flavour": "Citrus and cumin season tender pork for soft rolls.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)",
@@ -8854,7 +8798,7 @@
     "time": 530,
     "servings": 4,
     "cost": 0,
-    "description": "A creamy mustard sauce added after the pork becomes tender. Slow cooker: LOW for 8 hours, plus preparation and finishing. Fixed four-portion batch.",
+    "description": "A creamy mustard sauce added after the pork becomes tender. The potatoes cook in the sauce. Slow cooker: LOW for 8 hours, plus preparation and finishing. Fixed four-portion batch.",
     "tags": [
       "Pork",
       "Slow Cooker",
@@ -8886,13 +8830,6 @@
         3,
         "cloves",
         "Fresh produce"
-      ],
-      [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
       ],
       [
         "mushrooms",
@@ -8952,21 +8889,20 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mushrooms: Wipe clean and cut into thin slices. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
-      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mushrooms: Wipe clean and cut into thin slices. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Put the potatoes and carrots in the bottom of the slow cooker. Add the onion, garlic and mushrooms on top.",
+      "Use a large jug. Stir the mustard and thyme into the chicken stock. Place the raw pork pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
+      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots. If still firm, cover and continue on LOW until tender.",
       "Mix the cornflour with an equal volume of cold water in a cup. Stir into the cooker, switch to HIGH, cover and cook for 20–30 minutes until thickened. Switch off the cooker, then stir in the measured double cream. Do not boil after adding it.",
-      "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
+      "Spoon the meat, potatoes and vegetables into bowls and ladle the sauce over them. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -8983,8 +8919,8 @@
           "carrots",
           "potatoes"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mushrooms: Wipe clean and cut into thin slices. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mushrooms: Wipe clean and cut into thin slices. Carrots: Peel and cut into small 1cm cubes. Potatoes: Peel and cut into 2cm chunks.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -8997,7 +8933,7 @@
         "uses": [
           "pork-shoulder"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -9007,38 +8943,37 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "pork-shoulder",
-          "olive-oil"
+          "potatoes",
+          "carrots",
+          "onion",
+          "garlic",
+          "mushrooms"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Put the potatoes and carrots in the bottom of the slow cooker. Add the onion, garlic and mushrooms on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "mushrooms",
-          "carrots",
+          "pork-shoulder",
           "dijon-mustard",
           "dried-thyme",
           "chicken-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Stir the mustard and thyme into the chicken stock. Place the raw pork pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -9047,12 +8982,13 @@
         "uses": [
           "pork-shoulder"
         ],
-        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
+        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots. If still firm, cover and continue on LOW until tender.",
         "check": "The dish is hot throughout and its meat or vegetables are fully tender.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Food thermometer"
+          "Food thermometer",
+          "Fork"
         ],
         "sourceStage": 5
       },
@@ -9072,37 +9008,22 @@
         "sourceStage": 6
       },
       {
-        "title": "Boil potatoes",
-        "uses": [
-          "potatoes"
-        ],
-        "instructions": "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-        "check": "Potatoes are tender.",
-        "skills": [],
-        "tools": [
-          "Saucepan",
-          "Colander"
-        ],
-        "sourceStage": 7
-      },
-      {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating.",
+        "instructions": "Spoon the meat, potatoes and vegetables into bowls and ladle the sauce over them. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
           "Clean serving utensils",
           "Plates or bowls"
         ],
-        "sourceStage": 8
+        "sourceStage": 7
       }
     ],
     "prep": {
       "pork-shoulder": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "mushrooms": "Wipe clean and cut into thin slices.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "dijon-mustard": "Measure the amount shown.",
@@ -9110,12 +9031,12 @@
       "chicken-stock": "Measure prepared liquid, not dry stock powder; make stock to the packet dilution.",
       "double-cream": "Measure the amount shown.",
       "cornflour": "Measure the amount shown.",
-      "potatoes": "Peel and cut into 2cm chunks."
+      "potatoes": "Peel and cut into 2 cm chunks for the bottom of the slow cooker."
     },
     "flavour": "A creamy mustard sauce added after the pork becomes tender.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Mustard",
@@ -9178,13 +9099,6 @@
         "Fresh produce"
       ],
       [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
-      ],
-      [
         "peppers",
         "Mixed peppers",
         250,
@@ -9228,11 +9142,11 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut each sausage into chunky pieces. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
+      "On a separate board, cut each sausage into chunky pieces. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the onion, garlic, peppers and cannellini beans in the slow cooker.",
+      "Use a large jug. Mix the smoked paprika and chopped tomatoes with the chicken stock. Place the raw sausage pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -9241,7 +9155,7 @@
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -9256,8 +9170,8 @@
           "garlic",
           "peppers"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -9270,7 +9184,7 @@
         "uses": [
           "pork-sausages"
         ],
-        "instructions": "On a separate board, cut each sausage into chunky pieces. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut each sausage into chunky pieces. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -9280,38 +9194,37 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "pork-sausages",
-          "olive-oil"
+          "onion",
+          "garlic",
+          "peppers",
+          "cannellini-beans"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the onion, garlic, peppers and cannellini beans in the slow cooker.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker",
+          "Sieve"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "peppers",
-          "cannellini-beans",
+          "pork-sausages",
           "smoked-paprika",
           "chopped-tomatoes",
           "chicken-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the smoked paprika and chopped tomatoes with the chicken stock. Place the raw sausage pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -9360,7 +9273,6 @@
       "pork-sausages": "Keep refrigerated. Follow packet cooking guidance if it requires longer than the recipe.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "peppers": "Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
       "cannellini-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "smoked-paprika": "Measure the amount shown.",
@@ -9371,7 +9283,7 @@
     "flavour": "Sausages and canned white beans in a smoky tomato sauce.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)",
@@ -9673,13 +9585,6 @@
         "Fresh produce"
       ],
       [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
-      ],
-      [
         "carrots",
         "Carrots",
         250,
@@ -9730,11 +9635,11 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Put the carrots and parsnips in the bottom of the slow cooker. Add the onion and garlic on top.",
+      "Use a large jug. Mix the tomato purée and thyme with the beef stock, then stir in the stout. Place the raw beef pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -9743,7 +9648,7 @@
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -9759,8 +9664,8 @@
           "carrots",
           "parsnips"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -9773,7 +9678,7 @@
         "uses": [
           "diced-beef"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -9783,39 +9688,37 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "diced-beef",
-          "olive-oil"
+          "carrots",
+          "parsnips",
+          "onion",
+          "garlic"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Put the carrots and parsnips in the bottom of the slow cooker. Add the onion and garlic on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "carrots",
-          "parsnips",
+          "diced-beef",
           "tomato-puree",
           "dried-thyme",
           "stout",
           "beef-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the tomato purée and thyme with the beef stock, then stir in the stout. Place the raw beef pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -9864,7 +9767,6 @@
       "diced-beef": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "parsnips": "Peel and cut into small 1cm cubes.",
       "tomato-puree": "Measure the amount shown.",
@@ -9876,7 +9778,7 @@
     "flavour": "Stout and sweet roots make a deep, savoury beef stew.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Barley (gluten)",
@@ -9938,13 +9840,6 @@
         "Fresh produce"
       ],
       [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
-      ],
-      [
         "peppers",
         "Mixed peppers",
         250,
@@ -10002,20 +9897,20 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the onion, garlic, peppers and black beans in the slow cooker.",
+      "Use a large jug. Mix the cumin, smoked paprika, chilli flakes and chopped tomatoes with the beef stock. Place the raw beef pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
+      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -10030,8 +9925,8 @@
           "garlic",
           "peppers"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -10044,7 +9939,7 @@
         "uses": [
           "diced-beef"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -10054,40 +9949,39 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "diced-beef",
-          "olive-oil"
+          "onion",
+          "garlic",
+          "peppers",
+          "black-beans"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the onion, garlic, peppers and black beans in the slow cooker.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker",
+          "Sieve"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "peppers",
-          "black-beans",
+          "diced-beef",
           "ground-cumin",
           "smoked-paprika",
           "chilli-flakes",
           "chopped-tomatoes",
           "beef-stock"
         ],
-        "instructions": "Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the cumin, smoked paprika, chilli flakes and chopped tomatoes with the beef stock. Place the raw beef pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -10123,7 +10017,7 @@
       {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once.",
+        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -10137,7 +10031,6 @@
       "diced-beef": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "peppers": "Wash, remove stalks, seeds and white ribs; cut into 2cm squares.",
       "black-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "ground-cumin": "Measure the amount shown.",
@@ -10150,7 +10043,7 @@
     "flavour": "Braising steak makes a chunky chilli with soft black beans.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)"
@@ -10178,7 +10071,7 @@
     "time": 530,
     "servings": 4,
     "cost": 0,
-    "description": "Olives and red wine bring a savoury richness to slow-cooked beef. Slow cooker: LOW for 8 hours, plus preparation and finishing. Fixed four-portion batch.",
+    "description": "Olives and red wine bring a savoury richness to slow-cooked beef. The potatoes cook in the sauce. Slow cooker: LOW for 8 hours, plus preparation and finishing. Fixed four-portion batch.",
     "tags": [
       "Beef",
       "Slow Cooker",
@@ -10209,13 +10102,6 @@
         3,
         "cloves",
         "Fresh produce"
-      ],
-      [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
       ],
       [
         "carrots",
@@ -10275,20 +10161,19 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Mushrooms: Wipe clean and cut into thin slices. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
-      "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
-      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
-      "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Mushrooms: Wipe clean and cut into thin slices. Potatoes: Peel and cut into 2cm chunks.",
+      "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
+      "Put the potatoes and carrots in the bottom of the slow cooker. Add the onion, garlic, mushrooms and olives on top.",
+      "Use a large jug. Mix the wine, tomato purée and oregano with the beef stock. Place the raw beef pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
+      "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots. If still firm, cover and continue on LOW until tender.",
+      "Spoon the meat, potatoes and vegetables into bowls and ladle the sauce over them. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use fully thawed meat from the fridge, never frozen meat. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Use fully thawed meat from the fridge. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -10305,8 +10190,8 @@
           "mushrooms",
           "potatoes"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Mushrooms: Wipe clean and cut into thin slices. Potatoes: Peel and cut into 2cm chunks. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Mushrooms: Wipe clean and cut into thin slices. Potatoes: Peel and cut into 2cm chunks.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -10319,7 +10204,7 @@
         "uses": [
           "diced-beef"
         ],
-        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep it chilled until the pan is ready. Wash hands, knife and board afterwards; do not wash raw meat.",
+        "instructions": "On a separate board, cut the meat into 3cm cubes. Keep the pieces covered in the fridge until the vegetables are in the cooker. Wash hands, knife and board afterwards; do not wash raw meat.",
         "check": "Pieces are the stated size; raw-meat equipment is set aside for cleaning.",
         "skills": [],
         "tools": [
@@ -10329,40 +10214,39 @@
         "sourceStage": 2
       },
       {
-        "title": "Brown the meat",
+        "title": "Layer the vegetables",
         "uses": [
-          "diced-beef",
-          "olive-oil"
+          "potatoes",
+          "carrots",
+          "onion",
+          "garlic",
+          "mushrooms",
+          "olives"
         ],
-        "instructions": "Heat the measured olive oil in a large heavy pan over medium-high heat. Add the meat in a single layer, in batches if necessary, and brown for 5–7 minutes, turning regularly. Move to a plate; it is not fully cooked yet and must return to the pan.",
-        "check": "Surfaces have browned; the meat still needs the following cooking stage.",
+        "instructions": "Put the potatoes and carrots in the bottom of the slow cooker. Add the onion, garlic, mushrooms and olives on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Heavy pan",
-          "Tongs",
-          "Plate"
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "carrots",
-          "mushrooms",
-          "olives",
+          "diced-beef",
           "tomato-puree",
           "dried-oregano",
           "red-wine",
           "beef-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add browned meat and juices, onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the wine, tomato purée and oregano with the beef stock. Place the raw beef pieces on top of the vegetables. Wash your hands thoroughly with soap and water. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 4
       },
@@ -10371,47 +10255,33 @@
         "uses": [
           "diced-beef"
         ],
-        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm.",
+        "instructions": "Set the slow cooker to LOW and cook for 8 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check the meat and the centre of the dish. Check the thickest centre with a clean food thermometer: at least 75°C maintained for 30 seconds. If it is below that, cook longer and check again. The timer is only a reminder. Meat must also be tender to a fork; continue on LOW and check again if still firm. Check that a fork slides easily into the potatoes and carrots. If still firm, cover and continue on LOW until tender.",
         "check": "The dish is hot throughout and its meat or vegetables are fully tender.",
         "skills": [],
         "tools": [
           "Slow cooker",
-          "Food thermometer"
+          "Food thermometer",
+          "Fork"
         ],
         "sourceStage": 5
       },
       {
-        "title": "Boil potatoes",
-        "uses": [
-          "potatoes"
-        ],
-        "instructions": "Near serving time, cover prepared potatoes with water in a pan. Bring to a boil and simmer for 15–20 minutes until a fork slides through. Drain carefully.",
-        "check": "Potatoes are tender.",
-        "skills": [],
-        "tools": [
-          "Saucepan",
-          "Colander"
-        ],
-        "sourceStage": 6
-      },
-      {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating.",
+        "instructions": "Spoon the meat, potatoes and vegetables into bowls and ladle the sauce over them. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
           "Clean serving utensils",
           "Plates or bowls"
         ],
-        "sourceStage": 7
+        "sourceStage": 6
       }
     ],
     "prep": {
       "diced-beef": "Keep refrigerated; use a separate board for raw meat and wash hands and utensils afterwards. Do not wash raw meat.",
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "mushrooms": "Wipe clean and cut into thin slices.",
       "olives": "Measure the amount shown.",
@@ -10419,12 +10289,12 @@
       "dried-oregano": "Measure the amount shown.",
       "red-wine": "Measure the amount shown.",
       "beef-stock": "Measure prepared liquid, not dry stock powder; make stock to the packet dilution.",
-      "potatoes": "Peel and cut into 2cm chunks."
+      "potatoes": "Peel and cut into 2 cm chunks for the bottom of the slow cooker."
     },
     "flavour": "Olives and red wine bring a savoury richness to slow-cooked beef.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Sulphites",
@@ -10479,13 +10349,6 @@
         "Fresh produce"
       ],
       [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
-      ],
-      [
         "sweet-potatoes",
         "Sweet potatoes",
         600,
@@ -10536,20 +10399,20 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Sweet potatoes: Scrub and cut into 2cm chunks. Baby spinach: Wash and drain. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Sweet potatoes: Scrub and cut into 2cm chunks. Baby spinach: Wash and drain. Refrigerate the spinach until the final stage.",
+      "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the sweet potatoes in the bottom of the slow cooker. Add the onion, garlic and chickpeas on top.",
+      "Use a large jug. Stir the curry paste into the vegetable stock, then stir in the coconut milk. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check that the vegetables are completely tender and the dish is steaming hot throughout. Continue cooking if still firm.",
       "Stir in the washed spinach, cover on HIGH for 10 minutes until wilted and the dish is steaming throughout.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
+      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -10565,8 +10428,8 @@
           "sweet-potatoes",
           "spinach"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Sweet potatoes: Scrub and cut into 2cm chunks. Baby spinach: Wash and drain. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Sweet potatoes: Scrub and cut into 2cm chunks. Baby spinach: Wash and drain. Refrigerate the spinach until the final stage.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -10575,37 +10438,36 @@
         "sourceStage": 1
       },
       {
-        "title": "Soften the onion",
+        "title": "Layer the vegetables",
         "uses": [
+          "sweet-potatoes",
           "onion",
-          "olive-oil"
+          "garlic",
+          "chickpeas"
         ],
-        "instructions": "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-        "check": "Onion has softened.",
+        "instructions": "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the sweet potatoes in the bottom of the slow cooker. Add the onion, garlic and chickpeas on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Frying pan",
-          "Spoon"
+          "Slow cooker",
+          "Sieve"
         ],
         "sourceStage": 2
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "sweet-potatoes",
-          "chickpeas",
           "curry-paste",
           "coconut-milk",
           "veg-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Stir the curry paste into the vegetable stock, then stir in the coconut milk. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
@@ -10653,7 +10515,7 @@
       {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once.",
+        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -10666,7 +10528,6 @@
     "prep": {
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "sweet-potatoes": "Scrub and cut into 2cm chunks.",
       "chickpeas": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "curry-paste": "Measure the amount shown.",
@@ -10678,7 +10539,7 @@
     "flavour": "A mild coconut curry with sweet potatoes, chickpeas and spinach.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)"
@@ -10730,13 +10591,6 @@
         3,
         "cloves",
         "Fresh produce"
-      ],
-      [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
       ],
       [
         "carrots",
@@ -10796,10 +10650,10 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes.",
+      "Rinse the red lentils in a sieve under cold water. Put the carrots and parsnips in the bottom of the slow cooker. Add the onion, garlic and red lentils on top.",
+      "Use a large jug. Mix the cumin, smoked paprika and chopped tomatoes with the vegetable stock. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check that the vegetables and red lentils are completely tender and the dish is steaming hot throughout. Continue cooking if still firm.",
       "Slice the bread or split the rolls just before serving.",
       "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating."
@@ -10808,7 +10662,7 @@
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -10824,8 +10678,8 @@
           "carrots",
           "parsnips"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Carrots: Peel and cut into small 1cm cubes. Parsnips: Peel and cut into small 1cm cubes.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -10834,39 +10688,38 @@
         "sourceStage": 1
       },
       {
-        "title": "Soften the onion",
+        "title": "Layer the vegetables",
         "uses": [
+          "carrots",
+          "parsnips",
           "onion",
-          "olive-oil"
+          "garlic",
+          "red-lentils"
         ],
-        "instructions": "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-        "check": "Onion has softened.",
+        "instructions": "Rinse the red lentils in a sieve under cold water. Put the carrots and parsnips in the bottom of the slow cooker. Add the onion, garlic and red lentils on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Frying pan",
-          "Spoon"
+          "Slow cooker",
+          "Sieve"
         ],
         "sourceStage": 2
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "carrots",
-          "parsnips",
-          "red-lentils",
           "ground-cumin",
           "smoked-paprika",
           "chopped-tomatoes",
           "veg-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the cumin, smoked paprika and chopped tomatoes with the vegetable stock. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
@@ -10912,7 +10765,6 @@
     "prep": {
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "carrots": "Peel and cut into small 1cm cubes.",
       "parsnips": "Peel and cut into small 1cm cubes.",
       "red-lentils": "Rinse in a sieve under cold water; these are not dried kidney beans.",
@@ -10925,7 +10777,7 @@
     "flavour": "Red lentils thicken a filling root-vegetable stew.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)",
@@ -10977,13 +10829,6 @@
         3,
         "cloves",
         "Fresh produce"
-      ],
-      [
-        "olive-oil",
-        "Olive oil",
-        1,
-        "tbsp",
-        "Cupboard"
       ],
       [
         "kidney-beans",
@@ -11057,19 +10902,19 @@
       ]
     ],
     "steps": [
-      "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
-      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Carrots: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-      "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-      "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+      "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
+      "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Carrots: Peel and cut into small 1cm cubes.",
+      "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the carrots in the bottom of the slow cooker. Add the onion, garlic, peppers, cannellini beans, black beans and kidney beans on top.",
+      "Use a large jug. Mix the smoked paprika, cumin and chopped tomatoes with the vegetable stock. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
       "Set the slow cooker to LOW and cook for 6 hours with the lid on. Do not use WARM to cook raw food. Avoid repeatedly lifting the lid. At the end, check that the vegetables are completely tender and the dish is steaming hot throughout. Continue cooking if still firm.",
       "While the main dish finishes, cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.",
-      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once."
+      "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once."
     ],
     "beginnerTasks": [
       {
         "title": "Check the slow cooker and batch size",
         "uses": [],
-        "instructions": "This is a fixed batch for four people. Use a slow cooker around 3.5–4.5 litres only if this quantity meets its manual minimum and maximum fill levels; aim for roughly half to two-thirds full. Do not double the batch in the same pot. Follow the manual for preheating. Start cooking straight after loading: do not use a delayed start. Use commercially canned, ready-cooked beans wherever listed; never substitute raw dried kidney beans. Set an appliance timer or phone alarm too: a webpage reminder may not sound while the page is closed or the phone suspends it.",
+        "instructions": "This recipe serves four. Check your slow cooker’s minimum and maximum fill levels before starting. Use a cooker that fits the full batch within those limits. Follow its preheating instructions. Start cooking as soon as the cooker is loaded. Set a separate alarm in case the phone suspends the app.",
         "check": "Cooker capacity and ingredient preparation match this method.",
         "skills": [],
         "tools": [
@@ -11085,8 +10930,8 @@
           "peppers",
           "carrots"
         ],
-        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Carrots: Peel and cut into small 1cm cubes. Prepare these before handling raw meat. Keep ingredients for finishing and side dishes covered in the fridge until their steps; hold peeled side-dish potatoes covered in cold water in the fridge, then drain before cooking.",
-        "check": "The vegetables are prepared and kept separate from raw meat.",
+        "instructions": "Onion: Peel and finely dice. Garlic: Peel and crush with a garlic press, or finely chop. Mixed peppers: Wash, remove stalks, seeds and white ribs; cut into 2cm squares. Carrots: Peel and cut into small 1cm cubes.",
+        "check": "The vegetables are ready for the slow cooker.",
         "skills": [],
         "tools": [
           "Non-slip board",
@@ -11095,41 +10940,40 @@
         "sourceStage": 1
       },
       {
-        "title": "Soften the onion",
+        "title": "Layer the vegetables",
         "uses": [
+          "carrots",
           "onion",
-          "olive-oil"
+          "garlic",
+          "peppers",
+          "cannellini-beans",
+          "black-beans",
+          "kidney-beans"
         ],
-        "instructions": "Heat the oil in a frying pan over medium heat. Soften the onion for 6–8 minutes, stirring.",
-        "check": "Onion has softened.",
+        "instructions": "Use only the ready-cooked tinned pulses listed for this step. Drain and rinse them in a sieve. Put the carrots in the bottom of the slow cooker. Add the onion, garlic, peppers, cannellini beans, black beans and kidney beans on top.",
+        "check": "The vegetables are in the slow cooker.",
         "skills": [],
         "tools": [
-          "Frying pan",
-          "Spoon"
+          "Slow cooker",
+          "Sieve"
         ],
         "sourceStage": 2
       },
       {
         "title": "Load the cooker",
         "uses": [
-          "onion",
-          "garlic",
-          "kidney-beans",
-          "black-beans",
-          "cannellini-beans",
-          "peppers",
-          "carrots",
           "smoked-paprika",
           "ground-cumin",
           "chopped-tomatoes",
           "veg-stock"
         ],
-        "instructions": "Put the prepared root vegetables at the bottom of the cooker. Add the softened onion and garlic. Add all the other ingredients listed for this task, including the measured liquid. Drain and rinse any canned beans first. Stir carefully and fit the lid. Do not put the ceramic insert directly on a hob.",
+        "instructions": "Use a large jug. Mix the smoked paprika, cumin and chopped tomatoes with the vegetable stock. Pour the mixture evenly over the ingredients. Fit the lid and switch on straight away.",
         "check": "The listed ingredients are in the pot, within its fill limits.",
         "skills": [],
         "tools": [
-          "Slow cooker",
-          "Spoon"
+          "Large measuring jug",
+          "Spoon",
+          "Slow cooker"
         ],
         "sourceStage": 3
       },
@@ -11163,7 +11007,7 @@
       {
         "title": "Finish and serve",
         "uses": [],
-        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within 24 hours and reheat only once.",
+        "instructions": "Serve the finished dish with the prepared side. Cool leftovers in small portions and refrigerate promptly; follow the food-safety guidance for storage and reheating. For rice, cool ideally within one hour, use within twenty-four hours and reheat only once.",
         "check": "The food is fully cooked and served hot.",
         "skills": [],
         "tools": [
@@ -11176,7 +11020,6 @@
     "prep": {
       "onion": "Peel and finely dice.",
       "garlic": "Peel and crush with a garlic press, or finely chop.",
-      "olive-oil": "Measure the amount shown.",
       "kidney-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "black-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
       "cannellini-beans": "Use ready-cooked canned beans. Drain and rinse, then weigh the amount shown; buy enough tins to provide that drained weight.",
@@ -11191,7 +11034,7 @@
     "flavour": "Three ready-cooked canned beans simmer into a smoky vegetable hotpot.",
     "family": "This fixed batch serves four. Use the stated cooker capacity and manual fill limits. Cook extra batches separately, not by doubling quantities in the same pot.",
     "reviewStatus": "Research-informed development recipe — not kitchen-tested by CookTogether",
-    "instructionVersion": 31,
+    "instructionVersion": 32,
     "safety": {
       "recipeAllergens": [
         "Celery (check stock)"
