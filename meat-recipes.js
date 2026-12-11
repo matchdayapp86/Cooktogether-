@@ -103,8 +103,8 @@
       id, title, category, mealType:'Dinner', emoji, theme, time, servings:4, cost:0,
       description, flavour, family:options.family || '',
       tags:[category,'Dinner','New to test',...(time<=30?['Quick']:[]),...(options.tags || []),...(options.slow?['Slow Cooker']:[])],
-      firstPrep:firstPrep.split(' '), requiredAppliances:options.slow?['hob','slow']:options.appliances || (options.oven?['hob','oven']:['hob']),
-      ...(options.slow?{fixedBatch:true, batchNote:slowBatch, cookingMethod:'Slow Cooker'}:{}),
+      firstPrep:firstPrep.split(' '), requiredAppliances:options.slow?['slow']:options.appliances || (options.oven?['hob','oven']:['hob']),
+      ...(options.slow?{instructionVersion:2,fixedBatch:true, batchNote:slowBatch, cookingMethod:'Slow Cooker'}:{}),
       allergens, safety, reviewStatus:'Kitchen test pending',
       ingredients, prep, steps:beginnerTasks.map(stage => stage.instructions), beginnerTasks
     });
@@ -694,10 +694,10 @@
   add('Beef','slow-beef-massaman-style','Slow-cooker beef and potato massaman-style curry',500,
     'A mild coconut curry with fork-tender beef, potatoes and peanuts.',
     'Peanut butter and a hint of cinnamon turn the coconut stock into a rich sauce.',
-    [['diced-beef',650],['onion',1],['potatoes',550],['olive-oil',1],['curry-paste',2],['ground-cinnamon',0.5],['coconut-milk',1,'tin'],['beef-stock',150],['peanut-butter',2],['peanuts',30],['lime',1]],
+    [['diced-beef',650],['onion',1],['potatoes',550],['curry-paste',2],['ground-cinnamon',0.5],['coconut-milk',1,'tin'],['beef-stock',150],['peanut-butter',2],['peanuts',30],['lime',1]],
     'onion potatoes', [
-      task('Prepare the cooker and brown the beef','diced-beef onion olive-oil',slowSetup+' In a frying pan, heat the oil over medium-high heat. Brown the beef in batches for 5 minutes per batch. Soften the onion in the same pan for 5 minutes.','The manual fill limits are checked and the beef is browned.',['Slow cooker and manual','Frying pan','Tongs']),
-      task('Load and slow-cook the curry','potatoes curry-paste ground-cinnamon coconut-milk beef-stock peanut-butter diced-beef','Stir the curry paste and cinnamon into the onion for 1 minute. Whisk the coconut milk, stock and peanut butter into the pan. Put the potatoes in the cooker, then add the beef and sauce. Cover and cook on LOW for 7–8 hours. '+probe('the largest piece of beef'),'The potatoes are tender and the beef pulls apart with a fork.',['Frying pan','Slow cooker','Spoon','Food thermometer']),
+      task('Layer the potatoes and onion','potatoes onion',slowSetup+' Put the potato chunks in the bottom of the slow cooker. Spread the diced onion on top.','The potatoes and onion are in the cooker.',['Slow cooker and manual']),
+      task('Load and slow-cook the curry','diced-beef curry-paste ground-cinnamon coconut-milk beef-stock peanut-butter','In a jug, stir the curry paste, cinnamon and peanut butter into the beef stock until smooth. Stir in the coconut milk. Place the raw diced beef over the onion. Wash your hands thoroughly with soap and water. Pour the sauce over the beef. Cover and cook on LOW for 7–8 hours. '+probe('the largest piece of beef')+' Check the potatoes with a fork. If still firm, cover and continue on LOW until tender.','The potatoes are tender and the beef pulls apart with a fork.',['Large measuring jug','Slow cooker','Spoon','Fork','Food thermometer']),
       task('Finish with lime and peanuts','lime peanuts','Squeeze the lime into a bowl. Stir 1 tsp of juice into the cooked curry and taste. Add more half a teaspoon at a time if needed. Serve scattered with peanuts.','The sauce tastes rich and lightly tangy.',['Bowl','Spoon'])
     ], {slow:true,tags:['Curry']});
 
@@ -1075,10 +1075,10 @@
   add('Lamb','slow-lamb-rosemary-potatoes','Slow-cooker rosemary lamb with potatoes and leeks',505,
     'A herby slow-cooker lamb supper with potatoes, leeks and carrots in its own broth.',
     'Rosemary seasons the potatoes as the lamb cooks slowly above them.',
-    [['diced-lamb',650],['potatoes',600],['leeks',220],['carrots',240,'g'],['olive-oil',1],['garlic',3],['dried-rosemary',1],['chicken-stock',350],['dijon-mustard',1,'tsp']],
+    [['diced-lamb',650],['potatoes',600],['leeks',220],['carrots',240,'g'],['garlic',3],['dried-rosemary',1],['chicken-stock',350],['dijon-mustard',1,'tsp']],
     'potatoes leeks carrots garlic', [
-      task('Prepare the cooker and brown the lamb','diced-lamb olive-oil',slowSetup+' Brown the lamb in the oil over medium-high heat for 5 minutes per batch.','The cooker is ready and the lamb has some colour.',['Slow cooker and manual','Frying pan','Tongs']),
-      task('Load and cook on LOW','potatoes leeks carrots garlic dried-rosemary chicken-stock diced-lamb','Place the prepared roots at the bottom. Add the leeks, browned lamb, its juices, the garlic, rosemary and stock. Fit the lid and cook on LOW for 7–8 hours. '+probe('the thickest piece of lamb'),'The lamb and root vegetables are tender.',['Slow cooker','Spoon','Food thermometer']),
+      task('Layer the potatoes and carrots','potatoes carrots leeks garlic',slowSetup+' Put the potatoes and carrots in the bottom of the slow cooker. Spread the leeks and garlic on top.','The vegetables are in the cooker.',['Slow cooker and manual']),
+      task('Load and cook on LOW','diced-lamb dried-rosemary chicken-stock','Place the raw diced lamb on the vegetables. Wash your hands thoroughly with soap and water. Sprinkle over the rosemary and pour in the stock. Fit the lid and cook on LOW for 7–8 hours. '+probe('the thickest piece of lamb')+' Check the potatoes and carrots with a fork. If still firm, cover and continue on LOW until tender.','The lamb and root vegetables are tender.',['Slow cooker','Fork','Food thermometer']),
       task('Finish the broth with mustard','dijon-mustard','Spoon some hot broth into a cup, stir in the mustard and return it to the cooker. Stir gently so the potatoes stay whole. Serve in bowls with the broth.','The mustard is mixed through and the meal is steaming hot.',['Cup','Ladle'])
     ], {slow:true});
 
