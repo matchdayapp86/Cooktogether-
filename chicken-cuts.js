@@ -153,7 +153,7 @@
       reference: slowReference,
       edits: {
         2: task('Cut the chicken breasts', diced('4 cm'), 'The pieces are an even size.'),
-        3: brown('a large heavy pan', '3–4'),
+        ...(id === 'slow-chicken-lemon-olive' ? {3: brown('a large heavy pan', '3–4')} : {}),
         5: slowCheck(id !== 'slow-chicken-white-bean')
       }
     };
@@ -196,7 +196,7 @@
       ...original, id, chickenCut: {base: original.id, selected: 'breast'},
       description: breastText(original.description).replace('Slow cooker: LOW for 6 hours, plus preparation and finishing.',
         'Check the chicken after 5 hours on LOW. Allow extra time for preparation and finishing.'),
-      time: data.time ?? original.time,
+      time: data.time ?? (original.id.startsWith('slow-chicken-') && !original.withdrawn ? original.time - 60 : original.time),
       cost: 0,
       ingredients: original.ingredients.map(([key, name, ...amount]) =>
         key === thighs ? [breast, 'Boneless skinless chicken breast', ...amount] : [key, name, ...amount]),
