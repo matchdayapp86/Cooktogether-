@@ -1368,6 +1368,14 @@ function ingredientPreparationHelp(r,i,portions){
   function sharedVegetarian(r){
     return ['Vegetarian','Vegan'].includes(r.category);
   }
+  // Only show meat/vegetarian splits for a real shared-base recipe.
+  // Do not invent a second vegetarian dinner for an unrelated meat main.
+  function canOfferSharedMeal(r){
+    if(!r)return false;
+    if(r.yorkshireBase)return canOfferSharedMeal(recipeById(r.yorkshireBase));
+    if(r.household?.legacyUnsupported)return false;
+    return !!(householdMeals.supports(r)||r.sundayRoast||r.breakfast?.base==='breakfast-full-english');
+  }
   function servingCounts(r,n){
     if(r.household||householdMeals.supports(r))return householdMeals.counts(r,n);
     return sharedVegetarian(r)?{meat:0,vegetarian:n}:{meat:n,vegetarian:0};
@@ -1378,6 +1386,7 @@ function ingredientPreparationHelp(r,i,portions){
       const changed=withCounts(recipeById(r.id.slice(0,-yorkshireSuffix.length)),counts);
       return addYorkshires(changed)||changed;
     }
+    if(!canOfferSharedMeal(r))return null;
     const {meat:m,vegetarian:v}=counts;
     if(householdMeals.supports(r))return recipeById(householdMeals.idFor(r,counts));
     const source=r.household?.source||r;
@@ -1424,7 +1433,8 @@ function ingredientPreparationHelp(r,i,portions){
     const source=recipeById(original);
     if(!source||source.household||householdMeals.supports(source)||!RECIPES.some(r=>r.id===original.split('~')[0]))return null;
     const shared=sharedVegetarian(source);
-    const household={base:original.split('~')[0],source,meat,vegetarian,shared};
+    const unsupportedLegacy=!canOfferSharedMeal(source);
+    const household={base:original.split('~')[0],source,meat,vegetarian,shared,...(unsupportedLegacy?{legacyUnsupported:true}:{})};
     const info=meat+' meat · '+vegetarian+' vegetarian. ';
     const finish=(base,ingredients,stages,extra={})=>{
       const beginnerTasks=stages.map((t,sourceStage)=>({...t,sourceStage}));
@@ -1472,7 +1482,11 @@ function ingredientPreparationHelp(r,i,portions){
       'Vegetarian main · '+veggie.title+'. '+(both?'Timing audit pending: these are two separate recipes listed in sequence, not a verified simultaneous cooking schedule. Check both recipe methods and start times before cooking. Keep vegetarian food, pans and utensils separate from raw meat. Do not plate either meal until both are safely cooked and ready to serve. ':''):'')+batches.join(' ');
     household.separate=!!both;
     const title=both?source.title+' + '+veggie.title:base.title;
-    return finish(base,ingredients,stages,{title,description:household.note,prep,time,reviewStatus:both?'Mixed-method timing audit pending':base.reviewStatus,firstPrep:[],
+    if(unsupportedLegacy){
+      household.note='This old vegetarian option added a different recipe instead of sharing the main meal. This combination is no longer offered. Replace it in your meal plan with a supported shared-base recipe.';
+    }
+    return finish(base,ingredients,stages,{title,description:household.note,prep,time,
+      ...(unsupportedLegacy?{withdrawn:true,reviewStatus:'Old mixed-meal option withdrawn: it added a separate vegetarian dinner. Remove this meal from your plan and choose an eligible shared-base meal.'}:{reviewStatus:both?'Mixed-method timing audit pending':base.reviewStatus}),firstPrep:[],
       ingredientRoundUp:undefined,requiredAppliances:[...appliances],allergens:[...allergens],
       safety:{...base.safety,recipeAllergens:[...allergens],cooking:parts.map(([r])=>r.safety?.cooking).filter(Boolean).join(' ')}});
   }
@@ -4094,9 +4108,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       <label>Vegetarian portions <select class="select-field" ${!meat?'id="recipe-view-portions"':''} data-household-choice="vegetarian">${counts(vegetarian,meat)}</select></label>
       ${root?`<label class="household-root-choice">Parsnip swap <select class="select-field" data-household-choice="root">${Object.entries(householdMeals.roots).map(([id,{label}])=>
         `<option value="${id}"${root===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`:''}
-      ${recipe.household?.main?`<label class="household-root-choice">Separate vegetarian main<select class="select-field" data-household-choice="main">${tableMains().map(x=>`<option value="${x.id}"${x.id===recipe.household.main?' selected':''}>${esc(x.title)}</option>`).join('')}</select></label>`:''}
       <p>${portions} ${portions===1?'portion':'portions'} total</p>
-      <p>${esc(recipe.household?.note||(meat&&vegetarian?'Cook the meat separately.':!householdMeals.supports(recipe)&&sharedVegetarian(recipe)?'Everyone eats the same vegetarian dish.':!householdMeals.supports(recipe)&&!recipe.breakfast&&!recipe.sundayRoast?'Separate vegetarian main available · '+vegetarianMain(recipe).title:''))}</p>
+      <p>${esc(recipe.household?.note||(meat&&vegetarian?'Keep the shared vegetarian base separate from the cooked meat.':'Choose how many people will have each version of this same meal.'))}</p>
     </fieldset>`;
   }
   function kitchenSuggestion(recipe){
@@ -4195,7 +4208,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       <div class="recipe-overview-setup">
     <section class="recipe-quick-plan" aria-label="Add this recipe to your meal planner"><h2 class="recipe-quick-plan-title">Add to your week</h2><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedDays().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></section>
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
-        ${householdMeals?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
+        ${canOfferSharedMeal(r)?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
         ${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
         ${renderRecipeKitchen(r,!!(activeDay&&state.cooked?.[activeDay]))}
         ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}
