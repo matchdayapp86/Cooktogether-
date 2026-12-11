@@ -81,3 +81,35 @@ assert.equal(roastCount,4096);
 assert.equal(yorkshireCount,2048);
 console.log('PASS: '+roastCount+' Sunday roast side selections: Yorkshire puddings immediately before carving in '+yorkshireCount+' configurations.');
 console.log('PASS: '+checked+' split-meal variants: quantities, steps, meal coordination and ingredient references.');
+
+
+let roastScheduleVariants=0, roastMashVariants=0, roastParallelTasks=0;
+for(const base of ['sunday-roast-chicken','sunday-roast-beef'])
+for(let mask=0;mask<2048;mask++)
+for(const methodCode of ['', 'a', 'm', 'am']){
+ const id=base+'~'+mask.toString(36)+(methodCode?'~'+methodCode:'');
+ const roast=kitchen.CookSunday.resolve(id);
+ assert(roast,'Roast method variant missing: '+id);
+ const tasks=roast.beginnerTasks;
+ const byTitle=title=>tasks.find(t=>t.title===title);
+ const mash=byTitle('Put the mash potatoes on');
+ if(mask&2){
+  assert(mash,'Mash selected but no boiling step: '+id);
+  assert.match(mash.instructions,/Start about 30 minutes before the meat is due out/,
+    'Mash start must allow time to bring water to boil as well as simmer');
+  roastMashVariants++;
+ }
+ for(const stage of tasks){
+  if(stage.title==='Roast the potatoes'||/^Roast the (carrots|parsnips)/.test(stage.title)||
+     stage.title==='Bake the cauliflower cheese'||stage.title==='Bake the stuffing separately'||
+     stage.title==='Roast the pigs in blankets'){
+    assert.match(stage.whileCooking||'',/Move on|Continue/i,
+      'Parallel side missing next-step cue: '+id+' '+stage.title);
+    roastParallelTasks++;
+  }
+ }
+ assert.equal(tasks.at(-1).title,'Carve and serve',id+' final stage must be serving');
+ roastScheduleVariants++;
+}
+assert.equal(roastScheduleVariants,16384);
+console.log('PASS: '+roastScheduleVariants+' roast method-and-side inputs, '+roastMashVariants+' early mash checks, '+roastParallelTasks+' oven-side overlap cues.');
