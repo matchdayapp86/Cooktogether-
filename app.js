@@ -2434,8 +2434,20 @@ function ingredientPreparationHelp(r,i,portions){
     'breakfast-creamy-mushroom-toast',
     'breakfast-spinach-cheese-omelette'
   ].map(recipeById).filter(recipe=>recipe&&recipe.time<=30);
-  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy'];
-  const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Curry','Slow Cooker','Bakery'];
+  // A curated soup collection: familiar methods, existing complete Cook Along
+  // instructions and no recipe longer than 45 minutes. Do not duplicate meals.
+  const EASY_SOUP_IDS=new Set([
+    'tomato-soup-cheese-toasties',
+    'dinner-red-lentil-soup',
+    'lunch-leek-potato-soup',
+    'lunch-carrot-coriander-soup',
+    'lunch-ginger-chicken-noodle-soup',
+    'chicken-cabbage-potato-soup',
+    'pork-cabbage-potato-soup',
+    'sausage-minestrone-pasta'
+  ]);
+  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Easy','Easy Soups'];
+  const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Easy Soups','Curry','Slow Cooker','Bakery'];
   const RECIPE_GROUPS=[
     ['Main ingredient or diet',RECIPE_PROTEIN_TABS],
     ['Collections',RECIPE_COLLECTION_TABS],
@@ -2498,6 +2510,7 @@ function ingredientPreparationHelp(r,i,portions){
   function matchesRecipeTab(recipe,tab,picker){
     if(tab==='All')return true;
     if(tab==='Budget')return isBudgetRecipe(recipe);
+    if(tab==='Easy Soups')return EASY_SOUP_IDS.has(recipe.id.split('~')[0]);
     if(RECIPE_MEAL_TABS.includes(tab)||tab==='Bakery')return mealSection(recipe)===tab;
     if(RECIPE_PROTEIN_TABS.includes(tab))return categoryMatch(recipe,tab);
     if(tab==='Quick'&&(picker||(state.useApplianceFilter&&Array.isArray(state.appliances))))return recipe.time<=30;
