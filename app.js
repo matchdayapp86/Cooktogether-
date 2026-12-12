@@ -2,11 +2,12 @@
 (() => {
   'use strict';
   const RECIPES = window.COOK_RECIPES;
-  const {count,onionWeights,isWeight,inGrams,recipeItemMeasure,ingredientAmount,
+  const {count,onionWeights,isWeight,inGrams,recipeItemMeasure,ingredientAmount:formatIngredientAmount,
     recipeItemAmount,formatRecipeItemAmount,localRecipePhoto,generatedRecipePhoto,generatedPhotoNote,
     cookingSafetyUrl='https://www.food.gov.uk/safety-hygiene/cooking-your-food',
     thermometerCheck=/\b(?:thermometer|probe)\b/i,
     thermometerAlternative=()=>''} = window.CookRecipePageData;
+  const ingredientAmount=(qty,unit)=>unit==='cloves'&&Number(qty)===1?'1 clove':formatIngredientAmount(qty,unit);
   // Third-party photographs, verified on their individual Commons file pages.
   const stockRecipePhotos=Object.freeze({
   "bakery-chocolate-chip-cookies": {
@@ -1843,13 +1844,25 @@ function ingredientPreparationHelp(r,i,portions){
   // A pantry quantity is always stored in the recipe's matching unit.
   // Unknown legacy yes/no choices are kept for review rather than assumed to cover a recipe.
   const PANTRY_UNITS=['g','kg','ml','litre','tbsp','tsp','cloves','whole','heads','large','tins','pack','bunch','slices','cups','handful','pinch'];
-  const pantryKey=(id,unit)=>id+'::'+unit;
+  // Shopping and pantry use stable stock identities, not recipe wording.
+  // Only aliases that unambiguously refer to the same product are merged.
+  const STOCK_ALIASES=new Map(Object.entries({
+    flatbreads:'flatbread','frozen-peas':'peas','ground-cumin':'cumin',
+    'baby-spinach':'spinach','pork-sausages':'sausages',ginger:'fresh-ginger',
+    sesame:'sesame-seeds','spring-onion':'spring-onions','vegetable-stock':'veg-stock',
+    'ground-black-pepper':'black-pepper','egg-noodles':'noodles','orange-juice':'orange',
+    'sauce-garlic-clove':'garlic','sauce-garlic-cloves':'garlic','sauce-garlic':'garlic'
+  }));
+  const canonicalStockId=id=>STOCK_ALIASES.get(id)||id;
+  const canonicalStockUnit=(id,unit)=>canonicalStockId(id)==='garlic'&&unit==='whole'?'cloves':unit;
+  const stockName=(id,name)=>canonicalStockId(id)==='garlic'?'Garlic':canonicalStockId(id)==='flatbread'?'Flatbreads':name;
+  const stockNameKey=name=>String(name||'').trim().toLocaleLowerCase('en-GB').replace(/^garlic cloves?$/,'garlic').replace(/^flatbread$/,'flatbreads');
+  const pantryKey=(id,unit)=>canonicalStockId(id)+'::'+canonicalStockUnit(id,unit);
   function savedPantryMeasure(key,qty){
     const [id,unit]=key.split('::');
     const gramsPerOnion=onionWeights.get(id);
-    return gramsPerOnion&&isWeight(unit)
-      ? {key:pantryKey(id,'whole'),unit:'whole',qty:inGrams(qty,unit)/gramsPerOnion}
-      : {key,unit,qty};
+    if(gramsPerOnion&&isWeight(unit))return {key:pantryKey(id,'whole'),unit:'whole',qty:inGrams(qty,unit)/gramsPerOnion};
+    return {key:pantryKey(id,unit),unit:canonicalStockUnit(id,unit),qty};
   }
   function normalUnit(unit,qty){
     const n=Number(qty)||0;
@@ -1861,7 +1874,8 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function recipeStockMeasure(recipe,ingredient,portions){
     const {unit,qty}=recipeItemMeasure(recipe,ingredient,portions);
-    return normalUnit(unit,qty);
+    const normal=normalUnit(unit,qty);
+    return {...normal,unit:canonicalStockUnit(ingredient[0],normal.unit)};
   }
   // Ingredient rows may set a sixth value of true for an optional ingredient.
   function ingredientCatalogue(){
@@ -1870,7 +1884,7 @@ function ingredientPreparationHelp(r,i,portions){
       const [id,name,,,aisle,optional]=ingredient;
       if(aisle==='Kitchen')continue;
       const {unit}=recipeStockMeasure(r,ingredient,r.servings),key=pantryKey(id,unit);
-      if(!map.has(key))map.set(key,{key,id,name:optional?name.replace(/ \(optional\)$/, ''):name,unit,aisle});
+      if(!map.has(key))map.set(key,{key,id:canonicalStockId(id),name:stockName(id,optional?name.replace(/ \(optional\)$/, ''):name),unit,aisle});
     }
     return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
   }
@@ -1888,7 +1902,7 @@ function ingredientPreparationHelp(r,i,portions){
       const measure=savedPantryMeasure(key,qty);
       const item=catalogByKey(measure.key);
       const total=(result[measure.key]?.qty||0)+measure.qty;
-      result[measure.key]={id:String(item?.id||entry.id||key.split('::')[0]).slice(0,75),name:String(entry.name||item?.name||'Food').slice(0,70),qty:Math.round(total*100)/100,unit:measure.unit,aisle:String(entry.aisle||'Other').slice(0,35)};
+      result[measure.key]={id:String(item?.id||entry.id||key.split('::')[0]).slice(0,75),name:String(stockName(measure.key.split('::')[0],entry.name||item?.name||'Food')).slice(0,70),qty:Math.round(total*100)/100,unit:measure.unit,aisle:String(entry.aisle||'Other').slice(0,35)};
     }
     return result;
   }
@@ -1918,7 +1932,12 @@ function ingredientPreparationHelp(r,i,portions){
       if(!item)continue;
       const previous=result.get(measure.key);
       const total=(previous?.qty||0)+measure.qty;
-      const mealAmounts=measure.key===key?cleanMealPurchaseAmounts(x.mealAmounts,measure.qty):previous?.mealAmounts;
+      const mealAmounts={...(previous?.mealAmounts||{})};
+      // ID aliases and garlic count units are 1:1; onion weight migrations still need a conversion.
+      const ratio=measure.qty/qty;
+      for(const [meal,amount] of Object.entries(cleanMealPurchaseAmounts(x.mealAmounts,qty))){
+        mealAmounts[meal]=Math.round(((mealAmounts[meal]||0)+amount*ratio)*100)/100;
+      }
       result.set(measure.key,{...item,qty:Math.round(total*100)/100,...(mealAmounts&&Object.keys(mealAmounts).length?{mealAmounts}:{})});seen.add(key);
     }
     return [...result.values()];
@@ -1957,8 +1976,14 @@ function ingredientPreparationHelp(r,i,portions){
           const qty=Number(part.qty),deducted=Number(part.deducted);
           if(!Number.isFinite(qty)||qty<0||qty>100000||!Number.isFinite(deducted)||deducted<0||deducted>100000)continue;
           const measure=savedPantryMeasure(part.key,qty);
-          if(!allowed.has(measure.key)||seen.has(measure.key))continue;
-          used.push({key:measure.key,qty:Math.round(measure.qty*100)/100,deducted:Math.round(savedPantryMeasure(part.key,deducted).qty*100)/100});seen.add(measure.key);
+          if(!allowed.has(measure.key)||seen.has(part.key))continue;
+          const actualDeducted=savedPantryMeasure(part.key,deducted).qty;
+          const previous=used.find(x=>x.key===measure.key);
+          if(previous){
+            previous.qty=Math.round((previous.qty+measure.qty)*100)/100;
+            previous.deducted=Math.round((previous.deducted+actualDeducted)*100)/100;
+          }else used.push({key:measure.key,qty:Math.round(measure.qty*100)/100,deducted:Math.round(actualDeducted*100)/100});
+          seen.add(part.key);
         }
         if(used.length===allowed.size){
           entry.used=used;
@@ -1987,7 +2012,7 @@ function ingredientPreparationHelp(r,i,portions){
     }
     return out;
   }
-  const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||s.version!==1)return defaultState();return {...defaultState(),...s,appliances:cleanAppliances(s.appliances),useApplianceFilter:s.useApplianceFilter!==false,plan:s.plan&&typeof s.plan==='object'?s.plan:{},favorites:Array.isArray(s.favorites)?s.favorites:[],pantry:Array.isArray(s.pantry)?s.pantry:[],inventory:cleanInventory(s.inventory),purchased:cleanPurchases(s.purchased),manual:Array.isArray(s.manual)?s.manual:[],members:Array.isArray(s.members)?s.members:[],checked:s.checked&&typeof s.checked==='object'?s.checked:{},feedback:s.feedback&&typeof s.feedback==='object'?s.feedback:{},votes:cleanVotes(s.votes),cooked:cleanCooked(s.cooked,s.plan),cookAlong:cleanCookAlong(s.cookAlong),standaloneCooked:cleanStandaloneCooked(s.standaloneCooked),votePerson:String(s.votePerson||'You').slice(0,40)}}catch{return defaultState()}};
+  const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||s.version!==1)return defaultState();return {...defaultState(),...s,appliances:cleanAppliances(s.appliances),useApplianceFilter:s.useApplianceFilter!==false,plan:s.plan&&typeof s.plan==='object'?s.plan:{},favorites:Array.isArray(s.favorites)?s.favorites:[],pantry:Array.isArray(s.pantry)?[...new Set(s.pantry.map(canonicalStockId))]:[],inventory:cleanInventory(s.inventory),purchased:cleanPurchases(s.purchased),manual:Array.isArray(s.manual)?s.manual:[],members:Array.isArray(s.members)?s.members:[],checked:s.checked&&typeof s.checked==='object'?s.checked:{},feedback:s.feedback&&typeof s.feedback==='object'?s.feedback:{},votes:cleanVotes(s.votes),cooked:cleanCooked(s.cooked,s.plan),cookAlong:cleanCookAlong(s.cookAlong),standaloneCooked:cleanStandaloneCooked(s.standaloneCooked),votePerson:String(s.votePerson||'You').slice(0,40)}}catch{return defaultState()}};
   let state=load(),page='home',search='',pendingDay=null,visibleRecipeId=null,toastTimer=null;
   const selectedRecipeTabs=new Set();
   let nutritionSort='';
@@ -2044,10 +2069,10 @@ function ingredientPreparationHelp(r,i,portions){
     return sauce.ingredients.map(([label,qty,unit])=>{
       const name=label.replace(/\s*\(extra\)\s*$/i,'').trim();
       const measure=normalUnit(unit,qty*(Number(p.servings)||4)/4);
-      const match=CATALOGUE.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.unit===measure.unit);
+      const match=CATALOGUE.find(x=>stockNameKey(x.name)===stockNameKey(name)&&x.unit===canonicalStockUnit(x.id,measure.unit));
       const id=match?.id||'sauce-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,58);
       const aisle=match?.aisle||(/yog(h)?urt|custard|butter|cheese/i.test(name)?'Dairy':/onion|garlic|lemon|lime|tomato/i.test(name)?'Fresh produce':'Cupboard');
-      return {id,key:pantryKey(id,measure.unit),name:match?.name||name,qty:measure.qty,unit:measure.unit,aisle};
+      return {id:canonicalStockId(id),key:pantryKey(id,measure.unit),name:stockName(id,match?.name||name),qty:measure.qty,unit:canonicalStockUnit(id,measure.unit),aisle};
     });
   }
   const mealsToShop=()=>plannedEntries().filter(meal=>!state.cooked?.[meal.day]);
@@ -2060,7 +2085,7 @@ function ingredientPreparationHelp(r,i,portions){
         const [id,name,,,aisle,optional]=ingredient;
         if(optional||aisle==='Kitchen')return;
         const measure=recipeStockMeasure(r,ingredient,p.servings);
-        add({id,key:pantryKey(id,measure.unit),name,qty:measure.qty,unit:measure.unit,aisle});
+        add({id:canonicalStockId(id),key:pantryKey(id,measure.unit),name:stockName(id,name),qty:measure.qty,unit:measure.unit,aisle});
       });
       if(p.sauceEnabled&&sauceFor(r))sauceItemsForPlan(p).forEach(add);
     });
@@ -2187,7 +2212,7 @@ function ingredientPreparationHelp(r,i,portions){
       const {unit,qty}=recipeStockMeasure(r,ingredient,portions),key=pantryKey(id,unit);
       const existing=requiredItems.get(key);
       if(existing)existing.need+=qty;
-      else requiredItems.set(key,{key,id,name,aisle,unit,need:qty});
+      else requiredItems.set(key,{key,id:canonicalStockId(id),name:stockName(id,name),aisle,unit,need:qty});
     }
     const details=Array.from(requiredItems.values(),item=>{
       const have=stockAmount(item.key),missing=Math.max(0,Math.round((item.need-have)*100)/100);
@@ -2280,10 +2305,10 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function previousDeducted(key){return Math.round(reviewAllOldRecords().filter(x=>x.key===key).reduce((sum,x)=>sum+(Number(x.deducted)||0),0)*100)/100;}
   function resolveReplacement(name,unit){
-    const exact=String(name||'').trim().toLocaleLowerCase('en-GB');
+    const exact=stockNameKey(name);
     if(!exact)return null;
-    const found=[...Object.values(state.inventory||{}),...CATALOGUE].find(x=>x.name.toLocaleLowerCase('en-GB')===exact&&x.unit===unit);
-    if(found)return {id:found.id,key:found.key||pantryKey(found.id,unit),name:found.name,unit,aisle:found.aisle||'Other'};
+    const found=[...Object.values(state.inventory||{}),...CATALOGUE].find(x=>stockNameKey(x.name)===exact&&x.unit===canonicalStockUnit(x.id,unit));
+    if(found)return {id:found.id,key:found.key||pantryKey(found.id,unit),name:found.name,unit:found.unit,aisle:found.aisle||'Other'};
     const slug=exact.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'item';
     const id='custom-'+slug;return {id,key:pantryKey(id,unit),name:String(name).trim().slice(0,70),unit,aisle:'Other'};
   }
@@ -2299,13 +2324,19 @@ function ingredientPreparationHelp(r,i,portions){
     cookReviewPlanDate=plan?.date;cookReviewPortions=portions;
     const prev=new Map((prior?.used||[]).map(i=>[i.key,i]));
     const priorExtras=new Map((prior?.extras||[]).map(i=>[i.sourceKey,i]));
-    cookReviewItems=baseMeal(recipe).ingredients.map(ingredient=>{
+    const baseReview=new Map();
+    for(const ingredient of baseMeal(recipe).ingredients){
       const [ingredientId,name,,,aisle,optional]=ingredient;
       const normal=recipeStockMeasure(recipe,ingredient,portions),key=pantryKey(ingredientId,normal.unit),previous=prev.get(key),extra=priorExtras.get(key);
-      return {id:ingredientId,key,name,unit:normal.unit,aisle,recipeQty:Math.round(normal.qty*100)/100,
+      const existing=baseReview.get(key);
+      if(existing){
+        existing.recipeQty=Math.round((existing.recipeQty+normal.qty)*100)/100;
+        if(!previous&&!optional)existing.used=Math.round((existing.used+normal.qty)*100)/100;
+      }else baseReview.set(key,{id:canonicalStockId(ingredientId),key,name:stockName(ingredientId,name),unit:normal.unit,aisle,recipeQty:Math.round(normal.qty*100)/100,
         used:previous?previous.qty:optional?0:Math.round(normal.qty*100)/100,
-        substitute:extra?{name:extra.name,unit:extra.unit,qty:extra.qty}:null};
-    });
+        substitute:extra?{name:extra.name,unit:extra.unit,qty:extra.qty}:null});
+    }
+    cookReviewItems=[...baseReview.values()];
     if(recipe.side||(day&&plan?.sauceEnabled)){
       const extras=recipe.side?shopIngredients([recipe.side,recipe.sip&&recipe.main.side].filter(Boolean).map(x=>({id:x.id,servings:portions}))):sauceItemsForPlan(plan);
       for(const extra of extras){
@@ -4686,7 +4717,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function planText(){return ['It’s Cooking Simple — Our two-week meal plan','',...orderedSlots().map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return planDayLabel(d)+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated ingredient cost '+planPrice(),ESTIMATED_COST_NOTE,'Two-week budget: '+pounds(state.budget*2)].join('\n')}
   async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
   function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup downloaded')}
-  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=out.pantry.filter(x=>typeof x==='string');out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(Object.keys(out.plan).filter(d=>validPlanKey(d)&&out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:recipeById(out.plan[d].id).fixedBatch?recipeById(out.plan[d].id).servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
+  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=[...new Set(out.pantry.filter(x=>typeof x==='string').map(canonicalStockId))];out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(Object.keys(out.plan).filter(d=>validPlanKey(d)&&out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:recipeById(out.plan[d].id).fixedBatch?recipeById(out.plan[d].id).servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
   const retailerLinks={tesco:'https://www.tesco.com/groceries/',sainsburys:'https://www.sainsburys.co.uk/gol-ui/groceries',asda:'https://groceries.asda.com/',morrisons:'https://groceries.morrisons.com/'};
   document.addEventListener('toggle',(ev)=>{const current=ev.target;if(current.matches?.('details.focus-technique')&&current.open){current.closest('.focus-help')?.querySelectorAll('details.focus-technique[open]').forEach(other=>{if(other!==current)other.open=false})}},true);
   document.addEventListener('input',(ev)=>{
@@ -5063,7 +5094,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(e.target.id==='pantry-product'){
-      const matches=CATALOGUE.filter(i=>i.name.toLocaleLowerCase('en-GB')===e.target.value.trim().toLocaleLowerCase('en-GB'));
+      const matches=CATALOGUE.filter(i=>stockNameKey(i.name)===stockNameKey(e.target.value));
       const selection=document.getElementById('pantry-add-unit'),hint=document.getElementById('pantry-match-hint');
       if(matches.length){selection.value=matches[0].unit;hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned dinners.'}
       else if(hint){hint.textContent='Custom item — only exact recipe ingredient matches can be subtracted from meal plans.'}
@@ -5218,7 +5249,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(e.target.id==='pantry-add-form'){
       e.preventDefault();const data=new FormData(e.target),name=String(data.get('name')||'').trim(),qty=Number(data.get('quantity')),requestedUnit=String(data.get('unit')||'whole');
       if(!name||!Number.isFinite(qty)||qty<=0||qty>100000||!PANTRY_UNITS.includes(requestedUnit)){toast('Check the food and amount');return}
-      const matches=CATALOGUE.filter(x=>x.name.toLocaleLowerCase('en-GB')===name.toLocaleLowerCase('en-GB'));
+      const matches=CATALOGUE.filter(x=>stockNameKey(x.name)===stockNameKey(name));
       const measure=savedPantryMeasure(pantryKey(matches[0]?.id,requestedUnit),qty);
       const norm=normalUnit(measure.unit,measure.qty);
       let match=matches.find(x=>x.unit===norm.unit);
