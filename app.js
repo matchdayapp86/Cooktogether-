@@ -604,6 +604,15 @@ function taskInternalTemperature(text){
  }
  return null;
 }
+// Name the exact timed clause, not the heading shared by every timer in a step.
+function timedClauseName(prefix){
+ const sentence=String(prefix).split(/(?<=[.!?])\s+(?=[A-Z])/).at(-1)||'';
+ const clauses=sentence.split(/;\s*|,\s*(?:and\s+)?then\s+|\bthen\s+|\b(?:minutes?|mins?|seconds?|secs?|hours?|hrs?)\s*,?\s*(?:and\s+)?(?=(?:add|cook|fry|stir|simmer|rest|bake|roast|turn|cover|leave|chill|cool|boil|wait|grill|toast|heat|mix|pour|toss)\b)/i);
+ return (clauses.at(-1)||'').trim()
+  .replace(/^(?:meanwhile|next|afterwards),?\s+/i,'')
+  .replace(/(?:\b(?:for|about|around|approximately|another|a further|at least|up to|roughly|after|in|at)\s*)+$/i,'')
+  .replace(/[,;:\s]+$/,'').trim();
+}
 function reminderOptions(text,allowRepeatedDuration=false){
  const s=String(text).replace(/(\d+)½/g,(_,n)=>String(Number(n)+.5)).replace(/½/g,'0.5');const out=[];
  const re=/\b(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(minutes?|mins?|seconds?|secs?|hours?|hrs?)\b/gi;
@@ -613,7 +622,15 @@ function reminderOptions(text,allowRepeatedDuration=false){
   const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
   if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
   const actionIndex=s.slice(0,m.index+1).split(GUIDE_ACTION_BREAK).length-1;
-  if(!out.some(x=>x.seconds===seconds&&(!allowRepeatedDuration||x.actionIndex===actionIndex))){
+  const clause=timedClauseName(s.slice(0,m.index));
+  const timerName=clause?m[0]+' · '+clause:m[0]+' · action '+(actionIndex+1);
+  // Equal durations of distinct instructions must not overwrite each other.
+  const sameDuration=out.filter(x=>x.seconds===seconds);
+  const distinctClause=clause&&sameDuration.every(x=>x.timerName!==timerName)
+    && (allowRepeatedDuration||(!/^(?:after|when|once|check|at|during)\b/i.test(clause)
+      && /^(?:add|cook|fry|stir|simmer|rest|bake|roast|turn|cover|leave|chill|cool|boil|wait|grill|toast|heat|mix|pour|toss|soften|brown|steam|marinate|soak|knead|prove|microwave|air.fry|return|put|place|spread|brush|transfer)\b/i.test(clause)
+      && (sameDuration.every(x=>x.actionIndex!==actionIndex)||/\bthen\b|;/.test(s.slice(0,m.index)))));
+  if(!sameDuration.length||distinctClause){
    const repeatedDuration=out.some(x=>x.seconds===seconds);
    const sentences=s.slice(0,m.index).split(/[.!?](?!\d)/);
    const beforeTime=sentences.pop();
@@ -621,8 +638,8 @@ function reminderOptions(text,allowRepeatedDuration=false){
    const simmer=/\bsimmer\b/i.test(beforeTime)
      || (/^\s*(?:cook|cover and cook)\b/i.test(beforeTime)&&/\bsimmer\b/i.test(previous))
      || /^\s+of (?:a )?(?:gentle )?simmer\b/i.test(after);
-   out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer,actionIndex,
-     ...(repeatedDuration?{idSuffix:'|action-'+actionIndex}:{})});
+   out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer,actionIndex,timerName,
+     ...(repeatedDuration?{idSuffix:'|action-'+actionIndex+'-'+sameDuration.length}:{})});
   }
  }return out;
 }
@@ -711,10 +728,10 @@ function renderTaskReminders(r,task,index,options){
  if(!options.length)return '';
  const buttons=options.map(option=>{
    const actions=taskTimerActions(r,task,option);
-   const label=option.range?'Check at '+option.label:'Start timer · '+option.label;
+   const label=(option.range?'Check at ':'Start timer · ')+(option.timerName||option.label);
    const turns=actions.length?' + '+actions.length+' action reminder'+(actions.length===1?'':'s'):'';
    const stir=simmerStirAllowed(r,task,option)?' + stir every 3 min':'';
-   return `<button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="${option.seconds}" data-task-index="${index}" data-action-index="${option.actionIndex}">⏱ ${esc(label)}${option.range?' (range '+esc(option.rangeLabel)+')':''}${turns}${stir}</button>`;
+   return `<button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="${option.seconds}" data-task-index="${index}" data-action-index="${option.actionIndex}" data-timer-suffix="${esc(option.idSuffix||'')}">⏱ ${esc(label)}${option.range?' (range '+esc(option.rangeLabel)+')':''}${turns}${stir}</button>`;
  }).join('');
  const actions=taskTimerActions(r,task,options[0]);
  const timedActions=actions.length?`<p class="beginner-turn-help">Starting the cooking timer also sets: ${actions.map(a=>esc(a.title)+' at '+count(a.seconds/60)+' minutes').join('; ')}. Follow any other stirring or turning in the step. The main timer keeps running.</p>`:'';
@@ -726,13 +743,13 @@ function packetTimerActionIndex(text,actions){
  const timing=actions.findIndex(action=>packet.test(action)&&/\b(?:times?|minutes?|standing|cook(?:s|ing)?|boil(?:s|ing)?|simmer(?:s|ing)?)\b/i.test(action));
  return timing>=0?timing:actions.findIndex(action=>packet.test(action));
 }
-function renderPacketTimer(index,action){
+function renderPacketTimer(index,action,actionIndex){
  const rice=/\brice\b(?![\s-]+noodles?\b)/i.test(action);
  const yorkshire=/Yorkshire pudding/i.test(action);
  const label=yorkshire?'Yorkshire pudding time on pack (minutes)':rice?'Enter rice cooking time (minutes)':'Packet cooking time (minutes)';
  const button=yorkshire?'Start Yorkshire pudding timer':rice?'Start rice timer':'Start packet timer';
  const help=rice?'Use the time on your rice packet, with any adjustment shown in this step.':'Use your packet’s time, including any adjustment in this instruction.';
- return `<div class="beginner-packet-timer"><label for="beginner-packet-minutes">${label}</label><input type="number" id="beginner-packet-minutes" min="0.5" max="180" step="0.5" inputmode="decimal" aria-describedby="beginner-packet-help"${rice?'':' placeholder="Read packet"'}><button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-packet-timer" data-task-index="${index}">${button}</button><small id="beginner-packet-help">${help}</small></div>`;
+ return `<div class="beginner-packet-timer"><label for="beginner-packet-minutes">${label}</label><input type="number" id="beginner-packet-minutes" min="0.5" max="180" step="0.5" inputmode="decimal" aria-describedby="beginner-packet-help"${rice?'':' placeholder="Read packet"'}><button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-packet-timer" data-task-index="${index}" data-action-index="${actionIndex}">${button}</button><small id="beginner-packet-help">${help}</small></div>`;
 }
 const BEGINNER_TIMER_KEY='cookTogetherBeginnerReminders29';
 let beginnerTimers=[];
@@ -868,7 +885,9 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
   beginnerTimers.push(timer);
   return timer;
  };
- const main=add(id,tray?'Check the traybake — continue cooking if needed':r.id==='lamb-koftas'&&turns.length?'Check koftas are cooked through':option.title||task.title,seconds);
+ // The stew titles are also used by its prerequisite checks; leave those intact.
+ const preserveStewTitle=/^Start the (?:meat and vegetable stew|(?:chicken|vegetarian) stew simmer)/.test(task.title);
+ const main=add(id,tray?'Check the traybake — continue cooking if needed':r.id==='lamb-koftas'&&turns.length?'Check koftas are cooked through':option.title||(preserveStewTitle?task.title:option.timerName)||task.title,seconds);
  if(stir){
   main.simmerStartedAt=now;
   scheduleSimmerStir(main,now);
@@ -1245,7 +1264,7 @@ function renderBeginnerTask(r,index){
    CookIllustrations.render(actionIllustrations[actionIndex]||[])+
    renderBeginnerActionGuidance(actions[actionIndex],text)+
    renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
-   (actionIndex===packetAction?renderPacketTimer(index,actions[actionIndex]):'')+
+   (actionIndex===packetAction?renderPacketTimer(index,actions[actionIndex],actionIndex):'')+
    (checkAction===actionIndex?renderThermometerAlternative(alternative):''));
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">STEP ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${amounts}${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
@@ -4717,8 +4736,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       toast(dumplingStew?'Timer started for '+(index===1?'the 20-minute stew simmer.':'the dumplings. Check at 15 minutes and allow up to 18 if needed.'):'Timer started. Check how the oats look when it sounds.');
       return;
     }
-    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=guideTimerOptions(r,task,scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds&&o.actionIndex===Number(el.dataset.actionIndex));if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
-    if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}startBeginnerTimer(r,task,index,minutes*60);return}
+    if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=guideTimerOptions(r,task,scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds&&o.actionIndex===Number(el.dataset.actionIndex)&&(o.idSuffix||'')===(el.dataset.timerSuffix||''));if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
+    if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}const actionIndex=Number(el.dataset.actionIndex),action=scaledInstruction(task.instructions,r,guideServings).trim().split(GUIDE_ACTION_BREAK)[actionIndex];if(!action)return;const subject=action.split(/[,;]|\b(?:following|according to|as directed|using)\b/i)[0].trim();startBeginnerTimer(r,task,index,minutes*60,{seconds:minutes*60,title:minutes+' min · '+(subject||action),idSuffix:'|packet-'+actionIndex});return}
     if(act==='beginner-toggle-timers'){setBeginnerTimersExpanded(!beginnerTimersExpanded);refreshBeginnerTimerPanels();return}
     if(act==='beginner-toggle-alarm-settings'){beginnerAlarmSettingsExpanded=!beginnerAlarmSettingsExpanded;refreshBeginnerTimerPanels();return}
     if(act==='beginner-stop-timer'){dismissBeginnerTimer(el.dataset.timerId);return}
