@@ -647,7 +647,7 @@ function reminderOptions(text,allowRepeatedDuration=false){
 // timer. For the dumplings, offer only the new 15–18-minute steaming timer,
 // directly below the instruction that puts the lid on.
 const isDumplingStew = recipe => householdMeals?.isStew(recipe) || recipe.id==='chicken-root-veg-dumpling-stew';
-function guideTimerOptions(r,task,text){
+function rawGuideTimerOptions(r,task,text){
  if(task?.part)return guideTimerOptions(task.part.recipe,guideTasks(task.part.recipe)[task.part.index],text);
  if(isDumplingStew(r)&&/^Start the (?:chicken|vegetarian) stew simmer/.test(task.title)){
   const actionIndex=text.split(GUIDE_ACTION_BREAK).findIndex(action=>/\bstart a 20-minute timer\b/i.test(action));
@@ -668,6 +668,28 @@ function guideTimerOptions(r,task,text){
   ];
  }
  return reminderOptions(text,r.id==='cajun-chicken-corn-potato-skillet'&&task.title==='Finish the corn and potato skillet');
+}
+// Supply the subject when recipe prose carries it in a preceding instruction.
+function contextualTimerName(r,task,text,option){
+ if(option.title||!option.timerName)return option;
+ const separator=' · ',name=option.timerName.split(separator).slice(1).join(separator);
+ const generic=/^(?:cook|fry|simmer|bake|rest|chill|roast|stir|boil|wait|heat|grill|turn|mix|leave|toast|microwave|warm|steam|cool|soak|prove)(?:\s+(?:gently|constantly|uncovered|covered|briefly|slowly|carefully|again|over .+))*$/i;
+ if(!generic.test(name)&&!/^action \d+$/i.test(name))return option;
+ const actions=text.trim().split(GUIDE_ACTION_BREAK);
+ const action=actions[option.actionIndex]||'';
+ // For "add peppers; cook for 4 minutes", prefer the ingredient action
+ // immediately before the duration, not the first onion action in the step.
+ const timerAt=option.rangeLabel?action.indexOf(option.rangeLabel):-1;
+ const prefix=timerAt>=0?action.slice(0,timerAt):'';
+ const chunks=prefix.split(/;\s*|\bthen\s+/i);
+ const prior=(chunks.length>1?chunks.at(-2):actions[option.actionIndex-1])?.trim().replace(/[.!?;]+$/,'');
+ const uses=(task.uses||[]).map(id=>r.ingredients?.find(i=>i[0]===id)?.[1]||id.replace(/-/g,' ')).join(', ');
+ const subject=prior||uses||task.title;
+ const timerName=option.rangeLabel+separator+name+' — '+subject;
+ return {...option,timerName};
+}
+function guideTimerOptions(r,task,text){
+ return rawGuideTimerOptions(r,task,text).map(option=>contextualTimerName(r,task,text,option));
 }
 // The traybake has two roasting stages. Use the first doneness-check time
 // for a range, rather than implying that the upper limit guarantees cooked food.
@@ -853,7 +875,7 @@ function scheduleSimmerStir(parent,now){
  if(deadline>=parent.deadline)return;
  const id=parent.id+'|stir';
  if(beginnerTimers.some(t=>t.id===id))return;
- beginnerTimers.push({id,recipeId:parent.recipeId,recipeTitle:parent.recipeTitle,title:'Stir the simmering dish',deadline,simmerTimerId:parent.id});
+ beginnerTimers.push({id,recipeId:parent.recipeId,recipeTitle:parent.recipeTitle,title:'Stir · '+parent.title,deadline,simmerTimerId:parent.id});
 }
 function startBeginnerTimer(r,task,index,seconds,option={seconds}){
  if(!Number.isFinite(seconds)||seconds<1||seconds>86400)return;
@@ -886,7 +908,7 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
  removeBeginnerTimer(id+'|stir');
  const add=(id,title,duration)=>{
   removeBeginnerTimer(id);
-  const timer={id,recipeId:r.id,recipeTitle:r.title.slice(0,100),title:title.slice(0,100),deadline:now+duration*1000};
+  const timer={id,recipeId:r.id,recipeTitle:r.title.slice(0,100),title:title.slice(0,200),deadline:now+duration*1000};
   beginnerTimers.push(timer);
   return timer;
  };
@@ -897,7 +919,7 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
   main.simmerStartedAt=now;
   scheduleSimmerStir(main,now);
  }
- turns.forEach((turn,i)=>add(id+'|turn-'+i,turn.title,turn.seconds));
+ turns.forEach((turn,i)=>add(id+'|turn-'+i,turn.title+' · '+main.title,turn.seconds));
  saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
 
  const hint=document.getElementById('guide-timer-volume-hint');
@@ -4742,7 +4764,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const task=r.beginnerTasks?.[index];if(!task)return;
       // Switching between timer choices must not leave duplicate alarms for the same step.
       for(const t of beginnerTimers.filter(t=>t.recipeId===r.id&&t.id.startsWith(r.id+'|'+index+'|')&&!t.simmerTimerId))dismissBeginnerTimer(t.id);
-      const option=reminderOptions(task.instructions).find(o=>o.seconds===seconds)||{seconds,simmer:dumplingStew&&index===1};
+      const option={...(reminderOptions(task.instructions).find(o=>o.seconds===seconds)||{seconds,simmer:dumplingStew&&index===1}),title:dumplingStew?task.title:(seconds/60)+' min · '+(index===1?'Bake the oats':'Rest the baked oats')};
       startBeginnerTimer(r,task,index,seconds,option);
       toast(dumplingStew?'Timer started for '+(index===1?'the 20-minute stew simmer.':'the dumplings. Check at 15 minutes and allow up to 18 if needed.'):'Timer started. Check how the oats look when it sounds.');
       return;
