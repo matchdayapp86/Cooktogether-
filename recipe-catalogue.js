@@ -22957,7 +22957,7 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Heat oil in a deep pan over medium heat. Soften onion for 10 minutes, stirring often, then stir in pepper for 5 minutes, then tikka paste and tomato purée for 1 minute.",
+      "Heat oil in a deep pan over medium heat. Soften the onion for 10 minutes, stirring often. Add the pepper and cook for 5 minutes, stirring often. Stir in the tikka paste and tomato purée and cook for 1 minute, stirring.",
       "Add chicken and turn in the paste for 4–5 minutes. Add tomatoes, chutney and enough water to rinse out the tomato tin lightly. Bring to a gentle simmer.",
       "Simmer partly covered for 20–25 minutes, stirring, until the chicken is cooked through and sauce thickens. Meanwhile cook rice following its pack instructions.",
       "Stir in cream and warm gently for 2 minutes; remove from heat and stir in yoghurt. Check the thickest chicken pieces are steaming hot with no pink centre; a clean probe should read 75°C for 30 seconds.",
@@ -22998,7 +22998,7 @@ window.COOK_RECIPES = [
       "https://www.tesco.com/recipes/en-GB/recipe/chicken-tikka-masala/cooking"
     ],
     "methodBeforeBeginner": [
-      "Heat oil in a deep pan over medium heat. Soften onion for 10 minutes, stirring often, then stir in pepper for 5 minutes, then tikka paste and tomato purée for 1 minute.",
+      "Heat oil in a deep pan over medium heat. Soften the onion for 10 minutes, stirring often. Add the pepper and cook for 5 minutes, stirring often. Stir in the tikka paste and tomato purée and cook for 1 minute, stirring.",
       "Add chicken and turn in the paste for 4–5 minutes. Add tomatoes, chutney and enough water to rinse out the tomato tin lightly. Bring to a gentle simmer.",
       "Simmer partly covered for 20–25 minutes, stirring, until the chicken is cooked through and sauce thickens. Meanwhile cook rice following its pack instructions.",
       "Stir in cream and warm gently for 2 minutes; remove from heat and stir in yoghurt. Check the thickest chicken pieces are steaming hot with no pink centre; a clean probe should read 75°C for 30 seconds.",
@@ -23020,7 +23020,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat oil in a deep pan over medium heat."
       },
       {
-        "title": "Soften onion for 10 minutes",
+        "title": "Soften the onion, cook the pepper and fry the paste",
         "uses": [
           "onion",
           "red-pepper",
@@ -23030,14 +23030,13 @@ window.COOK_RECIPES = [
         "skills": [
           "soften"
         ],
-        "check": "Onion looks more translucent and bends easily; other vegetables have softened as this action describes.",
+        "check": "The onion is translucent, the pepper has softened and the tikka paste smells fragrant.",
         "tools": [
           "Saucepan or frying pan already in use",
-          "Heatproof spoon",
-          "Heatproof spoon or spatula"
+          "Heatproof spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Soften onion for 10 minutes, stirring often, then stir in pepper for 5 minutes, then tikka paste and tomato purée for 1 minute."
+        "instructions": "Soften the onion for 10 minutes, stirring often. Add the pepper and cook for 5 minutes, stirring often. Stir in the tikka paste and tomato purée and cook for 1 minute, stirring."
       },
       {
         "title": "Add chicken and turn in the paste for 4–5 minutes",

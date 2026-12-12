@@ -5,7 +5,7 @@ const s={console,window:{addEventListener:noop,matchMedia:()=>({matches:false,ad
 for(const n of ['assets/techniques/catalog.js','assets/techniques/catalog-extra.js','illustration-ui.js','illustration-action-matching.js','illustration-task-matching.js'])vm.runInContext(fs.readFileSync(n,'utf8'),s);
 s.CookIllustrations=s.window.CookIllustrations;
 for(const file of ['recipe-catalogue.js','recipe-page-data.js','app.js']) {
- vm.runInContext(fs.readFileSync(file,'utf8').replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,setPortions:n=>guideServings=n,options:reminderOptions,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,extend:extendBeginnerTimer,tick:tickBeginnerTimers}; return; const initial=location.hash.slice(1);`),s);
+ vm.runInContext(fs.readFileSync(file,'utf8').replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,setPortions:n=>guideServings=n,options:reminderOptions,guideOptions:guideTimerOptions,stepTools,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,extend:extendBeginnerTimer,tick:tickBeginnerTimers}; return; const initial=location.hash.slice(1);`),s);
 }
 
 const assert=require('node:assert/strict'),api=s.window.testApi;
@@ -90,3 +90,22 @@ try {
  Date.now=realNow;
 }
 console.log('Simmer cues, three-minute reminders, acknowledgement, extension, expiry and cancellation passed.');
+
+// Three consecutive actions in one task must each have their own labelled timer.
+const tikka=api.recipes.find(r=>r.id==='chicken-tikka-masala-rice');
+const tikkaIndex=1,tikkaTask=api.tasks(tikka)[tikkaIndex];
+const tikkaTimers=Array.from(api.guideOptions(tikka,tikkaTask,tikkaTask.instructions));
+assert.deepEqual(tikkaTimers.map(o=>o.seconds),[600,300,60]);
+assert.deepEqual(tikkaTimers.map(o=>o.actionIndex),[0,1,2]);
+assert.deepEqual(tikkaTimers.map(o=>o.timerName),[
+ '10 minutes · Soften the onion',
+ '5 minutes · Add the pepper and cook',
+ '1 minute · Stir in the tikka paste and tomato purée and cook'
+]);
+for(const o of tikkaTimers)api.start(tikka,tikkaTask,tikkaIndex,o.seconds,o);
+assert.deepEqual(Array.from(api.timers(),t=>t.title),tikkaTimers.map(o=>o.timerName));
+const markup=api.render(tikka,tikkaIndex);
+assert.equal((markup.match(/data-action="beginner-start-timer"/g)||[]).length,3);
+assert(!markup.includes('<li>Heatproof spoon or spatula</li>'));
+assert.deepEqual(Array.from(api.stepTools(['Heatproof spoon','Heatproof spoon or spatula'],false)),['Heatproof spoon']);
+console.log('Tikka masala: separate action timers, distinct countdown labels and deduplicated heatproof spoon passed.');

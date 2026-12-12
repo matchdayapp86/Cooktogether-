@@ -754,6 +754,11 @@ function renderPacketTimer(index,action,actionIndex){
 const BEGINNER_TIMER_KEY='cookTogetherBeginnerReminders29';
 let beginnerTimers=[];
 try{const raw=JSON.parse(localStorage.getItem(BEGINNER_TIMER_KEY)||'[]');if(Array.isArray(raw))beginnerTimers=raw.filter(t=>t&&typeof t.id==='string'&&typeof t.recipeId==='string'&&typeof t.title==='string'&&Number.isFinite(t.deadline)&&t.deadline>Date.now()-86400000&&t.deadline<Date.now()+86400000&&!(t.recipeId==='chicken-root-veg-dumpling-stew'&&(t.simmerTimerId||t.title==='Stir the simmering dish')));}catch{}
+for(const timer of beginnerTimers){
+ if(timer.title!=='Soften onion for 10 minutes'||!/^chicken-tikka-masala-rice(?:~|$)/.test(timer.recipeId))continue;
+ const label={'600':'10 minutes · Soften the onion','300':'5 minutes · Add the pepper and cook','60':'1 minute · Stir in the tikka paste and tomato purée and cook'}[timer.id.split('|')[2]];
+ if(label)timer.title=label;
+}
 let beginnerAudio=null;
 const BEGINNER_VOLUME_KEY='cookTogetherBeginnerAlarmVolume1';
 let beginnerAlarmVolume=75;
@@ -1022,11 +1027,17 @@ function stepTools(tools,optionalThermometer){
  if(list.has('Non-slip board and knife')){
   for(const name of ['Board','Non-slip board','Knife','Sharp knife'])list.delete(name);
  }
- if(list.has('Large spoon')&&list.has('Heatproof spoon or spatula')){
+ if(list.has('Large spoon')&&list.has('Heatproof spoon or spatula')&&!list.has('Heatproof spoon')){
   list.delete('Large spoon');
   list.delete('Heatproof spoon or spatula');
   list.add('Large heatproof spoon');
  }
+ if(list.has('Heatproof spoon')||list.has('Large heatproof spoon')){
+  list.delete('Large spoon');
+  list.delete('Heatproof spoon or spatula');
+  list.delete('Spoon or spatula');
+ }
+ if(list.has('Spatula'))list.delete('Heatproof spoon or spatula');
  return [...list];
 }
 function beginnerIngredientRows(r,task,portions,tools=[],optionalThermometer=false){
