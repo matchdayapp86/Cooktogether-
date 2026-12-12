@@ -22,6 +22,8 @@ jobs:
         run: node tests/optional-sauces.cjs
       - name: Shopping ingredient identity and pantry migration
         run: node tests/shopping-duplicates.cjs && node tests/shopping-merge.cjs
+      - name: Home completed meals and pantry confirmation
+        run: node tests/home-cooked-meals.cjs
       - name: Breakfast choices, cooking methods and shopping totals
         run: node tests/breakfasts.cjs
       - name: Entire recipe catalogue and action reminders
