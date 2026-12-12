@@ -38,7 +38,11 @@ assert.equal(state.cooked[dinner].id,skewers.id);
 assert.equal(state.plan[dinner].id,skewers.id);
 assert.doesNotMatch(homeHtml(),homeRow(dinner));
 assert.match(homeHtml(),homeRow(breakfast));
-assert.match(a.renderPlanSlot(dinner),/✓ Cooked/);
+assert.match(a.renderPlanSlot(dinner),/class="day-card is-cooked"/);
+assert.match(a.renderPlanSlot(dinner),/class="plan-cooked-badge">✓ Cooked/);
+assert.doesNotMatch(a.renderPlanSlot(breakfast),/plan-cooked-badge|is-cooked/);
+assert.doesNotMatch(a.renderPlanSlot(lunch),/plan-cooked-badge|is-cooked/);
+assert.match(fs.readFileSync('app.css','utf8'),/\.simple-day-content \.day-title > \.plan-cooked-badge\s*\{[^}]*color:#fff; background:var\(--forest\)/);
 assert(!a.shoppingByMeal().some(x=>x.meal.day===dinner));
 for(const i of seed)assert.equal(state.inventory[i.key].qty,10,i.key);
 // Reloaded cooked records remain hidden and correcting amounts doesn't double-deduct.
