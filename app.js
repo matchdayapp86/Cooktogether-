@@ -3057,8 +3057,9 @@ function ingredientPreparationHelp(r,i,portions){
     const p=state.plan[day],r=p&&recipeById(p.id),mealId=r?esc(r.id):'';
     const mealLabel=r?.household?.vegetarian?`${r.household.meat} meat · ${r.household.vegetarian} vegetarian`:r?mealSection(r):'';
     const portionLabel=servings=>servings+(servings===1?' portion':' portions');
-    return `      <article class="day-card">
-        <div class="day-title"><h3>${slotType(day)}</h3>${r?`<span>${state.cooked?.[day]?'✓ Cooked':esc(mealLabel===slotType(day)?'':mealLabel)}</span>`:''}</div>
+    const cooked=!!(r&&state.cooked?.[day]);
+    return `      <article class="day-card${cooked?' is-cooked':''}">
+        <div class="day-title"><h3>${slotType(day)}</h3>${cooked?'<span class="plan-cooked-badge">✓ Cooked</span>':r&&mealLabel&&mealLabel!==slotType(day)?`<span>${esc(mealLabel)}</span>`:''}</div>
         ${r?`
         <button type="button" class="plan-meal-trigger" data-action="plan-open" data-id="${mealId}" data-day="${day}" aria-label="Open ${esc(r.title)} recipe for ${planDayLabel(day)}">
           <span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span>
