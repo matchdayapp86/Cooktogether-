@@ -1335,6 +1335,15 @@ body .simple-plan-day button.simple-day-toggle[aria-expanded="true"] { backgroun
 .simple-day-content .day-card { padding:12px; margin:0; box-shadow:none; border:1px solid var(--simple-line); }
 .simple-day-content .day-title { margin:0 0 6px; }
 .simple-day-content .day-title h3 { margin:0; font-size:.98rem; }
+/* Confirmed meals: a high-contrast status badge and an outline distinguish them at a glance. */
+.simple-day-content .day-card.is-cooked { border-color:var(--forest); box-shadow:inset 0 0 0 1px var(--forest); }
+.simple-day-content .day-title { gap:8px; }
+.simple-day-content .day-title > .plan-cooked-badge {
+  display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  min-height:32px; padding:6px 12px; border-radius:999px;
+  color:#fff; background:var(--forest); font-size:.9rem; font-weight:750;
+  line-height:1.25; white-space:nowrap;
+}
 .simple-day-content .meal-empty { display:flex; align-items:center; justify-content:flex-end; padding:0; min-height:0; background:transparent; }
 .simple-day-content .meal-empty .btn { width:100%; min-height:44px; }
 .simple-plan-cook { display:grid; gap:6px; margin-top:10px; }
