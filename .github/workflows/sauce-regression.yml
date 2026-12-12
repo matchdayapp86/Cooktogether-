@@ -20,6 +20,8 @@ jobs:
           node-version: '22'
       - name: Optional sauce data and JavaScript syntax
         run: node tests/optional-sauces.cjs
+      - name: Shopping ingredient identity and pantry migration
+        run: node tests/shopping-duplicates.cjs && node tests/shopping-merge.cjs
       - name: Breakfast choices, cooking methods and shopping totals
         run: node tests/breakfasts.cjs
       - name: Entire recipe catalogue and action reminders
