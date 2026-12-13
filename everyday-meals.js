@@ -769,7 +769,7 @@
       ['vegetable-oil', 'Vegetable oil', 1, 'tsp', cupboard, 'Use to lightly grease the dish.']
     ], 'porridge-oats strawberries lemon vanilla honey vegetable-oil', [
       task('Mix the oats', 'porridge-oats milk eggs strawberries lemon vanilla honey vegetable-oil',
-        'Heat the oven to 175°C fan / 195°C conventional. Lightly grease a small oven dish. Whisk the egg, milk, vanilla and honey in a bowl. Stir in the oats, lemon zest and half the strawberries. Pour into the dish and scatter the remaining berries on top.',
+        'Heat the oven to 175°C fan / 195°C conventional. Lightly grease a small oven dish or enough dishes for your portions. For a larger shallow dish, keep the mixture about 3 cm deep. Whisk the full measured amount of egg with the milk, vanilla and honey in a bowl; do not leave out eggs when increasing portions. Stir in the oats, lemon zest and half the strawberries. Pour into the dish and scatter the remaining berries on top.',
         'The oats are evenly wet and the berries are spread out.', ['Oven', 'Baking dish', 'Bowl', 'Whisk', 'Fine grater']),
       task('Bake the strawberry oats', 'porridge-oats eggs strawberries',
         'Put the dish into the preheated oven. Bake for 25–30 minutes; start the baking timer as soon as the dish goes in. When it sounds, check that the edges are golden and the centre is set with no liquid egg when you gently nudge the dish. If the middle is still loose, give it a few more minutes and check again. Keep the mixture about 3 cm deep if you scale the portions.',
