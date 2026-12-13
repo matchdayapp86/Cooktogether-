@@ -561,6 +561,8 @@ function nextTaskTiming(recipe,index,nextIsSauce=false){
 }
 function scaledInstruction(text,r,portions){
  let s=String(text||'');if(r.fixedBatch||portions===r.servings)return s;
+ const dish=ovenDishSize(r,portions);
+ if(dish){const size=dish.dishes>1?'appropriately sized':dish.litres+'-litre';s=s.replace(/\b\d+(?:\.\d+)?-litre(?=\s+(?:baking|pie|ovenproof|casserole) dish)/gi,size).replace(/For four portions, a dish of about 2 litres is a good fit\./g,'Use the dish capacity shown in Get Ready.');}
  const ratio=portions/r.servings,words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,both:2};
  s=s.replace(/([¼½¾])(?=\s*(?:tsp|tbsp|g|ml)\b)/g,(_,x)=>({'¼':'0.25','½':'0.5','¾':'0.75'}[x]));
  const packageTokens=[];
@@ -1974,7 +1976,7 @@ function ingredientPreparationHelp(r,i,portions){
     }return res;
   }
   // Only restart in-progress guides whose task order has changed.
-  const guideRevision=r=>r.id.split('~')[0]==='chicken-satay-cucumber-rice'?30:29;
+  const guideRevision=r=>r.fromScratch?31:r.id.split('~')[0]==='chicken-satay-cucumber-rice'?30:29;
   function cleanCookAlong(raw){
     const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
     for(const [key,val] of Object.entries(raw).slice(0,80)){
@@ -4103,7 +4105,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const baseId = recipe.id.split('~')[0];
     if(recipe.household?.source&&recipe.prep?.[i[0]+'::'+i[3]])return recipe.prep[i[0]+'::'+i[3]];
     if(recipe.household?.source&&recipe.prep?.[i[0]])return recipe.prep[i[0]];
-    const explicit=PREP_NOTE_OVERRIDES[baseId]?.[i[0]] ?? recipe.prep?.[i[0]];
+    const explicit=(recipe.fromScratch?recipe.prep?.[i[0]]:PREP_NOTE_OVERRIDES[baseId]?.[i[0]]) ?? recipe.prep?.[i[0]];
     if(explicit){
       if(/^(?:veg|vegetable|chicken|beef|fish|lamb|pork)-stock$/.test(i[0])&&/^(?:ml|l)$/.test(i[3])&&!/\b(?:cubes?|concentrate|dilut\w*|packet|product instructions|prepared stock)\b/i.test(explicit))return explicit+' If using a stock cube or concentrate, make the stock with water according to its packet, then measure the required liquid amount.';
       if(/onion/.test(i[0])){
@@ -4255,7 +4257,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(recipe.accompanimentTools)return prepEquipmentSection(recipe.accompanimentTools);
     // Breast and thigh versions of this traybake use identical equipment; other variants keep their own task-derived list.
     const override=PREP_EQUIPMENT_OVERRIDES[recipe.id==='chicken-roast~breast'?'chicken-roast':recipe.id];
-    if(override)return prepEquipmentSection(override.tools,override.note,hasOptionalThermometer(recipe,tasks));
+    if(override&&!recipe.fromScratch)return prepEquipmentSection(override.tools,override.note,hasOptionalThermometer(recipe,tasks));
     const equipment = new Map();
     const add = value => {
       const key = value.trim().toLowerCase();
@@ -4336,6 +4338,29 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     return `<div class="ready-important"><strong>Baking tip: making more or less</strong><p>${esc(lead)} Keep the proportions of measured ingredients, including flour or oats, liquids and measured flavourings, as shown.${esc(eggTip+riseTip)} Use only enough extra oil or flour for greasing or dusting if needed; do not scale oven temperature or cooking time per batch.</p>${exact?`<p><strong>${batch?'Per original batch':'For your selected portions'}:</strong> ${exact}</p>`:''}<p>${esc(equipment)}</p></div>`;
   }
 
+
+  // Estimated oven-dish capacity based on the original recipe yield.
+  const OVEN_DISH_LITRES={"shepherds-pie":3,"tuna-pasta":3,"beef-sweet-potato-pie":3,"sweet-potato-enchiladas":3,"chicken-leek-puff-pie":2,"beef-lasagne":2.5,"beef-ale-puff-pie":2,"fish-pie-cheddar-mash":2,"spinach-ricotta-cannelloni":2,"lentil-cottage-pie":2,"lentil-aubergine-moussaka":2,"rice-chickpea-stuffed-peppers":3,"broccoli-cheddar-pasta-bake":2,"chicken-black-bean-enchiladas":3,"ham-potato-gratin":3,"pork-stuffed-courgettes":3,"beef-aubergine-yoghurt-moussaka":3,"chicken-chorizo-gnocchi-bake":3,"chicken-spinach-white-lasagne":3,"beef-kidney-bean-enchiladas":3,"beef-tomato-cabbage-rolls":3,"beef-ricotta-cannelloni":3,"pork-leek-mushroom-puff-pie":2.5,"lamb-black-bean-nachos":2.5,"lamb-feta-oregano-pasta-bake":3,"turkey-sweet-potato-cottage-pie":3,"chicken-carrot-parsley-puff-pie":2,"chicken-cabbage-sage-mash-pie":2.5,"chicken-carrot-thyme-hotpot":2.5,"chicken-pea-parsley-pasta-bake":3,"chicken-leek-potato-egg-bake":2.5,"mince-pea-gravy-puff-pie":2,"beef-carrot-cheddar-cottage-pie":2.5,"beef-mince-leek-hotpot":2.5,"beef-sweetcorn-pasta-bake":3,"beef-spinach-potato-egg-bake":2.5,"pork-apple-carrot-puff-pie":2,"pork-and-leek-mash-pie":2.5,"pork-mince-leek-cheddar-pasta-bake":3,"pork-pea-potato-egg-bake":2.5,"lamb-leek-thyme-puff-pie":2,"lamb-shepherds-pie-cabbage-thyme":2.5,"quick-lamb-peas-lancashire-style-hotpot":2.5,"lamb-leek-cheddar-pasta-bake":3,"black-bean-salsa-nachos":1.5};
+  function ovenDishSize(recipe,portions){
+    const id=recipe.id.split('~')[0],base=OVEN_DISH_LITRES[id];
+    if(!base)return null;
+    const count=recipe.fixedBatch?recipe.servings:Number(portions)||recipe.servings;
+    const factor=count/recipe.servings,dishes=Math.max(1,Math.ceil(factor));
+    const litres=Math.max(1,Math.ceil(base*factor/dishes*2)/2);
+    return {count,dishes,litres,base};
+  }
+  function ovenDishNotice(recipe,portions){
+    const id=recipe.id.split('~')[0],size=ovenDishSize(recipe,portions);
+    if(id==='breakfast-strawberry-lemon-baked-oats'){
+      const count=Number(portions)||recipe.servings,dishes=Math.ceil(count/4),width=Math.max(10,Math.ceil(Math.sqrt(200*count/2/dishes)/5)*5);
+      return `<div class="ready-important"><strong>Oven dish for ${count} portions</strong><p>Suggested size: ${dishes>1?dishes+' dishes, each ':''}about ${width} × ${width} cm internally, or similar individual ramekins. Keep the mixture about 3 cm deep; use a wider dish if needed. Dish measurements are estimates.</p></div>`;
+    }
+    if(!size)return '';
+    const {count,dishes,litres}=size;
+    const dish=/enchilada|cannelloni|stuffed|nachos|hotpot|egg-bake|cabbage-roll/.test(id)?'wide, shallow ovenproof dish':'ovenproof casserole or baking dish';
+    return `<div class="ready-important"><strong>Oven dish for ${count} portions</strong><p>Suggested capacity: ${dishes>1?dishes+' × ':''}about ${litres} litre${litres===1?'':'s'} ${dishes>1?'each':'total'} (${dish}). Leave space for bubbling and toppings. If the food is too deep or the dish is nearly full, use another dish. Do not multiply oven time; check doneness. This is a planning estimate, not a kitchen-tested measurement for every size.</p></div>`;
+  }
+
   function prepDisplay(recipe,portions,checked){
     const prepNotes = recipe.ingredients.map(i=>prepNoteForStart(recipe,i));
     const tasks = guideTasks(recipe);
@@ -4364,6 +4389,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         ${applianceCards(recipe,activeKitchenNeeds(recipe))}
         ${btn('Change cooking setup','guide-back-recipe','','btn btn-sm')}</div>`:''}
       ${bakingBatchNotice(recipe,portions)}
+      ${ovenDishNotice(recipe,portions)}
       ${renderPrepEquipment(recipe,tasks,prepNotes,needsChoppingBoard)}
       ${needsChoppingBoard?`<div class="ready-important">${esc(CHOPPING_BOARD_TIP)}</div>`:''}
       <div class="ready-list-header"><h4>${firstPrep.length?'Get these ready first':'Gather your ingredients'}</h4><span>${checked.length} of ${recipe.ingredients.length} checked</span></div>
@@ -4607,6 +4633,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     <div class="summary-strip"><span class="badge-soft">${cost > 0 ? 'Estimated ingredient cost ' + pounds(cost) + ' total' : 'Estimated cost unavailable'}</span>${cost > 0 ? `<span class="badge-soft">${pounds(cost / recipePortions)} per ${r.fixedBatch ? 'portion' : 'person'}</span>` : ''}</div>${cost > 0 ? estimatedCostNote() : ''}
     <p class="recipe-portions-note">${r.fixedBatch?(r.batchNote||'This is a fixed baking batch. Ingredient quantities are not automatically scaled down, because small fractions can make the bake unreliable.') :'Amounts below update for the number of people eating.'} ${activeDay?(state.cooked?.[activeDay]?'This meal is already recorded as cooked.':'Changing portions also updates your meal plan and shopping list.'):'Add to your weekly plan to include these amounts in shopping.'}</p>
     ${bakingBatchNotice(r,recipePortions)}
+    ${ovenDishNotice(r,recipePortions)}
     ${tested?`<p class="recipe-test-note">${esc(tested.reviewStatus)}</p>`:""}
     ${renderRecipeSauceCard(r,recipePortions)}${renderRecipeNutrition(r,recipePortions,activeDay)}${safetyPanel(r)}<div class="modal-cols recipe-detail-cols"><div><h2>Ingredients</h2><p class="ingredient-note">Amounts update for people eating tonight. Preparation notes show how to get ingredients ready. Basic salt, pepper and water are not always automatically shopped; check labels and use-by dates.</p><ul class="ingredients-list prepared-list">${r.ingredients.map(i=>preparedIngredient(r,i,recipePortions)).join('')}</ul></div><div><h2>How to make it</h2><p class="ingredient-note">Amounts are shown under each mapped step. Where ingredients are shared across steps, use the amount stated in the instruction. For guided quantities, timers and equipment, start Cook Along.</p><ol class="steps-list">${r.steps.map((s,stepIndex)=>`<li>${esc(scaledInstruction(s,r,recipePortions))}${renderOverviewIngredientChips(r,stepIndex,recipePortions)}${renderThermometerAlternative(thermometerAlternative(r,s))}${renderRecipeOverviewTimers(r,stepIndex)}</li>`).join('')}</ol></div></div><div class="recipe-quality-box"><div class="quality-eyebrow">FLAVOUR FIRST</div><h3>Why this tastes better</h3><p>${esc(r.flavour||'')}</p>${r.family?`<h3>Make it work for your family</h3><p>${esc(r.family)}</p>`:''}<p class="quality-warning">${isKitchenTested(r)?'':esc(r.reviewStatus || 'Kitchen test pending')+' · '}Cooking times are guides; check doneness and quantities for your equipment.</p>${r.reference?`<p class="quality-reference"><strong>Published method reference:</strong> <a href="${r.reference}" target="_blank" rel="noopener noreferrer">View source ↗</a>. Link for checking technique, not a copy or endorsement.</p>${(r.references||[]).slice(1).map(url=>`<p class="quality-reference"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Additional method comparison ↗</a></p>`).join('')}`:''}</div><div class="recipe-feedback"><h3>Cooked it? Would you make it again?</h3><p>Tell us what your household thought. Feedback stays on this device in this demo.</p><div class="feedback-actions"><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='yes'?'feedback-active':''}" data-action="feedback-yes" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='yes'}">👍 Yes, again</button><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='no'?'feedback-active':''}" data-action="feedback-no" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='no'}">👎 Needs work</button></div><label class="field-label" for="feedback-notes">What would you change?</label><textarea id="feedback-notes" rows="2" maxlength="500" placeholder="More sauce, less spice, family loved it…">${esc(state.feedback?.[r.id]?.notes||'')}</textarea><button type="button" class="btn btn-sm" data-action="feedback-save" data-id="${r.id}">Save my feedback</button></div><div class="modal-footer"><div class="modal-control"><div><label for="meal-day" class="field-label">Choose day &amp; meal</label><select class="select-field" id="meal-day">${orderedSlots().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label for="meal-portions" class="field-label">Portions</label><select class="select-field" id="meal-portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></div></article>`;
     document.title=r.title+' | It’s Cooking Simple';
