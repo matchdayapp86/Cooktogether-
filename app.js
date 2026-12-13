@@ -5172,7 +5172,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const fromStockRow=Boolean(el.closest('.pantry-stock-row'));
       updatePantryStock(el.dataset.key,0);
       closePantryModal();
-      if(fromStockRow)document.getElementById('pantry-search')?.focus({preventScroll:true});
+      if(fromStockRow){
+        const heading=document.getElementById('pantry-stock-title');
+        heading?.setAttribute('tabindex','-1');
+        heading?.focus({preventScroll:true});
+      }
       toast(item.name+' removed from pantry');
       return;
     }
