@@ -11,7 +11,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
 const scriptJson = value => JSON.stringify(value).replace(/</g, '\\u003c');
 const cookbook = vm.createContext({window:{}});
-for (const file of ['recipe-catalogue.js', 'breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'meat-recipes.js', 'sunday-roasts.js', 'accompaniments.js', 'everyday-meals.js', 'from-scratch-recipes.js', 'recipe-page-data.js']) {
+for (const file of ['recipe-catalogue.js', 'breakfast-options.js', 'recipe-methods.js', 'recipes-november.js', 'meat-recipes.js', 'sunday-roasts.js', 'accompaniments.js', 'everyday-meals.js', 'from-scratch-recipes.js', 'cooking-time-audit.js', 'recipe-page-data.js']) {
   vm.runInContext(read(file), cookbook, {filename:file});
 }
 
@@ -99,7 +99,7 @@ ${photo ? (generated ? '<figure style="margin:0">' : '') +
   (generated ? 'width="768" height="512">' : 'width="465" height="260">')+
   (generated ? '<figcaption><small>'+escape(data.generatedPhotoNote)+'</small></figcaption></figure>' : '') : ''}
 </header>
-<p>${recipe.time} minutes · ${recipe.servings} portions</p>
+<p>${escape(recipe.durationLabel || recipe.time+' minutes')} · ${recipe.servings} portions</p>
 ${recipe.batchNote?'<p>'+escape(recipe.batchNote)+'</p>':''}
 <div class="modal-cols recipe-detail-cols">
 <section><h2>Ingredients</h2><ul class="ingredients-list">

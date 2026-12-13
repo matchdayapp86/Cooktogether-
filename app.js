@@ -1388,7 +1388,7 @@ function ingredientPreparationHelp(r,i,portions){
   const mobileLabels={home:'Home',recipes:'Recipes',planner:'Plan',shopping:'Shopping',pantry:'Pantry',settings:'Settings'};
   const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pounds=n=>'£'+Number(n||0).toFixed(2);
-  const recipeDuration=r=>r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min';
+  const recipeDuration=r=>r.durationLabel||(r.time>=120?Math.floor(r.time/60)+' hr'+(r.time%60?' '+(r.time%60)+' min':''):r.time+' min');
   const BUDGET_LIMIT_PER_PERSON = 1.50;
   // Budget uses the same penny-rounded per-person estimate shown on recipe details.
   function isBudgetRecipe(recipe) {
