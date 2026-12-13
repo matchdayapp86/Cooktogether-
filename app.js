@@ -2050,7 +2050,7 @@ function ingredientPreparationHelp(r,i,portions){
   const selectedRecipeTabs=new Set();
   let nutritionSort='';
   let recipePreviewKey=null, recipePreviewPortions=null;
-  let recipePage=null,guideClosing=false,guideOpener=null,guideAfterClose=null;
+  let recipePage=null,guideClosing=false,guideOpener=null,guideAfterClose=null,finishedCookHomePending=false;
   let guideId=null,guideDay=null,guideServings=4,guideShowIngredients=false;
   let cookReviewDay=null,cookReviewSource='planner',cookReviewItems=[],cookReviewRecipeId=null,cookReviewSession=null,cookReviewPrior=null,cookReviewPlanDate=null,cookReviewPortions=4;
   const selectedPickerTabs=new Set();
@@ -2425,7 +2425,7 @@ function ingredientPreparationHelp(r,i,portions){
     const portions=cookReviewDay?state.plan[cookReviewDay]?.servings:guideServings;
     const completed=!!cookReviewPrior,legacy=completed&&!Array.isArray(cookReviewPrior.used);
     document.getElementById('modal-root').innerHTML=`<div class="modal-overlay cook-review-overlay" id="cook-review-backdrop"><section class="cook-review-shell" role="dialog" aria-modal="true" aria-labelledby="cook-review-title">
-      <header class="cook-review-head"><div class="cook-review-headline"><div><div class="eyebrow">${completed?'CORRECT COOKING RECORD':'FINISH COOKING'} · ${esc(cookReviewDay?planDayLabel(cookReviewDay):'Recipe')}</div><h2 id="cook-review-title">What did you actually use?</h2><p>${esc(recipe.title)} · ${portions} portions</p></div><button type="button" class="icon-btn" data-action="cook-review-close" aria-label="Close ingredient review">×</button></div><div class="cook-review-intro">${legacy?'An older cooked record does not contain exact ingredient amounts. To avoid accidentally deducting twice, correct your Pantry manually.':completed?'Correct amounts or substitutions. The app will reverse the recorded deduction before calculating the correction.':'Recipe quantities are filled in. Change anything you used more of, less of or swapped. <strong>Nothing leaves Pantry until you confirm.</strong>'+ (cookReviewDay?' When you confirm, this planned meal is marked cooked, removed from Home’s active meals and its shopping list is updated.':'')}</div></header>
+      <header class="cook-review-head"><div class="cook-review-headline"><div><div class="eyebrow">${completed?'CORRECT COOKING RECORD':'FINISH COOKING'} · ${esc(cookReviewDay?planDayLabel(cookReviewDay):'Recipe')}</div><h2 id="cook-review-title">What did you actually use?</h2><p>${esc(recipe.title)} · ${portions} portions</p></div><button type="button" class="icon-btn" data-action="cook-review-close" aria-label="Close ingredient review">×</button></div><div class="cook-review-intro">${legacy?'An older cooked record does not contain exact ingredient amounts. To avoid accidentally deducting twice, correct your Pantry manually.':completed?'Correct amounts or substitutions. The app will reverse the recorded deduction before calculating the correction.':'Recipe quantities are filled in. Change anything you used more of, less of or swapped. <strong>Nothing leaves Pantry until you confirm.</strong>'+ (cookReviewDay?' When you confirm, this planned meal is marked cooked and its shopping list is updated. You’ll return straight to Home.':' Once confirmed, you’ll return straight to Home.')}</div></header>
       <div class="cook-review-scroll">${cookReviewItems.map((item,i)=>`<div class="cook-review-item" data-review-index="${i}"><div class="cook-review-item-head"><strong>${esc(item.name)}</strong><small>Recipe: ${ingredientAmount(item.recipeQty,item.unit)}</small></div>
         ${legacy?'':`<div class="cook-review-quantity"><button type="button" class="cook-adjust" data-action="cook-review-minus" data-index="${i}" aria-label="Use less ${esc(item.name)}">−</button><label class="cook-actual-label"><span>Actually used</span><div class="cook-input-wrap"><input type="number" data-cook-actual="${i}" min="0" max="100000" step="any" inputmode="decimal" value="${item.used}" aria-label="Amount of ${esc(item.name)} used"><span>${esc(item.unit)}</span></div></label><button type="button" class="cook-adjust" data-action="cook-review-plus" data-index="${i}" aria-label="Use more ${esc(item.name)}">+</button></div><div class="cook-review-shortcuts"><button type="button" data-action="cook-review-none" data-index="${i}">Didn't use</button><button type="button" data-action="cook-review-reset" data-index="${i}">Recipe amount</button></div><button type="button" class="cook-sub-trigger" data-action="cook-review-sub-toggle" data-index="${i}" aria-expanded="${!!item.substitute}">${item.substitute?'− Remove substitute':'＋ I used something else'}</button>${item.substitute?`<div class="cook-sub-panel"><p>What did you use instead of, or as well as, ${esc(item.name)}? Type a Pantry ingredient or a new food.</p><div class="cook-sub-fields"><label>Ingredient<input type="text" maxlength="70" list="cook-sub-catalogue" data-cook-sub-name="${i}" placeholder="e.g. Tofu" autocomplete="off" value="${esc(item.substitute.name)}"></label><label>Amount<input type="number" min="0" max="100000" step="any" inputmode="decimal" data-cook-sub-qty="${i}" value="${item.substitute.qty}"></label><label>Unit<select data-cook-sub-unit="${i}">${PANTRY_UNITS.map(u=>`<option value="${u}" ${u===item.substitute.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></label></div><div class="cook-sub-note" data-cook-sub-stock="${i}"></div></div>`:''}`}
         <div class="cook-stock-result" data-cook-stock="${i}"></div></div>`).join('')}
@@ -2478,6 +2478,32 @@ function ingredientPreparationHelp(r,i,portions){
       if(!guideClosing){guideClosing=true;window.history.back();}
     }else closeCookReview();
   }
+  // Complete the entire cooking flow, not just the last review dialog.
+  function showHomeAfterCooking(){
+    finishedCookHomePending=false;guideClosing=false;
+    if(pickerDay)closeMealPicker(false);
+    pickerClosing=null;pendingDay=null;
+    closeModal();
+    const {cookTogetherRecipe,cookTogetherGuide,cookTogetherPrep,cookTogetherCookReview,cookTogetherMealPicker,cookTogetherPickerSnapshot,...pageState}=window.history.state||{};
+    // A directly opened recipe is a real page, not a pushed overlay. Replace it
+    // with Home so Back won't take the user into the recipe they just finished.
+    if(cookTogetherRecipe||cookTogetherGuide||cookTogetherPrep||cookTogetherCookReview||cookTogetherMealPicker){
+      window.history.replaceState(pageState,'',pageHref('home'));
+    }
+    // Clear the forward overlay entries by creating a clean Home history entry.
+    window.history.pushState(pageState,'',pageHref('home'));
+    page='home';render();window.scrollTo({top:0,behavior:'instant'});
+    document.getElementById('app').focus({preventScroll:true});
+    toast('Meal completed · Pantry and shopping list updated');
+  }
+  function finishCookAtHome(){
+    const h=window.history.state||{};
+    const depth=Number(!!h.cookTogetherCookReview)+Number(!!h.cookTogetherGuide)+Number(!!h.cookTogetherPrep)+Number(!!h.cookTogetherMealPicker)+Number(!!h.cookTogetherRecipe&&!h.cookTogetherRecipe.direct);
+    if(depth&&window.history.length>depth){
+      finishedCookHomePending=true;guideClosing=true;
+      window.history.go(-depth); // Unwind nested overlays before showing Home.
+    }else showHomeAfterCooking();
+  }
   function saveCookReview(){
     if(guideClosing)return;
     const recipe=cookReviewRecipe();if(!recipe||!cookReviewItems.length)return;
@@ -2501,6 +2527,8 @@ function ingredientPreparationHelp(r,i,portions){
     const old=reviewAllOldRecords();for(const part of old)if(!grouped.has(part.key))grouped.set(part.key,[]);
     const warnings=[...grouped].filter(([key,rs])=>rs.reduce((s,r)=>s+r.qty,0)>stockAmount(key)+previousDeducted(key)+.001);
     if(warnings.length&&!confirm(`${warnings.length} ingredient(s) have less stock recorded than you used. Their quantities will stop at zero, so the exact balance cannot be verified. Record anyway?`))return;
+    const returnHome=cookReviewSource==='guide'||!cookReviewPrior;
+    const before={inventory:state.inventory?{...state.inventory}:state.inventory,cooked:state.cooked?{...state.cooked}:state.cooked,standaloneCooked:state.standaloneCooked?{...state.standaloneCooked}:state.standaloneCooked};
     const used=[],extras=[];
     if(!state.inventory||typeof state.inventory!=='object')state.inventory={};
     for(const [key,entries] of grouped){
@@ -2522,7 +2550,12 @@ function ingredientPreparationHelp(r,i,portions){
     const plan=state.plan[cookReviewDay];
     if(plan?.id===recipe.id&&plan.date===cookReviewPlanDate){state.cooked=state.cooked||{};state.cooked[cookReviewDay]=record;}
     else{state.standaloneCooked=state.standaloneCooked||{};state.standaloneCooked[cookReviewSession||newCookSessionId()]=record;}
-    save();dismissCookReview();
+    if(!save()){
+      // Stay in the review on a storage failure; retry must not deduct twice.
+      Object.assign(state,before);return;
+    }
+    if(returnHome){finishCookAtHome();return;}
+    dismissCookReview();
     render();toast('Ingredients confirmed · Pantry and shopping list updated');
   }
 
@@ -4744,6 +4777,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
   }
   function syncModalHistory(){
+    if(finishedCookHomePending){showHomeAfterCooking();return;}
     const review=window.history.state?.cookTogetherCookReview;
     if(!review&&cookReviewRecipeId)closeCookReview();
     const onPlanner=location.hash==='#planner';
