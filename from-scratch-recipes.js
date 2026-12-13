@@ -125,7 +125,7 @@
       task('Fry the falafel','vegetable-oil chickpeas plain-flour','Heat the vegetable oil in a non-stick frying pan over medium heat. Fry the patties for 4–5 minutes per side until golden and steaming hot throughout; turn carefully with a spatula. Cook in batches if necessary.','The falafel are crisp outside and hot inside.',['Frying pan','Spatula']),
       task('Fill and roll the wraps','tortillas cucumber baby-spinach chickpeas tahini','Wash and slice cucumber and wash spinach if needed. Spread homemade hummus on the wraps, add falafel and salad, fold the sides and roll. Serve immediately.','The wraps are snug and filled.',['Knife','Clean board','Spoon'])
     ],35,['hob'],{chickpeas:'Drain and rinse. Use one quarter for hummus and three quarters for falafel; pat the latter dry.',tahini:'Measure for hummus.',onion:'Peel and roughly chop.',garlic:'Peel.', 'fresh-parsley':'Wash and dry.'},['chickpeas','onion','garlic','fresh-parsley','plain-flour','tahini','lemon-juice']);
-    r.description='Homemade chickpea falafel and hummus with crunchy salad in flour tortillas.';r.allergens=['Wheat','Sesame (tahini)'];
+    r.title='Homemade falafel and hummus wraps';r.description='Homemade chickpea falafel and hummus with crunchy salad in flour tortillas.';r.allergens=['Wheat','Sesame (tahini)'];
   }}
 
   {const r=get('potato-waffles-beans-sausages');if(r){
