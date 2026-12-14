@@ -4882,7 +4882,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(!guideClosing){guideClosing=true;window.history.back();}
     }else resumeGuideFromPrep();
   }
-  const feedbackEmail='';
+  const feedbackEmail='itscookingsimple@gmail.com';
   function shareFeedback(r,screen='recipe'){
     if(!feedbackEmail)return '';
     const fieldStyle='display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #8daa97;border-radius:12px;margin-bottom:12px';
