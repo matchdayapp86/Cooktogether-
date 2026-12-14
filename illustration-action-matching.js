@@ -107,6 +107,11 @@
     if(/^toss the cut squash and thick onion wedges\b/.test(text)){drop('butternut-squash');drop('onion-wedges');}
     // Do not show a rinsing guide when the recipe explicitly reserves canned liquid.
     if(/\b(?:keep|reserve|save)\b[^.;]{0,35}\b(?:liquid|aquafaba)\b/.test(text)&&!/\brinse\b/.test(text))drop('beans-drain-rinse');
+    // A warning to keep the sauce is not a request to rinse the beans.
+    if (/\bbaked[- ]beans?\b/.test(ingredient) ||
+        (/\bbaked beans?\b/.test(text) && !/\b(?:kidney|black|cannellini|butter) beans?\b|\bchickpeas?\b/.test(text))) {
+      drop('beans-drain-rinse');
+    }
     return keys;
   };
 })();
