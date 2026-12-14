@@ -1917,6 +1917,42 @@ function ingredientPreparationHelp(r,i,portions){
     return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
   }
   const CATALOGUE=ingredientCatalogue();
+  // One search result per stock identity, with recipe spellings retained only as search aliases.
+  function pantrySearchCatalogue(catalogue,recipeRows){
+    const groups=new Map();
+    for(const item of catalogue){
+      let group=groups.get(item.id);
+      if(!group){group={id:item.id,name:STOCK_NAMES[item.id]||item.name,items:[],aliases:new Set()};groups.set(item.id,group)}
+      group.items.push(item);group.aliases.add(stockNameKey(item.name));
+    }
+    for(const [rawId,name] of recipeRows){
+      const group=groups.get(stockId(rawId,name));
+      if(group)group.aliases.add(stockNameKey(name));
+    }
+    return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  const PANTRY_PRODUCTS=pantrySearchCatalogue(CATALOGUE,[...RECIPES,...(sundayRoasts?.allTrimmings||[]),...(window.COOK_LEGACY_RECIPES||[])].flatMap(stockRows));
+  function pantryProductMatches(name){
+    const key=stockNameKey(name);
+    if(!key)return [];
+    const canonical=PANTRY_PRODUCTS.filter(p=>stockNamesMatch(p.name,name));
+    return canonical.length?canonical:PANTRY_PRODUCTS.filter(p=>p.aliases.has(key));
+  }
+  function pantryProductSuggestions(query){
+    const key=stockNameKey(query);
+    if(key.length<2)return [];
+    const score=p=>{
+      const canonical=stockNameKey(p.name),names=[canonical,...p.aliases];
+      if(stockNamesMatch(p.name,query))return 0;
+      if(names.includes(key))return 1;
+      if(canonical.startsWith(key))return 2;
+      if(names.some(n=>n.startsWith(key)))return 3;
+      if(names.some(n=>n.split(/\s+/).some(word=>word.startsWith(key))))return 4;
+      if(key.length>=3&&names.some(n=>n.includes(key)))return 5;
+      return 6;
+    };
+    return PANTRY_PRODUCTS.map(p=>({p,score:score(p)})).filter(x=>x.score<6).sort((a,b)=>a.score-b.score||a.p.name.localeCompare(b.p.name)).slice(0,8).map(x=>x.p);
+  }
   const sauceCatalogue=new Map(Object.keys(OPTIONAL_SAUCES).flatMap(id=>sauceItemsForPlan({id,servings:4})).map(item=>[item.key,item]));
   const catalogByKey=key=>CATALOGUE.find(c=>c.key===key)||sauceCatalogue.get(key);
   const defaultState=()=>({version:1,budget:85,servings:4,plan:{},favorites:[],pantry:[],inventory:{},checked:{},purchased:[],manual:[],members:['You'],name:'Our kitchen',retailer:'tesco',feedback:{},votes:{},cooked:{},cookAlong:{},standaloneCooked:{},votePerson:'You',appliances:null,useApplianceFilter:true});
@@ -3303,8 +3339,34 @@ function ingredientPreparationHelp(r,i,portions){
     const preQty=parsed?Number(parsed[1].replace(',','.')):1;
     const preUnit=parsed?(parsed[2]||'whole').toLowerCase().replace('litres','litre').replace(/^tin$/,'tins'):'whole';
     pantryReturnFocus=document.activeElement;
-    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-add-title"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">YOUR PANTRY</div><h2 id="pantry-add-title">Add food</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close">×</button></div><p>Start typing an ingredient from our recipes, or enter something else you keep at home.</p><form id="pantry-add-form" ${manual?`data-manual-id="${esc(manual.id)}"`:``}><label for="pantry-product" class="field-label">Food</label><input id="pantry-product" name="name" class="text-field" required maxlength="70" list="pantry-suggestions" autocomplete="off" placeholder="e.g. Basmati rice" value="${esc(manual?.name||'')}"><datalist id="pantry-suggestions">${CATALOGUE.map(i=>`<option value="${esc(i.name)}"></option>`).join('')}</datalist><div class="pantry-edit-grid" style="margin-top:12px"><label><span class="field-label">Amount you have</span><input id="pantry-add-quantity" name="quantity" type="number" min="0.01" max="100000" step="any" class="text-field" inputmode="decimal" value="${preQty}" required></label><label><span class="field-label">Unit</span><select id="pantry-add-unit" name="unit" class="select-field">${PANTRY_UNITS.map(u=>`<option value="${u}" ${u===preUnit?'selected':''}>${u}</option>`).join('')}</select></label></div><p id="pantry-match-hint" style="margin-top:9px;margin-bottom:0">${manual?'Confirm the amount before saving. This will move the item out of Bought.':'Tip: choose a matching recipe ingredient for automatic deductions.'}</p><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Add to pantry</button></div></form></section></div>`;
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-add-title"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">YOUR PANTRY</div><h2 id="pantry-add-title">Add food</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close">×</button></div><p>Start typing an ingredient from our recipes, or enter something else you keep at home.</p><form id="pantry-add-form" ${manual?`data-manual-id="${esc(manual.id)}"`:``}><label for="pantry-product" class="field-label">Food</label><input id="pantry-product" name="name" class="text-field" required maxlength="70" autocomplete="off" aria-describedby="pantry-match-hint" placeholder="e.g. Basmati rice" value="${esc(manual?.name||'')}"><div id="pantry-suggestions" aria-label="Matching ingredients" hidden style="margin-top:6px"></div><div class="pantry-edit-grid" style="margin-top:12px"><label><span class="field-label">Amount you have</span><input id="pantry-add-quantity" name="quantity" type="number" min="0.01" max="100000" step="any" class="text-field" inputmode="decimal" value="${preQty}" required></label><label><span class="field-label">Unit</span><select id="pantry-add-unit" name="unit" class="select-field">${PANTRY_UNITS.map(u=>`<option value="${u}" ${u===preUnit?'selected':''}>${u}</option>`).join('')}</select></label></div><p id="pantry-match-hint" style="margin-top:9px;margin-bottom:0">${manual?'Confirm the amount before saving. This will move the item out of Bought.':'Tip: choose a matching recipe ingredient for automatic deductions.'}</p><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Add to pantry</button></div></form></section></div>`;
+    if(manual?.name)updatePantryProductSearch(false);
     document.getElementById('pantry-product')?.focus();
+  }
+  function updatePantryProductSearch(show=true){
+    const field=document.getElementById('pantry-product'),list=document.getElementById('pantry-suggestions'),unit=document.getElementById('pantry-add-unit'),hint=document.getElementById('pantry-match-hint');
+    if(!field||!list||!unit||!hint)return;
+    const selected=PANTRY_PRODUCTS.find(p=>p.id===field.dataset.productId&&stockNameKey(p.name)===stockNameKey(field.value));
+    const matches=selected?[selected]:pantryProductMatches(field.value),products=show?pantryProductSuggestions(field.value):[];
+    list.hidden=!products.length;
+    list.innerHTML=products.map(p=>`<button type="button" class="pantry-tap" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin-bottom:4px" data-action="pantry-suggest" data-product-id="${esc(p.id)}"><strong>${esc(p.name)}</strong><small>${esc([...new Set(p.items.map(i=>i.unit))].join(' / '))}</small></button>`).join('');
+    if(matches.length===1){
+      const p=matches[0],units=[...new Set(p.items.map(i=>i.unit))];
+      const current=savedPantryMeasure(pantryKey(p.id,unit.value),1);
+      if(!units.includes(normalUnit(current.unit,current.qty).unit)||(p.id==='garlic'&&unit.value==='whole'))unit.value=units[0];
+      hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned meals.';
+    }else if(matches.length>1){
+      hint.textContent='Choose the matching ingredient above so your stock is counted correctly.';
+    }else{
+      hint.textContent=field.value.trim().length<2?'Type at least 2 letters to find ingredients.':'Choose a suggestion, or enter your own item if it is not listed.';
+    }
+  }
+  function selectPantryProduct(id){
+    const product=PANTRY_PRODUCTS.find(p=>p.id===id),field=document.getElementById('pantry-product');
+    if(!product||!field)return;
+    field.value=product.name;field.dataset.productId=id;
+    updatePantryProductSearch(false);
+    document.getElementById('pantry-add-quantity')?.focus();
   }
   function closePantryModal(){const modal=document.getElementById('pantry-backdrop');if(modal)modal.remove();pantryReturnFocus?.focus?.();pantryReturnFocus=null;}
   function updatePantryStock(key,qty,purchase){
@@ -5148,6 +5210,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='remove-day'){delete state.plan[day];delete state.cooked[day];save();render();toast('Meal removed for '+planDayLabel(day));return}
     if(act==='portion-minus'||act==='portion-plus'){const p=state.plan[day];if(p){if(state.cooked?.[day]){toast('This meal is marked cooked; change it to plan another meal.');return}if(recipeById(p.id)?.fixedBatch){toast('This recipe is a fixed batch. Choose the recipe again to make another batch.');return}p.servings=Math.max(1,Math.min(12,p.servings+(act==='portion-plus'?1:-1)));save();render()}return}
     if(act==='pantry-add'){openPantryAdd();return}
+    if(act==='pantry-suggest'){selectPantryProduct(el.dataset.productId);return}
     if(act==='shopping-completion-add'){
       shoppingView='bought';boughtShowAll=true;render();
       if(state.purchased.length)openBulkPantryReview();
@@ -5258,10 +5321,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(e.target.id==='pantry-product'){
-      const matches=CATALOGUE.filter(i=>stockNamesMatch(i.name,e.target.value));
-      const selection=document.getElementById('pantry-add-unit'),hint=document.getElementById('pantry-match-hint');
-      if(matches.length){selection.value=matches[0].unit;hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned dinners.'}
-      else if(hint){hint.textContent='Custom item — only exact recipe ingredient matches can be subtracted from meal plans.'}
+      delete e.target.dataset.productId;
+      updatePantryProductSearch();
       return;
     }
     if(e.target.id==='picker-search'){pickerQuery=e.target.value;updatePickerResults(true);return}
@@ -5413,12 +5474,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(e.target.id==='pantry-add-form'){
       e.preventDefault();const data=new FormData(e.target),name=String(data.get('name')||'').trim(),qty=Number(data.get('quantity')),requestedUnit=String(data.get('unit')||'whole');
       if(!name||!Number.isFinite(qty)||qty<=0||qty>100000||!PANTRY_UNITS.includes(requestedUnit)){toast('Check the food and amount');return}
-      const matches=CATALOGUE.filter(x=>stockNamesMatch(x.name,name));
+      const field=document.getElementById('pantry-product'),selected=PANTRY_PRODUCTS.find(p=>p.id===field?.dataset.productId&&stockNameKey(p.name)===stockNameKey(name));
+      const products=selected?[selected]:pantryProductMatches(name);
+      if(products.length>1){toast('Choose the matching ingredient from the suggestions');return}
+      const matches=products[0]?.items||[];
       const measure=savedPantryMeasure(pantryKey(matches[0]?.id,requestedUnit),qty);
       const norm=normalUnit(measure.unit,measure.qty);
       let match=matches.find(x=>x.unit===norm.unit);
       if(matches.length&&!match){toast('Select the recipe unit: '+matches.map(x=>x.unit).join(' or '));return}
       if(!match){const id='custom-'+name.toLocaleLowerCase('en-GB').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'custom-item';const key=pantryKey(id,requestedUnit);match={key,id,name:name.slice(0,70),unit:requestedUnit,aisle:'Other'};}
+      if(products.length===1)match={...match,name:products[0].name};
       const total=stockAmount(match.key)+(match.unit===norm.unit?norm.qty:qty);
       if(!state.inventory)state.inventory={};
       state.inventory[match.key]={id:match.id,name:match.name,unit:match.unit,aisle:match.aisle,qty:Math.round(total*100)/100};
