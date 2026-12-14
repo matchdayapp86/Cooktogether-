@@ -4885,14 +4885,19 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   const feedbackEmail='';
   function shareFeedback(r,screen='recipe'){
     if(!feedbackEmail)return '';
-    return `<details class="share-recipe-feedback" style="width:100%;min-width:0;margin:12px 0">
-      <summary class="btn" style="cursor:pointer">Email feedback</summary>
+    const fieldStyle='display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #8daa97;border-radius:12px;margin-bottom:12px';
+    return [false,true].map(variation=>`<details data-variation="${variation}" class="share-recipe-feedback" style="width:100%;min-width:0;margin:12px 0">
+      <summary class="btn" style="cursor:pointer">${variation?'Share a variation':'Email feedback'}</summary>
       <p>Feedback for <strong>${esc(r.title)}</strong></p>
-      <label class="field-label" for="share-${screen}">What worked, what did you change or what could be clearer?</label>
-      <textarea id="share-${screen}" maxlength="500" rows="4" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #8daa97;border-radius:12px" placeholder="I swapped pork sausages for chicken sausages…"></textarea>
+      ${variation?`<label class="field-label" for="change-${screen}">What did you do differently?</label>
+      <textarea id="change-${screen}" maxlength="350" rows="3" style="${fieldStyle}" placeholder="I added two splashes of water."></textarea>
+      <label class="field-label" for="when-${screen}">When did you do it?</label>
+      <textarea id="when-${screen}" maxlength="150" rows="2" style="${fieldStyle}" placeholder="Give a step number or stage, e.g. just before adding the spinach."></textarea>`:
+      `<label class="field-label" for="share-${screen}">What worked or what could be clearer?</label>
+      <textarea id="share-${screen}" maxlength="500" rows="4" style="${fieldStyle}"></textarea>`}
       <p>Only the recipe name and this message go into your draft. Review the draft and tap Send to share it with It’s Cooking Simple. Your email address will be visible to the recipient. Leave out personal details.</p>
       ${btn('Open email draft','share-email','','btn btn-sm')}
-    </details>`;
+    </details>`).join('');
   }
   function renderCookAlong(){
     renderGlobalBeginnerTimers();
@@ -5519,9 +5524,15 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='cook-day'){openCookReview(day,'planner');return}
     if(act==='share-email'&&feedbackEmail){
       const panel=el.closest('.share-recipe-feedback'),field=panel.querySelector('textarea');
-      const message=field.value.trim();
+      let message=field.value.trim();
       if(!message){field.focus();toast('Write your feedback first');return}
-      const subject='It’s Cooking Simple feedback – '+panel.querySelector('strong').textContent;
+      const variation=panel.dataset.variation==='true';
+      if(variation){
+        const when=panel.querySelector('textarea[id^="when-"]');
+        if(!when.value.trim()){when.focus();toast('Add the step or stage when you made the change');return}
+        message='What I changed: '+message+'\nWhen I changed it: '+when.value.trim();
+      }
+      const subject=(variation?'It’s Cooking Simple variation – ':'It’s Cooking Simple feedback – ')+panel.querySelector('strong').textContent;
       const body=encodeURIComponent((subject+'\n\n'+message).toWellFormed());
       window.location.href='mailto:'+feedbackEmail+'?subject='+encodeURIComponent(subject)+'&body='+body;
       return;
