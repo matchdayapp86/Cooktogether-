@@ -1855,17 +1855,314 @@ function ingredientPreparationHelp(r,i,portions){
     cinnamon:'ground-cinnamon','vegetable-stock':'veg-stock',
     'egg-noodles':'noodles','choc-chips':'chocolate-chips',bananas:'banana',
     'orange-juice':'orange','ground-black-pepper':'black-pepper',
-    'sauce-garlic-clove':'garlic','sauce-garlic-cloves':'garlic','sauce-garlic':'garlic'
+    'sauce-garlic-clove':'garlic','sauce-garlic-cloves':'garlic','sauce-garlic':'garlic',
+    chicken:'chicken-breast','baked-beans-tins':'baked-beans',
+    'sauce-unsalted-butter':'butter','sauce-plain-greek-style-yoghurt':'greek-yoghurt',
+    'sauce-american-mustard':'american-mustard','sauce-vegetable-stock-vegetarian':'veg-stock',
+    'sauce-reduced-salt-soy-sauce':'less-salt-soy','sauce-tomato-ketchup':'ketchup','sauce-teriyaki-sauce':'teriyaki'
   }));
-  const STOCK_NAMES={'red-onion':'Red onions','long-grain-rice':'Long-grain rice','large-eggs':'Large eggs','mature-cheddar':'Mature cheddar','vegetarian-mature-cheddar':'Vegetarian mature cheddar',flatbread:'Flatbreads',garlic:'Garlic',peas:'Frozen peas',
-    cumin:'Ground cumin',spinach:'Spinach',sausages:'Pork sausages','fresh-ginger':'Fresh ginger',
-    yoghurt:'Plain yoghurt','sesame-seeds':'Sesame seeds','spring-onions':'Spring onions',
-    'ground-cinnamon':'Ground cinnamon','veg-stock':'Vegetable stock',noodles:'Egg noodles',
-    'chocolate-chips':'Chocolate chips',orange:'Orange juice','black-pepper':'Ground black pepper'};
+  // Canonical shopping/pantry labels, independent of how a recipe describes preparation.
+  const STOCK_NAMES={
+    "ginger-ale": "Alcohol-free ginger ale",
+    "grenadine": "Alcohol-free grenadine syrup",
+    "peach-tea": "Alcohol-free peach iced tea",
+    "apples": "Apple",
+    "apple-juice": "Apple juice",
+    "aubergine": "Aubergine",
+    "avocado": "Avocado",
+    "baby-potatoes": "Baby potatoes",
+    "back-bacon": "Back bacon rashers",
+    "bacon": "Bacon rashers",
+    "baked-beans": "Baked beans",
+    "baking-powder": "Baking powder",
+    "balsamic-vinegar": "Balsamic vinegar",
+    "balti-paste": "Balti curry paste",
+    "bbq-sauce": "Barbecue sauce",
+    "pesto": "Basil pesto",
+    "rice": "Basmati rice",
+    "bay-leaves": "Bay leaves",
+    "beef-mince": "Beef mince",
+    "beef-steak": "Beef rump steak",
+    "beef-strips": "Beef stir-fry strips",
+    "beef-stock": "Beef stock",
+    "beef-roasting-joint": "Beef topside roasting joint",
+    "bicarb": "Bicarbonate of soda",
+    "black-bean-sauce": "Black bean stir-fry sauce",
+    "black-beans": "Tinned black beans",
+    "beef-brisket": "Boneless beef brisket",
+    "chicken-breast": "Chicken breast",
+    "chicken-thighs": "Boneless chicken thighs",
+    "fish-pie-mix": "Boneless fish pie mix, fully thawed",
+    "pork-shoulder": "Boneless skinless pork shoulder",
+    "turkey-breast": "Boneless skinless turkey breast",
+    "bread-rolls": "Bread roll",
+    "breadcrumbs": "Breadcrumbs",
+    "broccoli": "Broccoli",
+    "ale": "Brown ale",
+    "brown-sugar": "Brown sugar",
+    "burger-buns": "Burger bun",
+    "butter": "Butter",
+    "butter-beans": "Butter beans, canned",
+    "buttermilk": "Buttermilk",
+    "butternut-squash": "Butternut squash, prepared weight",
+    "cajun-spice": "Cajun seasoning",
+    "cannellini-beans": "Tinned cannellini beans",
+    "coconut-milk": "Coconut milk",
+    "kidney-beans": "Tinned kidney beans",
+    "pineapple": "Tinned pineapple",
+    "capers": "Capers, drained",
+    "caramel": "Caramel sauce",
+    "caraway": "Caraway seeds",
+    "cardamom": "Cardamom pods",
+    "carrots": "Carrot",
+    "caster-sugar": "Caster sugar",
+    "cauliflower": "Cauliflower",
+    "celery": "Celery",
+    "cheddar": "Cheddar",
+    "cherry-tomatoes": "Cherry tomatoes",
+    "chicken-stock": "Chicken stock",
+    "chickpeas": "Tinned chickpeas",
+    "decaf-coffee": "Chilled decaf black coffee",
+    "chilli-flakes": "Chilli flakes",
+    "chilli-powder": "Chilli powder",
+    "chocolate-chips": "Chocolate chips",
+    "choc-ice": "Chocolate ice cream",
+    "chocolate-biscuits": "Chocolate sandwich biscuits",
+    "chopped-tomatoes": "Chopped tomatoes",
+    "ciabatta": "Ciabatta rolls",
+    "cider-vinegar": "Cider vinegar",
+    "cinnamon-stick": "Cinnamon stick",
+    "cocoa": "Cocoa powder",
+    "coconut-drink": "Coconut drink",
+    "cod": "Cod fillet",
+    "frankfurters": "Cooked frankfurters",
+    "cornflour": "Cornflour",
+    "courgette": "Courgette",
+    "couscous": "Couscous",
+    "cranberry-juice": "Cranberry juice drink",
+    "cream-cheese": "Cream cheese",
+    "creme-fraiche": "Crème fraîche",
+    "bread": "Crusty bread",
+    "cucumber": "Cucumber",
+    "curry-powder": "Curry powder",
+    "dark-chocolate": "Dark chocolate",
+    "diced-lamb": "Diced lamb",
+    "lamb-leg-steak": "Diced lamb leg steak",
+    "diced-beef": "Diced stewing beef",
+    "dijon-mustard": "Dijon mustard",
+    "double-cream": "Double cream",
+    "dried-apricots": "Dried apricots",
+    "dried-basil": "Dried basil",
+    "cannelloni": "Dried cannelloni tubes",
+    "dried-dill": "Dried dill",
+    "green-lentils": "Dried green lentils",
+    "lasagne-sheets": "Dried lasagne sheets",
+    "dried-oregano": "Dried oregano",
+    "pasta": "Dried pasta",
+    "red-lentils": "Dried red lentils",
+    "dried-rosemary": "Dried rosemary",
+    "dried-sage": "Dried sage",
+    "dried-thyme": "Dried thyme",
+    "quinoa": "Dry quinoa",
+    "noodles": "Egg noodles",
+    "eggs": "Eggs",
+    "english-muffins": "English muffin",
+    "mustard-powder": "English mustard powder",
+    "fajita-spice": "Fajita seasoning",
+    "fast-yeast": "Fast-action dried yeast",
+    "feta": "Feta",
+    "salt": "Salt",
+    "firm-tofu": "Firm tofu",
+    "fish-sauce": "Fish sauce",
+    "flatbread": "Flatbread",
+    "tortillas": "Flour tortillas",
+    "berries": "Fresh berries",
+    "blackberries": "Fresh blackberries",
+    "blueberries": "Fresh blueberries",
+    "fresh-chives": "Fresh chives",
+    "fresh-coriander": "Fresh coriander",
+    "curry-leaves": "Fresh curry leaves",
+    "fresh-ginger": "Fresh ginger",
+    "fresh-mint": "Fresh mint",
+    "fresh-parsley": "Fresh parsley",
+    "raspberries": "Fresh raspberries",
+    "breaded-fish-fillets": "Frozen breaded fish fillets",
+    "cauliflower-cheese": "Frozen cauliflower cheese",
+    "oven-chips": "Frozen oven chips",
+    "peas": "Frozen peas",
+    "edamame": "Frozen shelled edamame",
+    "yorkshire-puddings": "Frozen Yorkshire puddings",
+    "garam-masala": "Garam masala",
+    "garlic": "Garlic",
+    "golden-syrup": "Golden syrup",
+    "hard-cheese": "Grated hard cheese",
+    "greek-yoghurt": "Greek yoghurt",
+    "black-pepper": "Ground black pepper",
+    "ground-cinnamon": "Ground cinnamon",
+    "ground-coriander": "Ground coriander",
+    "cumin": "Ground cumin",
+    "nutmeg": "Ground nutmeg",
+    "turmeric": "Ground turmeric",
+    "halloumi": "Halloumi",
+    "harissa-paste": "Harissa paste",
+    "honey": "Honey",
+    "icing-sugar": "Icing sugar",
+    "italian-herbs": "Italian mixed herbs",
+    "artichokes": "Jarred artichokes, drained",
+    "jerk-paste": "Jerk paste",
+    "kale": "Kale, tough stems removed",
+    "kiwi": "Kiwi",
+    "lamb-mince": "Lamb mince",
+    "potatoes": "Potatoes",
+    "baking-potatoes": "Baking potato",
+    "large-eggs": "Large eggs",
+    "portobello": "Large portobello mushrooms",
+    "leeks": "Leeks, trimmed weight",
+    "lemon": "Lemon",
+    "lemon-juice": "Lemon juice",
+    "lemongrass-paste": "Lemongrass paste",
+    "lime": "Lime",
+    "lime-juice": "Lime juice",
+    "long-grain-rice": "Long-grain rice",
+    "mango-chutney": "Mango chutney",
+    "maple-syrup": "Maple syrup",
+    "mascarpone": "Mascarpone",
+    "mature-cheddar": "Mature cheddar",
+    "mayonnaise": "Mayonnaise",
+    "chipotle": "Mild chipotle paste",
+    "curry-paste": "Mild curry paste",
+    "tomato-salsa": "Mild tomato salsa",
+    "milk": "Milk",
+    "peppers": "Mixed peppers",
+    "mushrooms": "Mushrooms",
+    "olive-oil": "Olive oil",
+    "onion": "Onion",
+    "gravy-granules": "Onion gravy granules",
+    "orange": "Orange juice",
+    "orzo": "Orzo pasta",
+    "paella-rice": "Paella rice",
+    "paneer": "Paneer cheese",
+    "paprika": "Paprika",
+    "parmesan": "Parmesan",
+    "parsnips": "Parsnips",
+    "passata": "Passata",
+    "pearl-barley": "Pearl barley",
+    "pears": "Pear",
+    "pigs-in-blankets": "Pigs in blankets (chilled)",
+    "pineapple-juice": "Pineapple juice",
+    "olives": "Pitted green olives",
+    "bagels": "Bagel",
+    "plain-flour": "Plain flour",
+    "tortilla-chips": "Plain tortilla chips",
+    "yoghurt": "Plain yoghurt",
+    "pomegranate-juice": "Pomegranate juice",
+    "pork-chops": "Pork chop",
+    "pork-mince": "Pork mince",
+    "sausages": "Pork sausages",
+    "pork-strips": "Pork stir-fry strips",
+    "pork-tenderloin": "Pork tenderloin",
+    "porridge-oats": "Porridge oats",
+    "gnocchi": "Potato gnocchi",
+    "pumpkin-seeds": "Pumpkin seeds",
+    "raisins": "Raisins",
+    "rapeseed-oil": "Rapeseed oil",
+    "ras-el-hanout": "Ras el hanout",
+    "beetroot": "Raw beetroot",
+    "raw-prawns": "Raw peeled prawns, fully thawed",
+    "puff-pastry": "Ready-rolled puff pastry",
+    "shortcrust-pastry": "Ready-rolled shortcrust pastry",
+    "chorizo": "Ready-to-eat chorizo",
+    "cooked-ham": "Ready-to-eat cooked ham",
+    "pepperoni": "Ready-to-eat pepperoni slices",
+    "red-cabbage": "Red cabbage",
+    "red-onion": "Red onion",
+    "red-pepper": "Red pepper",
+    "red-wine": "Red wine",
+    "red-wine-vinegar": "Red wine vinegar",
+    "less-salt-soy": "Reduced-salt light soy sauce",
+    "rice-noodles": "Rice noodles",
+    "rice-vinegar": "Rice vinegar",
+    "ricotta": "Ricotta",
+    "banana": "Banana",
+    "mango": "Mango",
+    "peaches": "Peach",
+    "tomatoes": "Tomato",
+    "risotto-rice": "Risotto rice",
+    "peanuts": "Roasted peanuts",
+    "roasted-peppers": "Roasted red peppers in a jar, drained",
+    "lettuce": "Romaine lettuce",
+    "sage-onion-stuffing": "Sage and onion stuffing mix (dry)",
+    "cress": "Salad cress",
+    "salad-leaves": "Salad leaves",
+    "salmon": "Salmon fillet",
+    "self-raising-flour": "Self-raising flour",
+    "sesame-oil": "Sesame oil",
+    "sesame-seeds": "Sesame seeds",
+    "bread-slices": "Sliced bread",
+    "sandwich-pickle": "Small-chunk sandwich pickle",
+    "smoked-paprika": "Smoked paprika",
+    "peanut-butter": "Smooth peanut butter",
+    "hot-dog-rolls": "Soft hot dog rolls",
+    "sour-cream": "Sour cream",
+    "soy-sauce": "Soy sauce",
+    "spaghetti": "Spaghetti",
+    "sparkling-water": "Sparkling water",
+    "spinach": "Spinach",
+    "spring-onions": "Spring onion",
+    "steel-cut-oats": "Steel-cut oats",
+    "stirfry-veg": "Stir-fry vegetables",
+    "stout": "Stout beer",
+    "wok-noodles": "Straight-to-wok wheat noodles",
+    "strawberries": "Strawberries",
+    "strawberry-ice": "Strawberry ice cream",
+    "jam": "Strawberry jam",
+    "bread-flour": "Strong white bread flour",
+    "sunflower-oil": "Sunflower oil",
+    "sweet-chilli": "Sweet chilli sauce",
+    "sweet-paprika": "Sweet paprika",
+    "sweet-potatoes": "Sweet potatoes",
+    "sweetcorn": "Sweetcorn",
+    "tahini": "Tahini",
+    "tamarind-paste": "Tamarind paste",
+    "tikka-paste": "Tikka masala paste",
+    "tinned-chilli": "Tinned beef chilli con carne",
+    "corned-beef": "Tinned corned beef",
+    "lentils": "Tinned lentils",
+    "tuna": "Tinned tuna",
+    "tomato-soup": "Tinned vegetarian tomato soup",
+    "ketchup": "Tomato ketchup",
+    "tomato-puree": "Tomato purée",
+    "turkey-mince": "Turkey thigh mince",
+    "cashews": "Unsalted cashews",
+    "vanilla": "Vanilla extract",
+    "vanilla-ice": "Vanilla ice cream",
+    "vegetable-oil": "Vegetable oil",
+    "veg-stock": "Vegetable stock",
+    "instant-ramen": "Vegetable-flavour instant ramen",
+    "stilton": "Vegetarian blue cheese",
+    "cottage-cheese": "Vegetarian cottage cheese",
+    "vegetarian-cheese": "Vegetarian hard cheese",
+    "vegetarian-mature-cheddar": "Vegetarian mature cheddar",
+    "mozzarella": "Vegetarian mozzarella",
+    "vegetarian-sausages": "Vegetarian sausages",
+    "teriyaki": "Vegetarian teriyaki marinade",
+    "water": "Water",
+    "melon-juice": "Watermelon juice",
+    "cabbage": "White cabbage",
+    "white-fish": "White fish fillets",
+    "white-miso": "White miso paste",
+    "whole-roast-chicken": "Whole chicken (about 1.5kg each)",
+    "mustard": "Wholegrain mustard",
+    "wholemeal-flour": "Wholemeal flour",
+    "pitta-breads": "Pitta bread",
+    "worcestershire-sauce": "Worcestershire sauce",
+    "american-mustard": "Yellow mustard"
+  };
   const stockNameKey=name=>String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*\(optional\)$/,'');
-  const stockId=(id,name='')=>{
+  const stockId=(id,name='',unit='')=>{
     const label=stockNameKey(name);
     // A few older recipes reused generic IDs for a more specific product.
+    if(id==='potatoes'&&unit==='large')return 'baking-potatoes';
     if(id==='onion'&&/^red onions?$/.test(label))return 'red-onion';
     if(id==='rice'&&/^long[- ]grain rice$/.test(label))return 'long-grain-rice';
     if(id==='eggs'&&label==='large eggs')return 'large-eggs';
@@ -1874,23 +2171,33 @@ function ingredientPreparationHelp(r,i,portions){
     return STOCK_ALIASES.get(id)||id;
   };
   const stockNamesMatch=(a,b)=>stockNameKey(a)===stockNameKey(b)||[/^garlic(?: cloves?)?$/i,/^flatbreads?$/i,/^spring onions?$/i,/^red onions?$/i,/^bananas?$/i].some(re=>re.test(String(a).trim())&&re.test(String(b).trim()));
-  const stockUnit=(id,unit)=>id==='garlic'&&['whole','clove','cloves'].includes(unit)?'cloves':unit;
+  const stockUnit=(id,unit)=>id==='garlic'&&['whole','clove','cloves'].includes(unit)?'cloves':(['chopped-tomatoes','chickpeas','baked-beans'].includes(id)&&['whole','tin','tins'].includes(unit))?'tins':id==='baking-potatoes'&&unit==='large'?'whole':unit;
   const pantryKey=(id,unit)=>{id=stockId(id);return id+'::'+stockUnit(id,unit)};
   const stockName=(id,name)=>STOCK_NAMES[stockId(id)]||name;
   const stockRow=(recipe,ingredient,portions)=>{
     const [rawId,name,,,aisle]=ingredient;
-    const id=stockId(rawId,name),measure=recipeStockMeasure(recipe,ingredient,portions);
+    const id=stockId(rawId,name,ingredient[3]),measure=recipeStockMeasure(recipe,ingredient,portions);
     return {id,key:pantryKey(id,measure.unit),name:stockName(id,name),qty:measure.qty,unit:measure.unit,aisle};
   };
   function savedPantryMeasure(key,qty,name=''){
     const [rawId,unit]=key.split('::');
     const label=stockNameKey(name);
-    const id=stockId(rawId==='custom-garlic-clove'||rawId==='custom-garlic-cloves'?'garlic':
-      /^custom-flatbreads?$/.test(rawId)&&/^flatbreads?$/.test(label)?'flatbreads':rawId,name);
+    let id=stockId(rawId==='custom-garlic-clove'||rawId==='custom-garlic-cloves'?'garlic':
+      /^custom-flatbreads?$/.test(rawId)&&/^flatbreads?$/.test(label)?'flatbreads':rawId,name,unit);
+    // Recover manually-added aliases only when there is one exact product and a compatible unit.
+    if(id?.startsWith('custom-')&&label){
+      const matches=pantryProductMatches(name);
+      if(matches.length===1){
+        const product=matches[0],measure=canonicalStockMeasure(product.id,unit,qty);
+        const target=onionWeights.has(product.id)&&isWeight(unit)?'whole':measure.unit;
+        if(product.items.some(item=>item.unit===target))id=product.id;
+      }
+    }
     const gramsPerOnion=onionWeights.get(id);
-    return gramsPerOnion&&isWeight(unit)
-      ? {key:pantryKey(id,'whole'),unit:'whole',qty:inGrams(qty,unit)/gramsPerOnion}
-      : {key:pantryKey(id,unit),unit:stockUnit(stockId(id),unit),qty};
+    if(gramsPerOnion&&isWeight(unit))return {key:pantryKey(id,'whole'),unit:'whole',qty:inGrams(qty,unit)/gramsPerOnion};
+    const mappedUnit=stockUnit(id,unit);
+    const measure=id?.startsWith('custom-')?{unit:mappedUnit,qty}:canonicalStockMeasure(id,mappedUnit,qty);
+    return {key:pantryKey(id,measure.unit),unit:measure.unit,qty:measure.qty};
   }
   function normalUnit(unit,qty){
     const n=Number(qty)||0;
@@ -1900,10 +2207,18 @@ function ingredientPreparationHelp(r,i,portions){
     if(unit==='tsp')return {unit:'tbsp',qty:n/3};
     return {unit,qty:n};
   }
+  // Exact metric volume and explicitly sized standard recipe packs.
+  function canonicalStockMeasure(id,unit,qty){
+    const measure=normalUnit(stockUnit(id,unit),qty);
+    if(['less-salt-soy','teriyaki','sweet-chilli'].includes(id)&&measure.unit==='tbsp')return {unit:'ml',qty:measure.qty*15};
+    if(id==='chopped-tomatoes'&&measure.unit==='tins')return {unit:'g',qty:measure.qty*400};
+    if(id==='coconut-milk'&&measure.unit==='tins')return {unit:'ml',qty:measure.qty*400};
+    if(id==='steel-cut-oats'&&measure.unit==='cups')return {unit:'g',qty:measure.qty*160};
+    return measure;
+  }
   function recipeStockMeasure(recipe,ingredient,portions){
     const {unit,qty}=recipeItemMeasure(recipe,ingredient,portions);
-    const measure=normalUnit(unit,qty);
-    return {...measure,unit:stockUnit(stockId(ingredient[0]),measure.unit)};
+    return canonicalStockMeasure(stockId(ingredient[0],ingredient[1],ingredient[3]),unit,qty);
   }
   // Ingredient rows may set a sixth value of true for an optional ingredient.
   function ingredientCatalogue(){
@@ -1925,13 +2240,14 @@ function ingredientPreparationHelp(r,i,portions){
       if(!group){group={id:item.id,name:STOCK_NAMES[item.id]||item.name,items:[],aliases:new Set()};groups.set(item.id,group)}
       group.items.push(item);group.aliases.add(stockNameKey(item.name));
     }
-    for(const [rawId,name] of recipeRows){
-      const group=groups.get(stockId(rawId,name));
+    for(const [rawId,name,,unit] of recipeRows){
+      const group=groups.get(stockId(rawId,name,unit));
       if(group)group.aliases.add(stockNameKey(name));
     }
     return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name));
   }
-  const PANTRY_PRODUCTS=pantrySearchCatalogue(CATALOGUE,[...RECIPES,...(sundayRoasts?.allTrimmings||[]),...(window.COOK_LEGACY_RECIPES||[])].flatMap(stockRows));
+  const pantryRecipeRows=[...RECIPES,...(sundayRoasts?.allTrimmings||[]),...(window.COOK_LEGACY_RECIPES||[])].flatMap(stockRows);
+  let PANTRY_PRODUCTS=pantrySearchCatalogue(CATALOGUE,pantryRecipeRows);
   function pantryProductMatches(name){
     const key=stockNameKey(name);
     if(!key)return [];
@@ -1955,6 +2271,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   const sauceCatalogue=new Map(Object.keys(OPTIONAL_SAUCES).flatMap(id=>sauceItemsForPlan({id,servings:4})).map(item=>[item.key,item]));
   const catalogByKey=key=>CATALOGUE.find(c=>c.key===key)||sauceCatalogue.get(key);
+  PANTRY_PRODUCTS=pantrySearchCatalogue([...CATALOGUE,...[...sauceCatalogue.values()].filter(item=>!CATALOGUE.some(p=>p.key===item.key))],pantryRecipeRows);
   const defaultState=()=>({version:1,budget:85,servings:4,plan:{},favorites:[],pantry:[],inventory:{},checked:{},purchased:[],manual:[],members:['You'],name:'Our kitchen',retailer:'tesco',feedback:{},votes:{},cooked:{},cookAlong:{},standaloneCooked:{},votePerson:'You',appliances:null,useApplianceFilter:true});
   function cleanInventory(raw){
     const result=Object.create(null);
@@ -1966,7 +2283,7 @@ function ingredientPreparationHelp(r,i,portions){
       const measure=savedPantryMeasure(key,qty,entry.name);
       const item=catalogByKey(measure.key);
       const total=(result[measure.key]?.qty||0)+measure.qty;
-      result[measure.key]={id:String(item?.id||entry.id||key.split('::')[0]).slice(0,75),name:String(STOCK_NAMES[item?.id]||entry.name||item?.name||'Food').slice(0,70),qty:Math.round(total*100)/100,unit:measure.unit,aisle:String(item?.aisle||entry.aisle||'Other').slice(0,35)};
+      result[measure.key]={id:String(item?.id||measure.key.split('::')[0]).slice(0,75),name:String(STOCK_NAMES[measure.key.split('::')[0]]||item?.name||entry.name||'Food').slice(0,70),qty:Math.round(total*100)/100,unit:measure.unit,aisle:String(item?.aisle||entry.aisle||'Other').slice(0,35)};
     }
     return result;
   }
@@ -2140,17 +2457,21 @@ function ingredientPreparationHelp(r,i,portions){
     return sauce.ingredients.map(([label,qty,unit])=>{
       const name=label.replace(/\s*\(extra\)\s*$/i,'').trim();
       const measure=normalUnit(unit,qty*(Number(p.servings)||4)/4);
-      const match=CATALOGUE.find(x=>stockNamesMatch(x.name,name)&&x.unit===measure.unit)||
-        CATALOGUE.find(x=>x.id==='garlic'&&/^garlic(?: cloves?)?$/i.test(name)&&stockUnit('garlic',measure.unit)===x.unit);
-      const id=match?.id||'sauce-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,58);
+      const fallback='sauce-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,58);
+      const aliased=stockId(fallback,name);
+      const products=pantryProductMatches(name);
+      const product=PANTRY_PRODUCTS.find(x=>x.id===aliased)||(products.length===1?products[0]:null);
+      const id=product?.id||aliased;
+      const normalized=canonicalStockMeasure(id,measure.unit,measure.qty),canonicalUnit=normalized.unit;
+      const match=product?.items.find(x=>x.unit===canonicalUnit)||product?.items[0];
       const aisle=match?.aisle||(/yog(h)?urt|custard|butter|cheese/i.test(name)?'Dairy':/onion|garlic|lemon|lime|tomato/i.test(name)?'Fresh produce':'Cupboard');
-      return {id,key:pantryKey(id,measure.unit),name:match?.name||name,qty:measure.qty,unit:stockUnit(id,measure.unit),aisle};
+      return {id,key:pantryKey(id,canonicalUnit),name:stockName(id,product?.name||name),qty:normalized.qty,unit:canonicalUnit,aisle};
     });
   }
   const mealsToShop=()=>plannedEntries().filter(meal=>!state.cooked?.[meal.day]);
   function shopIngredients(meals=mealsToShop()){
     const items=new Map();
-    const add=item=>{const existing=items.get(item.key);if(existing)existing.qty+=item.qty;else items.set(item.key,{...item})};
+    const add=item=>{const existing=items.get(item.key);if(existing)existing.qty+=item.qty;else{const product=PANTRY_PRODUCTS.find(p=>p.id===item.id);items.set(item.key,{...item,name:product?.name||item.name,aisle:product?.items[0]?.aisle||item.aisle})}};
     meals.forEach(p=>{
       const r=recipeById(p.id);
       stockRows(r).forEach(ingredient=>{
@@ -3187,15 +3508,17 @@ function ingredientPreparationHelp(r,i,portions){
     <p class="simple-plan-note">Meals drop off after their day has passed, even if not marked cooked. They won’t roll into the next week.</p></div>
     <details class="simple-extra"><summary>About estimated costs</summary>${estimatedCostNote()}</details>`;
   }
-  function shoppingBuyRow(item,day=''){
+  function shoppingBuyRow(item,day='',grouped=false){
     const id=`shop-${day?day+'-':''}${item.key}`;
-    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} bought"><label for="${esc(id)}">${esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}</span></div>`;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(item.name)}</span><span>Amount to buy</span>`:esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}</span></div>`;
   }
   function shoppingGroups(items,day){
     const groups=[...new Set(items.map(item=>item.aisle))].sort();
     return groups.map(group=>{
       const rows=items.filter(item=>item.aisle===group);
-      return `<section class="shopping-group"><h3>${esc(group)} <span>${rows.length} ${rows.length===1?'item':'items'}</span></h3>${rows.map(item=>shoppingBuyRow(item,day)).join('')}</section>`;
+      const products=new Map();
+      for(const row of rows){const product=products.get(row.id)||[];product.push(row);products.set(row.id,product)}
+      return `<section class="shopping-group"><h3>${esc(group)} <span>${products.size} ${products.size===1?'item':'items'}</span></h3>${[...products.values()].map(rows=>rows.length===1?shoppingBuyRow(rows[0],day):`<div style="padding-top:10px"><strong>${esc(rows[0].name)}</strong><small style="display:block">Different measuring units — check each amount.</small>${rows.map(item=>shoppingBuyRow(item,day,true)).join('')}</div>`).join('')}</section>`;
     }).join('');
   }
   function renderShoppingMeal({meal,items}){
@@ -3339,7 +3662,7 @@ function ingredientPreparationHelp(r,i,portions){
     const preQty=parsed?Number(parsed[1].replace(',','.')):1;
     const preUnit=parsed?(parsed[2]||'whole').toLowerCase().replace('litres','litre').replace(/^tin$/,'tins'):'whole';
     pantryReturnFocus=document.activeElement;
-    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-add-title"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">YOUR PANTRY</div><h2 id="pantry-add-title">Add food</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close">×</button></div><p>Start typing an ingredient from our recipes, or enter something else you keep at home.</p><form id="pantry-add-form" ${manual?`data-manual-id="${esc(manual.id)}"`:``}><label for="pantry-product" class="field-label">Food</label><input id="pantry-product" name="name" class="text-field" required maxlength="70" autocomplete="off" aria-describedby="pantry-match-hint" placeholder="e.g. Basmati rice" value="${esc(manual?.name||'')}"><div id="pantry-suggestions" aria-label="Matching ingredients" hidden style="margin-top:6px"></div><div class="pantry-edit-grid" style="margin-top:12px"><label><span class="field-label">Amount you have</span><input id="pantry-add-quantity" name="quantity" type="number" min="0.01" max="100000" step="any" class="text-field" inputmode="decimal" value="${preQty}" required></label><label><span class="field-label">Unit</span><select id="pantry-add-unit" name="unit" class="select-field">${PANTRY_UNITS.map(u=>`<option value="${u}" ${u===preUnit?'selected':''}>${u}</option>`).join('')}</select></label></div><p id="pantry-match-hint" style="margin-top:9px;margin-bottom:0">${manual?'Confirm the amount before saving. This will move the item out of Bought.':'Tip: choose a matching recipe ingredient for automatic deductions.'}</p><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Add to pantry</button></div></form></section></div>`;
+    document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="pantry-backdrop"><section class="pantry-edit-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-add-title"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">YOUR PANTRY</div><h2 id="pantry-add-title">Add food</h2></div><button class="icon-btn" data-action="pantry-close" aria-label="Close">×</button></div><p>Start typing an ingredient from our recipes, or enter something else you keep at home.</p><form id="pantry-add-form" ${manual?`data-manual-id="${esc(manual.id)}"`:``}><label for="pantry-product" class="field-label">Food</label><input id="pantry-product" name="name" class="text-field" required maxlength="70" autocomplete="off" aria-describedby="pantry-match-hint" placeholder="e.g. Basmati rice" value="${esc(manual?.name||'')}"><div id="pantry-suggestions" aria-label="Matching ingredients" hidden style="margin-top:6px"></div><div class="pantry-edit-grid" style="margin-top:12px"><label><span class="field-label">Amount you have</span><input id="pantry-add-quantity" name="quantity" type="number" min="0.01" max="100000" step="any" class="text-field" inputmode="decimal" value="${preQty}" required></label><label><span class="field-label">Unit</span><select id="pantry-add-unit" name="unit" class="select-field">${PANTRY_UNITS.filter(u=>u!=='cups').map(u=>`<option value="${u}" ${u===preUnit?'selected':''}>${u}</option>`).join('')}</select></label></div><p id="pantry-match-hint" style="margin-top:9px;margin-bottom:0">${manual?'Confirm the amount before saving. This will move the item out of Bought.':'Tip: choose a matching recipe ingredient for automatic deductions.'}</p><div class="pantry-edit-footer"><button class="btn" type="button" data-action="pantry-close">Cancel</button><button class="btn btn-primary" type="submit">Add to pantry</button></div></form></section></div>`;
     if(manual?.name)updatePantryProductSearch(false);
     document.getElementById('pantry-product')?.focus();
   }
@@ -3354,7 +3677,7 @@ function ingredientPreparationHelp(r,i,portions){
       const p=matches[0],units=[...new Set(p.items.map(i=>i.unit))];
       const current=savedPantryMeasure(pantryKey(p.id,unit.value),1);
       if(!units.includes(normalUnit(current.unit,current.qty).unit)||(p.id==='garlic'&&unit.value==='whole'))unit.value=units[0];
-      hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned meals.';
+      hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned meals.'+(p.id==='chopped-tomatoes'?' Use grams; a standard recipe tin is 400g. Check your tin’s label.':p.id==='coconut-milk'?' Use millilitres; a standard recipe tin is 400ml. Check your tin’s label.':'');
     }else if(matches.length>1){
       hint.textContent='Choose the matching ingredient above so your stock is counted correctly.';
     }else{
@@ -3365,6 +3688,8 @@ function ingredientPreparationHelp(r,i,portions){
     const product=PANTRY_PRODUCTS.find(p=>p.id===id),field=document.getElementById('pantry-product');
     if(!product||!field)return;
     field.value=product.name;field.dataset.productId=id;
+    const unit=document.getElementById('pantry-add-unit');
+    if(unit&&!field.form?.dataset.manualId&&product.items.length===1)unit.value=product.items[0].unit;
     updatePantryProductSearch(false);
     document.getElementById('pantry-add-quantity')?.focus();
   }
