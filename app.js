@@ -1065,6 +1065,117 @@ function stepTools(tools,optionalThermometer){
  if(list.has('Spatula'))list.delete('Heatproof spoon or spatula');
  return [...list];
 }
+// State on entry, in order of subsequent appearances of this ingredient.
+const potatoStages={
+  'shepherds-pie':['peeled and chopped', 'brought to the boil', 'simmering in the pan', 'boiled and drained', 'mashed'],
+  'chicken-roast':['chopped', 'part-roasted', 'roasted'],
+  'beef-stew':['in the stew', 'in the stew'],
+  'salmon-traybake':['chopped', 'in the roasting tray'],
+  'pork-chops':['boiled and drained', 'mashed'],
+  'greek-lamb-traybake':['roasted'],
+  'creamy-chicken-mushroom':['boiled, still in the pan', 'mashed'],
+  'beef-sweet-potato-pie':['mashed'],
+  'sweet-potato-enchiladas':['roasted'],
+  'pork-apple-meatballs':['peeled and chopped in cold water', 'in the saucepan', 'simmering in the pan'],
+  'dinner-sausage-veg-traybake':['scrubbed and cut', 'on the roasting tray', 'part-roasted', 'part-roasted', 'turned on the tray', 'on the tray'],
+  'breakfast-pepper-potato-hash':['boiled, still in the pan', 'boiled and drained', 'pan-fried', 'pan-fried'],
+  'breakfast-potato-spinach-frittata':['boiled and drained', 'boiled and drained', 'in the frying pan'],
+  'lunch-leek-potato-soup':['in the soup', 'simmered in the soup'],
+  'lunch-carrot-coriander-soup':['in the soup'],
+  'lamb-lancashire-hotpot':['layered in the dish', 'baked under cover'],
+  'fish-pie-cheddar-mash':['boiled, still in the pan', 'mashed'],
+  'pork-schnitzel-potatoes':['boiled and drained'],
+  'tuna-pea-fishcakes':['boiled, still in the pan', 'mashed', 'in the fishcake mixture'],
+  'lentil-cottage-pie':['in the saucepan', 'simmering in the pan'],
+  'sweet-potato-peanut-stew':['in the stew', 'in the stew', 'in the stew'],
+  'sausage-mash-beans':['peeled and chopped in water', 'simmering in the pan', 'mashed'],
+  'chicken-olive-cacciatore':['peeled and chopped'],
+  'chicken-sweetcorn-chowder':['peeled and chopped'],
+  'pork-balsamic-roast':['peeled and chopped'],
+  'ham-potato-gratin':['peeled and chopped', 'sliced, simmered and drained'],
+  'beef-japanese-style-curry':['peeled and chopped'],
+  'slow-pork-pear':['peeled and chopped'],
+  'slow-pork-mushroom-mustard':['peeled and chopped'],
+  'slow-beef-wine-olive':['peeled and chopped'],
+  'slow-sweet-potato-chickpea':['scrubbed and chopped'],
+  'crispy-garlic-chicken-crushed-potatoes':['simmering in the pan'],
+  'cheeseburger-jacket-potatoes':['baked'],
+  'pork-tenderloin-caper-tomato':['boiled and drained'],
+  'cajun-chicken-corn-potato-skillet':['boiled and drained'],
+  'turkey-sweetcorn-potato-hash':['boiled and drained'],
+  'chicken-cabbage-sage-mash-pie':['mashed'],
+  'chicken-carrot-thyme-hotpot':['parboiled and drained'],
+  'chicken-leek-new-potatoes':['boiled, still in the pan'],
+  'chicken-spinach-cheddar-potato-halves':['baked'],
+  'chicken-spinach-potato-egg-hash':['parboiled and drained'],
+  'chicken-leek-potato-egg-bake':['parboiled and drained'],
+  'chicken-broccoli-mustard-potato-tray':['roasted'],
+  'beef-carrot-cheddar-cottage-pie':['mashed'],
+  'beef-mince-leek-hotpot':['parboiled and drained'],
+  'beef-mince-carrots-new-potatoes':['boiled, still in the pan'],
+  'beef-cabbage-potato-halves':['baked'],
+  'beef-carrot-potato-hash':['parboiled and drained'],
+  'beef-spinach-potato-egg-bake':['parboiled and drained'],
+  'beef-pea-thyme-crisp-potato-tray':['roasted'],
+  'pork-and-leek-mash-pie':['mashed'],
+  'savoury-pork-mince-sweetcorn-potatoes':['boiled, still in the pan'],
+  'pork-mushroom-potato-halves':['baked'],
+  'pork-mince-mushroom-hash-eggs':['parboiled and drained'],
+  'pork-pea-potato-egg-bake':['parboiled and drained'],
+  'pork-carrot-crisp-potato-tray':['roasted'],
+  'lamb-shepherds-pie-cabbage-thyme':['mashed'],
+  'quick-lamb-peas-lancashire-style-hotpot':['parboiled and drained'],
+  'lamb-mince-mushrooms-new-potatoes':['boiled, still in the pan'],
+  'lamb-mint-pea-potato-halves':['baked'],
+  'lamb-cabbage-potato-hash-eggs':['parboiled and drained'],
+  'lamb-spinach-crisp-potato-tray':['roasted'],
+  'sunday-roast-chicken':['parboiled and drained'],
+  'sunday-roast-beef':['parboiled and drained'],
+  'paprika-chicken-chips-beans':['roasted as chips'],
+  'tuna-sweetcorn-microwave-jackets':['heated in their skins'],
+  'chilli-cheddar-jacket-potatoes':['heated in their skins'],
+  'cottage-cheese-chive-jackets':['heated in their skins'],
+  'corned-beef-potato-bean-hash':['boiled and drained'],
+  'potato-waffles-beans-sausages':['mashed'],
+  'breakfast-crispy-rosti-eggs':['fried as rösti'],
+};
+// Use completed prep only. A mention of a future action is not evidence of doneness.
+function stepIngredientLabel(r,task,item){
+ const [key,name]=item, tasks=guideTasks(r), at=tasks.indexOf(task);
+ if(at<0)return name;
+ const prior=tasks.slice(0,at).filter(t=>t.uses?.includes(key));
+ const id=r.id.split('~')[0];
+ const label=state=>name+' · '+state;
+ if(prior.length){
+   if(/^(?:baby-|sweet-|baking-)?potatoes$/.test(key)){
+     const stages=potatoStages[id];
+     if(stages?.length===tasks.filter(t=>t.uses?.includes(key)).length-1)return label(stages[prior.length-1]);
+   }
+   const current=task.instructions.toLowerCase();
+   if(key==='rice'&&/\b(?:cooked|drained|cooled) rice\b/.test(current)&&!/uncooked|ready.cooked/.test(current))return label('rice from earlier');
+   if(key==='pasta'&&/\bdrained pasta\b/.test(current))return label('drained');
+   if(key==='breadcrumbs'&&id==='crispy-garlic-chicken-crushed-potatoes')return label('mixed into the garlic crumbs');
+   if(id==='shepherds-pie'&&key==='lamb-mince'&&prior.length>1)return label(prior.length===2?'both browned batches':'in the filling');
+   if(!/^(onion|red-onion|garlic|carrots|peppers|mushrooms|cheddar|leeks|ginger)$/.test(key)||
+      prior.some(t=>/\b(?:fry|heat|simmer|roast|cook|mix|stir|bake|add|soften|melt|scatter|sprinkle|spread|put|pour|toss)\b/i.test(t.instructions))){
+     return label('also listed earlier');
+   }
+ }
+ if(!/^(?:(?:spring-|red-)?onions?|garlic|carrots|peppers|mushrooms|cheddar|leeks|ginger|(?:baby-|sweet-|baking-)?potatoes|courgette|fresh-parsley|fresh-coriander|cucumber|celery|broccoli|cabbage|parmesan|mozzarella|butter|chickpeas|kidney-beans)$/.test(key))return name;
+ const prep=String(prepNoteForStart(r,item)||'').toLowerCase().split(/(?:\b(?:ready to|when|later|if|until|before|as directed|as needed)\b|;)/)[0];
+ if(/\b(?:do not|don't|leave whole|optional|only if)\b/.test(prep))return name;
+ if(key==='garlic'&&/crush/.test(prep)&&/chop/.test(prep))return label('crushed or finely chopped');
+ if(/\bor\b.*\b(?:slice|chop|dice|grate|cut)\b/.test(prep)&&!prep.includes('wash or peel'))return name;
+ const peeled=/\bpeel\b/.test(prep)&&!/\bor\b/.test(prep)?'peeled and ':'';
+ if(/\bgrate\b/.test(prep))return label('grated');
+ if(/\bcrush\b/.test(prep))return label('crushed');
+ if(/\bdice\b/.test(prep))return label(peeled+'diced');
+ if(/\bslice\b|into (?:thin )?slices/.test(prep))return label(peeled+'sliced');
+ if(/\bchop\b|\bcut\b.*\b(?:cubes|pieces|chunks)\b/.test(prep))return label(peeled+'chopped');
+ if(/\bdrain and rinse\b/.test(prep))return label('drained and rinsed');
+ if(/\bscrub\b/.test(prep))return label('scrubbed');
+ return name;
+}
 function beginnerIngredientRows(r,task,portions,tools=[],optionalThermometer=false){
  const keys=task.uses||[];
  const items=keys.map(k=>r.ingredients.find(i=>i[0]===k)).filter(Boolean);
@@ -1075,11 +1186,12 @@ function beginnerIngredientRows(r,task,portions,tools=[],optionalThermometer=fal
  const amounts=task.ingredientAmounts;
  const heading=items.length&&equipment.length?'You’ll need for this step':
    items.length?'Ingredients needed for this step':'Equipment needed for this step';
- const explanation=notes||amounts?'Use the stated step amounts.':`Recipe totals for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}; use the instruction for split amounts.`;
+ const explanation=notes||amounts?'Use the stated step amounts.':`Original amounts for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. Use the same batch without reweighing. Follow the step for any split amounts.`;
  return `<section class="beginner-amounts beginner-step-needs" id="guide-task-amounts" tabindex="-1" aria-label="${esc(heading)}"><h4>${heading}</h4>${items.length?`<div class="beginner-step-ingredients"><h5>Ingredients</h5><p>${explanation}</p><ul>${items.map(i=>{
    const note=notes?.[i[0]];
+   const stepName=note||Object.hasOwn(amounts||{},i[0])?i[1]:stepIngredientLabel(r,task,i);
    const measured=Object.hasOwn(amounts||{},i[0])?[i[0],i[1],amounts[i[0]],i[3]]:i;
-   return `<li><strong>${esc(i[1])}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,measured,portions)}</span></li>`;
+   return `<li><strong>${esc(stepName)}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,measured,portions)}</span></li>`;
  }).join('')}</ul></div>`:''}${equipment.length?`<div class="beginner-step-equipment"><h5>Equipment</h5><ul>${equipment.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul></div>`:''}</section>`;
 }
 function renderGlobalBeginnerTimers(){const root=document.getElementById('beginner-global-timers');if(root)root.innerHTML=guideId?'':renderBeginnerTimers();}
@@ -4965,7 +5077,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const note=using.length===1&&using[0].ingredientNotes?.[key];
       const split=otherStages||using.some(t=>Object.hasOwn(t.ingredientAmounts||{},key)||t.ingredientNotes?.[key]);
       const measured=explicit?[item[0],item[1],using[0].ingredientAmounts[key],item[3]]:item;
-      return `<li><strong>${note?esc(note):recipeItemAmount(recipe,measured,portions)}</strong> ${esc(item[1])}${split&&!explicit&&!note?' <small>recipe total · use as directed</small>':''}</li>`;
+      return `<li><strong>${note?esc(note):recipeItemAmount(recipe,measured,portions)}</strong> ${esc(using.length&&!explicit&&!note?stepIngredientLabel(recipe,using[0],item):item[1])}${split&&!explicit&&!note?' <small>recipe total · use as directed</small>':''}</li>`;
     }).filter(Boolean);
     return chips.length?`<ul class="overview-ingredient-chips" aria-label="Ingredients referenced in this step">${chips.join('')}</ul>`:'';
   }
