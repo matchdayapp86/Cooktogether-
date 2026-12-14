@@ -4883,91 +4883,6 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }else resumeGuideFromPrep();
   }
   const feedbackEmail='itscookingsimple@gmail.com';
-  // Speak only the current guide's rendered text, including portion adjustments.
-  let guideSpeech=null;
-  function stopGuideSpeech(){
-    if(!guideSpeech)return;
-    const {button,label,observer,pause}=guideSpeech;
-    guideSpeech=null;
-    observer.disconnect();
-    pause.hidden=true;
-    pause.style.display='none';
-    button.textContent=label;
-    window.speechSynthesis.cancel();
-  }
-  window.addEventListener('pagehide',stopGuideSpeech);
-  function guideNarration(root){
-    const parts=[];
-    for(const node of root.querySelectorAll('.ready-hero h3,.ready-hero p,p.ready-important,.ready-ingredient,.beginner-task-heading h3,.beginner-step-ingredients p,.beginner-step-ingredients li,.beginner-turn-help,.guide-step-text,.guide-action-list > li,.beginner-check p,.guide-safety-final,.guide-sauce-timing p,.optional-sauce-card > h3,.optional-sauce-steps > li,.guide-step-card h3,.guide-step-hint,#guide-handoff')){
-      if(node.matches('.ready-ingredient')){
-        parts.push(['.ready-item-qty','strong','small'].map(sel=>node.querySelector(sel)?.textContent).join(' '));
-      }else if(node.matches('.guide-action-list > li')){
-        parts.push([...node.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '));
-      }else parts.push([...node.childNodes].map(n=>n.textContent).join(' '));
-    }
-    const units={g:'grams',kg:'kilograms',ml:'millilitres',tsp:'teaspoons',tbsp:'tablespoons',cm:'centimetres',mm:'millimetres'};
-    const script=parts.map(t=>t.trim()).filter(Boolean).map(t=>/[.!?]$/.test(t)?t:t+'.').join(' ')
-      .replace(/(\d)\s*[-–]\s*(?=\d)/g,'$1 to ')
-      .replace(/°C\b/g,' degrees Celsius')
-      .replace(/(\d|[¼½¾])\s*(kg|g|ml|tsp|tbsp|cm|mm)\b/gi,(_,n,u)=>n+' '+units[u.toLowerCase()])
-      .replace(/\s+/g,' ');
-    // Bound utterance length without cutting numbers or words in two.
-    return script.match(/.{1,150}(?:[.?!] +|$)|.{1,150}(?: +|$)|\S+/g)||[];
-  }
-  function pauseGuide(){
-    const session=guideSpeech;
-    if(!session)return;
-    if(session.paused){
-      session.paused=false;
-      session.pause.textContent='Pause';
-      session.next();
-      return;
-    }
-    // Some mobile engines cancel on pause. Preserve the last word boundary ourselves.
-    session.paused=true;
-    session.pause.textContent='Resume';
-    const remaining=session.current.text.slice(session.offset);
-    if(remaining.trim())session.chunks.unshift(remaining);
-    session.current=null;
-    window.speechSynthesis.cancel();
-  }
-  function readGuide(button){
-    if(guideSpeech){stopGuideSpeech();return}
-    const synth=window.speechSynthesis;
-    const fail=()=>toast('Could not read aloud. Check your device’s English speech settings.');
-    if(!synth||!window.SpeechSynthesisUtterance){fail();return}
-    const chunks=guideNarration(button.closest('.guide-shell'));
-    const observer=new MutationObserver(()=>{if(!button.isConnected)stopGuideSpeech()});
-    observer.observe(document.getElementById('modal-root'),{childList:true,subtree:true});
-    const pause=button.nextElementSibling;
-    const session=guideSpeech={button,label:button.textContent,observer,pause,chunks,next};
-    pause.textContent='Pause';
-    pause.hidden=false;
-    pause.style.display='inline-flex';
-    button.textContent='Stop reading';
-    function next(){
-      if(guideSpeech!==session)return;
-      if(!button.isConnected||!chunks.length){stopGuideSpeech();return}
-      try{
-        const utterance=session.current=new SpeechSynthesisUtterance(chunks.shift());
-        const score=v=>(/^en[-_]GB/i.test(v.lang)?4:0)+(/natural|neural|enhanced|premium/i.test(v.name)?2:0)+(v.default?1:0);
-        const voice=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0];
-        if(voice)utterance.voice=voice;
-        utterance.lang=voice?.lang||'en-GB';
-        utterance.rate=0.95;
-        session.offset=0;
-        utterance.onboundary=event=>{
-          if(session.current===utterance&&event.name==='word'&&event.charIndex<utterance.text.length)
-            session.offset=event.charIndex;
-        };
-        utterance.onend=()=>{if(session.current===utterance)next()};
-
-        utterance.onerror=()=>{if(guideSpeech===session&&session.current===utterance){stopGuideSpeech();fail()}};
-        synth.speak(utterance);
-      }catch{stopGuideSpeech();fail()}
-    }
-    next();
-  }
   function shareFeedback(r,screen='recipe'){
     if(!feedbackEmail)return '';
     const fieldStyle='display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #8daa97;border-radius:12px;margin-bottom:12px';
@@ -4999,7 +4914,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     document.getElementById('modal-root').innerHTML=`<div class="modal-overlay guide-overlay" id="guide-backdrop"><section class="guide-shell" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="guide-scroller" id="guide-scroller">
         <header class="guide-header"><div class="guide-header-main"><button class="guide-back" type="button" data-action="guide-back-recipe">← Recipe</button><button class="guide-close" type="button" data-action="guide-close" aria-label="Close cooking guide">×</button></div><h2 class="garden-title garden-school" id="guide-title">${esc(r.title)}</h2><div class="guide-meta"><span>⏱ About ${recipeDuration(r)} total</span><span>${guideServings} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}</span>${guideDay?`<span>${esc(planDayLabel(guideDay))}</span>`:''}</div><div class="guide-track" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="guide-fill" style="width:${progress}%"></div></div><div class="guide-progress-label" aria-live="polite">${reviewing?`Reviewing prep · task ${p.step} saved`:finished?'All steps viewed':step===0?'Get ready':sauceStage?'Optional sauce · extra stage':`Step ${taskIndex+1} of ${n}`}${reviewing?` <button type="button" class="guide-prep-shortcut" data-action="guide-resume-prep">Return to task ${p.step}</button>`:step>=1&&!finished?' <button type="button" class="guide-prep-shortcut" data-action="guide-prep">Review prep</button>':''}</div></header>
-        <div class="guide-content"><button type="button" class="btn" style="min-height:44px;margin-bottom:10px" data-action="read-guide">${step===0?'Read prep aloud':'Read this step aloud'}</button> <button hidden style="display:none;min-height:44px;margin-bottom:10px" class="btn" type="button" data-action="pause-guide">Pause</button>${p.updatedInstructions&&step===0?'<p class="beginner-update-note">This guide has been rewritten. Review Get Ready before continuing; your meal plan and cooked records are unchanged.</p>':''}${content}<details class="focus-fine-print"><summary>Recipe notes &amp; limitations</summary><p>Measure loose ingredients with kitchen scales or ask the butcher or shop to weigh them. Check allergens with the seller and follow UK food-safety guidance. These recipes remain development recipes and require physical testing.</p></details></div>
+        <div class="guide-content">${p.updatedInstructions&&step===0?'<p class="beginner-update-note">This guide has been rewritten. Review Get Ready before continuing; your meal plan and cooked records are unchanged.</p>':''}${content}<details class="focus-fine-print"><summary>Recipe notes &amp; limitations</summary><p>Measure loose ingredients with kitchen scales or ask the butcher or shop to weigh them. Check allergens with the seller and follow UK food-safety guidance. These recipes remain development recipes and require physical testing.</p></details></div>
       </div>
       <div id="guide-timer-rack">${renderBeginnerTimers()}</div>
       <p id="guide-timer-volume-hint" class="guide-timer-volume-hint" role="status" aria-atomic="true"></p>
@@ -5534,8 +5449,6 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='beginner-enable-notifications'){enableBeginnerNotifications();return}
     if(act==='beginner-test-alarm'){armBeginnerAudio();if(beginnerAudio){Promise.resolve(beginnerAudio.state==='running'?null:beginnerAudio.resume()).then(()=>{playBeginnerAlarm('test-alarm');refreshBeginnerTimerPanels();}).catch(()=>toast('Sound is blocked. Check your browser sound settings.'));}else toast('Sound is unavailable in this browser');return}
-    if(act==='pause-guide'){pauseGuide();return}
-    if(act==='read-guide'){readGuide(el);return}
     if(act==='guide-start'){openCookAlong(id,day,undefined,el);return}
     if(act==='guide-close'||act==='guide-back-recipe'){dismissGuide(true);return}
     if(act==='guide-prep'){reviewGuidePrep();return}
