@@ -3126,6 +3126,28 @@ function ingredientPreparationHelp(r,i,portions){
     if(name.includes('cheese'))return 'Grate or dice if the cooking method calls for it.';
     return 'Measure and check the pack; follow the recipe method for preparation.';
   }
+  // Keep buying advice separate from stock keys, quantities and recipe search.
+  const meatCuts = new Map([
+    ['pork-strips', ['Pork stir-fry strips or boneless pork loin steaks', 'Ready-cut pork stir-fry strips save prep. If buying boneless pork loin steaks, slice across the muscle fibres into strips about 5 mm thick.']],
+    ['beef-strips', ['Beef stir-fry strips or rump steak', 'Choose ready-cut beef stir-fry strips or slice rump steak thinly across the muscle fibres. Stewing beef needs longer to soften.']],
+    ['diced-beef', ['Diced stewing beef or braising steak (chuck)', 'Look for diced stewing beef or ask the butcher for chuck steak to cut up at home.']],
+    ['diced-lamb', ['Diced boneless lamb shoulder', 'Choose diced lamb shoulder or buy boneless shoulder to dice at home. The weight shown is for meat off the bone.']],
+    ['pork-chops', ['Boneless pork loin chops', 'Look for boneless pork loin chops of a similar thickness so they cook evenly.']],
+    ['pork-tenderloin', ['Pork fillet (tenderloin)', 'UK packs often say “pork fillet”. This is the long, narrow tenderloin. A pork loin roasting joint is a different cut.']],
+    ['chicken-thighs', ['Boneless skinless chicken thigh fillets', 'Choose chicken thigh fillets with the skin and bones removed.']],
+    ['chicken', ['Boneless skinless chicken breasts', 'Choose boneless, skinless chicken breast fillets.']],
+    ['chicken-breast', ['Boneless skinless chicken breasts', 'Choose boneless, skinless chicken breast fillets.']],
+    ['lamb-leg-steak', ['Boneless lamb leg steaks', 'Choose boneless lamb leg steaks for this recipe.']],
+  ]);
+  function meatBuyingTip(i){
+    const cut=meatCuts.get(i[0]);
+    if(!cut || /boneless.*skinless|skinless.*boneless|boneless.*(?:leg steak|loin chop)/i.test(i[1]))return '';
+    return '<div class="prepared-tip"><strong>What to buy</strong> '+esc(cut[1])+'</div>';
+  }
+  function meatShopName(id,name){
+    if(id==='lamb-leg-steak' && /^diced/i.test(name))return 'Boneless lamb leg steaks for dicing';
+    return meatCuts.get(id)?.[0] || name;
+  }
   function preparedIngredient(r,i,portions){
     const amount=recipeItemAmount(r,i,portions);
     const {household}=r;
@@ -3134,7 +3156,7 @@ function ingredientPreparationHelp(r,i,portions){
     const perPerson=recipeItemMeasure(r,i,forMeat?portions/household.meat:forVegetarian?portions/household.vegetarian:1);
     const label=forMeat?'Per meat portion':forVegetarian?'Per vegetarian portion':'Per person';
     const per=household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${label}: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
-    return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
+    return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}${meatBuyingTip(i)}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
   }
   function matchesRecipeTab(recipe,tab,picker){
     if(tab==='All')return true;
@@ -3506,7 +3528,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function shoppingBuyRow(item,day='',grouped=false){
     const id=`shop-${day?day+'-':''}${item.key}`;
-    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(item.name)}</span><span>Amount to buy</span>`:esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='chopped-tomatoes'||item.id==='coconut-milk'?`<small>${Math.ceil(item.qty/400)} × 400${item.unit} tin${item.qty>400?'s':''}; check pack size</small>`:item.id==='spring-onions'?`<small>Buy about ${Math.ceil(item.qty/6)} bunch${item.qty>6?'es':''}; check it contains ${Math.ceil(item.qty)} individual onions</small>`:item.id==='fresh-mint'?`<small>Buy whole bunches; recipes specify leaves to use</small>`:item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(item.qty/10))} small florets; sizes vary</small>`:''}</span></div>`;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(meatShopName(item.id,item.name))} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(meatShopName(item.id,item.name))}</span><span>Amount to buy</span>`:esc(meatShopName(item.id,item.name))}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='chopped-tomatoes'||item.id==='coconut-milk'?`<small>${Math.ceil(item.qty/400)} × 400${item.unit} tin${item.qty>400?'s':''}; check pack size</small>`:item.id==='spring-onions'?`<small>Buy about ${Math.ceil(item.qty/6)} bunch${item.qty>6?'es':''}; check it contains ${Math.ceil(item.qty)} individual onions</small>`:item.id==='fresh-mint'?`<small>Buy whole bunches; recipes specify leaves to use</small>`:item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(item.qty/10))} small florets; sizes vary</small>`:''}</span></div>`;
   }
   function shoppingGroups(items,day){
     const groups=[...new Set(items.map(item=>item.aisle))].sort();
@@ -3514,7 +3536,7 @@ function ingredientPreparationHelp(r,i,portions){
       const rows=items.filter(item=>item.aisle===group);
       const products=new Map();
       for(const row of rows){const product=products.get(row.id)||[];product.push(row);products.set(row.id,product)}
-      return `<section class="shopping-group"><h3>${esc(group)} <span>${products.size} ${products.size===1?'item':'items'}</span></h3>${[...products.values()].map(rows=>rows.length===1?shoppingBuyRow(rows[0],day):`<div style="padding-top:10px"><strong>${esc(rows[0].name)}</strong><small style="display:block">Different measuring units — check each amount.</small>${rows.map(item=>shoppingBuyRow(item,day,true)).join('')}</div>`).join('')}</section>`;
+      return `<section class="shopping-group"><h3>${esc(group)} <span>${products.size} ${products.size===1?'item':'items'}</span></h3>${[...products.values()].map(rows=>rows.length===1?shoppingBuyRow(rows[0],day):`<div style="padding-top:10px"><strong>${esc(meatShopName(rows[0].id,rows[0].name))}</strong><small style="display:block">Different measuring units — check each amount.</small>${rows.map(item=>shoppingBuyRow(item,day,true)).join('')}</div>`).join('')}</section>`;
     }).join('');
   }
   function renderShoppingMeal({meal,items}){
@@ -4781,7 +4803,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const renderItem = (i,k)=>{
       const yes = checked.includes(k);
       const note = prepNotes[k];
-      return `<div class="beginner-ready-item"><label class="ready-ingredient ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span class="ready-item-main"><strong>${esc(i[1])}</strong><small>${esc(scaledInstruction(note,recipe,portions))}</small></span><span class="ready-item-qty">${recipeItemAmount(recipe,i,portions)}</span></label>${CookIllustrations.render(CookIllustrations.select(note,{ingredient:i[1].toLowerCase()}))}${ingredientPreparationHelp(recipe,i,portions)}</div>`;
+      return `<div class="beginner-ready-item"><label class="ready-ingredient ${yes?'is-done':''}"><input type="checkbox" data-action="guide-check" data-index="${k}" ${yes?'checked':''}><span class="ready-item-main"><strong>${esc(meatShopName(i[0],i[1]))}</strong><small>${esc(scaledInstruction(note,recipe,portions))}</small></span><span class="ready-item-qty">${recipeItemAmount(recipe,i,portions)}</span></label>${CookIllustrations.render(CookIllustrations.select(note,{ingredient:i[1].toLowerCase()}))}${ingredientPreparationHelp(recipe,i,portions)}</div>`;
     };
     const items = recipe.ingredients.map(renderItem);
     const otherItems = items.filter((_,index)=>!firstPrep.includes(index));
@@ -5087,7 +5109,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       <button type="button" class="btn btn-sm" autofocus>Close</button></header>
       <div class="picker-ingredients-body" tabindex="0">
         <h3 id="picker-ingredients-title">${esc(r.title)} · Ingredients</h3>
-        <ul>${r.ingredients.map(i=>'<li><span>'+esc(i[1])+'</span><strong>'+recipeItemAmount(r,i,portions)+'</strong></li>').join('')}</ul>
+        <ul>${r.ingredients.map(i=>'<li><span>'+esc(meatShopName(i[0],i[1]))+'</span><strong>'+recipeItemAmount(r,i,portions)+'</strong></li>').join('')}</ul>
         <p>${r.allergens.length?'Example allergens: '+r.allergens.map(esc).join(', ')+'. ':''}Always check actual packaging and substitutions.</p>
         <details><summary>Recipe notes</summary><p>${esc(r.description)}</p><p><strong>Why it tastes good:</strong> ${esc(r.flavour||'')}</p><p><strong>Family-friendly:</strong> ${esc(r.family||'')}</p></details>
       </div>`;
@@ -5273,7 +5295,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(inPicker)updatePickerResults();else render();
     toast(wasSaved?'Removed from favourites':'Saved to favourites');
   }
-  function shoppingText(){const list=['It’s Cooking Simple — Still to buy',''];const items=toBuyIngredients();for(const aisle of [...new Set(items.map(x=>x.aisle))].sort()){list.push(aisle+':');items.filter(x=>x.aisle===aisle).forEach(i=>list.push('[ ] '+i.name+' — '+ingredientAmount(i.qty,i.unit)));list.push('')}const extras=state.manual.filter(m=>!m.checked);if(extras.length){list.push('Extras:');extras.forEach(m=>list.push('[ ] '+m.name+(m.qty?' — '+m.qty:'')));}if(!items.length&&!extras.length)list.push('Nothing left to buy.');list.push('','Review product amounts, dietary suitability and prices on the retailer website.');return list.join('\n')}
+  function shoppingText(){const list=['It’s Cooking Simple — Still to buy',''];const items=toBuyIngredients();for(const aisle of [...new Set(items.map(x=>x.aisle))].sort()){list.push(aisle+':');items.filter(x=>x.aisle===aisle).forEach(i=>list.push('[ ] '+meatShopName(i.id,i.name)+' — '+ingredientAmount(i.qty,i.unit)));list.push('')}const extras=state.manual.filter(m=>!m.checked);if(extras.length){list.push('Extras:');extras.forEach(m=>list.push('[ ] '+m.name+(m.qty?' — '+m.qty:'')));}if(!items.length&&!extras.length)list.push('Nothing left to buy.');list.push('','Review product amounts, dietary suitability and prices on the retailer website.');return list.join('\n')}
   function planText(){return ['It’s Cooking Simple — Our two-week meal plan','',...orderedSlots().map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return planDayLabel(d)+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated ingredient cost '+planPrice(),ESTIMATED_COST_NOTE,'Two-week budget: '+pounds(state.budget*2)].join('\n')}
   async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
   function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup downloaded')}
