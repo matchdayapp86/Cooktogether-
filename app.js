@@ -2598,7 +2598,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function recipeCard(r,nutritionLabel=''){
     const fav = state.favorites.includes(r.id);
-    const heart = `<button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button>`;
+    const heart = `<button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-pressed="${fav}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button>`;
     return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open">
       ${recipeCardPicture(r,heart)}
       <div class="recipe-content">
@@ -5265,7 +5265,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(review&&!cookReviewRecipeId)openCookReview(review.day,review.source,review.id);
   }
-  function toggleFav(id){const ix=state.favorites.indexOf(id);if(ix>=0)state.favorites.splice(ix,1);else state.favorites.push(id);save();render();toast(ix>=0?'Removed from favourites':'Saved to favourites')}
+  function toggleFav(id,inPicker=false){
+    if(!recipeById(id))return;
+    const previous=state.favorites.slice(),wasSaved=previous.includes(id);
+    state.favorites=wasSaved?previous.filter(saved=>saved!==id):[...previous,id];
+    if(!save()){state.favorites=previous;return;}
+    if(inPicker)updatePickerResults();else render();
+    toast(wasSaved?'Removed from favourites':'Saved to favourites');
+  }
   function shoppingText(){const list=['It’s Cooking Simple — Still to buy',''];const items=toBuyIngredients();for(const aisle of [...new Set(items.map(x=>x.aisle))].sort()){list.push(aisle+':');items.filter(x=>x.aisle===aisle).forEach(i=>list.push('[ ] '+i.name+' — '+ingredientAmount(i.qty,i.unit)));list.push('')}const extras=state.manual.filter(m=>!m.checked);if(extras.length){list.push('Extras:');extras.forEach(m=>list.push('[ ] '+m.name+(m.qty?' — '+m.qty:'')));}if(!items.length&&!extras.length)list.push('Nothing left to buy.');list.push('','Review product amounts, dietary suitability and prices on the retailer website.');return list.join('\n')}
   function planText(){return ['It’s Cooking Simple — Our two-week meal plan','',...orderedSlots().map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return planDayLabel(d)+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated ingredient cost '+planPrice(),ESTIMATED_COST_NOTE,'Two-week budget: '+pounds(state.budget*2)].join('\n')}
   async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
@@ -5471,7 +5478,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='picker-clear-search'){pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus()}updatePickerResults(true);return}
     if(act==='picker-reset'){selectedPickerTabs.clear();pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus({preventScroll:true})}updatePickerResults(true);return}
-    if(act==='picker-favourite'){const ix=state.favorites.indexOf(id);if(ix===-1)state.favorites.push(id);else state.favorites.splice(ix,1);save();updatePickerResults();return}
+    if(act==='picker-favourite'){toggleFav(id,true);return}
     if(act==='picker-details'){showPickerIngredients(recipeById(id));return}
     if(act==='picker-add'){
       const recipe=recipeById(id),day=pickerDay,servings=Math.min(12,pickerServings);

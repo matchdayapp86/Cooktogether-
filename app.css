@@ -1473,3 +1473,8 @@ body .simple-date-strip button.simple-date-tile[aria-pressed="true"] { backgroun
 .picker-ingredients-body li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e3ebe1}
 .picker-ingredients-body li strong{max-width:50%;text-align:right}
 .picker-ingredients-body summary{cursor:pointer;padding:10px 0;font-weight:bold}
+
+/* Keep favourite state distinct from shared Kitchen Garden button styling. */
+body .recipe-picture button.icon-btn.heart:enabled { z-index: 2; touch-action: manipulation; }
+body .recipe-picture button.icon-btn.heart.is-favourite:enabled { color: #a52c47; background: #fff0f3; border-color: #b83d55; }
+body .recipe-picture button.icon-btn.heart.is-favourite svg { fill: currentColor; }
