@@ -37,7 +37,7 @@ jobs:
         run: node tests/household-split.cjs
       - name: Check generic mixed-method timing disclosures
         run: node tests/mixed-method-warning.cjs
-      - name: Check Easy Soups shortcut content
+      - name: Check removed soup menu and retained recipes
         run: node tests/easy-soups.cjs
       - name: Generate all public and saved recipe pages
         run: |

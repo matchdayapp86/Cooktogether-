@@ -108,8 +108,9 @@ assert(cardIds(a.browse('All',titleWithComma.title)).includes(titleWithComma.id)
 
 const easy=a.picker('Easy');
 assert.equal(easy.length,0);
-assert(a.picker('Easy Soups').length>0);
-assert.deepEqual(cardIds(a.browse('Easy Soups')),Array.from(a.picker('Easy Soups'),r=>r.id));
+assert.equal(a.picker('Easy Soups').length,0);
+assert.equal(cardIds(a.browse('Easy Soups')).length,0);
+assert(cardIds(a.browse('All','tomato soup')).includes('tomato-soup-cheese-toasties'));
 assert(a.picker('Quick').every(r=>r.time<=30));
 assert(cardIds(a.browse('Dinner')).includes('sausage-mash-beans'));
 

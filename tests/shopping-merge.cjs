@@ -16,7 +16,7 @@ const item=(items,key)=>items.find(x=>x.key===key);
 const merged=a.shop(meals);
 assert.equal(item(merged,'flatbread::whole').qty,8);
 assert.equal(item(merged,'garlic::cloves').qty,5);
-assert.equal(merged.filter(x=>x.name==='Flatbreads').length,1);
+assert.equal(merged.filter(x=>x.name==='Flatbread').length,1);
 assert.equal(merged.filter(x=>x.name==='Garlic').length,1);
 assert.equal(item(a.shop(meals.map(m=>({...m,servings:2}))),'flatbread::whole').qty,4);
 const dates=Array.from(a.orderedDays());

@@ -3071,21 +3071,9 @@ function ingredientPreparationHelp(r,i,portions){
   }
   const RECIPE_MEAL_TABS=['Breakfast','Lunch','Dinner'];
   const RECIPE_PROTEIN_TABS=['Chicken','Beef','Pork','Lamb','Turkey','Fish','Vegetarian','Vegan'];
-  // A curated soup collection: familiar methods, existing complete Cook Along
-  // instructions and no recipe longer than 45 minutes. Do not duplicate meals.
-  const EASY_SOUP_IDS=new Set([
-    'tomato-soup-cheese-toasties',
-    'dinner-red-lentil-soup',
-    'lunch-leek-potato-soup',
-    'lunch-carrot-coriander-soup',
-    'lunch-ginger-chicken-noodle-soup',
-    'chicken-cabbage-potato-soup',
-    'pork-cabbage-potato-soup',
-    'sausage-minestrone-pasta'
-  ]);
-  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Drinks','Easy Soups'];
+  const RECIPE_SHORTCUTS=['All',...RECIPE_MEAL_TABS,'Drinks'];
   const DRINK_TABS=['Smoothies','Milkshakes','Mocktails'];
-  const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Easy Soups','Curry','Slow Cooker','Bakery'];
+  const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Curry','Slow Cooker','Bakery'];
   const ACCOMPANIMENT_TABS=['Sauces','Dips','Dressings'];
   const RECIPE_GROUPS=[
     ['Drinks',DRINK_TABS],
@@ -3151,7 +3139,6 @@ function ingredientPreparationHelp(r,i,portions){
   function matchesRecipeTab(recipe,tab,picker){
     if(tab==='All')return true;
     if(tab==='Budget')return isBudgetRecipe(recipe);
-    if(tab==='Easy Soups')return EASY_SOUP_IDS.has(recipe.id.split('~')[0]);
     if(RECIPE_MEAL_TABS.includes(tab)||tab==='Bakery')return mealSection(recipe)===tab;
     if(RECIPE_PROTEIN_TABS.includes(tab))return categoryMatch(recipe,tab);
     if(tab==='Quick'&&(picker||(state.useApplianceFilter&&Array.isArray(state.appliances))))return recipe.time<=30;
