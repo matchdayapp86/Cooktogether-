@@ -2121,7 +2121,9 @@ function ingredientPreparationHelp(r,i,portions){
     "sweet-chilli": "Sweet chilli sauce",
     "sweet-paprika": "Sweet paprika",
     "sweet-potatoes": "Sweet potatoes",
-    "sweetcorn": "Sweetcorn",
+    "sweetcorn": "Tinned sweetcorn",
+    "frozen-sweetcorn": "Frozen sweetcorn",
+    "fresh-sweetcorn": "Fresh sweetcorn",
     "tahini": "Tahini",
     "tamarind-paste": "Tamarind paste",
     "tikka-paste": "Tikka masala paste",
@@ -2162,6 +2164,8 @@ function ingredientPreparationHelp(r,i,portions){
   const stockId=(id,name='',unit='')=>{
     const label=stockNameKey(name);
     // A few older recipes reused generic IDs for a more specific product.
+    if(id==='sweetcorn'&&/frozen/.test(label))return 'frozen-sweetcorn';
+    if(id==='sweetcorn'&&/fresh|corn on the cob/.test(label))return 'fresh-sweetcorn';
     if(id==='potatoes'&&unit==='large')return 'baking-potatoes';
     if(id==='onion'&&/^red onions?$/.test(label))return 'red-onion';
     if(id==='rice'&&/^long[- ]grain rice$/.test(label))return 'long-grain-rice';
@@ -2218,7 +2222,9 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function recipeStockMeasure(recipe,ingredient,portions){
     const {unit,qty}=recipeItemMeasure(recipe,ingredient,portions);
-    return canonicalStockMeasure(stockId(ingredient[0],ingredient[1],ingredient[3]),unit,qty);
+    const id=stockId(ingredient[0],ingredient[1],ingredient[3]);
+    if(id==='fresh-mint'&&unit==='bunch')return {unit:'bunch',qty:qty*6/30};
+    return canonicalStockMeasure(id,unit,qty);
   }
   // Ingredient rows may set a sixth value of true for an optional ingredient.
   function ingredientCatalogue(){
@@ -2493,7 +2499,10 @@ function ingredientPreparationHelp(r,i,portions){
   const purchasedQty=key=>Number(state.purchased.find(p=>p.key===key)?.qty)||0;
   function buyQuantity(item,remaining){
     const qty=Math.max(0,Math.round(remaining*100)/100);
-    return item.unit==='whole'&&(onionWeights.has(item.id)||['carrots','banana'].includes(item.id))?Math.ceil(qty):qty;
+    if(['tins','bunch','heads','slices'].includes(item.unit))return Math.ceil(qty);
+    if((item.id==='chopped-tomatoes'&&item.unit==='g')||(item.id==='coconut-milk'&&item.unit==='ml'))return Math.ceil(qty/400)*400;
+    if(item.unit==='whole'&&(onionWeights.has(item.id)||['carrots','banana','apples','avocado','celery','cod','courgette','cucumber','peppers','tomatoes','sausages'].includes(item.id)))return Math.ceil(qty);
+    return qty;
   }
   const toBuyIngredients=()=>required().map(i=>({...i,qty:buyQuantity(i,i.qty-purchasedQty(i.key))})).filter(i=>i.qty>.001);
   const shoppingMealKey=meal=>`${meal.date||planDate(meal.day)}${extraMealSlot(meal.day)?'-'+slotType(meal.day).toLowerCase():''}|${meal.id}`;
@@ -3510,7 +3519,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function shoppingBuyRow(item,day='',grouped=false){
     const id=`shop-${day?day+'-':''}${item.key}`;
-    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(item.name)}</span><span>Amount to buy</span>`:esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(item.qty/10))} small florets; sizes vary</small>`:''}</span></div>`;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(item.name)}</span><span>Amount to buy</span>`:esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='chopped-tomatoes'||item.id==='coconut-milk'?`<small>${Math.ceil(item.qty/400)} × 400${item.unit} tin${item.qty>400?'s':''}; check pack size</small>`:item.id==='spring-onions'?`<small>Buy about ${Math.ceil(item.qty/6)} bunch${item.qty>6?'es':''}; check it contains ${Math.ceil(item.qty)} individual onions</small>`:item.id==='fresh-mint'?`<small>Buy whole bunches; recipes specify leaves to use</small>`:item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(item.qty/10))} small florets; sizes vary</small>`:''}</span></div>`;
   }
   function shoppingGroups(items,day){
     const groups=[...new Set(items.map(item=>item.aisle))].sort();
@@ -4509,6 +4518,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   };
   function prepNoteForStart(recipe,i){
     const baseId = recipe.id.split('~')[0];
+    if(i[0]==='fresh-mint')return 'Wash and pick only the leaves indicated in the ingredient amount. Chop or tear them as directed. Do not use the whole bunch; keep the remaining mint for another meal.';
     if(recipe.household?.source&&recipe.prep?.[i[0]+'::'+i[3]])return recipe.prep[i[0]+'::'+i[3]];
     if(recipe.household?.source&&recipe.prep?.[i[0]])return recipe.prep[i[0]];
     const explicit=(recipe.fromScratch?recipe.prep?.[i[0]]:PREP_NOTE_OVERRIDES[baseId]?.[i[0]]) ?? recipe.prep?.[i[0]];

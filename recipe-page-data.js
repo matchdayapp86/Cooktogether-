@@ -29,6 +29,11 @@
   // Reference equivalents: medium carrot 80g (Sainsbury's); medium peeled banana 110g
   // (DfE example recipe); broccoli head 350g (Tesco recipe); parsley pack 30g (Sainsbury's);
   // smooth peanut butter 16g per level tablespoon (USDA FNDDS).
+  // Approximate reference sizes for buying and stock accounting. Source recipe quantities stay intact.
+  // Health Canada CNF household measures, UK Metric Association, UK grocery labels, and manufacturer directions.
+  const wholeReferenceGrams={apples:160,avocado:150,celery:40,cod:150,courgette:196,cucumber:301,peppers:119,tomatoes:123,sausages:67,'pork-sausages':67,'red-cabbage':839,'back-bacon':30};
+  const tinReferenceGrams={'baked-beans':400,'baked-beans-tins':400,'sweetcorn':260,'black-beans':240,'cannellini-beans':240,chickpeas:240,'kidney-beans':240,tuna:102};
+  const spoonReferenceGrams={'dijon-mustard':15,mayonnaise:15,'gravy-granules':15,tahini:15.2,ketchup:15,'tomato-puree':14.5,'american-mustard':15};
   function preferredIngredientMeasure(id,unit,qty){
     const n=Number(qty)||0;
     if(unit==='kg')return preferredIngredientMeasure(id,'g',n*1000);
@@ -36,15 +41,52 @@
     if(['banana','bananas'].includes(id)&&unit==='g')return {unit:'whole',qty:n/110,approx:true};
     if(id==='broccoli'&&unit==='heads')return {unit:'g',qty:n*350,approx:true};
     if(id==='peanut-butter'&&unit==='g')return {unit:'tbsp',qty:n/16,approx:true};
-    if(id==='fresh-parsley'&&unit==='g')return {unit:'bunch',qty:n/30,approx:true};
+    if(['fresh-parsley','fresh-coriander','fresh-mint'].includes(id)&&unit==='g')return {unit:'bunch',qty:n/30,approx:true};
+    if(wholeReferenceGrams[id]&&unit==='g')return {unit:id==='red-cabbage'?'heads':id==='back-bacon'?'slices':'whole',qty:n/wholeReferenceGrams[id],approx:true};
+    if(tinReferenceGrams[id]&&unit==='g')return {unit:'tins',qty:n/tinReferenceGrams[id],approx:true};
+    if(tinReferenceGrams[id]&&['tin','tins','whole'].includes(unit))return {unit:'tins',qty:n};
+    if(spoonReferenceGrams[id]&&unit==='g')return {unit:'tbsp',qty:n/spoonReferenceGrams[id],approx:true};
+    if(['brown-sugar','cornflour'].includes(id)&&['tbsp','tsp'].includes(unit))return {unit:'g',qty:n*(unit==='tsp'?1/3:1)*(id==='brown-sugar'?13.3:7),approx:true};
+    if(id==='fajita-spice'&&unit==='pack')return {unit:'tbsp',qty:n*4,approx:true};
+    if(id==='passata'&&unit==='ml')return {unit:'g',qty:n*1.04,approx:true};
+    if(['spring-onions','spring-onion'].includes(id)&&unit==='bunch')return {unit:'whole',qty:n*6,approx:true};
     if(id==='chopped-tomatoes'&&['whole','tin','tins'].includes(unit))return {unit:'g',qty:n*400};
     if(id==='coconut-milk'&&['tin','tins'].includes(unit))return {unit:'ml',qty:n*400};
     if(id==='steel-cut-oats'&&['cup','cups'].includes(unit))return {unit:'g',qty:n*160,approx:true};
     return {unit,qty:n};
   }
+  function recipeTinNote(id,qty,unit){
+    const reference=tinReferenceGrams[id],drained=id!=='baked-beans'&&id!=='baked-beans-tins';
+    if(unit==='g')return 'Use '+ingredientAmount(qty,'g')+(drained?' drained':'')+'; about '+ingredientAmount(qty/reference,'tins')+' of the reference '+reference+'g'+(drained?' drained':'')+' tin. Check the label.';
+    return 'Use '+ingredientAmount(qty,'tins')+' (reference '+reference+'g'+(drained?' drained':'')+' per tin; check your pack).';
+  }
+  function recipeSpoonAmount(qty,unit){
+    if(unit==='tbsp'&&qty<1)return ingredientAmount(qty*3,'tsp');
+    return ingredientAmount(qty,unit);
+  }
   function formatRecipeItemAmount(ingredient,{qty,unit,size}){
     const id=ingredient[0];
     const preferred=preferredIngredientMeasure(id,unit,qty);
+    if(id==='fresh-mint'){
+      const grams=unit==='g'?qty:qty*6;
+      const leaves=Math.max(1,Math.round(grams/.3));
+      return 'Use about '+leaves+' leaves ('+ingredientAmount(grams,'g')+'; leaf sizes vary). Do not use the whole bunch.';
+    }
+    if(id==='sweetcorn'&&/frozen|fresh/i.test(ingredient[1]))return ingredientAmount(qty,unit);
+    if(tinReferenceGrams[id])return recipeTinNote(id,qty,unit);
+    if(['brown-sugar','cornflour'].includes(id))return recipeSpoonAmount(qty,unit);
+    if(['ketchup','tomato-puree','american-mustard'].includes(id)&&unit==='g'&&qty>=60)return ingredientAmount(qty,unit);
+    if(spoonReferenceGrams[id]||id==='fajita-spice'){
+      const amount=recipeSpoonAmount(preferred.qty,preferred.unit);
+      return amount+(preferred.approx?' (approx.; '+(unit==='pack'?'about 4 level tbsp per 30g reference packet; check yours and add gradually':ingredientAmount(qty,unit))+')':'');
+    }
+    if(wholeReferenceGrams[id]&&unit==='g'){
+      const pieces=Math.max(.25,Math.round(preferred.qty*4)/4);
+      return ingredientAmount(pieces,preferred.unit)+' (approx.; use '+ingredientAmount(qty,unit)+' for accuracy)';
+    }
+    if(id==='passata'&&unit==='ml')return ingredientAmount(preferred.qty,'g')+' (approx.; original '+ingredientAmount(qty,unit)+')';
+    if(['spring-onions','spring-onion'].includes(id)&&unit==='bunch')return ingredientAmount(preferred.qty,'whole')+' individual (approx.; check your bunch)';
+    if(id==='fresh-coriander'&&preferred.unit==='bunch')return ingredientAmount(preferred.qty,'bunch')+(preferred.approx?' (approx.; use '+ingredientAmount(qty,unit)+')':'');
     if(id==='carrots'&&preferred.unit==='whole'){
       const pieces=preferred.approx?Math.ceil(preferred.qty):preferred.qty;
       return ingredientAmount(pieces,'whole')+(preferred.approx?' medium (approx.; use '+ingredientAmount(qty,unit)+')':'');
