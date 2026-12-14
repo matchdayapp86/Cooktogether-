@@ -404,9 +404,12 @@ body.picker-open{overflow:hidden}
 .recipe-portions-note{font-size:13px!important;color:#597469;margin:10px 0 17px!important}
 .prepared-list{list-style:none!important;padding-left:0!important;display:grid;gap:10px}
 .prepared-list .prepared-ingredient{padding:12px 13px;background:#f6faf6;border:1px solid #e0e9e0;border-radius:12px;list-style:none}
-.prepared-name{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.recipe-detail-cols>div,.prepared-list,.prepared-ingredient,.prepared-name>*{min-width:0}
+.prepared-list{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.prepared-name{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.prepared-name strong{flex:1 1 10rem}
 .prepared-name strong{font-weight:760;color:#224b3b}
-.prepared-name span{font-weight:750;color:#1c664e;white-space:nowrap}
+.prepared-name span{font-weight:750;color:#1c664e;white-space:normal;max-width:100%}
 .prepared-person{font-size:12px;color:#638073;margin-top:3px}
 .prepared-tip{font-size:13px;line-height:1.48;color:#475f54;margin-top:7px}
 .guide-check small{line-height:1.6;white-space:normal}
@@ -1478,3 +1481,11 @@ body .simple-date-strip button.simple-date-tile[aria-pressed="true"] { backgroun
 body .recipe-picture button.icon-btn.heart:enabled { z-index: 2; touch-action: manipulation; }
 body .recipe-picture button.icon-btn.heart.is-favourite:enabled { color: #a52c47; background: #fff0f3; border-color: #b83d55; }
 body .recipe-picture button.icon-btn.heart.is-favourite svg { fill: currentColor; }
+
+/* Keep the page at device width while allowing local carousels to scroll. */
+@media (max-width: 760px){
+  html,body{max-width:100%;overflow-x:clip}
+  main,.recipe-detail,.recipe-detail-cols{min-width:0;max-width:100%}
+  .recipe-detail-cols{grid-template-columns:minmax(0,1fr)}
+  .recipe-detail{overflow-wrap:anywhere}
+}
