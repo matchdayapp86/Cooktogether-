@@ -3,7 +3,7 @@
   'use strict';
   const RECIPES = window.COOK_RECIPES;
   const {count,onionWeights,isWeight,inGrams,recipeItemMeasure,ingredientAmount:formatIngredientAmount,
-    recipeItemAmount,formatRecipeItemAmount,localRecipePhoto,generatedRecipePhoto,generatedPhotoNote,
+    recipeItemAmount,formatRecipeItemAmount,preferredIngredientMeasure,localRecipePhoto,generatedRecipePhoto,generatedPhotoNote,
     cookingSafetyUrl='https://www.food.gov.uk/safety-hygiene/cooking-your-food',
     thermometerCheck=/\b(?:thermometer|probe)\b/i,
     thermometerAlternative=()=>''} = window.CookRecipePageData;
@@ -2214,7 +2214,7 @@ function ingredientPreparationHelp(r,i,portions){
     if(id==='chopped-tomatoes'&&measure.unit==='tins')return {unit:'g',qty:measure.qty*400};
     if(id==='coconut-milk'&&measure.unit==='tins')return {unit:'ml',qty:measure.qty*400};
     if(id==='steel-cut-oats'&&measure.unit==='cups')return {unit:'g',qty:measure.qty*160};
-    return measure;
+    return preferredIngredientMeasure(id,measure.unit,measure.qty);
   }
   function recipeStockMeasure(recipe,ingredient,portions){
     const {unit,qty}=recipeItemMeasure(recipe,ingredient,portions);
@@ -2493,7 +2493,7 @@ function ingredientPreparationHelp(r,i,portions){
   const purchasedQty=key=>Number(state.purchased.find(p=>p.key===key)?.qty)||0;
   function buyQuantity(item,remaining){
     const qty=Math.max(0,Math.round(remaining*100)/100);
-    return item.unit==='whole'&&onionWeights.has(item.id)?Math.ceil(qty):qty;
+    return item.unit==='whole'&&(onionWeights.has(item.id)||['carrots','banana'].includes(item.id))?Math.ceil(qty):qty;
   }
   const toBuyIngredients=()=>required().map(i=>({...i,qty:buyQuantity(i,i.qty-purchasedQty(i.key))})).filter(i=>i.qty>.001);
   const shoppingMealKey=meal=>`${meal.date||planDate(meal.day)}${extraMealSlot(meal.day)?'-'+slotType(meal.day).toLowerCase():''}|${meal.id}`;
@@ -2532,9 +2532,9 @@ function ingredientPreparationHelp(r,i,portions){
       if(i[4]==='Kitchen'||i[5])continue;
       const measured=recipeItemMeasure(recipeById(p.id),i,p.servings),before=normalUnit(measured.unit,measured.qty);
       const rawKey=i[0]+'::'+before.unit;
-      const key=stockRow(recipeById(p.id),i,p.servings).key;
+      const stock=stockRow(recipeById(p.id),i,p.servings),key=stock.key;
       if(!rawTotals.has(key))rawTotals.set(key,new Map());
-      const totals=rawTotals.get(key);totals.set(rawKey,(totals.get(rawKey)||0)+before.qty);
+      const totals=rawTotals.get(key);totals.set(rawKey,(totals.get(rawKey)||0)+stock.qty);
     }
     const list=required();let changed=false;
     for(const i of list){
@@ -3510,7 +3510,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function shoppingBuyRow(item,day='',grouped=false){
     const id=`shop-${day?day+'-':''}${item.key}`;
-    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(item.name)}</span><span>Amount to buy</span>`:esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}</span></div>`;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(item.name)} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(item.name)}</span><span>Amount to buy</span>`:esc(item.name)}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(item.qty/10))} small florets; sizes vary</small>`:''}</span></div>`;
   }
   function shoppingGroups(items,day){
     const groups=[...new Set(items.map(item=>item.aisle))].sort();
@@ -3677,7 +3677,7 @@ function ingredientPreparationHelp(r,i,portions){
       const p=matches[0],units=[...new Set(p.items.map(i=>i.unit))];
       const current=savedPantryMeasure(pantryKey(p.id,unit.value),1);
       if(!units.includes(normalUnit(current.unit,current.qty).unit)||(p.id==='garlic'&&unit.value==='whole'))unit.value=units[0];
-      hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned meals.'+(p.id==='chopped-tomatoes'?' Use grams; a standard recipe tin is 400g. Check your tin’s label.':p.id==='coconut-milk'?' Use millilitres; a standard recipe tin is 400ml. Check your tin’s label.':'');
+      hint.textContent='✓ Matches a recipe ingredient — this stock will count towards your planned meals.'+(p.id==='chopped-tomatoes'?' Use grams; a standard recipe tin is 400g. Check your tin’s label.':p.id==='coconut-milk'?' Use millilitres; a standard recipe tin is 400ml. Check your tin’s label.':p.id==='carrots'?' Count medium carrots; an 80g equivalent is approximate.':p.id==='banana'?' Count bananas or fractions; 110g peeled is a medium-size estimate.':p.id==='broccoli'?' Use grams; floret sizes vary.':p.id==='peanut-butter'?' Use level tablespoons; 16g per tablespoon is approximate.':p.id==='fresh-parsley'?' Count bunches, with 30g as the reference pack.':'');
     }else if(matches.length>1){
       hint.textContent='Choose the matching ingredient above so your stock is counted correctly.';
     }else{

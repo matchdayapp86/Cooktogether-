@@ -25,10 +25,45 @@
   function recipeItemAmount(recipe,ingredient,portions){
     return formatRecipeItemAmount(ingredient,recipeItemMeasure(recipe,ingredient,portions));
   }
+  // UK kitchen measures. Produce sizes and spoon weights are estimates, never exact baking weights.
+  // Reference equivalents: medium carrot 80g (Sainsbury's); medium peeled banana 110g
+  // (DfE example recipe); broccoli head 350g (Tesco recipe); parsley pack 30g (Sainsbury's);
+  // smooth peanut butter 16g per level tablespoon (USDA FNDDS).
+  function preferredIngredientMeasure(id,unit,qty){
+    const n=Number(qty)||0;
+    if(unit==='kg')return preferredIngredientMeasure(id,'g',n*1000);
+    if(id==='carrots'&&unit==='g')return {unit:'whole',qty:n/80,approx:true};
+    if(['banana','bananas'].includes(id)&&unit==='g')return {unit:'whole',qty:n/110,approx:true};
+    if(id==='broccoli'&&unit==='heads')return {unit:'g',qty:n*350,approx:true};
+    if(id==='peanut-butter'&&unit==='g')return {unit:'tbsp',qty:n/16,approx:true};
+    if(id==='fresh-parsley'&&unit==='g')return {unit:'bunch',qty:n/30,approx:true};
+    if(id==='chopped-tomatoes'&&['whole','tin','tins'].includes(unit))return {unit:'g',qty:n*400};
+    if(id==='coconut-milk'&&['tin','tins'].includes(unit))return {unit:'ml',qty:n*400};
+    if(id==='steel-cut-oats'&&['cup','cups'].includes(unit))return {unit:'g',qty:n*160,approx:true};
+    return {unit,qty:n};
+  }
   function formatRecipeItemAmount(ingredient,{qty,unit,size}){
+    const id=ingredient[0];
+    const preferred=preferredIngredientMeasure(id,unit,qty);
+    if(id==='carrots'&&preferred.unit==='whole'){
+      const pieces=preferred.approx?Math.ceil(preferred.qty):preferred.qty;
+      return ingredientAmount(pieces,'whole')+(preferred.approx?' medium (approx.; use '+ingredientAmount(qty,unit)+')':'');
+    }
+    if(['banana','bananas'].includes(id)&&preferred.unit==='whole'){
+      const pieces=preferred.qty>0?Math.max(.25,Math.round(preferred.qty*4)/4):0;
+      return ingredientAmount(pieces,'whole')+(preferred.approx||Math.abs(pieces-preferred.qty)>.005?' (approx.;'+(preferred.approx?' use '+ingredientAmount(qty,unit)+' peeled': ' sizes vary')+')':'');
+    }
+    if(id==='broccoli'&&preferred.unit==='g'){
+      const grams=preferred.qty;
+      return ingredientAmount(grams,'g')+(preferred.approx?' (about '+ingredientAmount(qty,'whole')+' head'+(qty===1?'':'s')+'; trim as directed)':' (roughly '+Math.max(1,Math.round(grams/10))+' small florets; sizes vary, weigh for accuracy)');
+    }
+    if(id==='peanut-butter'&&preferred.unit==='tbsp')return ingredientAmount(preferred.qty,'tbsp')+(preferred.approx?' (approx.; '+ingredientAmount(qty,unit)+')':'');
+    if(id==='fresh-parsley'&&preferred.unit==='bunch')return ingredientAmount(preferred.qty,'bunch')+(preferred.approx?' (approx.; based on a 30g bunch)':'');
+    if(id==='chopped-tomatoes'&&preferred.unit==='g')return ingredientAmount(preferred.qty,'g')+(preferred.qty>=400&&Math.abs(preferred.qty/400-Math.round(preferred.qty/400))<.005?' ('+Math.round(preferred.qty/400)+' × 400g tin'+(preferred.qty===400?'':'s')+')':'');
+    if(preferred.unit!==unit)return ingredientAmount(preferred.qty,preferred.unit);
     const amount=ingredientAmount(qty,unit);
-    if(unit!=='whole'||!onionWeights.has(ingredient[0]))return amount;
-    const onion=ingredient[1].toLowerCase().replace(/onions?\b/,qty>0&&qty<=1?'onion':'onions');
+    if(unit!=='whole'||!onionWeights.has(id))return amount;
+    const onion=ingredient[1].toLowerCase().replace(/onions?\\b/,qty>0&&qty<=1?'onion':'onions');
     return [amount,size,onion].filter(Boolean).join(' ');
   }
   const homePhotos={'ginger-chicken-rice':'ginger-chicken-rice.webp','chicken-roast':'chicken-roast.webp'};
@@ -510,7 +545,7 @@
     return doneness[recipeKinds[0]];
   }
   window.CookRecipePageData = {count, onionWeights, isWeight, inGrams, recipeItemMeasure,
-    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, localRecipePhoto, generatedRecipePhoto, generatedPhotoNote, cookingSafetyUrl,
+    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, preferredIngredientMeasure, localRecipePhoto, generatedRecipePhoto, generatedPhotoNote, cookingSafetyUrl,
     thermometerCheck, thermometerAlternative};
 })();
 
