@@ -3076,11 +3076,11 @@ function ingredientPreparationHelp(r,i,portions){
   const RECIPE_COLLECTION_TABS=['Everyday Meals','English Favourites','Sunday Roasts','Curry','Slow Cooker','Bakery'];
   const ACCOMPANIMENT_TABS=['Sauces','Dips','Dressings'];
   const RECIPE_GROUPS=[
-    ['Drinks',DRINK_TABS],
-    ['Sauces, dips and dressings',ACCOMPANIMENT_TABS],
     ['Main ingredient or diet',RECIPE_PROTEIN_TABS],
     ['Collections',RECIPE_COLLECTION_TABS],
-    ['Quick filters',['Quick','Budget','New to test','Favourites']]
+    ['Quick filters',['Quick','Budget','New to test','Favourites']],
+    ['Sauces, dips and dressings',ACCOMPANIMENT_TABS],
+    ['Drinks',DRINK_TABS]
   ];
   const RECIPE_ALTERNATIVE_TABS=[[...RECIPE_MEAL_TABS,...ACCOMPANIMENT_TABS,'Drinks',...DRINK_TABS],RECIPE_PROTEIN_TABS,RECIPE_COLLECTION_TABS];
   function recipeTabLabel(tab){
