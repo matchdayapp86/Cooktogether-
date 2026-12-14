@@ -5070,12 +5070,31 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         ${recipeCardTags(r,currentTag)}
         ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
         <div class="picker-card-actions">
-          <button type="button" class="picker-details-btn" data-action="picker-details" data-id="${esc(r.id)}" aria-expanded="false" aria-controls="picker-detail-${esc(r.id)}">Ingredients ${ic('arrow')}</button>
+          <button type="button" class="picker-details-btn" data-action="picker-details" data-id="${esc(r.id)}" aria-haspopup="dialog">Ingredients ${ic('arrow')}</button>
           <button type="button" class="picker-choose-btn" data-action="picker-add" data-id="${esc(r.id)}" aria-label="${current?'Keep':'Choose'} ${esc(r.title)} for ${esc(pickerDay)}">${ic(current?'check':'plus')} ${current?'Keep meal':'Choose meal'}</button>
         </div>
       </div>
-      <div class="picker-card-extra" id="picker-detail-${esc(r.id)}" hidden><p>${esc(r.description)}</p><p><strong>Why it tastes good:</strong> ${esc(r.flavour||'')}</p><p><strong>Family-friendly:</strong> ${esc(r.family||'')}</p><div class="picker-ingredient-title">Ingredients for ${r.fixedBatch?r.servings:pickerServings} portions</div><p>${r.ingredients.map(i=>esc(i[1])+' ('+recipeItemAmount(r,i,r.fixedBatch?r.servings:pickerServings)+')').join(' · ')}</p><p class="picker-allergen">${r.allergens.length?'Example allergens: '+r.allergens.map(esc).join(', ')+'.':'No allergens flagged in this demo.'} Always check actual packaging and substitutions.</p></div>
     </article>`;
+  }
+  function showPickerIngredients(r){
+    const picker=document.querySelector('.meal-picker');
+    if(!r||!picker||picker.querySelector('.picker-ingredients-dialog'))return;
+    const portions=r.fixedBatch?r.servings:pickerServings;
+    const panel=document.createElement('dialog');
+    panel.className='picker-ingredients-dialog';
+    panel.setAttribute('aria-labelledby','picker-ingredients-title');
+    panel.innerHTML=`<header><strong>Ingredients for ${portions} ${portions===1?'portion':'portions'}</strong>
+      <button type="button" class="btn btn-sm" autofocus>Close</button></header>
+      <div class="picker-ingredients-body" tabindex="0">
+        <h3 id="picker-ingredients-title">${esc(r.title)} · Ingredients</h3>
+        <ul>${r.ingredients.map(i=>'<li><span>'+esc(i[1])+'</span><strong>'+recipeItemAmount(r,i,portions)+'</strong></li>').join('')}</ul>
+        <p>${r.allergens.length?'Example allergens: '+r.allergens.map(esc).join(', ')+'. ':''}Always check actual packaging and substitutions.</p>
+        <details><summary>Recipe notes</summary><p>${esc(r.description)}</p><p><strong>Why it tastes good:</strong> ${esc(r.flavour||'')}</p><p><strong>Family-friendly:</strong> ${esc(r.family||'')}</p></details>
+      </div>`;
+    panel.querySelector('button').onclick=()=>panel.close();
+    panel.addEventListener('close',()=>panel.remove(),{once:true});
+    picker.append(panel);
+    panel.showModal();
   }
   function pickerResults(list){
     if(!list.length)return `<div class="picker-empty"><span aria-hidden="true">🥗</span><h3>No matching meals yet</h3><p>Try another search or remove a filter.</p><button class="picker-reset" type="button" data-action="picker-reset">Clear search and filters</button></div>`;
@@ -5126,7 +5145,6 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     updatePickerResults();
     if(snapshot){
       const categories=document.querySelector('#picker-categories details');if(categories)categories.open=!!snapshot.categoriesOpen;
-      for(const id of snapshot.expanded||[]){const extra=document.getElementById('picker-detail-'+id);if(extra){extra.hidden=false;const toggle=[...document.querySelectorAll('[data-action="picker-details"]')].find(el=>el.dataset.id===id);if(toggle){toggle.setAttribute('aria-expanded','true');toggle.innerHTML='Hide ingredients '+ic('arrow');}}}
       const scroll=document.getElementById('picker-scroll');if(scroll)scroll.scrollTop=snapshot.scrollTop||0;
       const target=[...document.querySelectorAll('.picker-recipe-link')].find(el=>el.dataset.id===snapshot.id);target?.focus({preventScroll:true});
       return;
@@ -5137,7 +5155,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function previewPickerRecipe(id){
     if(!pickerDay||pickerClosing||!recipeById(id))return;
     const slot=pickerDay,servings=pickerServings;
-    const snapshot={id,query:pickerQuery,tabs:[...selectedPickerTabs],sort:pickerNutritionSort,servings,scrollTop:document.getElementById('picker-scroll')?.scrollTop||0,categoriesOpen:!!document.querySelector('#picker-categories details')?.open,expanded:[...document.querySelectorAll('[data-action="picker-details"][aria-expanded="true"]')].map(el=>el.dataset.id)};
+    const snapshot={id,query:pickerQuery,tabs:[...selectedPickerTabs],sort:pickerNutritionSort,servings,scrollTop:document.getElementById('picker-scroll')?.scrollTop||0,categoriesOpen:!!document.querySelector('#picker-categories details')?.open};
     window.history.replaceState({...window.history.state,cookTogetherPickerSnapshot:snapshot},'');
     closeMealPicker(false);
     recipePreviewKey=id+'|recipe';recipePreviewPortions=servings;
@@ -5454,7 +5472,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='picker-clear-search'){pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus()}updatePickerResults(true);return}
     if(act==='picker-reset'){selectedPickerTabs.clear();pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus({preventScroll:true})}updatePickerResults(true);return}
     if(act==='picker-favourite'){const ix=state.favorites.indexOf(id);if(ix===-1)state.favorites.push(id);else state.favorites.splice(ix,1);save();updatePickerResults();return}
-    if(act==='picker-details'){const extra=document.getElementById('picker-detail-'+id);if(!extra)return;extra.hidden=!extra.hidden;el.setAttribute('aria-expanded',String(!extra.hidden));el.innerHTML=(extra.hidden?'Ingredients':'Hide ingredients')+' '+ic('arrow');return}
+    if(act==='picker-details'){showPickerIngredients(recipeById(id));return}
     if(act==='picker-add'){
       const recipe=recipeById(id),day=pickerDay,servings=Math.min(12,pickerServings);
       if(!day||!recipe||!orderedSlots().includes(day))return;
@@ -5819,7 +5837,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   });
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&bulkPantrySnapshot){e.preventDefault();closeBulkPantryReview();return;}
-    if(document.getElementById('illustration-dialog')?.open)return; // Native dialog owns Escape and focus while enlarged.
+    if(document.querySelector('.picker-ingredients-dialog[open]')||document.getElementById('illustration-dialog')?.open)return; // Native dialog owns Escape and focus while enlarged.
     if(e.target.id==='recipe-search'){
       const list=document.getElementById('recipe-suggestions');
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
