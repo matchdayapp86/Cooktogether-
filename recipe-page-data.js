@@ -57,8 +57,11 @@
   }
   function recipeTinNote(id,qty,unit){
     const reference=tinReferenceGrams[id],drained=id!=='baked-beans'&&id!=='baked-beans-tins';
-    if(unit==='g')return 'Use '+ingredientAmount(qty,'g')+(drained?' drained':'')+'; about '+ingredientAmount(qty/reference,'tins')+' of the reference '+reference+'g'+(drained?' drained':'')+' tin. Check the label.';
-    return 'Use '+ingredientAmount(qty,'tins')+' (reference '+reference+'g'+(drained?' drained':'')+' per tin; check your pack).';
+    const suffix=drained?' drained':'';
+    if(isWeight(unit))return ingredientAmount(inGrams(qty,unit),'g')+suffix;
+    const weight=ingredientAmount(qty*reference,'g')+suffix;
+    if(!Number.isInteger(qty))return 'About '+weight;
+    return ingredientAmount(qty,qty===1?'tin':'tins')+' (about '+weight+' total)';
   }
   function recipeSpoonAmount(qty,unit){
     if(unit==='tbsp'&&qty<1)return ingredientAmount(qty*3,'tsp');
