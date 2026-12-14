@@ -3155,7 +3155,7 @@ function ingredientPreparationHelp(r,i,portions){
     const forVegetarian=household?.vegetarianIngredients?.includes(i[0]);
     const perPerson=recipeItemMeasure(r,i,forMeat?portions/household.meat:forVegetarian?portions/household.vegetarian:1);
     const label=forMeat?'Per meat portion':forVegetarian?'Per vegetarian portion':'Per person';
-    const per=household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${label}: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
+    const per=Number(portions)===1||household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${label}: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
     return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}${meatBuyingTip(i)}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
   }
   function matchesRecipeTab(recipe,tab,picker){
