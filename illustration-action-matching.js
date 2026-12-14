@@ -77,6 +77,36 @@
       if(act('dice|chop','mushrooms?')||(act('cut','mushrooms?')&&fmt('dice|cubes?|small pieces'))){add('dice-mushrooms');drop('mushroom-slice');}
       if(act('cube|dice','paneer|feta')||(act('cut','paneer|feta')&&fmt('cubes?|dice')))add('cube-paneer-or-feta');
     }
+    // Final shape checks use the complete instruction because "deseed; cut into
+    // squares" and "slice lengthways; cut into matchsticks" span clauses.
+    const isPepper = /\b(?:bell |mixed |red |green |yellow )?peppers?\b/.test(text+' '+ingredient)
+      && !/\b(?:black pepper|white pepper|peppercorn|jarred|roasted peppers|chilli peppers?)\b/.test(ingredient);
+    const pepperShape = /\b(?:dice|diced|cubes?|squares?|chunks?|pieces)\b/;
+    if (isPepper && (has(ingredient,'peppers?') || /\b(?:dice|chop|cut|deseed|halve)\b[^.;]{0,45}\bpeppers?\b/.test(text))
+        && /\b(?:dice|chop|cut|slice)\b/.test(text) && !/\b(?:jarred|roasted peppers|season with pepper|salt and pepper)\b/.test(text)) {
+      // Require the shape in the same pepper clause (or a scoped prep note).
+      const pepperClause = ingredient && has(ingredient,'peppers?') ? text :
+        text.split(/[.;]|, (?=(?:finely |thinly |peel |crush |dice |slice |chop ))/).find(c=>has(c,'peppers?'))||'';
+      if (pepperShape.test(pepperClause) && !/\b(?:half|halves|quarters?|wedges?|strips?)\b/.test(pepperClause.replace(/\bhalve\b/g,''))) {
+        drop('pepper-prep');drop('pepper-strips');add('pepper-dice');
+      }
+    }
+    const carrot = has(text+' '+ingredient,'carrots?');
+    if (carrot && /\b(?:slice|cut|chop)\b/.test(text) && /\b(?:matchsticks|batons|sticks)\b/.test(text)
+        && (has(ingredient,'carrots?') || /\b(?:slice|cut|chop)\b[^.;]{0,35}\bcarrots?\b/.test(text))) {
+      drop('carrot-slice');drop('peel-carrot');add('carrot-batons');
+    }
+    if(keys.includes('carrot-slice')||keys.includes('carrot-dice')||keys.includes('carrot-batons'))drop('peel-carrot');
+    if(has(text+' '+ingredient,'halloumi') && /\b(?:cubes?|dice|diced)\b/.test(text))drop('halloumi-slice');
+    // A tin lined with individual paper cases is not lined with parchment.
+    if(/\b(?:paper|muffin|cupcake) cases\b/.test(text))drop('line-baking-tin');
+    if(/\b(?:have|need|get) (?:a |the )?whisk\b/.test(text) && !/\bwhisk (?:the|together|until|in|eggs)\b/.test(text))drop('whisk');
+    if(/\b(?:until|when) you are ready to whisk\b/.test(text))drop('whisk');
+    // Past action / prepared food is not a new cutting instruction.
+    if(/^if you already cut the potatoes\b/.test(text))drop('potato-prep');
+    if(/^toss the cut squash and thick onion wedges\b/.test(text)){drop('butternut-squash');drop('onion-wedges');}
+    // Do not show a rinsing guide when the recipe explicitly reserves canned liquid.
+    if(/\b(?:keep|reserve|save)\b[^.;]{0,35}\b(?:liquid|aquafaba)\b/.test(text)&&!/\brinse\b/.test(text))drop('beans-drain-rinse');
     return keys;
   };
 })();

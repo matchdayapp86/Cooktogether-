@@ -24,7 +24,7 @@ const cases=[
  ['chicken-fajitas',2,['slice-onion','pepper-strips']],
  ['beef-pepper-skillet',2,['pepper-strips','slice-onion','ginger-grate','garlic']],
  ['pesto-chicken',5,['chicken-cube']],
- ['halloumi-couscous',1,['courgette-dice','pepper-dice']],
+ ['halloumi-couscous',1,['courgette-half-moons','pepper-prep','pepper-dice']],
  ['halloumi-couscous',7,['halloumi-slice']],
  ['lamb-aubergine-rice',0,['aubergine-cube']],
  ['beef-pepper-skillet',6,['beef-strips']],

@@ -126,3 +126,18 @@ for(const [action,key] of [
 assert.equal(imageSrc('slice-carrot-rounds'),null,'duplicate carrot illustration not displayed');
 console.log(cases.length+' base cases, '+additional.length+' new matches, 7 false-positive guards and '+approved.length+' WebP guides passed.');
 
+
+// Shape-specific regressions from the December catalogue-wide screening.
+for(const [instruction,ctx,expected] of [
+ ['Deseed and cut into 2cm pieces.',{ingredient:'red peppers'},['pepper-dice']],
+ ['Wash, remove stalks, seeds and white ribs; cut into 2cm squares.',{ingredient:'mixed peppers'},['pepper-dice']],
+ ['Cut the peppers in half lengthways and remove the seeds.',{},['pepper-prep']],
+ ['Slice the carrots lengthways into thin slabs, then cut the slabs lengthways into matchsticks.',{},['carrot-batons']],
+ ['Peel and cut into thin rounds.',{ingredient:'carrots'},['carrot-slice']],
+ ['Drain, pat dry and cut into cubes about 2.5 cm across.',{ingredient:'vegetarian halloumi'},[]],
+ ['Weigh 100g plain flour; have a whisk and bowl ready.',{ingredient:'plain flour'},[]],
+ ['Heat oven to 170°C fan and line a 12-hole muffin tin with paper cases.',{},[]],
+ ['Toss the cut squash and thick onion wedges with half the oil and cumin.',{},[]],
+ ['If you already cut the potatoes in Get Ready, put the chunks in the large saucepan now.',{},[]],
+ ['Drain one 400g tin; keep the liquid in the second.',{ingredient:'cannellini beans, canned'},[]]
+])assert.deepEqual([...select(instruction,ctx)].filter(key=>imageSrc(key)),expected,instruction);

@@ -33,6 +33,6 @@ jobs:
       - name: Core traybake and timer regression
         run: node tests/traybake-timers.cjs
       - name: Illustration placement regression
-        run: node tests/illustrations.cjs && node tests/task-illustrations.cjs
+        run: node tests/illustrations.cjs && node tests/task-illustrations.cjs && node tests/illustration-catalogue.cjs
       - name: Nutrition coverage and scaling
         run: node tests/nutrition.cjs
