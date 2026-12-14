@@ -3547,6 +3547,7 @@ function ingredientPreparationHelp(r,i,portions){
     return `<details class="shopping-list-choice shopping-meal-list" id="shopping-meal-${day}" data-shopping-list="${day}"${selected||openShoppingLists?.has(day)?' open':''}${shoppingDay&&!selected?' hidden':''}>
       <summary><span>${planDayLabel(day)} <strong>${esc(recipeById(id).title)}</strong></span><span class="shopping-list-count">${toBuy.length} to buy</span></summary>
       <div class="shopping-list-body">
+        ${batchControl(toBuy.length,day)}
         <div class="meal-buy-items">${toBuy.length?shoppingGroups(toBuy,day):'<p class="shopping-list-empty">Nothing left to buy for this meal.</p>'}</div>
         ${selected||pantry.length?`<div class="shopping-pantry-check" id="shopping-meal-pantry-${day}"><h3>Covered by pantry for this meal</h3><p>${pantry.length?'Check you still have these amounts before you shop.':'No ingredients have been allocated from Pantry for this meal.'}</p>
           <ul>${pantry.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>${ingredientAmount(item.fromPantry,item.unit)} from Pantry</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul></div>`:''}
@@ -3595,6 +3596,7 @@ function ingredientPreparationHelp(r,i,portions){
     <details id="shopping-to-buy" class="shopping-list-choice shopping-all-list" data-shopping-list="all"${(openShoppingLists===null||openShoppingLists.has('all'))?' open':''}${selected?' hidden':''}>
       <summary><strong>All ingredients for all meals</strong><span class="shopping-list-count">${pending} to buy</span></summary>
       <div class="shopping-list-body">
+        ${batchControl(items.length)}
         ${pending?'':complete?'<p class="shopping-list-empty">Nothing left to buy. Your purchases are under Bought.</p>':meals.length?'<p class="shopping-list-empty">Your Pantry covers the ingredients for your planned meals.</p>':'<p class="shopping-list-empty">Your shopping list is empty. Plan a meal to add its ingredients, or add an item yourself.</p>'}
         ${shoppingGroups(items)}
         ${manualToBuy.length?`<section class="shopping-group"><h3>Added by you <span>${manualToBuy.length} item${manualToBuy.length===1?'':'s'}</span></h3>${manualToBuy.map(m=>`<div class="shopping-item"><input class="check-round" id="manual-${esc(m.id)}" type="checkbox" data-action="tick-manual" data-id="${esc(m.id)}"><label for="manual-${esc(m.id)}">${esc(m.name)}</label><span class="item-qty">${esc(m.qty)}</span><button class="icon-btn" data-action="delete-manual" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" style="width:27px;height:27px">${ic('trash')}</button></div>`).join('')}</section>`:''}
@@ -3723,10 +3725,8 @@ function ingredientPreparationHelp(r,i,portions){
     if(purchase)state.purchased=state.purchased.filter(i=>i!==purchase);
     save();render();
   }
-  function purchaseIngredient(key,day){
-    const list=day?shoppingByMeal().find(entry=>entry.meal.day===day):null;
-    const item=(day?list?.items:toBuyIngredients())?.find(i=>i.key===key&&i.qty>0);
-    if(!item)return;
+  function recordPurchase(item,list){
+    const {key}=item;
     let bought=state.purchased.find(p=>p.key===key);
     if(!bought){
       bought={key,id:item.id,name:item.name,qty:0,unit:item.unit,aisle:item.aisle};
@@ -3738,6 +3738,38 @@ function ingredientPreparationHelp(r,i,portions){
       bought.mealAmounts??={};
       bought.mealAmounts[meal]=Math.round(((bought.mealAmounts[meal]||0)+item.qty)*100)/100;
     }
+  }
+  let lastIngredientBatch=null;
+  function canUndoBatch(scope){
+    return lastIngredientBatch?.scope===scope && lastIngredientBatch.after===JSON.stringify(state.purchased);
+  }
+  function batchControl(count,day=''){
+    const attr='data-day="'+esc(day)+'"';
+    if(canUndoBatch(day||'all'))return btn('Undo · Got all ingredients','undo-ingredients',attr,'btn secondary');
+    return count?btn('Got all ingredients','buy-ingredients',attr):'';
+  }
+  function buyIngredients(day){
+    const list=day?shoppingByMeal().find(entry=>entry.meal.day===day):null;
+    const items=day?list?.items.filter(i=>i.qty>0):toBuyIngredients();
+    if(!items?.length)return;
+    const before=JSON.stringify(state.purchased);
+    for(const item of items)recordPurchase(item,list);
+    lastIngredientBatch={scope:day||'all',before,after:JSON.stringify(state.purchased)};
+    dismissedShoppingCompletion.delete(shoppingCompletionKey());
+    save();render();
+    toast(day?'Remaining ingredients for this meal moved to Bought':'Remaining ingredients for all meals moved to Bought');
+  }
+  function undoIngredients(day){
+    if(!canUndoBatch(day||'all'))return;
+    state.purchased=JSON.parse(lastIngredientBatch.before);
+    lastIngredientBatch=null;
+    save();render();toast('Ingredients back on your shopping list');
+  }
+  function purchaseIngredient(key,day){
+    const list=day?shoppingByMeal().find(entry=>entry.meal.day===day):null;
+    const item=(day?list?.items:toBuyIngredients())?.find(i=>i.key===key&&i.qty>0);
+    if(!item)return;
+    recordPurchase(item,list);
     const fromCheckbox=document.activeElement?.dataset.action==='tick-ingredient';
     dismissedShoppingCompletion.delete(shoppingCompletionKey());
     save();render();
@@ -5592,6 +5624,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='bulk-pantry-open'){openBulkPantryReview();return}
     if(act==='bulk-pantry-close'){closeBulkPantryReview();return}
     if(act==='purchased-to-pantry'){purchasedToPantry(el.dataset.key);return}
+    if(act==='buy-ingredients'){buyIngredients(day);return}
+    if(act==='undo-ingredients'){undoIngredients(day);return}
     if(act==='undo-purchase'){undoPurchase(el.dataset.key);return}
     if(act==='manual-to-pantry'){const m=state.manual.find(x=>x.id===id&&x.checked);if(m)openPantryAdd(m);return}
     if(act==='home-today-plan'){plannerDay=orderedDays()[0];navigate('planner');return}
