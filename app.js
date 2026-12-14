@@ -3175,6 +3175,23 @@ function ingredientPreparationHelp(r,i,portions){
           <ul>${pantry.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>${ingredientAmount(item.fromPantry,item.unit)} from Pantry</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul></div>`:''}
       </div></details>`;
   }
+
+  // Offer the existing quantity review once the visible shopping list is complete.
+  const dismissedShoppingCompletion=new Set();
+  const shoppingCompletionKey=()=>shoppingDay||'all';
+  function shoppingCompletionNotice(remaining,bought,manual,selected){
+    const count=bought+manual;
+    if(remaining||!count||shoppingView!=='buy'||dismissedShoppingCompletion.has(shoppingCompletionKey()))return '';
+    return `<section class="notice shopping-completion" aria-labelledby="shopping-completion-title" style="margin:0 0 16px;padding:16px"><h2 id="shopping-completion-title" tabindex="-1" style="margin:0 0 8px;font-size:1.2rem">✓ ${selected?'Shopping for this meal complete':'Shopping list complete'}</h2><p style="margin:0 0 12px">Would you like to add your bought items to Pantry now? When you are home, review the actual amounts you bought before adding them. Nothing is added automatically.${manual?' Extra items you added yourself need their amounts confirmed separately.':''}</p><div style="display:flex;flex-wrap:wrap;gap:10px">${btn(bought?'Review &amp; add to Pantry':'Review bought items','shopping-completion-add','','btn btn-primary')}${btn('Not now','shopping-completion-later','','btn')}</div></section>`;
+  }
+  function focusShoppingCompletion(){
+    const heading=document.getElementById('shopping-completion-title');
+    if(!heading)return false;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'nearest',behavior:'instant'});
+    return true;
+  }
+
   function renderShopping(){
     const items=toBuyIngredients(), bought=[...state.purchased].reverse(), manualToBuy=state.manual.filter(m=>!m.checked),manualBought=state.manual.filter(m=>m.checked).reverse();
     const pending=items.length+manualToBuy.length,complete=shoppingDone(),meals=shoppingByMeal(),covered=stocked();
@@ -3195,6 +3212,7 @@ function ingredientPreparationHelp(r,i,portions){
       </select>
     </div>
     <div class="shopping-top simple-shop-tabs" role="group" aria-label="Shopping list view">${[['buy','Still to buy',toBuyCount],['bought',selected?'Bought · all meals':'Bought',complete],['covered','Covered by pantry',pantryCount]].map(([view,label,count])=>`<button type="button" class="shop-metric" data-action="shopping-view" data-view="${view}" aria-pressed="${shoppingView===view}"><strong>${count}</strong><small>${label}</small></button>`).join('')}</div>
+    ${shoppingCompletionNotice(toBuyCount,bought.length,manualBought.length,selected)}
     <div class="shopping-grid simple-shopping" data-view="${shoppingView}" data-scope="${selected?'meal':'all'}"><div>
     <details class="simple-extra shopping-tools"><summary>More shopping options</summary><div class="shopping-side-actions">${btn(ic('printer')+' Print list','print','','btn btn-sm')}${btn('Copy whole plan','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div></details>
     <details id="shopping-to-buy" class="shopping-list-choice shopping-all-list" data-shopping-list="all"${(openShoppingLists===null||openShoppingLists.has('all'))?' open':''}${selected?' hidden':''}>
@@ -3316,8 +3334,9 @@ function ingredientPreparationHelp(r,i,portions){
       bought.mealAmounts[meal]=Math.round(((bought.mealAmounts[meal]||0)+item.qty)*100)/100;
     }
     const fromCheckbox=document.activeElement?.dataset.action==='tick-ingredient';
+    dismissedShoppingCompletion.delete(shoppingCompletionKey());
     save();render();
-    if(fromCheckbox)document.querySelector(`[data-shopping-list="${day||'all'}"] summary`)?.focus({preventScroll:true});
+    if(!focusShoppingCompletion()&&fromCheckbox)document.querySelector(`[data-shopping-list="${day||'all'}"] summary`)?.focus({preventScroll:true});
     toast(item.name+' moved to Bought · add to Pantry when home');
   }
   function undoPurchase(key){state.purchased=state.purchased.filter(p=>p.key!==key);save();render();toast('Back on your shopping list')}
@@ -5129,6 +5148,15 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='remove-day'){delete state.plan[day];delete state.cooked[day];save();render();toast('Meal removed for '+planDayLabel(day));return}
     if(act==='portion-minus'||act==='portion-plus'){const p=state.plan[day];if(p){if(state.cooked?.[day]){toast('This meal is marked cooked; change it to plan another meal.');return}if(recipeById(p.id)?.fixedBatch){toast('This recipe is a fixed batch. Choose the recipe again to make another batch.');return}p.servings=Math.max(1,Math.min(12,p.servings+(act==='portion-plus'?1:-1)));save();render()}return}
     if(act==='pantry-add'){openPantryAdd();return}
+    if(act==='shopping-completion-add'){
+      shoppingView='bought';boughtShowAll=true;render();
+      if(state.purchased.length)openBulkPantryReview();
+      else {const heading=document.getElementById('bought-heading');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'nearest',behavior:'instant'});}
+      return;
+    }
+    if(act==='shopping-completion-later'){
+      dismissedShoppingCompletion.add(shoppingCompletionKey());render();document.querySelector('[data-action="shopping-view"][aria-pressed="true"]')?.focus({preventScroll:true});toast('Bought items will stay here until you add them to Pantry.');return;
+    }
     if(act==='bulk-pantry-open'){openBulkPantryReview();return}
     if(act==='bulk-pantry-close'){closeBulkPantryReview();return}
     if(act==='purchased-to-pantry'){purchasedToPantry(el.dataset.key);return}
@@ -5332,7 +5360,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(el.id==='picker-portions'){pickerServings=Math.max(1,Math.min(12,Number(el.value)||4));updatePickerResults();return}
     if(el.dataset.action==='tick-ingredient'){if(el.checked)purchaseIngredient(el.dataset.key,el.dataset.day);return}
-    if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){m.checked=el.checked;save();render();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
+    if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){m.checked=el.checked;if(m.checked)dismissedShoppingCompletion.delete(shoppingCompletionKey());save();render();if(m.checked)focusShoppingCompletion();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
     if(el.id==='vote-person'){state.votePerson=state.members.includes(el.value)?el.value:state.members[0];save();render();return}
     if(el.id==='retailer'){state.retailer=el.value;save();return}
     if(el.id==='budget'){
