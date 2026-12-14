@@ -56,7 +56,7 @@ function page({title, description, canonical, base, body, main, photo, schema, n
 function recipePage(recipe, savedOnly) {
   const photo = data.localRecipePhoto(recipe.id);
   const generated = data.generatedRecipePhoto(recipe.id);
-  if (photo && !fs.existsSync(path.join(root, photo))) throw new Error('Missing recipe photo: '+photo);
+  if (photo && !fs.existsSync(path.join(root, photo.split(/[?#]/, 1)[0]))) throw new Error('Missing recipe photo: '+photo);
   const ingredients = recipe.ingredients.map(i => {
     const amount = data.recipeItemAmount(recipe,i,recipe.servings);
     return data.onionWeights.has(i[0]) && /onions?$/.test(amount) ? amount : amount+' '+i[1];
