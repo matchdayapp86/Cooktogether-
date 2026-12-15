@@ -3826,6 +3826,31 @@ function ingredientPreparationHelp(r,i,portions){
     const exactTitle=RECIPES.some(recipe=>recipe.title.toLocaleLowerCase('en-GB')===query);
     return /[,+]/.test(query)&&!exactTitle?terms:[];
   }
+  // Keep a single order while browsing, including a return from a recipe.
+  let browseOrder=null;
+  function shuffledBrowseList(list){
+    if(!browseOrder){
+      const ids=list.map(recipe=>recipe.id);
+      for(let i=ids.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [ids[i],ids[j]]=[ids[j],ids[i]];
+      }
+      if(ids.length){
+        const key='itsCookingSimple.lastFirstRecipe';
+        let previous=lastBrowseFirst;
+        try{previous=sessionStorage.getItem(key)||previous;}catch{}
+        if(ids.length>1&&ids[0]===previous){
+          const j=1+Math.floor(Math.random()*(ids.length-1));
+          [ids[0],ids[j]]=[ids[j],ids[0]];
+        }
+        lastBrowseFirst=ids[0];
+        try{sessionStorage.setItem(key,lastBrowseFirst);}catch{}
+      }
+      browseOrder=new Map(ids.map((id,i)=>[id,i]));
+    }
+    return list.slice().sort((a,b)=>(browseOrder.get(a.id)??Infinity)-(browseOrder.get(b.id)??Infinity));
+  }
+  let lastBrowseFirst=null;
   function recipeResults(){
     const query=search.trim().toLocaleLowerCase('en-GB');
     const ingredients=recipeIngredientTerms(query);
@@ -3834,7 +3859,8 @@ function ingredientPreparationHelp(r,i,portions){
       :recipeMatchesSearch(recipe,query));
     if(!list.length)return `<div class="empty-state"><div class="big">🍽️</div><h3>No recipes found</h3><p>${ingredients.length?'Try a different ingredient combination or category.':'Try another search or filter to see more ideas.'}</p>${btn('Clear search and filters','clear-filter')}</div>`;
     if(nutritionSort)return window.CookNutrition.sortRecipes(list,nutritionSort).map(({recipe,nutritionLabel})=>recipeCard(recipe,nutritionLabel)).join('');
-    return list.map(r=>recipeCard(r)).join('');
+    const results=!query&&!selectedRecipeTabs.size?shuffledBrowseList(list):list;
+    return results.map(r=>recipeCard(r)).join('');
   }
   function renderNutritionSort(id='recipe-nutrition-sort',selection=nutritionSort){
     return `<div class="recipe-nutrition-sort"><label for="${id}">Sort by nutrition</label><select id="${id}" class="select-field" aria-describedby="${id}-description"><option value="">Default order</option>${Object.entries(window.CookNutrition.sortOptions).map(([key,[label]])=>`<option value="${key}" ${key===selection?'selected':''}>${label}</option>`).join('')}</select><p id="${id}-description">Estimated per serving, before optional extras.</p></div>`;
@@ -4327,6 +4353,7 @@ function ingredientPreparationHelp(r,i,portions){
     }
   }
   function navigate(next){
+    if(next==='recipes'&&page!=='recipes')browseOrder=null;
     if(!navItems.some(n=>n[0]===next))next='home';
     if(next!==page)document.getElementById('toast').classList.remove('show');
     if(window.history.state?.cookTogetherRecipe||(next!==page&&window.history.state?.cookTogetherGuide)){
