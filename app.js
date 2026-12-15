@@ -3826,7 +3826,7 @@ function ingredientPreparationHelp(r,i,portions){
     const exactTitle=RECIPES.some(recipe=>recipe.title.toLocaleLowerCase('en-GB')===query);
     return /[,+]/.test(query)&&!exactTitle?terms:[];
   }
-  // Keep a single order while browsing, including a return from a recipe.
+  // One shuffle per app load, shared across all visits to Recipes.
   let browseOrder=null;
   function shuffledBrowseList(list){
     if(!browseOrder){
@@ -3837,20 +3837,18 @@ function ingredientPreparationHelp(r,i,portions){
       }
       if(ids.length){
         const key='itsCookingSimple.lastFirstRecipe';
-        let previous=lastBrowseFirst;
-        try{previous=sessionStorage.getItem(key)||previous;}catch{}
+        let previous=null;
+        try{previous=sessionStorage.getItem(key);}catch{}
         if(ids.length>1&&ids[0]===previous){
           const j=1+Math.floor(Math.random()*(ids.length-1));
           [ids[0],ids[j]]=[ids[j],ids[0]];
         }
-        lastBrowseFirst=ids[0];
-        try{sessionStorage.setItem(key,lastBrowseFirst);}catch{}
+        try{sessionStorage.setItem(key,ids[0]);}catch{}
       }
       browseOrder=new Map(ids.map((id,i)=>[id,i]));
     }
     return list.slice().sort((a,b)=>(browseOrder.get(a.id)??Infinity)-(browseOrder.get(b.id)??Infinity));
   }
-  let lastBrowseFirst=null;
   function recipeResults(){
     const query=search.trim().toLocaleLowerCase('en-GB');
     const ingredients=recipeIngredientTerms(query);
@@ -4353,7 +4351,6 @@ function ingredientPreparationHelp(r,i,portions){
     }
   }
   function navigate(next){
-    if(next==='recipes'&&page!=='recipes')browseOrder=null;
     if(!navItems.some(n=>n[0]===next))next='home';
     if(next!==page)document.getElementById('toast').classList.remove('show');
     if(window.history.state?.cookTogetherRecipe||(next!==page&&window.history.state?.cookTogetherGuide)){
