@@ -3830,11 +3830,18 @@ function ingredientPreparationHelp(r,i,portions){
   let browseOrder=null;
   function shuffledBrowseList(list){
     if(!browseOrder){
-      const ids=list.map(recipe=>recipe.id);
-      for(let i=ids.length-1;i>0;i--){
-        const j=Math.floor(Math.random()*(i+1));
-        [ids[i],ids[j]]=[ids[j],ids[i]];
+      const meals=[],extras=[];
+      for(const recipe of list){
+        const extra=recipe.drink||recipe.category==='Drinks'||DRINK_TABS.includes(mealSection(recipe))||ACCOMPANIMENT_TABS.includes(mealSection(recipe));
+        (extra?extras:meals).push(recipe.id);
       }
+      for(const group of [meals,extras]){
+        for(let i=group.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));
+          [group[i],group[j]]=[group[j],group[i]];
+        }
+      }
+      const ids=meals.length?meals:extras;
       if(ids.length){
         const key='itsCookingSimple.lastFirstRecipe';
         let previous=null;
@@ -3845,7 +3852,7 @@ function ingredientPreparationHelp(r,i,portions){
         }
         try{sessionStorage.setItem(key,ids[0]);}catch{}
       }
-      browseOrder=new Map(ids.map((id,i)=>[id,i]));
+      browseOrder=new Map(meals.concat(extras).map((id,i)=>[id,i]));
     }
     return list.slice().sort((a,b)=>(browseOrder.get(a.id)??Infinity)-(browseOrder.get(b.id)??Infinity));
   }
