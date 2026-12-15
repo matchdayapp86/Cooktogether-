@@ -3004,10 +3004,6 @@ function ingredientPreparationHelp(r,i,portions){
   migrateOldShoppingTicks();
   const legacyUnconfirmed=()=>[...new Set(state.pantry.map(stockId))].filter(id=>!Object.keys(state.inventory||{}).some(k=>k.startsWith(id+'::'))).map(id=>CATALOGUE.find(c=>c.id===id)).filter(Boolean);
   function pageHead(eye,title,sub,action='',art=page){return `<div class="page-head"><div>${eye?`<div class="eyebrow">${esc(eye)}</div>`:''}<h1 class="garden-title garden-${esc(art)}">${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>${action}</div>`}
-  function simpleInstructionsButton(id,day){
-    return btn('Don’t want to use Cook Along? Show simple cooking instructions','simple-instructions',
-      `data-id="${esc(id)}" ${day?'data-day="'+esc(day)+'"':''} style="width:100%;white-space:normal;line-height:1.35;min-height:44px;padding:10px 12px;margin-top:6px"`);
-  }
   const btn=(text,action,extra='',cls='btn')=>`<button type="button" class="${cls}" data-action="${action}" ${extra}>${text}</button>`;
   const isKitchenTested = recipe => Boolean(recipe.reviewStatus?.startsWith('Kitchen-tested'));
   function kitchenTestFor(recipe){
@@ -3473,7 +3469,7 @@ function ingredientPreparationHelp(r,i,portions){
       const missing=lists.find(entry=>entry.meal.day===day)?.items.filter(item=>item.qty>.001).length||0;
       const resume=progress?.step>0&&Number(progress.portions)===meal.servings;
       return `<article class="home-today-meal"><button type="button" class="home-today-recipe" data-action="plan-open" data-id="${esc(r.id)}" data-day="${esc(day)}"><span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span><span class="home-today-copy"><small>${slotType(day)}</small><strong>${esc(r.title)}</strong><span>${recipeDuration(r)} · ${meal.servings} portion${meal.servings===1?'':'s'}</span>${missing?`<small class="home-missing">${missing} shopping item${missing===1?'':'s'} still needed</small>`:''}</span>${ic('arrow')}</button>
-      ${r.withdrawn?'<p class="home-missing">Recipe withdrawn. Choose another meal in your plan.</p>':btn(resume?'Resume Cook Along':'Start Cook Along','guide-start',`data-id="${esc(r.id)}" data-day="${esc(day)}"`,'btn btn-primary home-cook-button')+simpleInstructionsButton(r.id,day)}</article>`;
+      ${r.withdrawn?'<p class="home-missing">Recipe withdrawn. Choose another meal in your plan.</p>':btn(resume?'Resume Cook Along':'Start Cook Along','guide-start',`data-id="${esc(r.id)}" data-day="${esc(day)}"`,'btn btn-primary home-cook-button')}</article>`;
     }).join('');
     return `<section class="home-dashboard" aria-labelledby="home-today-title"><div class="home-dashboard-title"><h1 class="garden-title garden-home" id="home-today-title">Your kitchen today</h1><p>${esc(calendarDayLabel(today))}</p></div>
       <div class="home-today-panel"><div class="home-today-heading"><h2>Today’s meals</h2>${todayMeals.length?btn('View plan','home-today-plan','','btn btn-sm'):''}</div>
@@ -3965,7 +3961,6 @@ function ingredientPreparationHelp(r,i,portions){
         </button>
         ${plannedExtras(r,p)}
         <div class="simple-plan-cook">${btn('Start Cook Along '+ic('arrow'),'guide-start',`data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}`,'btn btn-primary')}
-          ${r.withdrawn?'':simpleInstructionsButton(mealId,day)}
           ${!state.cooked?.[day]?btn(ic('cart')+' Shopping list for this meal','plan-shopping',`data-day="${day}"`,'btn'):''}
         </div>
         <details class="simple-extra simple-meal-options" data-slot="${day}"><summary>Meal options · edit, portions &amp; more</summary>
@@ -5588,7 +5583,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         <details class="simple-extra simple-recipe-options" ${optionsOpen||pendingDay?'open':''}><summary>Cooking methods &amp; options</summary>${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
         ${renderRecipeKitchen(r,!!(activeDay&&state.cooked?.[activeDay]))}
         ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}</details>
-        <div class="recipe-cook-cta" style="flex-direction:column;align-items:stretch"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button>${simpleInstructionsButton(r.id,activeDay)}${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(planDayLabel(pendingDay))}</button>`:''}</div>
+        <div class="recipe-cook-cta" style="flex-direction:column;align-items:stretch"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button><button type="button" class="btn" data-action="simple-instructions" aria-controls="simple-instructions" style="width:100%;white-space:normal;line-height:1.35;min-height:44px;padding:10px 12px">Don’t want to use Cook Along? Show simple cooking instructions</button>${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(planDayLabel(pendingDay))}</button>`:''}</div>
     <details class="recipe-quick-plan simple-extra" aria-label="Add this recipe to your meal planner" ${planOpen?'open':''}><summary class="recipe-quick-plan-title">Add to meal plan</summary><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day &amp; meal</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedSlots().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div>${sideChoices(r,recipePortions,activeDay)}${drinkChoices(r,recipePortions,activeDay)}<button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></details>
       </div>
     </div>
@@ -5938,7 +5933,6 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='beginner-enable-notifications'){enableBeginnerNotifications();return}
     if(act==='beginner-test-alarm'){armBeginnerAudio();if(beginnerAudio){Promise.resolve(beginnerAudio.state==='running'?null:beginnerAudio.resume()).then(()=>{playBeginnerAlarm('test-alarm');refreshBeginnerTimerPanels();}).catch(()=>toast('Sound is blocked. Check your browser sound settings.'));}else toast('Sound is unavailable in this browser');return}
     if(act==='simple-instructions'){
-      if(!el.closest('.recipe-cook-cta'))openRecipeDetails(id,el,day);
       const heading=document.getElementById('simple-instructions');
       heading?.focus({preventScroll:true});
       heading?.scrollIntoView({block:'start',behavior:'instant'});
