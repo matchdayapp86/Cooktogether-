@@ -3928,7 +3928,7 @@ function ingredientPreparationHelp(r,i,portions){
         ${sauceFor(r)?`<div class="plan-sauce-setting"><span><strong>${p.sauceEnabled?'Added sauce':'Optional sauce'}</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
         <div class="plan-primary-actions">
           <div class="plan-edit-actions">
-            ${btn('Edit meal','change-day',`data-day="${day}"`,'btn plan-recipe-button')}
+            ${btn('Swap meal','change-day',`data-day="${day}"`,'btn plan-recipe-button')}
             ${btn('Remove meal','remove-day',`data-day="${day}" aria-label="Remove ${planDayLabel(day)} meal"`,'btn btn-plain plan-remove-button')}
           </div>
         </div>
