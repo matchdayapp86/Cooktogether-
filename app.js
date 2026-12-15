@@ -3826,14 +3826,20 @@ function ingredientPreparationHelp(r,i,portions){
     const exactTitle=RECIPES.some(recipe=>recipe.title.toLocaleLowerCase('en-GB')===query);
     return /[,+]/.test(query)&&!exactTitle?terms:[];
   }
+  // Keep the existing order within each group, including nutrition and Budget sorts.
+  function recipeBrowseRank(recipe){
+    const section=mealSection(recipe);
+    const drink=recipe.drink||recipe.category==='Drinks'||DRINK_TABS.includes(section);
+    if(!drink&&!ACCOMPANIMENT_TABS.includes(section))return 0;
+    return selectedRecipeTabs.has(section)||(drink&&selectedRecipeTabs.has('Drinks'))?-1:1;
+  }
   // One shuffle per app load, shared across all visits to Recipes.
   let browseOrder=null;
   function shuffledBrowseList(list){
     if(!browseOrder){
       const meals=[],extras=[];
       for(const recipe of list){
-        const extra=recipe.drink||recipe.category==='Drinks'||DRINK_TABS.includes(mealSection(recipe))||ACCOMPANIMENT_TABS.includes(mealSection(recipe));
-        (extra?extras:meals).push(recipe.id);
+        (recipeBrowseRank(recipe)===0?meals:extras).push(recipe.id);
       }
       for(const group of [meals,extras]){
         for(let i=group.length-1;i>0;i--){
@@ -3863,8 +3869,8 @@ function ingredientPreparationHelp(r,i,portions){
       ?ingredients.every(term=>recipeHasIngredient(recipe,term))
       :recipeMatchesSearch(recipe,query));
     if(!list.length)return `<div class="empty-state"><div class="big">🍽️</div><h3>No recipes found</h3><p>${ingredients.length?'Try a different ingredient combination or category.':'Try another search or filter to see more ideas.'}</p>${btn('Clear search and filters','clear-filter')}</div>`;
-    if(nutritionSort)return window.CookNutrition.sortRecipes(list,nutritionSort).map(({recipe,nutritionLabel})=>recipeCard(recipe,nutritionLabel)).join('');
-    const results=!query&&!selectedRecipeTabs.size?shuffledBrowseList(list):list;
+    if(nutritionSort)return window.CookNutrition.sortRecipes(list,nutritionSort).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)).map(({recipe,nutritionLabel})=>recipeCard(recipe,nutritionLabel)).join('');
+    const results=!query&&!selectedRecipeTabs.size?shuffledBrowseList(list):list.sort((a,b)=>recipeBrowseRank(a)-recipeBrowseRank(b));
     return results.map(r=>recipeCard(r)).join('');
   }
   function renderNutritionSort(id='recipe-nutrition-sort',selection=nutritionSort){
