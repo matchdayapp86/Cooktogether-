@@ -3171,14 +3171,29 @@ function ingredientPreparationHelp(r,i,portions){
     const slug=exact.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'item';
     const id='custom-'+slug;return {id,key:pantryKey(id,unit),name:String(name).trim().slice(0,70),unit,aisle:'Other'};
   }
-  function openCookReview(day,source='planner',id=null){
+  function recipePantryAction(recipe,day,portions){
+    if(recipe.withdrawn||!recipe.ingredients.length)return '';
+    const matches=day?[]:plannedEntries().filter(p=>p.id===recipe.id&&p.servings===portions);
+    const correcting=day&&state.cooked?.[day];
+    return `<div class="recipe-pantry-action">
+      <p class="ingredient-note">${correcting?'Already cooked? Correct the amounts you recorded.':'Cooked without Cook Along? Check what you used before updating your pantry.'}</p>
+      ${matches.length?`<label class="field-label">Which meal did you cook?
+        <select class="select-field" data-review-plan>
+          <option value="">Choose a meal</option>
+          ${matches.map(p=>`<option value="${esc(p.day)}">${esc(planDayLabel(p.day))}${state.cooked?.[p.day]?' (correct record)':''}</option>`).join('')}
+          <option value="extra">A separate meal</option>
+        </select></label>`:''}
+      <button type="button" class="btn btn-sm" data-action="recipe-review" data-id="${esc(recipe.id)}" data-day="${esc(day||'')}" data-portions="${portions}">${correcting?'Correct pantry record':'Review ingredients used'}</button>
+    </div>`;
+  }
+  function openCookReview(day,source='planner',id=null,recipePortions=null,sessionId=null){
     const plan=day?state.plan[day]:null;
     const recipe=recipeById(plan?.id||id||guideId);
     if(!recipe)return;
     if(!plan)day=null;
-    const session=day?null:(source==='guide'?getGuideCookSession():newCookSessionId());
+    const session=day?null:(source==='guide'?getGuideCookSession():sessionId||newCookSessionId());
     const prior=day?state.cooked?.[day]:state.standaloneCooked?.[session];
-    const portions=plan?.servings||(source==='guide'?guideServings:state.servings);
+    const portions=plan?.servings||(source==='guide'?guideServings:recipePortions||state.servings);
     cookReviewDay=day;cookReviewSource=source;cookReviewRecipeId=recipe.id;cookReviewSession=session;cookReviewPrior=prior||null;
     cookReviewPlanDate=plan?.date;cookReviewPortions=portions;
     const prev=new Map((prior?.used||[]).map(i=>[i.key,i]));
@@ -3210,7 +3225,7 @@ function ingredientPreparationHelp(r,i,portions){
       }
     }
     if(!window.history.state?.cookTogetherCookReview){
-      window.history.pushState({...window.history.state,cookTogetherCookReview:{day,source,id:recipe.id}},'');
+      window.history.pushState({...window.history.state,cookTogetherCookReview:{day,source,id:recipe.id,portions,session}},'');
     }
     renderCookReview();
   }
@@ -3234,7 +3249,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function renderCookReview(){
     const recipe=cookReviewRecipe();if(!recipe)return;
-    const portions=cookReviewDay?state.plan[cookReviewDay]?.servings:guideServings;
+    const portions=cookReviewPortions;
     const completed=!!cookReviewPrior,legacy=completed&&!Array.isArray(cookReviewPrior.used);
     document.getElementById('modal-root').innerHTML=`<div class="modal-overlay cook-review-overlay" id="cook-review-backdrop"><section class="cook-review-shell" role="dialog" aria-modal="true" aria-labelledby="cook-review-title">
       <header class="cook-review-head"><div class="cook-review-headline"><div><div class="eyebrow">${completed?'CORRECT COOKING RECORD':'FINISH COOKING'} · ${esc(cookReviewDay?planDayLabel(cookReviewDay):'Recipe')}</div><h2 id="cook-review-title">What did you actually use?</h2><p>${esc(recipe.title)} · ${portions} portions</p></div><button type="button" class="icon-btn" data-action="cook-review-close" aria-label="Close ingredient review">×</button></div><div class="cook-review-intro">${legacy?'An older cooked record does not contain exact ingredient amounts. To avoid accidentally deducting twice, correct your Pantry manually.':completed?'Correct amounts or substitutions. The app will reverse the recorded deduction before calculating the correction.':'Recipe quantities are filled in. Change anything you used more of, less of or swapped. <strong>Nothing leaves Pantry until you confirm.</strong>'+ (cookReviewDay?' When you confirm, this planned meal is marked cooked and its shopping list is updated. You’ll return straight to Home.':' Once confirmed, you’ll return straight to Home.')}</div></header>
@@ -5553,7 +5568,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     ${bakingBatchNotice(r,recipePortions)}
     ${ovenDishNotice(r,recipePortions)}
     ${tested?`<p class="recipe-test-note">${esc(tested.reviewStatus)}</p>`:""}
-    ${renderRecipeSauceCard(r,recipePortions)}${renderRecipeNutrition(r,recipePortions,activeDay)}${safetyPanel(r)}<div class="modal-cols recipe-detail-cols"><div><h2>Ingredients</h2><p class="ingredient-note">Amounts update for people eating tonight. Preparation notes show how to get ingredients ready. Basic salt, pepper and water are not always automatically shopped; check labels and use-by dates.</p><ul class="ingredients-list prepared-list">${r.ingredients.map(i=>preparedIngredient(r,i,recipePortions)).join('')}</ul></div><div><h2>How to make it</h2><p class="ingredient-note">Amounts are shown under each mapped step. Where ingredients are shared across steps, use the amount stated in the instruction. For guided quantities, timers and equipment, start Cook Along.</p><ol class="steps-list">${r.steps.map((s,stepIndex)=>`<li>${esc(scaledInstruction(s,r,recipePortions))}${renderOverviewIngredientChips(r,stepIndex,recipePortions)}${renderThermometerAlternative(thermometerAlternative(r,s))}${renderRecipeOverviewTimers(r,stepIndex)}</li>`).join('')}</ol></div></div><div class="recipe-quality-box"><div class="quality-eyebrow">FLAVOUR FIRST</div><h3>Why this tastes better</h3><p>${esc(r.flavour||'')}</p>${r.family?`<h3>Make it work for your family</h3><p>${esc(r.family)}</p>`:''}<p class="quality-warning">${isKitchenTested(r)?'':esc(r.reviewStatus || 'Kitchen test pending')+' · '}Cooking times are guides; check doneness and quantities for your equipment.</p>${r.reference?`<p class="quality-reference"><strong>Published method reference:</strong> <a href="${r.reference}" target="_blank" rel="noopener noreferrer">View source ↗</a>. Link for checking technique, not a copy or endorsement.</p>${(r.references||[]).slice(1).map(url=>`<p class="quality-reference"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Additional method comparison ↗</a></p>`).join('')}`:''}</div><div class="recipe-feedback"><h3>Cooked it? Would you make it again?</h3><p>Your rating and notes stay on this device.</p><div class="feedback-actions"><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='yes'?'feedback-active':''}" data-action="feedback-yes" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='yes'}">👍 Yes, again</button><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='no'?'feedback-active':''}" data-action="feedback-no" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='no'}">👎 Needs work</button></div><label class="field-label" for="feedback-notes">What would you change?</label><textarea id="feedback-notes" rows="2" maxlength="500" placeholder="More sauce, less spice, family loved it…">${esc(state.feedback?.[r.id]?.notes||'')}</textarea><button type="button" class="btn btn-sm" data-action="feedback-save" data-id="${r.id}">Save private notes</button>${shareFeedback(r)}</div><div class="modal-footer"><div class="modal-control"><div><label for="meal-day" class="field-label">Choose day &amp; meal</label><select class="select-field" id="meal-day">${orderedSlots().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label for="meal-portions" class="field-label">Portions</label><select class="select-field" id="meal-portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></div></article>`;
+    ${renderRecipeSauceCard(r,recipePortions)}${renderRecipeNutrition(r,recipePortions,activeDay)}${safetyPanel(r)}<div class="modal-cols recipe-detail-cols"><div><h2>Ingredients</h2><p class="ingredient-note">Amounts update for people eating tonight. Preparation notes show how to get ingredients ready. Basic salt, pepper and water are not always automatically shopped; check labels and use-by dates.</p><ul class="ingredients-list prepared-list">${r.ingredients.map(i=>preparedIngredient(r,i,recipePortions)).join('')}</ul></div><div><h2>How to make it</h2><p class="ingredient-note">Amounts are shown under each mapped step. Where ingredients are shared across steps, use the amount stated in the instruction. For guided quantities, timers and equipment, start Cook Along.</p><ol class="steps-list">${r.steps.map((s,stepIndex)=>`<li>${esc(scaledInstruction(s,r,recipePortions))}${renderOverviewIngredientChips(r,stepIndex,recipePortions)}${renderThermometerAlternative(thermometerAlternative(r,s))}${renderRecipeOverviewTimers(r,stepIndex)}</li>`).join('')}</ol>${recipePantryAction(r,activeDay,recipePortions)}</div></div><div class="recipe-quality-box"><div class="quality-eyebrow">FLAVOUR FIRST</div><h3>Why this tastes better</h3><p>${esc(r.flavour||'')}</p>${r.family?`<h3>Make it work for your family</h3><p>${esc(r.family)}</p>`:''}<p class="quality-warning">${isKitchenTested(r)?'':esc(r.reviewStatus || 'Kitchen test pending')+' · '}Cooking times are guides; check doneness and quantities for your equipment.</p>${r.reference?`<p class="quality-reference"><strong>Published method reference:</strong> <a href="${r.reference}" target="_blank" rel="noopener noreferrer">View source ↗</a>. Link for checking technique, not a copy or endorsement.</p>${(r.references||[]).slice(1).map(url=>`<p class="quality-reference"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Additional method comparison ↗</a></p>`).join('')}`:''}</div><div class="recipe-feedback"><h3>Cooked it? Would you make it again?</h3><p>Your rating and notes stay on this device.</p><div class="feedback-actions"><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='yes'?'feedback-active':''}" data-action="feedback-yes" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='yes'}">👍 Yes, again</button><button type="button" class="feedback-btn ${state.feedback?.[r.id]?.verdict==='no'?'feedback-active':''}" data-action="feedback-no" data-id="${r.id}" aria-pressed="${state.feedback?.[r.id]?.verdict==='no'}">👎 Needs work</button></div><label class="field-label" for="feedback-notes">What would you change?</label><textarea id="feedback-notes" rows="2" maxlength="500" placeholder="More sauce, less spice, family loved it…">${esc(state.feedback?.[r.id]?.notes||'')}</textarea><button type="button" class="btn btn-sm" data-action="feedback-save" data-id="${r.id}">Save private notes</button>${shareFeedback(r)}</div><div class="modal-footer"><div class="modal-control"><div><label for="meal-day" class="field-label">Choose day &amp; meal</label><select class="select-field" id="meal-day">${orderedSlots().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label for="meal-portions" class="field-label">Portions</label><select class="select-field" id="meal-portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div><button class="btn" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></div></article>`;
     document.title=r.title+' | It’s Cooking Simple';
     const breadcrumb=document.getElementById('breadcrumb');if(breadcrumb)breadcrumb.textContent='Recipe';
   }
@@ -5778,7 +5793,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const opener=document.querySelector(`[data-action="fill-day"][data-day="${day}"],[data-action="change-day"][data-day="${day}"]`);
       showMealPicker(day,opener,window.history.state?.cookTogetherPickerSnapshot||null);
     }
-    if(review&&!cookReviewRecipeId)openCookReview(review.day,review.source,review.id);
+    if(review&&!cookReviewRecipeId)openCookReview(review.day,review.source,review.id,review.portions,review.session);
   }
   function toggleFav(id,inPicker=false){
     if(!recipeById(id))return;
@@ -5927,6 +5942,17 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='guide-toggle-ingredients'){guideShowIngredients=!guideShowIngredients;renderCookAlong();return}
     if(act==='guide-restart'){if(!confirm('Start this cooking guide again from the beginning?'))return;const p=guideProgress();if(!guideDay&&p.sessionId&&state.standaloneCooked?.[p.sessionId])p.sessionId=newCookSessionId();p.step=0;p.checked=[];save();renderCookAlong();return}
+    if(act==='recipe-review'){
+      if(id!==visibleRecipeId||cookReviewRecipeId)return;
+      const choice=el.closest('.recipe-pantry-action').querySelector('[data-review-plan]');
+      if(choice&&!choice.value){choice.focus();toast('Choose a planned meal or a separate meal');return;}
+      const slot=day||(choice?.value==='extra'?null:choice?.value);
+      if(slot&&state.plan[slot]?.id!==id){toast('This plan has changed. Reopen the recipe.');return;}
+      if(!slot&&[...Object.values(state.cooked||{}),...Object.values(state.standaloneCooked||{})]
+        .some(record=>record?.id===id&&localDateKey(new Date(record.when))===localDateKey())
+        &&!confirm('You already recorded this recipe today. Did you cook it again? Only continue for a separate meal.'))return;
+      openCookReview(slot||null,'recipe',id,Number(el.dataset.portions));return;
+    }
     if(act==='guide-mark-cooked'){
       if(guideDay&&state.plan[guideDay]?.id===guideId){openCookReview(guideDay,'guide');return;}
       const candidates=state.standaloneCooked?.[getGuideCookSession()]?[]:plannedEntries().filter(p=>p.id===guideId&&p.servings===guideServings&&!state.cooked?.[p.day]);
