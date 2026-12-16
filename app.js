@@ -688,6 +688,12 @@ function contextualTimerName(r,task,text,option){
  const chunks=prefix.split(/;\s*|\bthen\s+/i);
  const prior=(chunks.length>1?chunks.at(-2):actions[option.actionIndex-1])?.trim().replace(/[.!?;]+$/,'');
  const uses=(task.uses||[]).map(id=>r.ingredients?.find(i=>i[0]===id)?.[1]||id.replace(/-/g,' ')).join(', ');
+ // A rest is a separate stage. Never append the previous cooking time.
+ if(/^rest\b/i.test(name)){
+  if(/\bcheck (?:that )?the rice\b/i.test(action))
+   return {...option,timerName:option.rangeLabel+separator+name.replace(/^rest\b/i,'Rest the rice')};
+  if(prior&&/\d\s*[-–]?\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?)\b/i.test(prior))return option;
+ }
  const subject=prior||uses||task.title;
  const timerName=option.rangeLabel+separator+name+' — '+subject;
  return {...option,timerName};
