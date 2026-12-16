@@ -70,3 +70,109 @@
     evidence(r,'https://www.tesco.com/recipes/en-GB/recipe/crunchy-chicken-goujons-with-carrot-fries','https://www.rte.ie/lifestyle/recipes/2024/0927/1472295-sarah-butlers-chicken-goujons-today/','https://www.jamieoliver.com/recipes/chicken/chicken-goujons/',fsa);
   }
 })();
+
+// Coordinate sides without changing source-stage numbers, portion data or cooking checks.
+(() => {
+ const find=id=>window.COOK_RECIPES.find(r=>r.id===id);
+ function revise(r,i,text,fields={}){
+   const t=r.beginnerTasks[i],stage=t.sourceStage;
+   if(r.steps[stage].includes(t.instructions))r.steps[stage]=r.steps[stage].replace(t.instructions,text);
+   else if(r.steps.length===r.beginnerTasks.length)r.steps[stage]=text;
+   else if(fields.handoff)r.steps[stage]+=' '+fields.handoff;
+   Object.assign(t,fields,{instructions:text});
+ }
+ // The start point is an example for ordinary ten-minute rice, never a replacement for the pack.
+ const ricePlans=[
+ ['pork-cabbage-rice-pan',1,4,'the 15-minute pork and cabbage simmer','Start 10-minute rice when the simmer timer shows 5:00 remaining.'],
+ ['beef-picadillo-rice',1,4,'the final beef simmer','Start 10-minute rice with 5:00 left on the initial 15-minute timer if the sauce is starting to thicken.'],
+ ['chickpea-curry',0,6,'the chickpea simmer and the final spinach wilt','Start 10-minute rice with 8:00 left on the first chickpea timer. Allow for the spinach at the end.'],
+ ['lamb-aubergine-rice',2,7,'the final lamb and aubergine simmer','Start 10-minute rice as the sauce starts simmering. Mix the yoghurt while both cook.'],
+ ['paneer-pea-masala',0,6,'the tomato simmer followed by the paneer and peas','Start 10-minute rice with 4:00 left on the tomato timer. It will keep cooking with the paneer and peas.'],
+ ['miso-salmon-rice',1,4,'the salmon roast','Start 10-minute rice with 10:00 left on the salmon timer. Keep an eye on the glaze.'],
+ ['beef-stroganoff-rice',0,2,'the mushrooms, beef and sauce','For one batch of beef, start 10-minute rice when the mushrooms have about 4:00 left on their timer. Allow extra time for more batches.'],
+ ['chicken-cashew-lettuce-cups',2,3,'the chicken and its glaze','Start 10-minute rice when the chicken goes in after the carrots.'],
+ ['pork-sweet-sour-pineapple',2,4,'the vegetables and final sauce','Start 10-minute rice when the last batch of pork is out and the onion and peppers go in.'],
+ ['beef-broccoli-black-bean',2,5,'the last batch of beef and the vegetables','Start 10-minute rice as you start frying the last batch of beef.'],
+ ['ginger-chicken-rice',0,5,'the chicken, broccoli and glaze','Finish the prep first. For 10-minute rice, start it just before frying the final batch of chicken.'],
+ ['beef-sesame-rice',0,4,'the mince, carrot and sauce','Finish the prep first. Start 10-minute rice as the mince starts to brown.']
+ ];
+ for(const [id,i,k,finish,cue] of ricePlans){
+   const r=find(id),t=r.beginnerTasks[i],main=r.beginnerTasks[k];
+   const plan='Check the rice packet for cooking and resting times. Aim to finish alongside '+finish+'. '+cue+' For longer times start earlier, and for shorter times start later. Allow time to heat the water in a separate saucepan. Follow the packet for water, heat and draining.';
+   revise(r,i,plan,{title:'Plan when to start the rice',check:'You know when to start the rice and have a separate pan ready.',handoff:'Continue with the main dish. Start the rice timer only when cooking the rice. Include any resting time before serving.'});
+   const reminder='Check the rice packet timing. '+cue+' If you started the rice earlier, keep the existing timer running.';
+   revise(r,k,reminder+' '+main.instructions,{handoff:'Keep track of both pans. Check the rice at its packet time and let it rest as directed. Continue when the main step passes its checks.'});
+   main.uses=[...new Set([...main.uses,...t.uses])];
+   main.tools=[...new Set([...main.tools,...t.tools])];
+   main.riceCountdown=true;
+ }
+ const salmon=find('miso-salmon-rice');
+ salmon.beginnerTasks[0].title='Heat the oven to 180°C fan / 200°C conventional';
+ salmon.beginnerTasks[4].handoff='While the salmon roasts, move on to watch the glaze and dress the cucumber. Return to the fish when its timer sounds.';
+ salmon.beginnerTasks[4].check='The salmon is roasting and the timer is running.';
+ salmon.beginnerTasks[5].handoff='Dress the cucumber now, keeping an eye on the glaze.';
+ salmon.beginnerTasks[6].handoff='When the timer sounds, check that the salmon is steaming hot, opaque and flakes easily. Cook longer if needed.';
+ const pasta=find('bacon-leek-creamy-spaghetti'),p=pasta.beginnerTasks;
+ revise(pasta,1,'Read the spaghetti and pea packets first. Allow for the water to boil. For 10-minute spaghetti, start it when the leeks go in. Start earlier for longer pasta times or later for shorter ones.',{title:'Plan the spaghetti and peas',handoff:'Start the bacon now. Have a separate pan of boiling water ready for the spaghetti.',check:'You know the cooking times for both spaghetti and peas.'});
+
+ revise(pasta,3,'Cook the spaghetti in a separate pan according to its packet, aiming to finish with the sauce. '+p[3].instructions+' Add the frozen peas to the pasta for their full packet time. Before draining, scoop out a mug of cooking water with a heatproof ladle. Drain once the pasta is tender and the peas are hot.',{handoff:'Start the cream sauce as soon as the leeks are soft. Keep the pasta timer running and drain at the packet time.'});
+ p[3].uses=[...new Set([...p[3].uses,...p[1].uses])];p[3].tools=[...new Set([...p[3].tools,...p[1].tools])];
+ const overlap=[
+ ['beef-mushroom-picado-potatoes','Start preparing the beef when you turn the potatoes, aiming to fry it with about 15 minutes left on the roast timer.','The potatoes are roasting in a single layer.','Check the potatoes are golden and tender before serving.'],
+ ['barbecue-turkey-loaded-wedges','Start the turkey as soon as you turn the wedges. Keep the oven timer running.','The wedges are roasting and the timer is running.','Check the wedges are crisp outside and tender inside before topping.'],
+ ['chicken-lemon-caper-piccata','Start preparing the chicken as soon as the potatoes simmer. Add the broccoli with 4:00 left on the potato timer.','The potatoes are simmering and the timer is running.','Check the potatoes and broccoli are tender before serving.'],
+ ['pork-tenderloin-caper-tomato','Prepare and sear the pork while the potatoes cook. Check the potatoes when their timer rings.','The potato timer is running.','Check the potatoes are tender and drained.'],
+ ['pork-sage-ham-saltimbocca','Start wrapping the pork as soon as the potatoes boil. Crush the tender potatoes while the sauce finishes.','The potato timer is running.','Check the potatoes are tender and crushed with butter.'],
+ ['crispy-lamb-cutlets-mustard-lemon','Coat the lamb while the potatoes cook. Aim to start frying with about 10 minutes left, allowing extra time for batches.','The potato timer is running.','Check the potatoes are tender and drained.'],
+ ['pork-chops-stilton-leek-sauce','Start the pork while the potato water heats. Mash the tender potatoes while the leeks soften.','The potato pan is on the heat.','Check the mash is smooth and hot.'],
+ ['rosemary-lamb-steaks-mash','Start the lamb when the potatoes simmer. Leave the broccoli until the lamb rests and the sauce is cooking.','The potatoes are simmering.','Check the mash is hot and the broccoli is tender.'],
+ ['chicken-black-bean-burrito-bowls','Prepare the chicken and start cooking it with about 10 minutes left on the rice timer. For quick rice, prepare the chicken first.','You have allowed time for the rice and chicken to cook together.','Check the rice is tender before filling the bowls.'],
+ ['lime-beef-lettuce-cups','Prepare the salad before starting the rice. Start frying the beef with about 11 minutes left on the rice timer, or start the beef first for quicker rice.','The lettuce and cucumber are ready.','Check the rice is tender before serving.'],
+ ['beef-pepper-peanut-satay-rice','Mix the sauce before starting the rice. Start the beef with about 9 minutes left on the rice timer, allowing extra time for batches.','The sauce is smooth and the rice timing is planned.','Check the rice is tender before serving.']
+ ];
+ for(const [id,handoff,check,finish] of overlap){
+   const r=find(id),tasks=r.beginnerTasks,last=tasks.length-1;
+   let s=tasks[0].instructions;
+   if(id==='rosemary-lamb-steaks-mash')s=s.replace('Put the broccoli','When the lamb is resting, put the broccoli');
+   if(id==='lime-beef-lettuce-cups'||id==='beef-pepper-peanut-satay-rice')s=s.replace(/^Cook the rice [^.]+\. /,'')+' Cook the rice according to its packet.';
+   const at=s.match(/^(.*?(?:12–15 minutes|12–15 minutes until tender|35–40 minutes, turning halfway|35 minutes, turning halfway)[^.]*\.)(.*)$/);
+   if(at)s=at[1]+' '+handoff+at[2];
+   else s='Timing guide: '+handoff+' '+s;
+   if(id==='chicken-lemon-caper-piccata')s=s.replace('Add the broccoli with 4:00 left on the potato timer. Add the broccoli for the final 4 minutes, then drain both.','With 4:00 left on the potato timer, add the broccoli. Cook it for the final 4 minutes, then drain both when tender.');
+   revise(r,0,s,{handoff,check});
+   const finalText=tasks[last].instructions;
+   const pos=finalText.search(/(?:Serve |Divide |Crush the potatoes|Spoon over the chicken|Spoon over the pork|Spoon the turkey|Scatter in the parsley|Once the lamb|Stir until melted|Squeeze the lime|Fill the )/);
+   if(/^(?:chicken-black-bean-burrito-bowls|lime-beef-lettuce-cups|beef-pepper-peanut-satay-rice)$/.test(id))tasks[last].uses=[...new Set([...tasks[last].uses,...tasks[0].uses.filter(k=>k.includes('rice'))])];
+   revise(r,last,pos<0?finalText+' '+finish:finalText.slice(0,pos)+finish+' '+finalText.slice(pos));
+ }
+
+ // Keep the potato timer next to the action that starts it in these shared methods.
+ for(const r of window.COOK_RECIPES){
+   const [side,main,end]=r.beginnerTasks||[];
+   if(!side||!main||!end||!/(?:Start the next task while the potatoes simmer|Start the filling while they cook)\./.test(side.instructions))continue;
+   const mash=side.uses.includes('milk'),patty=main.title==='Shape and fry the patties';
+   const merge=(t,other)=>{for(const key of ['uses','tools'])t[key]=[...new Set([...t[key],...other[key]])];};
+   if(patty){
+     const cue='As soon as the potatoes simmer, start shaping the patties. Check the potatoes at the bell and mash them when tender.';
+     revise(r,0,'Cover the potato chunks with water. Bring to the boil and simmer for 12–15 minutes. '+cue,{title:'Start the potatoes',check:'The potatoes are simmering gently.',handoff:cue});
+     const veg=end.uses.includes('carrots')?'Start the carrots as soon as the last batch goes into the frying pan.':'Start the vegetables when you turn the final batch of patties.';
+     revise(r,1,main.instructions.replace('Fry in the oil',veg+' Fry in the oil'),{handoff:veg+' Keep frying and check the centre of each batch before serving.',check:'The patties are frying and you know when to start the vegetables.'});
+     revise(r,2,end.instructions.replace('Serve with','When a fork slides easily into the potatoes, drain and mash with the butter and milk. Check that the patties have passed the previous cooking check. Serve with'),{});
+     merge(end,side);end.tools.push('Second saucepan for the vegetables','Fork');side.uses=['potatoes'];side.tools=['Saucepan'];
+   }else{
+     const frying=main.title==='Fry the meat';
+     const cue=frying?'Put the potato pan on to heat as soon as you start frying the meat.':'Put the potato pan on to heat when you add the meat to the softened onion.';
+     const boil=cue+' Once the water boils, turn down the heat and simmer the potatoes for 12–15 minutes. Start the potato timer at the first simmer and keep cooking the meat alongside.';
+     const ready=mash?'When a fork slides easily into the largest potato, drain and mash with the butter and milk.':'Check the largest potato is tender before draining.';
+     const potato=side.uses[0];
+     revise(r,0,'Cover the prepared potatoes with cold water in a saucepan. Leave the heat off for now. '+cue,{title:'Get the potatoes ready',check:'The potatoes are covered with water.',handoff:'Move straight on to the meat.',uses:[potato],tools:['Saucepan']});
+     const mark=frying?'turning often.':'Add the meat.';
+     const words=main.instructions.includes(mark)?main.instructions.replace(mark,mark+' '+boil):boil+' '+main.instructions;
+     revise(r,1,words+(frying?'':' '+ready),{handoff:frying?'Once the meat passes its checks, make the sauce while the potatoes continue to simmer.':'Check the filling and potatoes are both ready before moving on.'});
+     main.tools.push('Saucepan','Fork');main.uses.push(potato);
+     const finish=frying?end:main;
+     if(mash){finish.uses.push('milk','butter');finish.tools.push('Masher','Colander');}
+     if(frying){finish.tools.push('Fork');revise(r,2,end.instructions.replace('Return the cooked meat',ready+' Return the cooked meat'));}
+   }
+ }
+})();

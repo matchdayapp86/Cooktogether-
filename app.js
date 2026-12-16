@@ -391,6 +391,7 @@ const cookingTransitions = {
 
 function plannedHandoff(recipe,index,task,next){
  const id=recipe.chickenCut?.base||recipe.id;
+ if(task.handoff)return task.handoff;
  const custom=cookingTransitions[id]?.[index];
  if(custom)return custom;
  const a=task.title,b=next.title,s=task.instructions;
@@ -627,7 +628,8 @@ function reminderOptions(text,allowRepeatedDuration=false){
  const re=/\b(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(minutes?|mins?|seconds?|secs?|hours?|hrs?)\b/gi;
  for(const m of s.matchAll(re)){
   const before=s.slice(Math.max(0,m.index-28),m.index),after=s.slice(m.index+m[0].length,m.index+m[0].length+24);
-  if(/less|short(?:er)?|before/i.test(after)||/°C\s*(?:for|held for|maintained for)?\s*$/i.test(before))continue;
+  if(/\buse within\s*$/i.test(before)||/^\s+left\b/i.test(after))continue;
+  if(/\b(?:short(?:er)?|before)\b|^\s+less\b/i.test(after)||/°C\s*(?:for|held for|maintained for)?\s*$/i.test(before))continue;
   const seconds=Number(m[1])*(/^h/i.test(m[3])?3600:/^s/i.test(m[3])?1:60);
   if(!Number.isFinite(seconds)||seconds<=0||seconds>86400)continue;
   const actionIndex=s.slice(0,m.index+1).split(GUIDE_ACTION_BREAK).length-1;
@@ -1763,7 +1765,7 @@ function renderBeginnerTask(r,index){
  const actionIllustrations=CookIllustrations.selectTaskActions?.(t.instructions,authoredActions,illustrationContext)
    ||authoredActions.map(action=>CookIllustrations.selectTask(action,illustrationContext));
  const instructions=taskTechniqueHelp(t,actionIllustrations.flat());
- const packetAction=packetTimerActionIndex(text,actions);
+ const packetAction=t.riceCountdown?actions.findIndex(action=>action.includes('rice packet timing')):packetTimerActionIndex(text,actions);
  const checkText=[t.instructions,t.check].filter(Boolean).join(' ');
  const alternative=thermometerAlternative(r,checkText,t.uses);
  const taskTools=t.tools||[];
@@ -3075,7 +3077,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function recipeCard(r,nutritionLabel=''){
     const fav = state.favorites.includes(r.id);
-    const heart = `<button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-pressed="${fav}" aria-label="${fav?'Remove from':'Add to'} favourites">${ic('heart')}</button>`;
+    const heart = `<button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-pressed="${fav}" aria-label="${fav?'Remove':'Save'} ${esc(r.title)} ${fav?'from':'to'} favourites">${ic('heart')}</button>`;
     return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open">
       ${recipeCardPicture(r,heart)}
       <div class="recipe-content">
@@ -5961,7 +5963,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(act==='beginner-start-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),seconds=Number(el.dataset.seconds);if(task&&index===guideTaskIndexForStep(r,guideProgress())){const option=guideTimerOptions(r,task,scaledInstruction(task.instructions,r,guideServings)).find(o=>o.seconds===seconds&&o.actionIndex===Number(el.dataset.actionIndex)&&(o.idSuffix||'')===(el.dataset.timerSuffix||''));if(option)startBeginnerTimer(r,task,index,seconds,option);}return}
-    if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}const actionIndex=Number(el.dataset.actionIndex),action=scaledInstruction(task.instructions,r,guideServings).trim().split(GUIDE_ACTION_BREAK)[actionIndex];if(!action)return;const subject=action.split(/[,;]|\b(?:following|according to|as directed|using)\b/i)[0].trim();startBeginnerTimer(r,task,index,minutes*60,{seconds:minutes*60,title:minutes+' min · '+(subject||action),idSuffix:'|packet-'+actionIndex});return}
+    if(act==='beginner-packet-timer'){if(!guideId)return;const r=recipeById(guideId),index=Number(el.dataset.taskIndex),task=currentBeginnerTask(r,index),minutes=Number(document.getElementById('beginner-packet-minutes')?.value);if(!task||index!==guideTaskIndexForStep(r,guideProgress()))return;if(!Number.isFinite(minutes)||minutes<0.5||minutes>180){toast('Enter your packet time between 0.5 and 180 minutes');return}const actionIndex=Number(el.dataset.actionIndex),action=scaledInstruction(task.instructions,r,guideServings).trim().split(GUIDE_ACTION_BREAK)[actionIndex];if(!action)return;const subject=task.riceCountdown||task.title==='Plan when to start the rice'?'Rice':action.split(/[,;]|\b(?:following|according to|as directed|using)\b/i)[0].trim();startBeginnerTimer(r,task,index,minutes*60,{seconds:minutes*60,title:minutes+' min · '+(subject||action),idSuffix:'|packet-'+actionIndex});return}
     if(act==='beginner-toggle-timers'){setBeginnerTimersExpanded(!beginnerTimersExpanded);refreshBeginnerTimerPanels();return}
     if(act==='beginner-toggle-alarm-settings'){beginnerAlarmSettingsExpanded=!beginnerAlarmSettingsExpanded;refreshBeginnerTimerPanels();return}
     if(act==='beginner-stop-timer'){dismissBeginnerTimer(el.dataset.timerId);return}
