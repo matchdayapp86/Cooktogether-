@@ -16,8 +16,14 @@
     return {unit:'whole',qty:recipeQuantity(recipe,id,onions,portions),size};
   }
   const kitchenFractions=[[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[7/8,'⅞']];
+  // Round only after scaling. Keep small measures and stored quantities precise.
+  function kitchenQuantity(value,unit){
+    if(unit!=='g'&&unit!=='ml')return value;
+    const nearest=Math.round(value);
+    return value>0&&Math.abs(nearest-value)<=value*0.02?nearest:value;
+  }
   function ingredientAmount(qty,unit){
-    const amount=Number(qty||0),whole=Math.floor(amount);
+    const amount=kitchenQuantity(Number(qty||0),unit),whole=Math.floor(amount);
     const fraction=['g','kg','ml','litre'].includes(unit)?null:kitchenFractions.find(([value])=>Math.abs(amount-whole-value)<0.005);
     const formatted=fraction?(whole?count(whole)+' ':'')+fraction[1]:count(amount);
     return unit==='whole'?formatted:formatted+(['g','ml'].includes(unit)?'':' ')+unit;
@@ -589,7 +595,7 @@
     }
     return doneness[recipeKinds[0]];
   }
-  window.CookRecipePageData = {count, onionWeights, isWeight, inGrams, recipeItemMeasure,
+  window.CookRecipePageData = {kitchenQuantity, count, onionWeights, isWeight, inGrams, recipeItemMeasure,
     ingredientAmount, recipeItemAmount, formatRecipeItemAmount, preferredIngredientMeasure, localRecipePhoto, generatedRecipePhoto, generatedPhotoNote, cookingSafetyUrl,
     thermometerCheck, thermometerAlternative};
 })();
