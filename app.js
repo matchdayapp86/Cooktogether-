@@ -573,7 +573,8 @@ function scaledInstruction(text,r,portions){
  s=s.replace(/\b(\d+(?:\.\d+)?)(?:\s*([–-])\s*(\d+(?:\.\d+)?))?\s*(g|ml|tsp|tbsp|tablespoons?|teaspoons?|litres?|liters?)\b/g,(all,lo,dash,hi,unit,offset)=>{
   const after=s.slice(offset+all.length,offset+all.length+50),before=s.slice(Math.max(0,offset-25),offset);
   if(/^\s*(?:tin|can|pouch|pack)\b/i.test(after)||/\b(?:each|per potato|per pancake)\b/i.test(after)||/^\s*batter/i.test(after)||/(?:per|each)\s*$/i.test(before))return all;
-  const first=Number((Number(lo)*ratio).toFixed(2)),last=hi?Number((Number(hi)*ratio).toFixed(2)):null;
+  const scaleMeasure=n=>Number((window.CookRecipePageData.kitchenQuantity?.(Number(n)*ratio,unit)??Number(n)*ratio).toFixed(2));
+  const first=scaleMeasure(lo),last=hi?scaleMeasure(hi):null;
   return `${first}${hi?dash+last:''}${['g','ml'].includes(unit.toLowerCase())?'':' '}${unit}`;
  });
  s=s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)\s+(eggs?|bread slices?|slices|baking potatoes|tortillas?|wraps?|pancakes?|pittas?|flatbreads?|sandwiches|pockets|sausages|wells|koftas|meatballs|fishcakes|patties)\b/gi,(all,num,noun,offset)=>{
