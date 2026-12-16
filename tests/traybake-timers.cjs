@@ -13,7 +13,7 @@ const recipe=api.recipes.find(r=>r.id==='chicken-roast');
 // Regression: the red onion belongs in the ingredient strip of its specific cutting task.
 assert(recipe.beginnerTasks[7].uses.includes('red-onion'),'onion-wedging task must reference red onion');
 assert(api.render(recipe,7).includes('<strong>Red onion</strong>'),'onion missing in visible per-task ingredient list');
-assert(api.render(recipe,3).includes('<strong>Potatoes</strong>'),'roasting vegetables should show potatoes, not glaze ingredients');
+assert(api.render(recipe,3).includes('<strong>Potatoes · chopped</strong>'),'roasting vegetables should show potatoes, not glaze ingredients');
 assert(recipe.beginnerTasks[6].instructions.includes('honey-mustard glaze remaining in the ORIGINAL mixing bowl'),'ambiguous chicken coating instructions');
 assert(recipe.beginnerTasks[5].instructions.includes('separate clean bowl'),'reserved finishing glaze not explained');
 assert(recipe.beginnerTasks[9].instructions.includes('last 5 minutes'),'finishing stage missing or vague');

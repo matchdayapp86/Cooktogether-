@@ -728,7 +728,7 @@ function vegetableTurnReminder(r,task,seconds){
  if((r.chickenCut?.base||r.id)!=='chicken-roast'||!/^Roast\b/i.test(task.instructions)||!/turn(?:ing)? (?:the )?(?:vegetables )?once/i.test(task.instructions))return null;
  const cooking=reminderOptions(task.instructions)[0];
  if(!cooking||seconds!==cooking.seconds)return null;
- return {seconds:Math.round(seconds/2),title:'Turn the vegetables'};
+ return {seconds:Math.round(seconds/2),title:'Turn the vegetables',standalone:true};
 }
 function taskTurnReminders(r,task,seconds){
  if(isTomatoRiceTiming(task)){
