@@ -341,6 +341,11 @@ function currentBeginnerTask(r,index){return guideTasks(r)[index];}
 // Timing exceptions describe a transition, not an extra cooking duration.
 // Keep these tied to the selected method. Do not infer parallel work from a timer alone.
 const cookingTransitions = {
+ 'beef-cumin-patties-tomato-rice':{
+  0:'Chill the shaped patties and clean up before starting the rice.',
+  1:'Move on as soon as you start the 15-minute rice timer. Leave it running. Start frying when it shows 6 minutes left.',
+  2:'Keep both timers running. Serve only after the rice has rested and is tender and every patty has passed the cooking check.'
+ },
  'sweet-potato-peanut-stew':{
   6:'Move on now to check the rice packet. The stew has about 23–25 minutes left, including the kale. Time the rice to finish alongside it.',
   7:'When the second 15-minute stew timer ends, add the kale even if the rice is still cooking. Keep the rice timer running.'
@@ -642,7 +647,7 @@ function reminderOptions(text,allowRepeatedDuration=false){
    const simmer=/\bsimmer\b/i.test(beforeTime)
      || (/^\s*(?:cook|cover and cook)\b/i.test(beforeTime)&&/\bsimmer\b/i.test(previous))
      || /^\s+of (?:a )?(?:gentle )?simmer\b/i.test(after);
-   out.push({seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer,actionIndex,timerName,
+   out.push({perSide:/^\s+(?:per|(?:on\s+)?each)\s+side\b/i.test(after),seconds,label:m[1]+' '+m[3],range:!!m[2],rangeLabel:m[0],simmer,actionIndex,timerName,
      ...(repeatedDuration?{idSuffix:'|action-'+actionIndex+'-'+sameDuration.length}:{})});
   }
  }return out;
@@ -674,8 +679,15 @@ function rawGuideTimerOptions(r,task,text){
  return reminderOptions(text,r.id==='cajun-chicken-corn-potato-skillet'&&task.title==='Finish the corn and potato skillet');
 }
 // Supply the subject when recipe prose carries it in a preceding instruction.
+function isTomatoRiceTiming(task){
+ return ['Start the tomato rice','Fry the patties and rest the rice'].includes(task.title);
+}
 function contextualTimerName(r,task,text,option){
  if(option.title||!option.timerName)return option;
+ if(isTomatoRiceTiming(task)){
+  const title=({240:'Add the rice, passata and stock',900:'Take the rice off the heat and start its rest',600:'Check the patties with a thermometer',300:'Check the rested rice'})[option.seconds];
+  if(title)return {...option,title,timerName:option.rangeLabel+' · '+({240:'Courgette',900:'Tomato rice',600:'Beef patties',300:'Rice rest'})[option.seconds]};
+ }
  const separator=' · ',name=option.timerName.split(separator).slice(1).join(separator);
  const generic=/^(?:cook|fry|simmer|bake|rest|chill|roast|stir|boil|wait|heat|grill|turn|mix|leave|toast|microwave|warm|steam|cool|soak|prove)(?:\s+(?:gently|constantly|uncovered|covered|briefly|slowly|carefully|again|over .+))*$/i;
  if(!generic.test(name)&&!/^action \d+$/i.test(name))return option;
@@ -699,7 +711,14 @@ function contextualTimerName(r,task,text,option){
  return {...option,timerName};
 }
 function guideTimerOptions(r,task,text){
- return rawGuideTimerOptions(r,task,text).map(option=>contextualTimerName(r,task,text,option));
+ return rawGuideTimerOptions(r,task,text).map(option=>{
+  if(!option.perSide||option.bothSides)return contextualTimerName(r,task,text,option);
+  // A quoted duration is for one side. Check at the lower end of the range on each side.
+  const seconds=2*option.seconds;
+  return {...option,seconds,bothSides:true,simmer:false,idSuffix:(option.idSuffix||'')+'|both-'+option.actionIndex,
+   label:option.rangeLabel+' per side',range:false,timerName:option.rangeLabel+' per side · turn alert halfway',
+   title:'Check both sides — '+task.title};
+ });
 }
 // The traybake has two roasting stages. Use the first doneness-check time
 // for a range, rather than implying that the upper limit guarantees cooked food.
@@ -710,6 +729,11 @@ function vegetableTurnReminder(r,task,seconds){
  return {seconds:Math.round(seconds/2),title:'Turn the vegetables'};
 }
 function taskTurnReminders(r,task,seconds){
+ if(isTomatoRiceTiming(task)){
+  if(seconds===900)return [{seconds:540,title:'Start frying the patties now'}];
+  if(seconds===600)return [{seconds:300,title:'Turn the beef patties now'}];
+  return [];
+ }
  const tray=vegetableTurnReminder(r,task,seconds);if(tray)return [tray];
  if(r.breakfast?.method==='bacon-oven'&&task.uses.includes('back-bacon')){
   const option=reminderOptions(task.instructions).find(option=>option.seconds===seconds);
@@ -741,6 +765,7 @@ function taskTurnReminders(r,task,seconds){
 }
 const SIMMER_STIR_MS=3*60*1000;
 function simmerStirAllowed(r,task,option){
+ if(isTomatoRiceTiming(task))return false;
  if(!option?.simmer||option.seconds<600)return false;
  const text=task.instructions;
  // Plain potatoes, absorption rice and delicate poached meatballs have their own checks.
@@ -749,6 +774,7 @@ function simmerStirAllowed(r,task,option){
    && !['chicken-biryani-one-pan','chicken-chorizo-jambalaya'].includes(r.id);
 }
 function taskTimerActions(r,task,option){
+ if(option.bothSides)return [{seconds:option.seconds/2,title:'Check and turn — '+task.title,standalone:true}];
  // This stock-based stew needs only two checks during its first simmer; never stir the dumplings.
  if(isDumplingStew(r)&&/^Start the (?:chicken|vegetarian) stew simmer/.test(task.title)&&option.seconds===1200){
   return [{seconds:7*60,title:'Gently stir the stew at 7 minutes'},{seconds:14*60,title:'Gently stir the stew at 14 minutes'}];
@@ -929,7 +955,7 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
   main.simmerStartedAt=now;
   scheduleSimmerStir(main,now);
  }
- turns.forEach((turn,i)=>add(id+'|turn-'+i,turn.title+' · '+main.title,turn.seconds));
+ turns.forEach((turn,i)=>add(id+'|turn-'+i,(turn.standalone||isTomatoRiceTiming(task))?turn.title:turn.title+' · '+main.title,turn.seconds));
  saveBeginnerTimers();stopDueAlarmIfAllStopped();refreshBeginnerTimerPanels();
 
  const hint=document.getElementById('guide-timer-volume-hint');
@@ -1341,7 +1367,7 @@ const guideEntryStates={
   "chicken-apple-sage-traybake":{"1":{"olive-oil":"remaining oil"},"2":{"chicken-thighs":"roasting on the tray"}},
   "beef-kidney-bean-enchiladas":{"1":{"passata":"remaining passata for the dish and topping"}},
   "peppercorn-steak-rosemary-chips":{"1":{"olive-oil":"remaining oil"}},
-  "beef-cumin-patties-tomato-rice":{"1":{"olive-oil":"remaining oil"},"2":{"long-grain-rice":"simmered with tomato","beef-mince":"fried patties"}},
+  "beef-cumin-patties-tomato-rice":{"1":{"olive-oil":"half the oil"},"2":{"beef-mince":"shaped patties","olive-oil":"remaining oil","long-grain-rice":"covered tomato rice"},"3":{"long-grain-rice":"rested tomato rice","beef-mince":"fried patties"}},
   "harissa-beef-chickpea-pittas":{"1":{"beef-mince":"browned"}},
   "beef-pepper-peanut-satay-rice":{"2":{"beef-strips":"stir-fried strips"}},
   "beef-mushroom-picado-potatoes":{"1":{"olive-oil":"remaining oil"},"2":{"beef-steak":"seared"}},
@@ -3620,7 +3646,7 @@ function ingredientPreparationHelp(r,i,portions){
     const forMeat=household?.meatIngredients?.includes(i[0]);
     const forVegetarian=household?.vegetarianIngredients?.includes(i[0]);
     const perPerson=recipeItemMeasure(r,i,forMeat?portions/household.meat:forVegetarian?portions/household.vegetarian:1);
-    const label=forMeat?'Per meat portion':forVegetarian?'Per vegetarian portion':'Per person';
+    const label=(forMeat?'Per meat portion':forVegetarian?'Per vegetarian portion':'Per person')+(window.CookRecipePageData.kitchenQuantity(perPerson.qty,perPerson.unit)!==perPerson.qty?' (approx.)':'');
     const per=Number(portions)===1||household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${label}: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
     return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}${meatBuyingTip(i)}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
   }

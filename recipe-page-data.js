@@ -17,13 +17,20 @@
   }
   const kitchenFractions=[[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[7/8,'⅞']];
   // Round only after scaling. Keep small measures and stored quantities precise.
-  function kitchenQuantity(value,unit){
+  function kitchenQuantity(value,unit,practical=true){
     if(unit!=='g'&&unit!=='ml')return value;
+    // Keep usable multiples of five, and never move a measure by more than 2%.
+    if(practical&&value>=50&&value%5!==0){
+      for(const step of value>=250?[10,5]:[5]){
+        const candidate=Math.round(value/step)*step;
+        if(Math.abs(candidate-value)<=value*.02)return candidate;
+      }
+    }
     const nearest=Math.round(value);
     return value>0&&Math.abs(nearest-value)<=value*0.02?nearest:value;
   }
   function ingredientAmount(qty,unit){
-    const amount=kitchenQuantity(Number(qty||0),unit),whole=Math.floor(amount);
+    const amount=kitchenQuantity(Number(qty||0),unit,false),whole=Math.floor(amount);
     const fraction=['g','kg','ml','litre'].includes(unit)?null:kitchenFractions.find(([value])=>Math.abs(amount-whole-value)<0.005);
     const formatted=fraction?(whole?count(whole)+' ':'')+fraction[1]:count(amount);
     return unit==='whole'?formatted:formatted+(['g','ml'].includes(unit)?'':' ')+unit;
@@ -87,6 +94,7 @@
   }
   function formatRecipeItemAmount(ingredient,{qty,unit,size}){
     const id=ingredient[0];
+    if(!/(?:salt|yeast|baking-powder|bicarbonate|spice|seasoning)/.test(id))qty=kitchenQuantity(qty,unit);
     const preferred=preferredIngredientMeasure(id,unit,qty);
     if(unit==='ml'&&/(^|-)stock$/.test(id))return ingredientAmount(qty,unit)+stockJugTip(qty);
     if(id==='fresh-mint'){
