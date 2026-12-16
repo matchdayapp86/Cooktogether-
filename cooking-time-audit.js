@@ -176,3 +176,30 @@
    }
  }
 })();
+
+// Apply the same chicken centre check in the short method and Cook Along.
+// UK Food Standards Agency, Cooking your food (time and temperature combinations).
+(() => {
+ const r=window.COOK_RECIPES.find(x=>x.id==='lunch-ginger-chicken-noodle-soup');
+ if(!r)return;
+ const old='75°C in the thickest part with a food thermometer';
+ const probe='75°C for 30 seconds in the thickest part, checked with a clean food thermometer';
+ const edit=s=>s.replace(old,probe).replace('Slice the mushrooms and spring onions while the chicken cooks.','If needed, thinly slice the mushrooms and spring onions now on a clean board.');
+ for(const key of ['steps','methodBeforeBeginner'])if(r[key])r[key]=r[key].map(edit);
+ const tasks=r.beginnerTasks;
+ tasks[2].instructions=edit(tasks[2].instructions)+' If it is below that, keep simmering and check again with a clean probe before shredding.';
+ tasks[2].check='The thickest part has stayed at 75°C or above for 30 seconds.';
+ tasks[2].tools=['Large saucepan','Clean food thermometer'];
+ tasks[2].handoff='Only lift out the chicken once it passes the temperature check.';
+ tasks[3].instructions='Lift the cooked chicken onto a clean plate with clean tongs.';
+ tasks[3].tools=['Clean tongs','Clean plate'];
+ tasks[3].check='The chicken is on a clean plate ready to shred.';
+ tasks[4].tools=['Clean plate','Two forks'];
+ tasks[5].title='Check the mushrooms and spring onions';
+ tasks[5].instructions=edit(tasks[5].instructions);
+ tasks[5].uses=['mushrooms','spring-onion'];
+ tasks[5].tools=['Clean chopping board','Sharp knife'];
+ r.steps[1]=r.steps[1].replace('Lift the chicken onto a clean board, using clean utensils.',tasks[3].instructions);
+ r.prep.garlic='Peel and crush the measured garlic.';
+ r.prep['spring-onion']='Trim and thinly slice the spring onions.';
+})();

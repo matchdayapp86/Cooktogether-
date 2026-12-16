@@ -1489,3 +1489,16 @@ body .recipe-picture button.icon-btn.heart.is-favourite svg { fill: currentColor
   .recipe-detail-cols{grid-template-columns:minmax(0,1fr)}
   .recipe-detail{overflow-wrap:anywhere}
 }
+
+/* Let long ingredient names wrap without pushing the picker beyond a phone screen. */
+.picker-ingredients-body{min-width:0;min-height:0;overscroll-behavior:contain}
+.picker-ingredients-body li>*{min-width:0;overflow-wrap:anywhere}
+body:has(.picker-ingredients-dialog[open]){overflow:hidden}
+:is(.picker-ingredients-dialog,.beginner-timers,.settings-section,.recipes-grid) :is(button,a,input,summary,select):focus-visible{outline:3px solid #146349;outline-offset:3px;box-shadow:0 0 0 3px white}
+@media(max-width:640px){
+ .beginner-timer-controls button,.recipes-grid .heart,.settings-section .btn{min-height:44px;min-width:44px}
+ .beginner-timer-controls,.settings-actions{flex-wrap:wrap}
+ .beginner-timer-controls button{touch-action:manipulation}
+ .settings-section input:not([type=checkbox]):not([type=radio]),.beginner-packet-timer input{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

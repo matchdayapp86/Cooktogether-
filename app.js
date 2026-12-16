@@ -904,6 +904,10 @@ function playBeginnerAlarm(id){
   return true;
  }catch{stopBeginnerAlarm(id);return false;}
 }
+function removeLinkedTurns(id){
+ // Only remove reminders owned by this exact timer. Other pans keep their alarms.
+ for(const t of [...beginnerTimers])if(t.id.startsWith(id+'|turn-'))removeBeginnerTimer(t.id);
+}
 function removeBeginnerTimer(id){
  stopBeginnerAlarm(id);closeBeginnerNotification(id);announcedBeginnerTimers.delete(id);
  beginnerTimers=beginnerTimers.filter(t=>t.id!==id);
@@ -943,6 +947,7 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
  armBeginnerAudio();
  const now=Date.now(),turns=taskTimerActions(r,task,option),tray=r.id==='chicken-roast'&&turns.length;
  const id=r.id+'|'+index+'|'+seconds+(option.idSuffix||''),stir=simmerStirAllowed(r,task,option);
+ removeLinkedTurns(id);
  removeBeginnerTimer(id+'|stir');
  const add=(id,title,duration)=>{
   removeBeginnerTimer(id);
@@ -989,6 +994,7 @@ function extendBeginnerTimer(id,minutes){
 function dismissBeginnerTimer(id){
  const timer=beginnerTimers.find(t=>t.id===id),now=Date.now();
  const parent=beginnerTimers.find(t=>t.id===timer?.simmerTimerId);
+ removeLinkedTurns(id);
  removeBeginnerTimer(id);
  if(Number.isFinite(timer?.simmerStartedAt))removeBeginnerTimer(id+'|stir');
  if(parent&&timer.deadline<=now)scheduleSimmerStir(parent,now);
@@ -1025,7 +1031,7 @@ function renderBeginnerTimers(){
        <input type="range" id="beginner-alarm-volume" min="0" max="100" step="5" value="${beginnerAlarmVolume}" aria-label="Cooking alarm volume">
        <button type="button" class="btn btn-sm" data-action="beginner-test-alarm">Test alarm</button>
        <div class="beginner-phone-alerts">${notifyControls}</div>
-       <p class="beginner-timer-sound-note">${soundReady?'Three-ding alarm enabled.':'Tap Test alarm to enable and check sound.'} Use Test alarm and turn up your phone's media volume too. The three-note alarm repeats until stopped while the browser permits it. Phone notifications are optional and may be delayed or missed while the page is in the background, closed or the phone is locked; use your phone's Clock app for a dependable backup.</p>
+       <p class="beginner-timer-sound-note">${soundReady?'Three-ding alarm enabled.':'Tap Test alarm to enable and check sound.'} Check your media volume. The alarm repeats until stopped while the browser allows it. If you switch apps, close this page or lock your phone, alerts can be late or missed. Set a backup in your Clock app.</p>
      </div>
    </div>`;
  return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${alarmSettings}${[...beginnerTimers].sort((a,b)=>a.deadline-b.deadline).map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${t.simmerTimerId?(t.deadline<=now?`<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}">Stirred</button>`:''):`${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button>`}</div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
@@ -1045,7 +1051,14 @@ function refreshBeginnerTimerPanels(){
  }
 }
 function tickBeginnerTimers(){
+ if(!beginnerTimers.length)return;
  const now=Date.now(),due=[],newlyDue=[];
+ // After suspension, a missed halfway cue must not override the final check.
+ const endedTurns=beginnerTimers.filter(t=>{
+   const i=t.id.lastIndexOf('|turn-');
+   return i>0&&!beginnerTimers.some(main=>main.id===t.id.slice(0,i)&&main.deadline>now);
+ });
+ for(const t of endedTurns)removeBeginnerTimer(t.id);
  const endedStirs=beginnerTimers.filter(t=>t.simmerTimerId&&!beginnerTimers.some(main=>main.id===t.simmerTimerId&&main.deadline>now));
  for(const stir of endedStirs)removeBeginnerTimer(stir.id);
  for(const t of beginnerTimers){
@@ -1054,7 +1067,7 @@ function tickBeginnerTimers(){
   }
  }
  if(newlyDue.length&&document.visibilityState==='hidden')notifyDueBeginnerTimers(newlyDue);
- if(newlyDue.length||endedStirs.length){
+ if(newlyDue.length||endedStirs.length||endedTurns.length){
    saveBeginnerTimers();refreshBeginnerTimerPanels();
    const a=document.getElementById('beginner-timer-announcement');
    if(a&&due.length)a.textContent=due.join('; ');
@@ -1077,7 +1090,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'){
    // If the browser suspended audio while away, sound again for still-unacknowledged overdue reminders.
    beginnerLastAlarmAt=0;
-   armBeginnerAudio();
+   if(beginnerTimers.length)armBeginnerAudio();
    tickBeginnerTimers();
  }
 });
@@ -1233,7 +1246,7 @@ const guideEntryStates={
   "lunch-egg-cress-sandwiches":{"1":{"eggs":"in the saucepan"},"2":{"eggs":"in the hot water"},"3":{"eggs":"boiled"},"4":{"eggs":"drained and cooled"},"5":{"eggs":"peeled"},"7":{"cress":"ready for the filling","eggs":"chopped"},"9":{"bread-slices":"laid out","eggs":"in the sandwich filling"},"10":{"bread-slices":"filled sandwiches"},"11":{"mayonnaise":"in the sandwich filling","eggs":"in the sandwich filling"}},
   "lunch-jackets-beans-cheese":{"6":{"mature-cheddar":"grated and chilled"},"9":{"baked-beans-tins":"heated in the saucepan"},"10":{"mature-cheddar":"grated"},"11":{"mature-cheddar":"on the potatoes"}},
   "breakfast-smoky-pepper-shakshuka":{"1":{"red-pepper":"thin strips"},"4":{"garlic":"in the tomato sauce","smoked-paprika":"in the tomato sauce","ground-cumin":"in the tomato sauce","chopped-tomatoes":"in the tomato sauce"},"6":{"eggs":"ready to crack"},"7":{"eggs":"in the sauce"},"8":{"eggs":"in the tomato sauce"}},
-  "lunch-ginger-chicken-noodle-soup":{"2":{"chicken-breast":"whole breasts in the stock"},"3":{"chicken-breast":"poached, ready to check"},"4":{"chicken-breast":"lifted from the stock"},"5":{"chicken-breast":"shredded","mushrooms":"ready to slice"},"6":{"chicken-breast":"shredded","chicken-stock":"hot poaching stock"},"7":{"mushrooms":"sliced"},"8":{"spring-onion":"most of the sliced onions, save some to serve"},"9":{"chicken-stock":"in the broth","soy-sauce":"in the broth"},"10":{"chicken-stock":"in the broth","soy-sauce":"in the broth","spring-onion":"remaining sliced spring onion"}},
+  "lunch-ginger-chicken-noodle-soup":{"2":{"chicken-breast":"whole breasts in the stock"},"3":{"chicken-breast":"poached and checked"},"4":{"chicken-breast":"lifted from the stock"},"5":{"mushrooms":"ready to slice"},"6":{"chicken-breast":"shredded","chicken-stock":"hot poaching stock"},"7":{"mushrooms":"sliced"},"8":{"spring-onion":"most of the sliced onions, save some to serve"},"9":{"chicken-stock":"in the broth","soy-sauce":"in the broth"},"10":{"chicken-stock":"in the broth","soy-sauce":"in the broth","spring-onion":"remaining sliced spring onion"}},
   "bakery-cheddar-chive-scones":{"2":{"self-raising-flour":"measured for the dry mix","baking-powder":"measured for the dry mix","mustard-powder":"measured for the dry mix"},"3":{"self-raising-flour":"in the dry mixture"},"6":{"mature-cheddar":"grated, some reserved for topping","milk":"mixed into the dough"},"7":{"mature-cheddar":"grated, some reserved for topping","milk":"in the dough"},"8":{"mature-cheddar":"remaining grated topping","milk":"optional extra for brushing"}},
   "breakfast-berry-overnight-oats":{"1":{"porridge-oats":"mixed together","milk":"mixed together","ground-cinnamon":"mixed together"},"2":{"porridge-oats":"portioned for chilling"},"3":{"milk":"in the chilled oats, extra if needed"}},
   "breakfast-cinnamon-french-toast":{"3":{"large-eggs":"in the egg coating"},"4":{"bread-slices":"remaining slices","butter":"remaining portion for frying","vegetable-oil":"remaining portion for frying"},"5":{"bread-slices":"pan-fried"}},
@@ -3010,7 +3023,7 @@ function ingredientPreparationHelp(r,i,portions){
   }
   const shoppingTotal=()=>toBuyIngredients().length+state.manual.filter(m=>!m.checked).length;
   const shoppingDone=()=>state.purchased.length+state.manual.filter(m=>m.checked).length;
-  function migrateOldShoppingTicks(){
+  function migrateOldShoppingTicks(persist=true){
     const old=state.checked||{};
     if(!Object.keys(old).length)return;
     const originals=Object.keys(old).filter(key=>old[key]);
@@ -3034,7 +3047,7 @@ function ingredientPreparationHelp(r,i,portions){
       }
     }
     if(Object.keys(old).length){state.checked={};changed=true}
-    if(changed)save();
+    if(changed&&persist)save();
   }
   migrateOldShoppingTicks();
   const legacyUnconfirmed=()=>[...new Set(state.pantry.map(stockId))].filter(id=>!Object.keys(state.inventory||{}).some(k=>k.startsWith(id+'::'))).map(id=>CATALOGUE.find(c=>c.id===id)).filter(Boolean);
@@ -3075,7 +3088,17 @@ function ingredientPreparationHelp(r,i,portions){
       ${extraTags}
     </div>`;
   }
+  // Reuse static catalogue cards across searches. Rebuild on favourite changes.
+  const browseCardCache=new WeakMap();
   function recipeCard(r,nutritionLabel=''){
+    if(nutritionLabel||r.id.includes('~'))return buildRecipeCard(r,nutritionLabel);
+    const fav=state.favorites.includes(r.id),cached=browseCardCache.get(r);
+    if(cached&&cached.fav===fav)return cached.html;
+    const html=buildRecipeCard(r,'');
+    browseCardCache.set(r,{fav,html});
+    return html;
+  }
+  function buildRecipeCard(r,nutritionLabel=''){
     const fav = state.favorites.includes(r.id);
     const heart = `<button type="button" class="icon-btn heart ${fav?'is-favourite':''}" data-action="favorite" data-id="${esc(r.id)}" aria-pressed="${fav}" aria-label="${fav?'Remove':'Save'} ${esc(r.title)} ${fav?'from':'to'} favourites">${ic('heart')}</button>`;
     return `<article class="recipe-card" data-action="recipe" data-id="${esc(r.id)}" tabindex="0" role="group" aria-label="${esc(r.title)} recipe, tap to open">
@@ -3650,7 +3673,7 @@ function ingredientPreparationHelp(r,i,portions){
     const perPerson=recipeItemMeasure(r,i,forMeat?portions/household.meat:forVegetarian?portions/household.vegetarian:1);
     const label=(forMeat?'Per meat portion':forVegetarian?'Per vegetarian portion':'Per person')+(window.CookRecipePageData.kitchenQuantity(perPerson.qty,perPerson.unit)!==perPerson.qty?' (approx.)':'');
     const per=Number(portions)===1||household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${label}: ${formatRecipeItemAmount(i,perPerson)}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
-    return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}${meatBuyingTip(i)}<div class="prepared-tip">Prep: ${esc(r.sundayRoast?scaledInstruction(prepNoteForStart(r,i),r,portions):prepNoteForStart(r,i))}</div></li>`;
+    return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}${meatBuyingTip(i)}<div class="prepared-tip">Prep: ${esc(scaledInstruction(prepNoteForStart(r,i),r,portions))}</div></li>`;
   }
   function matchesRecipeTab(recipe,tab,picker){
     if(tab==='All')return true;
@@ -4365,7 +4388,7 @@ function ingredientPreparationHelp(r,i,portions){
           <label class="field-label" for="kitchen-name">Household name</label>
           <input class="text-field" id="kitchen-name" maxlength="48" value="${esc(state.name)}">
         </div>`)}
-      ${section('backup','Export or restore demo data',`
+      ${section('backup','Back up or restore your kitchen',`
         <p>Your meal plan, shopping list, pantry and household details are saved in this browser profile. Download a backup as JSON, or restore an earlier backup. Do not store secrets or personal medical information here.</p>
         <div class="settings-actions">
           ${btn(ic('download')+' Download backup','export','','btn')}
@@ -4373,9 +4396,9 @@ function ingredientPreparationHelp(r,i,portions){
           <input id="import-file" type="file" accept="application/json,.json" hidden>
         </div>`)}
       ${section('reset','Start fresh',`
-        <p>This clears your saved meals, shopping list, pantry stock and household names from this browser.</p>
-        ${btn(ic('trash')+' Reset demo data','reset','','btn btn-danger')}`)}
-      ${section('privacy','Privacy','<p>No app server receives your data in this demonstration. Links to external supermarkets open their own websites with separate privacy terms.</p>')}`;
+        <p>This clears your plans, favourites, shopping, pantry, cooking records and household details. Active timers, alarm settings and downloaded backups stay as they are.</p>
+        ${btn(ic('trash')+' Clear kitchen data','reset','','btn btn-danger')}`)}
+      ${section('privacy','Privacy','<p>Your kitchen is saved in this browser without an account or automatic sync. Anyone using the same browser profile can see it. Clearing site data can erase it.</p><p>Backups include household details and cooking records in a readable file. Keep them private. Optional notifications can show recipe names on the lock screen. External sites have their own privacy policies.</p>')}`;
   }
   function render(){
     refreshPlanDate();
@@ -5833,7 +5856,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         const target=previous.opener?.isConnected?previous.opener:
           (previous.opener?.id==='recipe-search'?searchField:card)||searchField||document.getElementById('app');
         target?.focus({preventScroll:true});
-        window.scrollTo({top:previous.scrollTop,behavior:'instant'});
+        const top=Math.max(0,Number(previous.scrollTop)||0);
+        window.scrollTo({top,behavior:'instant'});
+        // Browser history restoration can run after popstate on mobile.
+        if(typeof window.requestAnimationFrame==='function')window.requestAnimationFrame(()=>{
+          if(page===currentPage&&!recipePage&&!pickerDay&&!guideId&&target?.isConnected&&Math.abs(window.scrollY-top)>1)
+            window.scrollTo({top,behavior:'instant'});
+        });
       }
     }
     if(guide&&guide.page===currentPage&&recipeById(guide.id)){
@@ -5878,8 +5907,18 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function shoppingText(){const list=['It’s Cooking Simple — Still to buy',''];const items=toBuyIngredients();for(const aisle of [...new Set(items.map(x=>x.aisle))].sort()){list.push(aisle+':');items.filter(x=>x.aisle===aisle).forEach(i=>list.push('[ ] '+meatShopName(i.id,i.name)+' — '+ingredientAmount(i.qty,i.unit)));list.push('')}const extras=state.manual.filter(m=>!m.checked);if(extras.length){list.push('Extras:');extras.forEach(m=>list.push('[ ] '+m.name+(m.qty?' — '+m.qty:'')));}if(!items.length&&!extras.length)list.push('Nothing left to buy.');list.push('','Review product amounts, dietary suitability and prices on the retailer website.');return list.join('\n')}
   function planText(){return ['It’s Cooking Simple — Our two-week meal plan','',...orderedSlots().map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return planDayLabel(d)+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated ingredient cost '+planPrice(),ESTIMATED_COST_NOTE,'Two-week budget: '+pounds(state.budget*2)].join('\n')}
   async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
-  function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup downloaded')}
-  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=[...new Set(out.pantry.filter(x=>typeof x==='string').map(id=>stockId(id)))];out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(Object.keys(out.plan).filter(d=>validPlanKey(d)&&out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:recipeById(out.plan[d].id).fixedBatch?recipeById(out.plan[d].id).servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
+  function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup download requested')}
+  function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||Array.isArray(data.plan)||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=[...new Set(out.pantry.filter(x=>typeof x==='string').map(id=>stockId(id)))];out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>({id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked}));out.plan=Object.fromEntries(Object.keys(out.plan).filter(d=>validPlanKey(d)&&out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:recipeById(out.plan[d].id).fixedBatch?recipeById(out.plan[d].id).servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
+  function replaceSavedKitchen(next){
+    const previous=state;
+    try{
+      state=next;
+      migrateOldShoppingTicks(false);
+      if(save())return true;
+    }catch(error){state=previous;throw error;}
+    state=previous;
+    return false;
+  }
   const retailerLinks={tesco:'https://www.tesco.com/groceries/',sainsburys:'https://www.sainsburys.co.uk/gol-ui/groceries',asda:'https://groceries.asda.com/',morrisons:'https://groceries.morrisons.com/'};
   document.addEventListener('toggle',(ev)=>{const current=ev.target;if(current.matches?.('details.focus-technique')&&current.open){current.closest('.focus-help')?.querySelectorAll('details.focus-technique[open]').forEach(other=>{if(other!==current)other.open=false})}},true);
   document.addEventListener('input',(ev)=>{
@@ -6279,7 +6318,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='export'){backup();return}
     if(act==='restore-backup'){document.getElementById('import-file')?.click();return}
     if(act==='open-retailer'){window.open(retailerLinks[state.retailer]||retailerLinks.tesco,'_blank','noopener,noreferrer');return}
-    if(act==='reset'){if(confirm('Reset It’s Cooking Simple demo? All saved changes in this browser will be lost.')){state=defaultState();pendingDay=null;selectedRecipeTabs.clear();search='';save();navigate('home');toast('Demo reset')}return}
+    if(act==='reset'){if(confirm('Clear saved kitchen data on this browser? Active timers and alarm settings will stay as they are.')&&replaceSavedKitchen(defaultState())){pendingDay=null;selectedRecipeTabs.clear();search='';navigate('home');toast('Kitchen data cleared')}return}
   });
   document.addEventListener('input',e=>{
     if(e.target.id==='school-search'){schoolSearch=e.target.value;updateSchoolResults();return;}
@@ -6431,7 +6470,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       el.value=state.name;
       return;
     }
-    if(el.id==='import-file'&&el.files[0]){try{if(el.files[0].size>1024*1024)throw Error('Backup is too large');const raw=JSON.parse(await el.files[0].text());if(!confirm('Restore backup? This replaces the demo data currently saved in this browser.'))return;state=validateImport(raw);migrateOldShoppingTicks();save();navigate('home');toast('Backup restored')}catch(err){toast('Could not restore: please select a valid It’s Cooking Simple backup.')}return}
+    if(el.id==='import-file'&&el.files[0]){
+      const file=el.files[0];el.value='';
+      if(file.size>1024*1024){toast('Backup too large. Choose a file up to 1 MB.');return;}
+      try{
+        const next=validateImport(JSON.parse(await file.text()));
+        if(!confirm('Restore backup? This replaces the kitchen data saved in this browser. Active timers stay running.'))return;
+        if(!replaceSavedKitchen(next))return;
+      }catch(err){toast('Could not restore. Check the file is an It’s Cooking Simple backup.');return;}
+      navigate('home');toast('Backup restored');return;
+    }
   });
   document.addEventListener('submit',(e)=>{
     if(e.target.matches('.food-preferences-form')){
