@@ -73,9 +73,22 @@
     if(unit==='tbsp'&&qty<1)return ingredientAmount(qty*3,'tsp');
     return ingredientAmount(qty,unit);
   }
+  // Give an alternative for jugs marked every 100 ml. Keep the recipe total intact.
+  function stockJugTip(qty){
+    const ml=Math.round(qty/5)*5;
+    if(!(ml>0)||Math.abs(ml-qty)>qty*.02||ml%100===0)return '';
+    if(ml%100===50&&ml>=150)return ' ('+(ml===qty?'':'about ')+'halfway between '+(ml-50)+' and '+(ml+50)+' ml)';
+    const mark=ml<100?0:Math.round(ml/100)*100;
+    const delta=Math.abs(ml-mark);
+    const tbsp=Math.floor(delta/15),tsp=(delta%15)/5;
+    const spoons=[tbsp&&tbsp+' tbsp',tsp&&tsp+' tsp'].filter(Boolean).join(' and ');
+    const action=mark?mark+' ml, then '+(ml<mark?'remove ':'add '):'';
+    return ' ('+(ml===qty?'':'approx. ')+action+spoons+')';
+  }
   function formatRecipeItemAmount(ingredient,{qty,unit,size}){
     const id=ingredient[0];
     const preferred=preferredIngredientMeasure(id,unit,qty);
+    if(unit==='ml'&&/(^|-)stock$/.test(id))return ingredientAmount(qty,unit)+stockJugTip(qty);
     if(id==='fresh-mint'){
       const grams=unit==='g'?qty:qty*6;
       const leaves=Math.max(1,Math.round(grams/.3));
