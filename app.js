@@ -864,6 +864,11 @@ function notifyDueBeginnerTimers(due){
  if(!due.length||!beginnerNotificationCapable()||window.Notification.permission!=='granted')return;
  navigator.serviceWorker.register('./timer-alert-sw.js').then(reg=>{
    for(const t of due){
+     // Registration can finish after the cook has stopped, restarted or extended a timer.
+     // Do not show an outdated alert, including a halfway cue whose parent is now done.
+     const now=Date.now(),turnIndex=t.id.lastIndexOf('|turn-');
+     const parentId=t.simmerTimerId||(turnIndex>0?t.id.slice(0,turnIndex):null);
+     if(!beginnerTimers.includes(t)||t.deadline>now||(parentId&&!beginnerTimers.some(parent=>parent.id===parentId&&parent.deadline>now)))continue;
      reg.showNotification('It’s Cooking Simple — Time to check!',{
        body:(t.recipeTitle||'Cooking timer')+': '+t.title,
        tag:'cooktogether-timer-'+t.id,

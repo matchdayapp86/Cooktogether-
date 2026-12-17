@@ -81,9 +81,9 @@ for(const id of ['breakfast-full-english~9~2~1~air','breakfast-full-english~2~2~
 const first='breakfast-full-english~3~1~2~air',second='breakfast-full-english~1~0~1~oven';
 a.getState().plan={Monday:{id:first,servings:2},Tuesday:{id:second,servings:4}};a.getState().cooked={};
 const shop=a.shop();
-assert.equal(shop.find(i=>i.id==='pork-sausages').qty,10);
+assert.equal(shop.find(i=>i.id==='sausages').qty,10);
 assert.equal(shop.find(i=>i.id==='back-bacon').qty,2);
-assert.equal(shop.find(i=>i.id==='eggs').qty,8);
+assert.equal(shop.find(i=>i.id==='large-eggs').qty,8);
 a.getState().favorites=[first];assert(a.favourites().includes(first));
 const backup=a.validate({...a.defaults(),version:1,plan:a.getState().plan});assert.equal(backup.plan.Monday.id,first);assert.equal(backup.plan.Tuesday.id,second);
 a.show(first,'Monday');assert(elements.app.innerHTML.includes('For 2 people: 6 sausages, 2 bacon rashers, 4 eggs'));

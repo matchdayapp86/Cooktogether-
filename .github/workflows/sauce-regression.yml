@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'app.js'
-      - 'app.css'
+      - '**/*.js'
+      - '**/*.css'
       - 'index.html'
       - 'tests/**'
       - '.github/workflows/sauce-regression.yml'
@@ -19,20 +19,35 @@ jobs:
         with:
           node-version: '22'
       - name: Optional sauce data and JavaScript syntax
+        if: ${{ !cancelled() }}
         run: node tests/optional-sauces.cjs
       - name: Shopping ingredient identity and pantry migration
+        if: ${{ !cancelled() }}
         run: node tests/shopping-duplicates.cjs && node tests/shopping-merge.cjs
       - name: Home completed meals and pantry confirmation
+        if: ${{ !cancelled() }}
         run: node tests/home-cooked-meals.cjs
       - name: Breakfast choices, cooking methods and shopping totals
+        if: ${{ !cancelled() }}
         run: node tests/breakfasts.cjs
       - name: Entire recipe catalogue and action reminders
+        if: ${{ !cancelled() }}
         run: node tests/recipe-audit.cjs
       - name: New dinners and slow cooker section
+        if: ${{ !cancelled() }}
         run: node tests/november-recipes.cjs
       - name: Core traybake and timer regression
+        if: ${{ !cancelled() }}
         run: node tests/traybake-timers.cjs
       - name: Illustration placement regression
+        if: ${{ !cancelled() }}
         run: node tests/illustrations.cjs && node tests/task-illustrations.cjs && node tests/illustration-catalogue.cjs
       - name: Nutrition coverage and scaling
+        if: ${{ !cancelled() }}
         run: node tests/nutrition.cjs
+      - name: Kitchen and mobile rendering regression
+        if: ${{ !cancelled() }}
+        run: node tests/kitchen-regressions.cjs
+      - name: Delayed timer notification regression
+        if: ${{ !cancelled() }}
+        run: node tests/timer-notifications.cjs
