@@ -2965,6 +2965,12 @@ function ingredientPreparationHelp(r,i,portions){
   const calendarDayLabel=day=>planDayName(day)+' '+shortPlanDate.format(new Date(planDate(day)+'T12:00:00'));
   const planDayLabel=day=>calendarDayLabel(day)+' · '+slotType(day);
   const save=(next=state)=>{try{localStorage.setItem(KEY,JSON.stringify(next));return true}catch{queueMicrotask(()=>toast('Changes could not be saved. Check your browser storage before leaving.'));return false}};
+  // Commit settings and related records only after the storage write succeeds.
+  function commitKitchenFields(changes){
+    if(!save({...state,...changes}))return false;
+    Object.assign(state,changes);
+    return true;
+  }
   function reconcilePlanDates(data,now=new Date()){
     const today=localDateKey(now);
     let changed=false;
@@ -4459,7 +4465,7 @@ function ingredientPreparationHelp(r,i,portions){
           <input class="text-field" id="kitchen-name" maxlength="48" value="${esc(state.name)}">
         </div>`)}
       ${section('backup','Back up or restore your kitchen',`
-        <p>Your meal plan, shopping list, pantry and household details are saved in this browser profile. Download a backup as JSON, or restore an earlier backup. Do not store secrets or personal medical information here.</p>
+        <p>Your meal plan, shopping list, pantry, favourites and household details are saved on this device. There is no account or cloud recovery. Download a backup as JSON and keep a private copy somewhere separate from this device. Restoring a backup replaces your current kitchen data; it does not merge two kitchens. Do not store secrets or personal medical information here.</p>
         <div class="settings-actions">
           ${btn(ic('download')+' Download backup','export','','btn')}
           ${btn('Restore backup','restore-backup','','btn')}
@@ -5987,7 +5993,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function shoppingText(){const list=['It’s Cooking Simple — Still to buy',''];const items=toBuyIngredients();for(const aisle of [...new Set(items.map(x=>x.aisle))].sort()){list.push(aisle+':');items.filter(x=>x.aisle===aisle).forEach(i=>list.push('[ ] '+meatShopName(i.id,i.name)+' — '+ingredientAmount(i.qty,i.unit)));list.push('')}const extras=state.manual.filter(m=>!m.checked);if(extras.length){list.push('Extras:');extras.forEach(m=>list.push('[ ] '+m.name+(m.qty?' — '+m.qty:'')));}if(!items.length&&!extras.length)list.push('Nothing left to buy.');list.push('','Review product amounts, dietary suitability and prices on the retailer website.');return list.join('\n')}
   function planText(){return ['It’s Cooking Simple — Our two-week meal plan','',...orderedSlots().map(d=>{const p=state.plan[d];const r=p&&recipeById(p.id);return planDayLabel(d)+': '+(r?r.title+' ('+p.servings+' portions)':'Not planned')}),'','Estimated ingredient cost '+planPrice(),ESTIMATED_COST_NOTE,'Two-week budget: '+pounds(state.budget*2)].join('\n')}
   async function copy(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('Copied to clipboard');return;}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unsupported');toast('Copied to clipboard')}catch{toast('Copy unavailable. Try using HTTPS or print instead.')}}
-  function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cook-together-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup download requested')}
+  function backup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='its-cooking-simple-backup-'+localDateKey(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup download requested')}
   function validateImport(data){if(!data||data.version!==1||!data.plan||typeof data.plan!=='object'||Array.isArray(data.plan)||!Array.isArray(data.favorites)||!Array.isArray(data.pantry)||!Array.isArray(data.manual)||!Array.isArray(data.members))throw Error('Invalid backup');const out={...defaultState(),...data};out.appliances=cleanAppliances(out.appliances);out.useApplianceFilter=out.useApplianceFilter!==false;out.budget=Math.min(2000,Math.max(1,Number(out.budget)||85));out.servings=Math.min(12,Math.max(1,Number(out.servings)||4));out.name=String(out.name||'Our kitchen').slice(0,48);out.members=out.members.slice(0,12).map(x=>String(x).slice(0,40));out.favorites=out.favorites.filter(x=>recipeById(x));out.pantry=[...new Set(out.pantry.filter(x=>typeof x==='string').map(id=>stockId(id)))];out.inventory=cleanInventory(out.inventory);out.manual=out.manual.slice(0,200).map(m=>{const row={id:String(m.id||''),name:String(m.name||'').slice(0,65),qty:String(m.qty||'').slice(0,30),checked:!!m.checked};if(typeof m.sauceKey==='string'&&m.sauceKey.length<=250){const separator=m.sauceKey.indexOf('|');if(separator>0){const recipe=recipeById(m.sauceKey.slice(0,separator)),ingredient=m.sauceKey.slice(separator+1);if(sauceFor(recipe)?.ingredients.some(i=>i[0]===ingredient))row.sauceKey=m.sauceKey;}}return row;});out.plan=Object.fromEntries(Object.keys(out.plan).filter(d=>validPlanKey(d)&&out.plan[d]&&recipeById(out.plan[d].id)).map(d=>[d,{id:out.plan[d].id,servings:recipeById(out.plan[d].id).fixedBatch?recipeById(out.plan[d].id).servings:Math.min(12,Math.max(1,Number(out.plan[d].servings)||4)),sauceEnabled:!!out.plan[d].sauceEnabled,date:out.plan[d].date}]));out.checked=(out.checked&&typeof out.checked==='object')?out.checked:{};out.purchased=cleanPurchases(out.purchased);out.feedback=(out.feedback&&typeof out.feedback==='object')?out.feedback:{};out.votes=cleanVotes(out.votes);out.cooked=cleanCooked(out.cooked,out.plan);out.cookAlong=cleanCookAlong(out.cookAlong);out.standaloneCooked=cleanStandaloneCooked(out.standaloneCooked);out.votePerson=out.members.includes(out.votePerson)?out.votePerson:(out.members[0]||'You');out.retailer=['tesco','sainsburys','asda','morrisons'].includes(out.retailer)?out.retailer:'tesco';reconcilePlanDates(out);return out}
   function replaceSavedKitchen(next){
     const previous=state;
@@ -6119,13 +6125,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const displayed=Number(document.getElementById('recipe-view-portions')?.value);
       const portions=Math.max(1,Math.min(12,Number.isFinite(displayed)&&displayed>0?displayed:Number(el.dataset.portions)||r.servings));
       let added=0,updated=0;
+      const manual=state.manual.map(m=>({...m}));
       s.ingredients.forEach((i,index)=>{
         const key=r.id+'|'+i[0],qty=ingredientAmount(i[1]*portions/4,i[2]);
-        const existing=state.manual.find(m=>m.sauceKey===key);
+        const existing=manual.find(m=>m.sauceKey===key);
         if(existing){if(!existing.checked){existing.qty=qty;updated++;}}
-        else {state.manual.push({id:'m-sauce-'+Date.now()+'-'+index,name:i[0].slice(0,65),qty,checked:false,sauceKey:key});added++;}
+        else {manual.push({id:'m-sauce-'+Date.now()+'-'+index,name:i[0].slice(0,65),qty,checked:false,sauceKey:key});added++;}
       });
-      save();toast(added?added+' sauce extras added to Shopping':updated?'Sauce extras already listed; quantities checked':'Sauce extras already on your shopping list');return;
+      if(!commitKitchenFields({manual}))return;toast(added?added+' sauce extras added to Shopping':updated?'Sauce extras already listed; quantities checked':'Sauce extras already on your shopping list');return;
     }
     if(act==='guide-next'){guideMove(1);return}
     if(act==='guide-previous'){guideMove(-1);return}
@@ -6179,9 +6186,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='vote'){
       if(!recipeById(id))return;
       const person=state.members.includes(state.votePerson)?state.votePerson:state.members[0];
-      state.votes=state.votes||{};state.votes[id]=state.votes[id]||{};
-      if(state.votes[id][person])delete state.votes[id][person];else state.votes[id][person]=true;
-      save();render();toast('Saved '+person+'’s meal choice on this device');return;
+      const votes={...state.votes,[id]:{...state.votes?.[id]}};
+      if(votes[id][person])delete votes[id][person];else votes[id][person]=true;
+      if(!commitKitchenFields({votes}))return;render();toast('Saved '+person+'’s meal choice on this device');return;
     }
     if(act==='stock-check'){openStockCheck(id);return}
     if(act==='stock-close'){document.getElementById('modal-root').innerHTML='';return}
@@ -6354,7 +6361,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(act==='bought-toggle'){boughtShowAll=!boughtShowAll;render();return}
-    if(act==='undo-manual'){const m=state.manual.find(x=>x.id===id);if(m){m.checked=false;save();render();toast('Back on your shopping list')}return}
+    if(act==='undo-manual'){const m=state.manual.find(x=>x.id===id);if(m&&commitKitchenFields({manual:state.manual.map(x=>x===m?{...x,checked:false}:x)})){render();toast('Back on your shopping list')}return}
     if(act==='pantry-edit'){openPantryEditor(el.dataset.key);return}
     if(act==='pantry-close'){closePantryModal();return}
     if(act==='pantry-enough'){const i=needsForPlan().find(x=>x.key===el.dataset.key);if(i&&updatePantryStock(i.key,Math.max(i.qty,i.have))){toast('Confirmed: '+i.name+' covered')}return}
@@ -6387,12 +6394,12 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(act==='pantry-covered'){pantryShowCovered=!pantryShowCovered;render();return}
-    if(act==='delete-manual'){state.manual=state.manual.filter(x=>x.id!==id);save();render();return}
+    if(act==='delete-manual'){if(commitKitchenFields({manual:state.manual.filter(x=>x.id!==id)}))render();return}
     if(act==='remove-member'){const i=Number(el.dataset.index);if(i>0&&i<state.members.length){const removed=state.members.splice(i,1)[0];if(personPrefs(removed)===state.foodPreferences?.[removed])delete state.foodPreferences[removed];homeDiners=chosenDiners().length?chosenDiners():state.members.slice(0,1);for(const votes of Object.values(state.votes||{}))delete votes[removed];if(state.votePerson===removed)state.votePerson=state.members[0]||'You';save();render()}return}
     if(act==='copy-recipe-link'&&recipeById(id)){copy(new URL(recipeHref(id),document.baseURI).href);return;}
     if(act==='copy-shopping'){copy(shoppingText());return}
     if(act==='copy-plan'){copy(planText());return}
-    if(act==='clear-checks'){if(!confirm('Put all items marked Bought back on your shopping list? Nothing already in Pantry will be changed.'))return;state.purchased=[];state.checked={};state.manual.forEach(m=>m.checked=false);save();render();toast('Bought items returned to shopping list');return}
+    if(act==='clear-checks'){if(!confirm('Put all items marked Bought back on your shopping list? Nothing already in Pantry will be changed.'))return;if(!commitKitchenFields({purchased:[],checked:{},manual:state.manual.map(m=>({...m,checked:false}))}))return;render();toast('Bought items returned to shopping list');return}
     if(act==='print'){window.print();return}
     if(act==='export'){backup();return}
     if(act==='restore-backup'){document.getElementById('import-file')?.click();return}
@@ -6504,7 +6511,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const day=recipePreviewKey?.split('|')[1];
       recipePreviewPortions=n;
       if(day&&day!=='recipe'&&state.plan[day]?.id===visibleRecipeId&&!state.cooked?.[day]){
-        state.plan[day].servings=n;save();
+        if(!saveMealChange(day,{...state.plan[day],servings:n},false)){recipePreviewPortions=state.plan[day].servings;}
       }
       const scroll=window.scrollY;
       const chosenDay=document.getElementById('meal-day-top')?.value;
@@ -6523,8 +6530,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(el.id==='picker-portions'){pickerServings=Math.max(1,Math.min(12,Number(el.value)||4));updatePickerResults();return}
     if(el.dataset.action==='tick-ingredient'){if(el.checked)purchaseIngredient(el.dataset.key,el.dataset.day);return}
     if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){const before=shoppingStockSnapshot();m.checked=el.checked;if(!saveShoppingStock(before)){render();return;}if(m.checked)dismissedShoppingCompletion.delete(shoppingCompletionKey());render();if(m.checked)focusShoppingCompletion();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
-    if(el.id==='vote-person'){state.votePerson=state.members.includes(el.value)?el.value:state.members[0];save();render();return}
-    if(el.id==='retailer'){state.retailer=el.value;save();return}
+    if(el.id==='vote-person'){if(commitKitchenFields({votePerson:state.members.includes(el.value)?el.value:state.members[0]}))render();else el.value=state.votePerson;return}
+    if(el.id==='retailer'){if(!commitKitchenFields({retailer:el.value}))el.value=state.retailer;return}
     if(el.id==='budget'){
       const val=Number(el.value);
       if(!Number.isFinite(val)||val<1||val>2000){
@@ -6532,19 +6539,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         toast('Enter a budget between £1 and £2,000');
         return;
       }
-      state.budget=Math.round(val);
+      const saved=commitKitchenFields({budget:Math.round(val)});
       el.value=state.budget;
-      save();
-      toast('Budget updated');
+      if(saved)toast('Budget updated');
       return;
     }
-    if(el.id==='servings'){state.servings=Number(el.value);save();toast('Default portions updated');return}
+    if(el.id==='servings'){if(commitKitchenFields({servings:Math.max(1,Math.min(12,Number(el.value)||4))}))toast('Default portions updated');else el.value=state.servings;return}
     if(el.id==='kitchen-name'){
       const name=el.value.trim();
       if(name){
-        state.name=name.slice(0,48);
-        save();
-        toast('Kitchen name updated');
+        if(commitKitchenFields({name:name.slice(0,48)}))toast('Kitchen name updated');
       }
       el.value=state.name;
       return;
@@ -6566,8 +6570,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const name=state.members[Number(e.target.dataset.person)];
       if(!name)return;
       const form=new FormData(e.target);
-      state.foodPreferences={...state.foodPreferences,[name]:{diet:form.get('diet'),likes:form.getAll('likes'),avoid:form.get('avoid').trim()}};
-      save();toast('Food preferences saved');return;
+      const foodPreferences={...state.foodPreferences,[name]:{diet:form.get('diet'),likes:form.getAll('likes'),avoid:form.get('avoid').trim()}};
+      if(commitKitchenFields({foodPreferences}))toast('Food preferences saved');return;
     }
     if(e.target.id==='bulk-pantry-form'){
       e.preventDefault();if(!bulkPantrySnapshot)return;
@@ -6605,7 +6609,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
 
     if(e.target.id==='add-item-form'){e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')||'').trim(),qty=String(form.get('qty')||'').trim();if(!name)return;const before=shoppingStockSnapshot();state.manual.push({id:'m-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:name.slice(0,65),qty:qty.slice(0,30),checked:false});if(!saveShoppingStock(before))return;render();toast('Extra item added')}
-    if(e.target.id==='add-member-form'){e.preventDefault();const name=String(new FormData(e.target).get('name')||'').trim();if(!name)return;if(state.members.some(member=>member.toLowerCase()===name.toLowerCase())){toast('Use a different name or nickname');return}if(state.members.length>=12){toast('Maximum 12 demo members');return}state.members.push(name.slice(0,40));save();render();toast('Demo member added')}
+    if(e.target.id==='add-member-form'){e.preventDefault();const name=String(new FormData(e.target).get('name')||'').trim();if(!name)return;if(state.members.some(member=>member.toLowerCase()===name.toLowerCase())){toast('Use a different name or nickname');return}if(state.members.length>=12){toast('Maximum 12 demo members');return}if(!commitKitchenFields({members:[...state.members,name.slice(0,40)]}))return;render();toast('Demo member added')}
   });
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&bulkPantrySnapshot){e.preventDefault();closeBulkPantryReview();return;}
