@@ -7,7 +7,7 @@ let s=fs.readFileSync(path.join(out,'app.js'),'utf8');
 function patch(a,b){if(s.split(a).length!==2)throw Error('Expected unique anchor: '+a);s=s.replace(a,()=>b);}
 patch('let beginnerAudio=null;',fs.readFileSync(path.join(__dirname,'native-alarm-adapter.js'),'utf8')+'\nlet beginnerAudio=null;');
 patch("function saveBeginnerTimers(){try{localStorage.setItem(BEGINNER_TIMER_KEY,JSON.stringify(beginnerTimers));}catch{toast('Timers are running but could not be saved. Keep this page open.');}}","function saveBeginnerTimers(){syncNativeAlarms();try{localStorage.setItem(BEGINNER_TIMER_KEY,JSON.stringify(beginnerTimers));}catch{toast('Timers are running but could not be saved. Keep this page open.');}}");
-patch('function tickBeginnerTimers(){','function tickBeginnerTimers(){\n syncNativeAlarms();');
+patch('function tickBeginnerTimers(){','function tickBeginnerTimers(){\n syncNativeAlarms(false);');
 patch("if(newlyDue.length&&document.visibilityState==='hidden')notifyDueBeginnerTimers(newlyDue);","if(newlyDue.length&&document.visibilityState==='hidden')notifyDueBeginnerTimers(newlyDue.filter(t=>!nativeAlarmOwned(t)));");
 patch('const overdue=beginnerTimers.filter(t=>t.deadline<=now);','const overdue=beginnerTimers.filter(t=>t.deadline<=now&&!nativeAlarmOwned(t));');
 patch('const notifyControls=beginnerNotificationCapable()','const notifyControls=nativeAlarmBridge? (nativeAlarmReady()?\'<small>Android alarm permissions enabled. Check alarm volume.</small>\':\'<small>Enable exact alarms and notifications above. Use a backup timer.</small>\') : beginnerNotificationCapable()');
