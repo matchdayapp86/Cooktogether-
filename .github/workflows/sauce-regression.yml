@@ -54,3 +54,6 @@ jobs:
       - name: Alarm volume and audio envelope regression
         if: ${{ !cancelled() }}
         run: node tests/alarm-volume.cjs
+      - name: Shopping and pantry storage recovery
+        if: ${{ !cancelled() }}
+        run: node tests/shopping-storage.cjs
