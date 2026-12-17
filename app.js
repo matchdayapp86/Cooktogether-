@@ -1107,7 +1107,7 @@ function tickBeginnerTimers(){
    announcedBeginnerTimers.add(t.id);t.alertedAt=t.deadline;due.push(t.title);newlyDue.push(t);
   }
  }
- if(newlyDue.length)notifyDueBeginnerTimers(newlyDue);
+ if(newlyDue.length&&document.visibilityState==='hidden')notifyDueBeginnerTimers(newlyDue);
  if(newlyDue.length||endedStirs.length||endedTurns.length){
    saveBeginnerTimers();refreshBeginnerTimerPanels();
    const a=document.getElementById('beginner-timer-announcement');
