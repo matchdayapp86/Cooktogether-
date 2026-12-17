@@ -6,7 +6,7 @@ const dummy=new Proxy(function(){},{get:(_,k)=>k==='baseURI'?'https://example.or
 Object.assign(global,{window:global,scrollTo(){},document:dummy,location:{hash:"",search:"",href:"https://example.org/",pathname:'/'},localStorage:{getItem:()=>null,setItem(){}},sessionStorage:{getItem:()=>null,setItem(){}},history:{pushState(){},back(){},state:null,replaceState(){}},addEventListener(){},setInterval(){},setTimeout(){},matchMedia:()=>({matches:false})});
 for(const [,p] of fs.readFileSync('index.html','utf8').matchAll(/src="([^"?]+\.js)/g)){
 let s=fs.readFileSync(p,'utf8');
-if(p==='app.js')s=s.slice(0,s.lastIndexOf('  if(!window.history.state?.cookTogetherRecipe)render();'))+'global.qa={tickBeginnerTimers,dismissBeginnerTimer,recipeCard,buildRecipeCard,renderSettings,replaceSavedKitchen,current:()=>state,defaultState,preparedIngredient,orderedSlots,prepDisplay,openCookReview,saveCookReview,recipeById,needsForPlan,state,load,save,shopIngredients,reconcilePlanDates,applyBulkPantry,toggleFav,canOfferSharedMeal,withCounts,renderShopping,renderPantry,renderPlanner,renderHome,renderRecipes,renderBeginnerTask,recipeItemAmount,validateImport,renderShoppingMeal,setN:n=>guideServings=n,extendBeginnerTimer,shuffledBrowseList,recipeBrowseRank,RECIPES,guideTasks,nextTaskTiming,guideTimerOptions,taskTimerActions,simmerStirAllowed,scaledInstruction,startBeginnerTimer,timers:()=>beginnerTimers};})();';
+if(p==='app.js')s=s.slice(0,s.lastIndexOf('  if(!window.history.state?.cookTogetherRecipe)render();'))+'global.qa={tickBeginnerTimers,dismissBeginnerTimer,recipeCard,buildRecipeCard,renderSettings,replaceSavedKitchen,current:()=>state,defaultState,preparedIngredient,orderedSlots,prepDisplay,openCookReview,saveCookReview,recipeById,needsForPlan,state,load,save,shopIngredients,reconcilePlanDates,applyBulkPantry,toggleFav,canOfferSharedMeal,withCounts,renderShopping,renderPantry,renderPlanner,renderHome,renderRecipes,renderBeginnerTask,recipeItemAmount,validateImport,sauceFor,renderShoppingMeal,setN:n=>guideServings=n,extendBeginnerTimer,shuffledBrowseList,recipeBrowseRank,RECIPES,guideTasks,nextTaskTiming,guideTimerOptions,taskTimerActions,simmerStirAllowed,scaledInstruction,startBeginnerTimer,timers:()=>beginnerTimers};})();';
 vm.runInThisContext(s,{filename:p});
 }
 const {RECIPES,guideTasks,nextTaskTiming,guideTimerOptions,taskTimerActions,simmerStirAllowed}=qa;
@@ -109,6 +109,23 @@ for(const meal of RECIPES)assert.equal(qa.recipeCard(meal),qa.buildRecipeCard(me
 qa.toggleFav(r.id);assert.equal(qa.recipeCard(r),qa.buildRecipeCard(r));assert(qa.recipeCard(r).includes('aria-pressed="true"'))
 const saved=qa.current(),original=JSON.stringify(saved),storage=localStorage.setItem
 assert.throws(()=>qa.validateImport({...saved,plan:[]}))
+const sauceRecipe=qa.RECIPES.find(meal=>qa.sauceFor(meal)?.ingredients.length);
+assert(sauceRecipe,'At least one recipe has an optional sauce');
+const sauceIngredient=qa.sauceFor(sauceRecipe).ingredients[0][0];
+const sauceKey=sauceRecipe.id+'|'+sauceIngredient;
+const restoredManual=qa.validateImport({...saved,manual:[
+ {id:'m-sauce-qa',name:sauceIngredient,qty:'100 g',checked:false,sauceKey},
+ {id:'m-sauce-checked',name:sauceIngredient,qty:'50 g',checked:true,sauceKey},
+ {id:'ordinary',name:'Bread',qty:'1',checked:false},
+ {id:'invalid',name:'Other',qty:'1',checked:false,sauceKey:sauceRecipe.id+'|not a sauce ingredient'}
+]}).manual;
+assert.equal(restoredManual[0].sauceKey,sauceKey);
+assert.equal(restoredManual[1].sauceKey,sauceKey);
+assert.equal(restoredManual[1].checked,true);
+assert.equal(restoredManual[0].qty,'100 g');
+assert(!('sauceKey' in restoredManual[2]));
+assert(!('sauceKey' in restoredManual[3]));
+
 localStorage.setItem=()=>{throw Error('Simulated storage full')}
 try{
  assert.equal(qa.replaceSavedKitchen(qa.defaultState()),false)
