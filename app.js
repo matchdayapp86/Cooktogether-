@@ -849,7 +849,7 @@ function beginnerScreenWakeStatus(){
  return state+'Browser alarms can be late or missed if you switch apps or lock the phone. Use your phone Clock as a backup.';
 }
 function updateBeginnerScreenWakeStatus(){
- document.querySelectorAll('[data-beginner-screen-wake]').forEach(el=>{const status=beginnerScreenWakeStatus();if(el.textContent!==status)el.textContent=status;});
+ (document.querySelectorAll?.('[data-beginner-screen-wake]')||[]).forEach(el=>{const status=beginnerScreenWakeStatus();if(el.textContent!==status)el.textContent=status;});
 }
 function releaseBeginnerScreenWake(){
  const lock=beginnerScreenLock;beginnerScreenLock=null;
