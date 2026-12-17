@@ -1,0 +1,31 @@
+name: Full cooking app Android integration test
+on:
+  push:
+    branches: [android-native-alarms]
+    paths: ['android-cookalong/**', '.github/workflows/android-cookalong.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node android-cookalong/prepare-web.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle --no-daemon -p android-cookalong assembleDebug lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cooking-simple-integration-apk
+          path: android-cookalong/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
