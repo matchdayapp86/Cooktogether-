@@ -837,7 +837,36 @@ function setBeginnerTimersExpanded(expanded){
 }
 const beginnerAlarmNodes=new Map();
 let announcedBeginnerTimers=new Set(beginnerTimers.filter(t=>t.alertedAt===t.deadline).map(t=>t.id));
-function saveBeginnerTimers(){try{localStorage.setItem(BEGINNER_TIMER_KEY,JSON.stringify(beginnerTimers));}catch{toast('Timers are running but could not be saved. Keep this page open.');}}
+function saveBeginnerTimers(){syncBeginnerScreenWake();try{localStorage.setItem(BEGINNER_TIMER_KEY,JSON.stringify(beginnerTimers));}catch{toast('Timers are running but could not be saved. Keep this page open.');}}
+// Browser-only screen wake lock: this is not a background alarm scheduler.
+let beginnerScreenLock=null,beginnerScreenLockPending=false;
+function beginnerScreenWakeWanted(){
+ return !window.CookingNativeAlarms&&document.visibilityState==='visible'&&beginnerTimers.some(t=>t.deadline>Date.now());
+}
+function beginnerScreenWakeStatus(){
+ if(window.CookingNativeAlarms)return '';
+ const state=beginnerScreenLock&&!beginnerScreenLock.released?'Screen kept awake while timers run. ':navigator.wakeLock?'Keep this page open while cooking. ':'This browser cannot keep the screen awake. ';
+ return state+'Browser alarms can be late or missed if you switch apps or lock the phone. Use your phone Clock as a backup.';
+}
+function updateBeginnerScreenWakeStatus(){
+ document.querySelectorAll('[data-beginner-screen-wake]').forEach(el=>{const status=beginnerScreenWakeStatus();if(el.textContent!==status)el.textContent=status;});
+}
+function releaseBeginnerScreenWake(){
+ const lock=beginnerScreenLock;beginnerScreenLock=null;
+ if(lock&&!lock.released){try{Promise.resolve(lock.release()).catch(()=>{});}catch{}}
+ updateBeginnerScreenWakeStatus();
+}
+async function syncBeginnerScreenWake(){
+ if(!beginnerScreenWakeWanted()){releaseBeginnerScreenWake();return;}
+ if(!navigator.wakeLock||beginnerScreenLockPending||(beginnerScreenLock&&!beginnerScreenLock.released)){updateBeginnerScreenWakeStatus();return;}
+ beginnerScreenLockPending=true;
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(!beginnerScreenWakeWanted()){try{await lock.release();}catch{}return;}
+  beginnerScreenLock=lock;
+  lock.addEventListener('release',()=>{if(beginnerScreenLock===lock)beginnerScreenLock=null;updateBeginnerScreenWakeStatus();},{once:true});
+ }catch{}finally{beginnerScreenLockPending=false;updateBeginnerScreenWakeStatus();}
+}
 function armBeginnerAudio(){
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
@@ -981,7 +1010,7 @@ function startBeginnerTimer(r,task,index,seconds,option={seconds}){
  if(hint){
    hint.textContent=beginnerAlarmVolume===0
      ? 'Timer started. Raise Alarm volume in Alarm settings and turn up your phone’s media volume.'
-     : 'Timer started. Turn up your phone’s media volume so you can hear the alarm.';
+     : 'Timer started. Turn up your phone’s media volume. Keep the page open; use your Clock as backup.';
    clearTimeout(beginnerVolumeHintTimeout);
    beginnerVolumeHintTimeout=setTimeout(()=>{hint.textContent='';},6500);
  }
@@ -1046,7 +1075,7 @@ function renderBeginnerTimers(){
        <p class="beginner-timer-sound-note">${soundReady?'Three-ding alarm enabled.':'Tap Test alarm to enable and check sound.'} Check your media volume. The alarm repeats until stopped while the browser allows it. If you switch apps, close this page or lock your phone, alerts can be late or missed. Set a backup in your Clock app.</p>
      </div>
    </div>`;
- return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${alarmSettings}${[...beginnerTimers].sort((a,b)=>a.deadline-b.deadline).map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${t.simmerTimerId?(t.deadline<=now?`<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}">Stirred</button>`:''):`${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button>`}</div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
+ return `<aside class="beginner-timers" aria-label="Your cooking reminders"><button type="button" class="beginner-timer-bar ${due?'timer-due':''}" data-action="beginner-toggle-timers" aria-expanded="${beginnerTimersExpanded}" aria-controls="beginner-timer-details" aria-label="${beginnerTimersExpanded?'Hide':'View'} cooking timers"><span class="beginner-timer-summary"><strong>⏱ ${count}</strong><span title="${esc(next.title)}">${esc(next.title)}</span></span><output data-beginner-timer="${esc(next.id)}" aria-label="Time remaining for ${esc(next.title)}">${timerText(next,now)}</output><span class="beginner-timer-view">${beginnerTimersExpanded?'Close ↑':'View ↓'}</span></button>${beginnerTimersExpanded?`<div id="beginner-timer-details" class="beginner-timer-details">${window.CookingNativeAlarms?'':'<small data-beginner-screen-wake>'+esc(beginnerScreenWakeStatus())+'</small>'}${alarmSettings}${[...beginnerTimers].sort((a,b)=>a.deadline-b.deadline).map(t=>`<section class="beginner-running-timer ${t.deadline<=now?'timer-due':''}" data-timer-card="${esc(t.id)}" aria-label="Timer: ${esc(t.title)}"><div class="beginner-timer-label"><strong>${esc(t.title)}</strong><small>${esc(t.recipeTitle||recipeById(t.recipeId)?.title||'Cooking timer')}</small></div><output data-beginner-timer="${esc(t.id)}" aria-label="Time remaining for ${esc(t.title)}">${timerText(t,now)}</output><div class="beginner-timer-controls">${t.simmerTimerId?(t.deadline<=now?`<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}">Stirred</button>`:''):`${[1,2,3].map(m=>`<button type="button" data-action="beginner-extend-timer" data-timer-id="${esc(t.id)}" data-minutes="${m}" aria-label="Add ${m} ${m===1?'minute':'minutes'} to ${esc(t.title)}">+${m} min</button>`).join('')}<button type="button" class="beginner-timer-stop" data-action="beginner-stop-timer" data-timer-id="${esc(t.id)}" aria-label="Stop timer for ${esc(t.title)}">Stop</button>`}</div></section>`).join('')}</div>`:''}<span id="beginner-timer-announcement" class="sr-only" role="status" aria-live="assertive"></span></aside>`;
 }
 function refreshBeginnerTimerPanels(){
  const active=document.activeElement,action=active?.dataset?.action,timerId=active?.dataset?.timerId,minutes=active?.dataset?.minutes;
@@ -1078,7 +1107,7 @@ function tickBeginnerTimers(){
    announcedBeginnerTimers.add(t.id);t.alertedAt=t.deadline;due.push(t.title);newlyDue.push(t);
   }
  }
- if(newlyDue.length&&document.visibilityState==='hidden')notifyDueBeginnerTimers(newlyDue);
+ if(newlyDue.length)notifyDueBeginnerTimers(newlyDue);
  if(newlyDue.length||endedStirs.length||endedTurns.length){
    saveBeginnerTimers();refreshBeginnerTimerPanels();
    const a=document.getElementById('beginner-timer-announcement');
@@ -1098,7 +1127,10 @@ function tickBeginnerTimers(){
  });
 }
 setInterval(tickBeginnerTimers,500);
+syncBeginnerScreenWake();
+window.addEventListener('pagehide',releaseBeginnerScreenWake);
 document.addEventListener('visibilitychange',()=>{
+ syncBeginnerScreenWake();
  if(document.visibilityState==='visible'){
    // If the browser suspended audio while away, sound again for still-unacknowledged overdue reminders.
    if(Date.now()-beginnerLastAlarmAt>1500)beginnerLastAlarmAt=0;
@@ -1107,6 +1139,7 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 window.addEventListener('pageshow',()=>{
+ syncBeginnerScreenWake();
  if(document.visibilityState==='visible'&&beginnerTimers.some(t=>t.deadline<=Date.now()))tickBeginnerTimers();
 });
 function stepTools(tools,optionalThermometer){
