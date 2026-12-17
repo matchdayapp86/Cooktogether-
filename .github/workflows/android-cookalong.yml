@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node android-cookalong/native-alarm-adapter.test.cjs
+      - run: node android-cookalong/native-backup-adapter.test.cjs
       - run: node android-cookalong/prepare-web.cjs
       - uses: actions/setup-java@v4
         with:
