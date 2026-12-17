@@ -4295,16 +4295,21 @@ function ingredientPreparationHelp(r,i,portions){
     document.getElementById('pantry-add-quantity')?.focus();
   }
   function closePantryModal(){const modal=document.getElementById('pantry-backdrop');if(modal)modal.remove();pantryReturnFocus?.focus?.();pantryReturnFocus=null;}
+  // Keep shopping and pantry changes atomic when browser storage is unavailable.
+  function shoppingStockSnapshot(){return JSON.stringify({inventory:state.inventory,pantry:state.pantry,purchased:state.purchased,manual:state.manual});}
+  function saveShoppingStock(before){if(save())return true;Object.assign(state,JSON.parse(before));return false;}
   function updatePantryStock(key,qty,purchase){
     const item=(state.inventory||{})[key]||purchase||catalogByKey(key)||needsForPlan().find(i=>i.key===key);
-    if(!item)return;
+    if(!item)return false;
+    const before=shoppingStockSnapshot();
     if(!state.inventory||typeof state.inventory!=='object')state.inventory={};
     if(qty>0)state.inventory[key]={id:item.id,name:item.name,unit:item.unit,aisle:item.aisle,qty:Math.round(qty*100)/100};
     else delete state.inventory[key];
     // Once the user has explicitly reviewed an old yes/no item, stop asking to verify it.
     state.pantry=state.pantry.filter(id=>stockId(id)!==item.id);
     if(purchase)state.purchased=state.purchased.filter(i=>i!==purchase);
-    save();render();
+    if(!saveShoppingStock(before))return false;
+    render();return true;
   }
   function recordPurchase(item,list){
     const {key}=item;
@@ -4333,31 +4338,36 @@ function ingredientPreparationHelp(r,i,portions){
     const list=day?shoppingByMeal().find(entry=>entry.meal.day===day):null;
     const items=day?list?.items.filter(i=>i.qty>0):toBuyIngredients();
     if(!items?.length)return;
-    const before=JSON.stringify(state.purchased);
+    const snapshot=shoppingStockSnapshot(),before=JSON.stringify(state.purchased);
     for(const item of items)recordPurchase(item,list);
+    if(!saveShoppingStock(snapshot))return;
     lastIngredientBatch={scope:day||'all',before,after:JSON.stringify(state.purchased)};
     dismissedShoppingCompletion.delete(shoppingCompletionKey());
-    save();render();
+    render();
     toast(day?'Remaining ingredients for this meal moved to Bought':'Remaining ingredients for all meals moved to Bought');
   }
   function undoIngredients(day){
     if(!canUndoBatch(day||'all'))return;
+    const before=shoppingStockSnapshot();
     state.purchased=JSON.parse(lastIngredientBatch.before);
+    if(!saveShoppingStock(before))return;
     lastIngredientBatch=null;
-    save();render();toast('Ingredients back on your shopping list');
+    render();toast('Ingredients back on your shopping list');
   }
   function purchaseIngredient(key,day){
     const list=day?shoppingByMeal().find(entry=>entry.meal.day===day):null;
     const item=(day?list?.items:toBuyIngredients())?.find(i=>i.key===key&&i.qty>0);
     if(!item)return;
+    const before=shoppingStockSnapshot();
     recordPurchase(item,list);
+    if(!saveShoppingStock(before)){render();return;}
     const fromCheckbox=document.activeElement?.dataset.action==='tick-ingredient';
     dismissedShoppingCompletion.delete(shoppingCompletionKey());
-    save();render();
+    render();
     if(!focusShoppingCompletion()&&fromCheckbox)document.querySelector(`[data-shopping-list="${day||'all'}"] summary`)?.focus({preventScroll:true});
     toast(item.name+' moved to Bought · add to Pantry when home');
   }
-  function undoPurchase(key){state.purchased=state.purchased.filter(p=>p.key!==key);save();render();toast('Back on your shopping list')}
+  function undoPurchase(key){const before=shoppingStockSnapshot();state.purchased=state.purchased.filter(p=>p.key!==key);if(!saveShoppingStock(before))return;render();toast('Back on your shopping list')}
   let bulkPantrySnapshot=null;
   function openBulkPantryReview(){
     if(!state.purchased.length)return;
@@ -4386,8 +4396,7 @@ function ingredientPreparationHelp(r,i,portions){
     const p=state.purchased.find(i=>i.key===key);if(!p)return;
     // We add exactly the amount ticked as bought, not the whole original recipe requirement.
     const total=stockAmount(key)+p.qty;
-    updatePantryStock(key,total,p);
-    toast(p.name+' added to pantry');
+    if(updatePantryStock(key,total,p))toast(p.name+' added to pantry');
   }
   function renderHousehold(){return `${pageHead('BETTER TOGETHER','Your household','The people you plan and cook with.',btn(ic('settings')+' Settings','go-settings','','btn'))}<div class="setting-block"><div class="section-heading"><h2>${esc(state.name)}</h2><span class="badge-soft">Local demo</span></div><p>You can add names here to personalise this demo. You can vote for meals under “Cook tonight” by selecting a household name. Votes are saved on this phone only. Real invitations, accounts and automatic synchronisation across phones require a future backend.</p><div class="members">${state.members.map((name,i)=>`<div class="member"><div class="member-avatar">${esc(name.trim().slice(0,1).toUpperCase()||'?')}</div><span>${esc(name)}<small>${i===0?'This device':'Demo member'}</small></span>${i>0?`<button class="icon-btn" data-action="remove-member" data-index="${i}" aria-label="Remove ${esc(name)}" style="width:28px;height:28px">${ic('trash')}</button>`:''}</div>`).join('')}</div><form id="add-member-form" style="margin-top:18px;max-width:440px"><label class="field-label" for="member-name">Add a household member (demo)</label><div class="form-row"><input class="text-field" name="name" id="member-name" maxlength="40" required placeholder="First name"> <button class="btn btn-primary" type="submit">${ic('plus')} Add</button></div></form></div><div class="setting-block"><h3>Share your meal plan</h3><p>Copy a plain-text summary and send it in your family's usual messaging app. Edits will not sync automatically between devices.</p>${btn(ic('download')+' Copy meal plan','copy-plan','','btn btn-primary')} ${btn('♥ Family meal choices','go-tonight','','btn')}</div>${renderFoodPreferences()}`}
   function renderSettings(){
@@ -6144,7 +6153,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='stock-close'){document.getElementById('modal-root').innerHTML='';return}
     if(act==='stock-recipe'){openRecipeDetails(id,el);return}
     if(act==='stock-edit'){openPantryEditor(el.dataset.key);return}
-    if(act==='stock-enough'){const info=recipeStock(recipeById(id));const ing=info.details.find(i=>i.key===el.dataset.key);if(ing){updatePantryStock(ing.key,Math.max(ing.need,ing.have));openStockCheck(id);toast('Stock amount confirmed')}return}
+    if(act==='stock-enough'){const info=recipeStock(recipeById(id));const ing=info.details.find(i=>i.key===el.dataset.key);if(ing&&updatePantryStock(ing.key,Math.max(ing.need,ing.have))){openStockCheck(id);toast('Stock amount confirmed')}return}
     if(act==='cook-day'){openCookReview(day,'planner');return}
     if(act==='share-email'&&feedbackEmail){
       const panel=el.closest('.share-recipe-feedback'),field=panel.querySelector('textarea');
@@ -6314,12 +6323,12 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='undo-manual'){const m=state.manual.find(x=>x.id===id);if(m){m.checked=false;save();render();toast('Back on your shopping list')}return}
     if(act==='pantry-edit'){openPantryEditor(el.dataset.key);return}
     if(act==='pantry-close'){closePantryModal();return}
-    if(act==='pantry-enough'){const i=needsForPlan().find(x=>x.key===el.dataset.key);if(i){updatePantryStock(i.key,Math.max(i.qty,i.have));toast('Confirmed: '+i.name+' covered')}return}
+    if(act==='pantry-enough'){const i=needsForPlan().find(x=>x.key===el.dataset.key);if(i&&updatePantryStock(i.key,Math.max(i.qty,i.have))){toast('Confirmed: '+i.name+' covered')}return}
     if(act==='pantry-remove'){
       const item=state.inventory[el.dataset.key];
       if(!item)return;
       const fromStockRow=Boolean(el.closest('.pantry-stock-row'));
-      updatePantryStock(el.dataset.key,0);
+      if(!updatePantryStock(el.dataset.key,0))return;
       closePantryModal();
       if(fromStockRow){
         const heading=document.getElementById('pantry-stock-title');
@@ -6479,7 +6488,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(el.id==='picker-portions'){pickerServings=Math.max(1,Math.min(12,Number(el.value)||4));updatePickerResults();return}
     if(el.dataset.action==='tick-ingredient'){if(el.checked)purchaseIngredient(el.dataset.key,el.dataset.day);return}
-    if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){m.checked=el.checked;if(m.checked)dismissedShoppingCompletion.delete(shoppingCompletionKey());save();render();if(m.checked)focusShoppingCompletion();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
+    if(el.dataset.action==='tick-manual'){const m=state.manual.find(x=>x.id===el.dataset.id);if(m){const before=shoppingStockSnapshot();m.checked=el.checked;if(!saveShoppingStock(before)){render();return;}if(m.checked)dismissedShoppingCompletion.delete(shoppingCompletionKey());render();if(m.checked)focusShoppingCompletion();toast(m.checked?'Moved to Bought':'Back on your shopping list')}return}
     if(el.id==='vote-person'){state.votePerson=state.members.includes(el.value)?el.value:state.members[0];save();render();return}
     if(el.id==='retailer'){state.retailer=el.value;save();return}
     if(el.id==='budget'){
@@ -6529,14 +6538,15 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(e.target.id==='bulk-pantry-form'){
       e.preventDefault();if(!bulkPantrySnapshot)return;
       const form=new FormData(e.target),amounts=bulkPantrySnapshot.map((p,index)=>Number(form.get('qty-'+index)));
+      const before=shoppingStockSnapshot();
       const count=applyBulkPantry(bulkPantrySnapshot,amounts);
       if(count<0){toast('Shopping changed or an amount is invalid. Close and review again.');return;}
       if(!count){toast('Enter an amount for at least one item');return;}
-      const saved=save();closeBulkPantryReview();render();if(saved)toast(count+' bought item'+(count===1?'':'s')+' added to Pantry');return;
+      if(!saveShoppingStock(before))return;closeBulkPantryReview();render();toast(count+' bought item'+(count===1?'':'s')+' added to Pantry');return;
     }
     if(e.target.id==='pantry-stock-form'){
       e.preventDefault();const n=Number(new FormData(e.target).get('quantity'));if(!Number.isFinite(n)||n<0||n>100000){toast('Enter a valid quantity');return}
-      updatePantryStock(e.target.dataset.key,n);closePantryModal();toast('Pantry quantity saved');return;
+      if(updatePantryStock(e.target.dataset.key,n)){closePantryModal();toast('Pantry quantity saved');}return;
     }
     if(e.target.id==='pantry-add-form'){
       e.preventDefault();const data=new FormData(e.target),name=String(data.get('name')||'').trim(),qty=Number(data.get('quantity')),requestedUnit=String(data.get('unit')||'whole');
@@ -6551,15 +6561,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(matches.length&&!match){toast('Select the recipe unit: '+matches.map(x=>x.unit).join(' or '));return}
       if(!match){const id='custom-'+name.toLocaleLowerCase('en-GB').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'custom-item';const key=pantryKey(id,requestedUnit);match={key,id,name:name.slice(0,70),unit:requestedUnit,aisle:'Other'};}
       if(products.length===1)match={...match,name:products[0].name};
+      const before=shoppingStockSnapshot();
       const total=stockAmount(match.key)+(match.unit===norm.unit?norm.qty:qty);
       if(!state.inventory)state.inventory={};
       state.inventory[match.key]={id:match.id,name:match.name,unit:match.unit,aisle:match.aisle,qty:Math.round(total*100)/100};
       state.pantry=state.pantry.filter(id=>stockId(id)!==match.id);
       if(e.target.dataset.manualId)state.manual=state.manual.filter(m=>m.id!==e.target.dataset.manualId);
-      const saved=save();closePantryModal();render();if(saved)toast('Added to pantry');return;
+      if(!saveShoppingStock(before))return;closePantryModal();render();toast('Added to pantry');return;
     }
 
-    if(e.target.id==='add-item-form'){e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')||'').trim(),qty=String(form.get('qty')||'').trim();if(!name)return;state.manual.push({id:'m-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:name.slice(0,65),qty:qty.slice(0,30),checked:false});save();render();toast('Extra item added')}
+    if(e.target.id==='add-item-form'){e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')||'').trim(),qty=String(form.get('qty')||'').trim();if(!name)return;const before=shoppingStockSnapshot();state.manual.push({id:'m-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:name.slice(0,65),qty:qty.slice(0,30),checked:false});if(!saveShoppingStock(before))return;render();toast('Extra item added')}
     if(e.target.id==='add-member-form'){e.preventDefault();const name=String(new FormData(e.target).get('name')||'').trim();if(!name)return;if(state.members.some(member=>member.toLowerCase()===name.toLowerCase())){toast('Use a different name or nickname');return}if(state.members.length>=12){toast('Maximum 12 demo members');return}state.members.push(name.slice(0,40));save();render();toast('Demo member added')}
   });
   window.addEventListener('keydown',e=>{
