@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={selectDay:d=>plannerDay=d,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,sauceFor,renderPlanner,picker:(f)=>{selectedPickerTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedPickerTabs,tab);pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{selectedRecipeTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedRecipeTabs,tab);search=q;return recipeResults()},renderRecipeSearch,taskHeat,taskInternalTemperature,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={selectDay:d=>plannerDay=d,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,stockRow,sauceFor,renderPlanner,picker:(f)=>{selectedPickerTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedPickerTabs,tab);pickerQuery="";return filteredPickerRecipes()},browse:(f,q="")=>{selectedRecipeTabs.clear();for(const tab of [f].flat())toggleRecipeTab(selectedRecipeTabs,tab);search=q;return recipeResults()},renderRecipeSearch,taskHeat,taskInternalTemperature,reminders:reminderOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -240,9 +240,24 @@ listeners.change({target:{hasAttribute:()=>false,dataset:{cookingMethod:'true'},
 assert.equal(a.getState().plan.Sunday.id, tunaJacket.id);
 assert(!a.shop().some(item => item.id === 'olive-oil'));
 
+// Test the combined shopping list against each canonical ingredient at its original yield.
+// Dedicated shopping tests independently check conversions and alias identities.
+function assertShoppingScale(recipe,portions,shopping){
+ const expected=new Map();
+ for(const ingredient of recipe.ingredients){
+  if(ingredient[4]==='Kitchen'||ingredient[5])continue;
+  const base=a.stockRow(recipe,ingredient,recipe.servings);
+  const scaled=a.stockRow(recipe,ingredient,portions);
+  assert.equal(scaled.key,base.key,recipe.id+' unstable shopping identity');
+  assert(Math.abs(scaled.qty-base.qty*(recipe.fixedBatch?1:portions/recipe.servings))<1e-8,recipe.id+' ingredient portion scaling: '+base.key);
+  const prior=expected.get(base.key)||0;expected.set(base.key,prior+scaled.qty);
+ }
+ assert.equal(shopping.length,expected.size,recipe.id+' shopping item count');
+ for(const [key,qty] of expected){const item=shopping.find(row=>row.key===key);assert(item,recipe.id+' missing '+key);assert(Math.abs(item.qty-qty)<1e-8,recipe.id+' combined quantity '+key);}
+}
 for (const r of everyday) {
   assert.equal(r.servings, 2);
-  assert.equal(r.reviewStatus, 'Kitchen test pending');
+  assert.equal(r.reviewStatus,r.fromScratch?'From-scratch method updated · Kitchen test pending':'Kitchen test pending');
   assert(r.firstPrep.length > 0);
   const ingredients = r.ingredients.map(([key]) => key).sort();
   assert.deepEqual(Object.keys(r.prep).sort(), Array.from(ingredients));
@@ -256,10 +271,7 @@ for (const r of everyday) {
     }
     a.getState().plan = {Monday: {id: r.id, servings: portions}};
     const shopping = a.shop();
-    for (const [key, , quantity, unit] of r.ingredients) {
-      const expected = (unit === 'tsp' ? quantity / 3 : quantity) * portions / 2;
-      assert.equal(shopping.find(item => item.id === key)?.qty, expected, r.id + ' / ' + key);
-    }
+    assertShoppingScale(r,portions,shopping);
   }
 }
 
@@ -279,7 +291,7 @@ for(const r of added){
   for(const i of nutrition.ingredients)if(!i.entry||i.amount===null)missingNutrition.add(i.name);
  }
  a.getState().plan={Monday:{id:r.id,servings:4}};a.getState().cooked={};
- const shopping=a.shop();for(const i of r.ingredients.filter(i=>i[0]!=='water'))assert(shopping.some(s=>s.id===i[0]),r.id+' missing shopping item '+i[0]);
+ assertShoppingScale(r,4,a.shop());
  if(r.fixedBatch){
   assert(r.batchNote.includes('four'));assert(r.beginnerTasks[0].instructions.includes('minimum and maximum'));
   const cooking=r.beginnerTasks.find(t=>t.title==='Cook on LOW');assert(cooking);assert(cooking.instructions.includes('Do not use WARM'));
@@ -350,7 +362,7 @@ async function verifyChickenCuts(){
   assert.equal(amounts.lemon,1);
   assert.equal(amounts.garlic,3);
   assert.equal(amounts.cucumber,.5);
-  assert.equal(amounts['ground-cumin'],.25);
+  assert.equal(amounts.cumin,.25);
  }
 
  const mixed='Bake at 200°C for 20 minutes, then check the centre reaches 75°C for 30 seconds.';
