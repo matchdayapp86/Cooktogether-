@@ -146,6 +146,27 @@
    revise(r,last,pos<0?finalText+' '+finish:finalText.slice(0,pos)+finish+' '+finalText.slice(pos));
  }
 
+ // Coordinate packet rice with the existing pan timers. Keep examples out of the fixed timer list.
+ {
+   const r=find('turkey-mushroom-stroganoff'),[brown,sauce,finish]=r.beginnerTasks;
+   const plan='Check the rice packet timing, including any rest. Allow time to heat the water in a separate saucepan. Follow the rice packet directions. For a 25-minute total, start the rice as you begin frying the turkey. For a longer total, start it earlier. For a shorter total, count back from serving. The onion, mushrooms, simmer and cream together take roughly a further twenty minutes';
+   revise(r,0,plan+' '+brown.instructions.replace('Cook the rice as directed on the packet. ',''),
+     {title:'Plan the rice and brown the turkey',riceCountdown:true,tools:[...brown.tools,'Plate'],
+      check:'The turkey is browned and set aside to finish cooking in the sauce.',
+      handoff:'Start the onion straight away. For a 20-minute rice total, start the rice with the onion. If your rice is already cooking, keep its timer running.'});
+   const cue='Check the rice packet timing. If the rice is already cooking, keep its timer running. Otherwise, count cooking and resting time together. For a 20-minute total, start with the onion. For a 15-minute total, start with the mushrooms. For a 10-minute total, start with 2:00 left on the mushroom timer. Follow the packet directions and time any rest separately.';
+   revise(r,1,cue+' '+sauce.instructions,{riceCountdown:true,uses:[...sauce.uses,'rice'],tools:[...sauce.tools,'Saucepan'],
+     handoff:'Check the rice when its timer rings. Once the turkey passes the temperature check, lower the heat for the cream.'});
+   revise(r,2,finish.instructions.replace('Serve over the drained rice.','Check the rice is tender and has rested as directed. Drain if needed, then serve the stroganoff over the rice.'),{uses:[...finish.uses,'rice'],tools:[...finish.tools,'Fork'],check:'The sauce is smooth and hot and the rice is tender.'});
+ }
+ {
+   const r=find('beef-pepper-peanut-satay-rice'),[prep,fry]=r.beginnerTasks;
+   const mix=prep.instructions.match(/In a jug,.*?until smooth\./)?.[0]||prep.instructions;
+   const cue='Plan on a 9–11-minute cooking time for one batch of beef including the peppers and sauce. Add a 4–5-minute allowance per extra batch.';
+   revise(r,0,mix+' Check the rice packet timing, including any rest. Follow the packet directions in a separate saucepan. '+cue+' Start whichever takes longer first. For 10-minute rice and one batch, start both together. For 10-minute rice and two batches, start the rice as the second batch goes in.',
+     {title:'Mix the sauce and plan the rice',riceCountdown:true,handoff:'If the rice takes longer, start frying when the time left on the rice matches your estimate for the beef, peppers and sauce. Otherwise, move on to frying now.'});
+   revise(r,1,fry.instructions.replace('Add the peppers','Check the rice packet timing as you fry. If you delayed the rice, start it when its cooking and resting time matches the time left for the beef, peppers and sauce. Keep any existing rice timer running. After the last batch, add the peppers'),{riceCountdown:true,uses:[...fry.uses,'rice'],tools:[...fry.tools,'Saucepan']});
+ }
  // Keep the potato timer next to the action that starts it in these shared methods.
  for(const r of window.COOK_RECIPES){
    const [side,main,end]=r.beginnerTasks||[];
