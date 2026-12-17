@@ -144,7 +144,8 @@ assert.deepEqual(noAppliances.map(r=>r.id).sort(),Array.from(a.recipes,r=>equipm
 assert(noAppliances.every(r=>equipment.supports(r,[])));
 assert(noAppliances.some(r=>extra(r.id)),'Appliance-free drinks and accompaniments must remain available');
 const everydayWithoutAppliances=Array.from(a.picker('Everyday Meals'),r=>r.id);
-for(const id of ['garlic-mayo-chicken-salad-wraps','ham-cheddar-pickle-baguettes','falafel-hummus-wraps','breakfast-carrot-cinnamon-overnight-oats','breakfast-apple-peanut-pittas','lunch-lemon-chickpea-crunch-pittas'])assert(everydayWithoutAppliances.includes(id),id+' missing from appliance-free meals');
+for(const id of ['ham-cheddar-pickle-baguettes','breakfast-carrot-cinnamon-overnight-oats','breakfast-apple-peanut-pittas','lunch-lemon-chickpea-crunch-pittas'])assert(everydayWithoutAppliances.includes(id),id+' missing from appliance-free meals');
+for(const id of ['garlic-mayo-chicken-salad-wraps','falafel-hummus-wraps']){assert(!everydayWithoutAppliances.includes(id),id+' now cooks from raw ingredients');assert(!equipment.supports(a.resolve(id),[]));assert(equipment.supports(a.resolve(id),['hob']));}
 assert.deepEqual(everydayWithoutAppliances.slice().sort(),noAppliances.filter(r=>r.tags.includes('Everyday Meals')).map(r=>r.id).sort());
 a.getState().useApplianceFilter=false;
 assert.equal(a.picker('All').length,a.recipes.length);
