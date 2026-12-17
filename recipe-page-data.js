@@ -647,6 +647,9 @@
     chickpeas: 0.55 / 0.24, 'chilli-flakes': 38, 'chilli-powder': 26, chipotle: 19,
     'chocolate-chips': 15, 'chopped-tomatoes': 0.47 / 0.4, chorizo: 12,
     'cinnamon-stick': 80, cinnamon: 26, cocoa: 15, cod: 18,
+    // Raw beetroot and dry quinoa: Tesco non-promotional pack prices, checked 2026-12-17.
+    // https://www.tesco.com/shop/en-GB/products/281055891 (450g) and /292010305 (300g).
+    beetroot: 2.20 / 0.45, quinoa: 3.10 / 0.30,
     'cooked-beetroot': 2.8, 'cooked-chicken': 15, 'cooked-ham': 10,
     'cooked-pork-sausages': 7, 'cooked-quinoa': 7, 'cooked-rice': 3.2, 'corned-beef': 10.5,
     cornflour: 6, 'cottage-cheese': 5, courgette: 3, couscous: 2.2, 'cream-cheese': 6,

@@ -171,6 +171,12 @@ assert.match(a.render(gnocchiTray, 1), /Turn halfway through at 9 minutes/);
 assert(cardIds(a.browse('Everyday Meals', 'tuna and pasta')).includes('tuna-sweetcorn-pasta-salad'));
 
 const {recipeCost} = sandbox.window.CookRecipeCosts;
+// Raw and dry ingredients must be priced in the quantities bought, not cooked weights.
+for(const [id,grams,price] of [['beetroot',450,2.20],['quinoa',300,3.10]]){
+ const reference={id:'cost-reference',servings:2,ingredients:[[id,id,grams,'g','Produce']]};
+ assert(Math.abs(recipeCost(reference,2)-price)<1e-9,id+' missing raw ingredient cost');
+ assert(Math.abs(recipeCost(reference,4)-price*2)<1e-9,id+' cost scaling');
+}
 for (const recipe of a.recipes) {
   for (const portions of [1, recipe.servings, 12]) {
     assert(recipeCost(recipe, portions) > 0, 'Missing estimate for ' + recipe.id);
