@@ -1,0 +1,20 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync('app.js','utf8');
+const start=source.indexOf('  function shoppingStockSnapshot'),end=source.indexOf('  let bulkPantrySnapshot',start);
+assert(start>=0&&end>start,'Shopping storage functions present');
+const run=new Function(`let state={inventory:{},pantry:[],purchased:[],manual:[]},ok=false,messages=[],renders=0;
+const item={key:'a',id:'a',name:'Apple',qty:2,unit:'whole',aisle:'Fruit'};
+const save=()=>ok,render=()=>renders++,toast=m=>messages.push(m),stockId=x=>x,catalogByKey=()=>item,needsForPlan=()=>[],toBuyIngredients=()=>[item],shoppingByMeal=()=>[],dismissedShoppingCompletion=new Set(),shoppingCompletionKey=()=>'all',document={activeElement:null},focusShoppingCompletion=()=>false;
+${source.slice(start,end)}
+const results=[];const check=(name,b)=>{if(!b)throw Error(name);results.push(name)};
+purchaseIngredient('a');check('failed individual purchase rolls back',state.purchased.length===0&&messages.length===0);
+buyIngredients('');check('failed bulk purchase rolls back',state.purchased.length===0&&!lastIngredientBatch&&messages.length===0);
+ok=true;buyIngredients('');check('successful bulk purchase',state.purchased[0].qty===2&&!!lastIngredientBatch&&messages.length===1);
+ok=false;undoIngredients('');check('failed batch undo preserves undo option',state.purchased[0].qty===2&&!!lastIngredientBatch&&messages.length===1);
+undoPurchase('a');check('failed individual undo preserves purchase',state.purchased[0].qty===2&&messages.length===1);
+const p=state.purchased[0];check('failed pantry transfer rolls back both lists',!updatePantryStock('a',2,p)&&state.purchased[0].qty===2&&!state.inventory.a);
+ok=true;check('successful pantry transfer',updatePantryStock('a',2,state.purchased[0])&&state.purchased.length===0&&state.inventory.a.qty===2);
+ok=false;check('failed pantry removal preserves stock',!updatePantryStock('a',0)&&state.inventory.a.qty===2);
+ok=true;check('successful pantry removal',updatePantryStock('a',0)&&!state.inventory.a);
+return results;`);
+const results=run();assert.equal(results.length,9);console.log('PASS: '+results.join('; '));
