@@ -51,3 +51,6 @@ jobs:
       - name: Delayed timer notification regression
         if: ${{ !cancelled() }}
         run: node tests/timer-notifications.cjs
+      - name: Alarm volume and audio envelope regression
+        if: ${{ !cancelled() }}
+        run: node tests/alarm-volume.cjs

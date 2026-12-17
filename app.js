@@ -822,7 +822,7 @@ for(const timer of beginnerTimers){
 }
 let beginnerAudio=null;
 const BEGINNER_VOLUME_KEY='cookTogetherBeginnerAlarmVolume1';
-let beginnerAlarmVolume=75;
+let beginnerAlarmVolume=100;
 try{
  const v=localStorage.getItem(BEGINNER_VOLUME_KEY);
  if(v!==null&&Number.isFinite(Number(v))) beginnerAlarmVolume=Math.max(0,Math.min(100,Number(v)));
@@ -902,7 +902,13 @@ function playBeginnerAlarm(id){
    const at=beginnerAudio.currentTime+0.03+ding*0.8;
    const osc=beginnerAudio.createOscillator(),gain=beginnerAudio.createGain();
    osc.type='triangle';osc.frequency.setValueAtTime([880,1046.5,1318.5][ding],at);
-   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(0.8*beginnerAlarmVolume/100,at+0.012);gain.gain.exponentialRampToValueAtTime(0.001,at+0.65);
+   // Keep the same three-note timing, but hold the tone so it carries over kitchen noise.
+   // The peak stays below full scale; the user's volume setting and mute still apply.
+   const peak=0.95*beginnerAlarmVolume/100;
+   gain.gain.setValueAtTime(0,at);
+   gain.gain.linearRampToValueAtTime(peak,at+0.012);
+   gain.gain.linearRampToValueAtTime(peak*0.85,at+0.38);
+   gain.gain.exponentialRampToValueAtTime(0.001,at+0.65);
    osc.connect(gain);gain.connect(beginnerAudio.destination);nodes.push(osc);
    osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch{}if(beginnerAlarmNodes.get(id)===nodes&&osc===nodes[nodes.length-1])beginnerAlarmNodes.delete(id);};
    osc.start(at);osc.stop(at+0.7);
