@@ -50,14 +50,14 @@ for(const r of [ovenButty,ovenMuffin,ovenEnglish]){
  assert.match(r.steps[r===ovenEnglish?2:1],/thinner rashers for about 10–15 minutes/);
  assert.match(r.steps[r===ovenEnglish?2:1],/thicker rashers for about 12–20 minutes/);
  const guide=a.render(r,r===ovenEnglish?2:1);
- assert.match(guide,/data-seconds="600"[^>]*>[^<]*Check at 10 minutes \(range 10–15 minutes\) \+ 1 action reminder/);
- assert.match(guide,/data-seconds="720"[^>]*>[^<]*Check at 12 minutes \(range 12–20 minutes\) \+ 1 action reminder/);
+ assert.match(guide,/data-seconds="600"[^>]*>[^<]*Check at 10 minutes · Bake thinner rashers \(range 10–15 minutes\) \+ 1 action reminder/);
+ assert.match(guide,/data-seconds="720"[^>]*>[^<]*Check at 12 minutes · Bake thicker rashers \(range 12–20 minutes\) \+ 1 action reminder/);
  assert.match(guide,/Turn the bacon at 5 minutes/);
  assert.match(guide,/Turn the bacon at 6 minutes/);
  a.show(r.id);
  assert.match(elements.app.innerHTML,/<ol class="steps-list">.*thinner rashers for about 10–15 minutes.*thicker rashers for about 12–20 minutes/);
 }
-assert.match(a.render(ovenEnglish,2),/Start timer · 15 minutes<\/button>/);
+assert.match(a.render(ovenEnglish,2),/data-seconds="900"[^>]*>[^<]*Start timer · 15 minutes[^<]*sausage tray[^<]*<\/button>/);
 const hobEnglish=b.changed(a.resolve('breakfast-full-english'),'method','hob');
 assert.match(hobEnglish.steps[0],/Use the hob for the sausages, bacon, eggs/);
 assert.match(hobEnglish.steps[2],/Fry for about 15–20 minutes/);

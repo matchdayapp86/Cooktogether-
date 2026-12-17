@@ -788,7 +788,8 @@ function renderTaskReminders(r,task,index,options){
  if(!options.length)return '';
  const buttons=options.map(option=>{
    const actions=taskTimerActions(r,task,option);
-   const label=(option.range?'Check at ':'Start timer · ')+(option.timerName||option.label);
+   const subject=option.timerName?.startsWith(option.rangeLabel+' · ')?option.timerName.slice(option.rangeLabel.length):option.timerName?' · '+option.timerName:'';
+   const label=option.range?'Check at '+option.label+subject:'Start timer · '+(option.timerName||option.label);
    const turns=actions.length?' + '+actions.length+' action reminder'+(actions.length===1?'':'s'):'';
    const stir=simmerStirAllowed(r,task,option)?' + stir every 3 min':'';
    return `<button type="button" class="btn btn-sm beginner-timer-start" data-action="beginner-start-timer" data-seconds="${option.seconds}" data-task-index="${index}" data-action-index="${option.actionIndex}" data-timer-suffix="${esc(option.idSuffix||'')}">⏱ ${esc(label)}${option.range?' (range '+esc(option.rangeLabel)+')':''}${turns}${stir}</button>`;
