@@ -1082,19 +1082,21 @@ function tickBeginnerTimers(){
  }else if(!overdue.length)stopDueAlarmIfAllStopped();
  document.querySelectorAll('[data-beginner-timer]').forEach(el=>{
   const t=beginnerTimers.find(t=>t.id===el.dataset.beginnerTimer);
-  if(t)el.textContent=timerText(t,now);
+  if(t){const label=timerText(t,now);if(el.textContent!==label)el.textContent=label;}
  });
 }
 setInterval(tickBeginnerTimers,500);
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'){
    // If the browser suspended audio while away, sound again for still-unacknowledged overdue reminders.
-   beginnerLastAlarmAt=0;
+   if(Date.now()-beginnerLastAlarmAt>1500)beginnerLastAlarmAt=0;
    if(beginnerTimers.length)armBeginnerAudio();
    tickBeginnerTimers();
  }
 });
-window.addEventListener('pageshow',()=>{if(beginnerTimers.some(t=>t.deadline<=Date.now())){beginnerLastAlarmAt=0;tickBeginnerTimers();}});
+window.addEventListener('pageshow',()=>{
+ if(document.visibilityState==='visible'&&beginnerTimers.some(t=>t.deadline<=Date.now()))tickBeginnerTimers();
+});
 function stepTools(tools,optionalThermometer){
  const list=new Set(tools.filter(Boolean).map(tool=>equipmentLabel(tool,optionalThermometer)));
  if(list.has('Non-slip board and knife')){
@@ -2916,7 +2918,7 @@ function ingredientPreparationHelp(r,i,portions){
   const planDayName=day=>currentDay(new Date(planDate(day)+'T12:00:00'));
   const calendarDayLabel=day=>planDayName(day)+' '+shortPlanDate.format(new Date(planDate(day)+'T12:00:00'));
   const planDayLabel=day=>calendarDayLabel(day)+' · '+slotType(day);
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{queueMicrotask(()=>toast('Changes could not be saved. Check your browser storage before leaving.'));return false}};
+  const save=(next=state)=>{try{localStorage.setItem(KEY,JSON.stringify(next));return true}catch{queueMicrotask(()=>toast('Changes could not be saved. Check your browser storage before leaving.'));return false}};
   function reconcilePlanDates(data,now=new Date()){
     const today=localDateKey(now);
     let changed=false;
@@ -3985,14 +3987,27 @@ function ingredientPreparationHelp(r,i,portions){
   // A sauce belongs to the day/recipe, not to a detached manually entered shopping item.
   let saucePromptDay=null;
   function closePlanSaucePrompt(){saucePromptDay=null;document.getElementById('modal-root').innerHTML=''}
+  // Commit the plan and dependent records together, including when storage is full.
+  function saveMealChange(day,meal,clearCooked=true,related={}){
+    const plan={...state.plan},cooked={...state.cooked};
+    if(meal)plan[day]=meal;else delete plan[day];
+    if(clearCooked)delete cooked[day];
+    const changes={...related,plan,cooked};
+    if(!save({...state,...changes}))return false;
+    Object.assign(state,changes);
+    return true;
+  }
   function setPlannedSauce(day,enabled){
     const p=state.plan[day],r=recipeById(p?.id);
     if(!p||!sauceFor(r)||state.cooked?.[day])return false;
-    p.sauceEnabled=!!enabled;
-    if(enabled)state.manual=state.manual.filter(m=>m.checked||!String(m.sauceKey||'').startsWith(r.id+'|'));
-    const guide=state.cookAlong?.[day+'|'+r.id];
-    if(guide)setGuideSauceFlag(r,guide,!!enabled);
-    save();return true;
+    const related={},key=day+'|'+r.id;
+    if(enabled)related.manual=state.manual.filter(m=>m.checked||!String(m.sauceKey||'').startsWith(r.id+'|'));
+    if(state.cookAlong?.[key]){
+      const guide={...state.cookAlong[key]};
+      setGuideSauceFlag(r,guide,!!enabled);
+      related.cookAlong={...state.cookAlong,[key]:guide};
+    }
+    return saveMealChange(day,{...p,sauceEnabled:!!enabled},false,related);
   }
   function openPlanSaucePrompt(day){
     const p=state.plan[day],r=recipeById(p?.id),s=sauceFor(r);
@@ -5770,8 +5785,15 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     updatePickerResults();
     if(snapshot){
       const categories=document.querySelector('#picker-categories details');if(categories)categories.open=!!snapshot.categoriesOpen;
-      const scroll=document.getElementById('picker-scroll');if(scroll)scroll.scrollTop=snapshot.scrollTop||0;
-      const target=[...document.querySelectorAll('.picker-recipe-link')].find(el=>el.dataset.id===snapshot.id);target?.focus({preventScroll:true});
+      const scroll=document.getElementById('picker-scroll'),top=Math.max(0,Number(snapshot.scrollTop)||0);
+      const target=[...document.querySelectorAll('.picker-recipe-link')].find(el=>el.dataset.id===snapshot.id);
+      (target||scroll)?.focus({preventScroll:true});
+      if(scroll){
+        scroll.scrollTop=top;
+        window.requestAnimationFrame?.(()=>{
+          if(scroll.isConnected&&pickerDay===day&&Math.abs(scroll.scrollTop-top)>1)scroll.scrollTop=top;
+        });
+      }
       return;
     }
     document.getElementById('picker-title')?.setAttribute('tabindex','-1');
@@ -6167,9 +6189,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
           return;
         }
         const previous=state.plan[day],same=previous?.id===id;
-        state.plan[day]={id,servings:recipe.fixedBatch?recipe.servings:servings,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)};
-        delete state.cooked[day];
-        plannerDay=dayForSlot(day);save();
+        if(!saveMealChange(day,{id,servings:recipe.fixedBatch?recipe.servings:servings,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)}))return;
+        plannerDay=dayForSlot(day);
         navigate('planner');
         if(sauceFor(recipe)&&!same)openPlanSaucePrompt(day);
         else toast('Added '+recipe.title+' for '+planDayLabel(day));
@@ -6213,8 +6234,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       const portions=recipe.fixedBatch?recipe.servings:Number(document.getElementById(quick?'meal-portions-top':'meal-portions').value);
       const previous=state.plan[day],same=previous?.id===id;
       if(recipe.drink&&previous&&!same&&!window.confirm('Replace '+recipeById(previous.id).title+' on '+planDayLabel(day)+' with just this drink? Choose Cancel to keep your meal.'))return;
-      state.plan[day]={id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)};
-      delete state.cooked[day];pendingDay=null;save();
+      if(!saveMealChange(day,{id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)}))return;
+      pendingDay=null;
       const showPlan=()=>{
         plannerDay=dayForSlot(day);
         navigate('planner');
@@ -6227,8 +6248,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='plan-sauce-no'){closePlanSaucePrompt();toast('Meal planned without extra sauce');return}
     if(act==='plan-sauce-yes'){const d=saucePromptDay;if(d&&setPlannedSauce(d,true)){closePlanSaucePrompt();render();toast('Sauce included in shopping list')}return}
     if(act==='plan-sauce-toggle'){const p=state.plan[day];if(p&&setPlannedSauce(day,!p.sauceEnabled)){render();toast(p.sauceEnabled?'Sauce included in shopping list':'Sauce removed from shopping list')}return}
-    if(act==='remove-day'){delete state.plan[day];delete state.cooked[day];save();render();toast('Meal removed for '+planDayLabel(day));return}
-    if(act==='portion-minus'||act==='portion-plus'){const p=state.plan[day];if(p){if(state.cooked?.[day]){toast('This meal is marked cooked; change it to plan another meal.');return}if(recipeById(p.id)?.fixedBatch){toast('This recipe is a fixed batch. Choose the recipe again to make another batch.');return}p.servings=Math.max(1,Math.min(12,p.servings+(act==='portion-plus'?1:-1)));save();render()}return}
+    if(act==='remove-day'){if(!saveMealChange(day,null))return;render();toast('Meal removed for '+planDayLabel(day));return}
+    if(act==='portion-minus'||act==='portion-plus'){const p=state.plan[day];if(p){if(state.cooked?.[day]){toast('This meal is marked cooked; change it to plan another meal.');return}if(recipeById(p.id)?.fixedBatch){toast('This recipe is a fixed batch. Choose the recipe again to make another batch.');return}const servings=Math.max(1,Math.min(12,p.servings+(act==='portion-plus'?1:-1)));if(saveMealChange(day,{...p,servings},false))render()}return}
     if(act==='pantry-add'){openPantryAdd();return}
     if(act==='pantry-suggest'){selectPantryProduct(el.dataset.productId);return}
     if(act==='shopping-completion-add'){
