@@ -3893,11 +3893,11 @@ function ingredientPreparationHelp(r,i,portions){
     return /[,+]/.test(query)&&!exactTitle?terms:[];
   }
   // Keep the existing order within each group, including nutrition and Budget sorts.
-  function recipeBrowseRank(recipe){
+  function recipeBrowseRank(recipe,tabs=selectedRecipeTabs){
     const section=mealSection(recipe);
     const drink=recipe.drink||recipe.category==='Drinks'||DRINK_TABS.includes(section);
     if(!drink&&!ACCOMPANIMENT_TABS.includes(section))return 0;
-    return selectedRecipeTabs.has(section)||(drink&&selectedRecipeTabs.has('Drinks'))?-1:1;
+    return tabs.has(section)||(drink&&tabs.has('Drinks'))?-1:1;
   }
   // One shuffle per app load, shared across all visits to Recipes.
   let browseOrder=null;
@@ -3926,7 +3926,7 @@ function ingredientPreparationHelp(r,i,portions){
       }
       browseOrder=new Map(meals.concat(extras).map((id,i)=>[id,i]));
     }
-    return list.slice().sort((a,b)=>(browseOrder.get(a.id)??Infinity)-(browseOrder.get(b.id)??Infinity));
+    return list.slice().sort((a,b)=>recipeBrowseRank(a)-recipeBrowseRank(b)||((browseOrder.get(a.id)??Infinity)-(browseOrder.get(b.id)??Infinity)));
   }
   function recipeResults(){
     const query=search.trim().toLocaleLowerCase('en-GB');
@@ -5698,7 +5698,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
   function filteredPickerRecipes(){
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
-    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>recipeMatchesSearch(r,q));
+    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a,selectedPickerTabs)-recipeBrowseRank(b,selectedPickerTabs));
   }
   function pickerCard(r,nutritionLabel=''){
     const planned=recipeById(state.plan[pickerDay]?.id);
@@ -5744,7 +5744,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   }
   function pickerResults(list){
     if(!list.length)return `<div class="picker-empty"><span aria-hidden="true">🥗</span><h3>No matching meals yet</h3><p>Try another search or remove a filter.</p><button class="picker-reset" type="button" data-action="picker-reset">Clear search and filters</button></div>`;
-    if(pickerNutritionSort)return window.CookNutrition.sortRecipes(list,pickerNutritionSort).map(({recipe,nutritionLabel})=>pickerCard(recipe,nutritionLabel)).join('');
+    if(pickerNutritionSort)return window.CookNutrition.sortRecipes(list,pickerNutritionSort).sort((a,b)=>recipeBrowseRank(a.recipe,selectedPickerTabs)-recipeBrowseRank(b.recipe,selectedPickerTabs)).map(({recipe,nutritionLabel})=>pickerCard(recipe,nutritionLabel)).join('');
     return list.map(recipe=>pickerCard(recipe)).join('');
   }
   function updatePickerResults(scrollTop=false){

@@ -131,7 +131,10 @@ assert.equal(equipment.match(a.resolve('chicken-roast'),['air']),null);
 assert.equal(a.validate(a.defaults()).appliances,null);
 assert.deepEqual(Array.from(a.validate({...a.defaults(),appliances:['bad','air','air','hob']}).appliances),['hob','air']);
 a.getState().appliances=['air'];
-assert.deepEqual(cardIds(a.browse('All')),Array.from(a.picker('All'),r=>r.id));
+const airBrowse=cardIds(a.browse('All')),airPicker=Array.from(a.picker('All'),r=>r.id);
+assert.deepEqual(airBrowse.slice().sort(),airPicker.slice().sort(),'Recipe browsing and picker must offer the same eligible recipes');
+const extra=id=>{const r=a.resolve(id);return r.drink||r.category==='Drinks'||['Sauces','Dips','Dressings','Smoothies','Milkshakes','Mocktails'].includes(r.mealType);};
+for(const ids of [airBrowse,airPicker]){let seenExtra=false;for(const id of ids){if(extra(id))seenExtra=true;else assert(!seenExtra,id+' appears after an unselected sauce or drink');}}
 assert.equal(a.picker('All').filter(r=>r.id.startsWith('sausage-mash')).length,0);
 a.getState().appliances=['hob','air'];
 assert(a.picker('Quick').some(r=>r.id==='sausage-mash-beans~air'));

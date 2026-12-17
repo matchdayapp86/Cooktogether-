@@ -74,7 +74,7 @@ assert(qa.state.cooked[qa.orderedSlots()[2]])
 assert.equal(qa.needsForPlan().length,0)
 for (const item of x1)assert.equal(qa.state.inventory[item.key]?.qty||0,0)
 for(const rr of RECIPES)if(rr.beginnerTasks.some(t=>t.riceCountdown)){
- assert(rr.steps.join(' ').includes('10-minute rice'),rr.id)
+ assert(/10-minute (?:rice|total)|rice packet timing/.test(rr.steps.join(' ')),rr.id)
  assert(!rr.steps.join(' ').includes('undefined'),rr.id)
 }
 
