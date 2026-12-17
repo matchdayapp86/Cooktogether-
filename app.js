@@ -5278,9 +5278,12 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       'Food thermometer (optional)':tool;
   }
   function prepEquipmentSection(tools,note='',optionalThermometer=false){
+    // Distinct source labels can become identical after optional-thermometer formatting.
+    // Keep counted and explicitly separate equipment intact; remove only identical display names.
+    const labels=[...new Map(tools.map(tool=>{const label=equipmentLabel(tool,optionalThermometer);return [label.trim().toLowerCase(),label];})).values()];
     return `<section class="beginner-equipment ready-equipment" aria-labelledby="prep-equipment-title">
       <h4 id="prep-equipment-title">Equipment for this recipe</h4>
-      <ul>${tools.map(tool=>`<li>${esc(equipmentLabel(tool,optionalThermometer))}</li>`).join('')}</ul>
+      <ul>${labels.map(label=>`<li>${esc(label)}</li>`).join('')}</ul>
       ${tools.some(tool=>/thermometer|probe/i.test(tool))?'<p>Use a food thermometer if you have one. The cooking steps also explain what to check without one.</p>':''}
       ${note?`<p>${esc(note)}</p>`:''}
     </section>`;

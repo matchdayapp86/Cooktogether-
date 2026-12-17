@@ -37,7 +37,7 @@ for(const o of opts)assert.ok(o.seconds>0)
 for(const n of [1,2,3]){
 let prev=qa.timers().map(t=>t.deadline);qa.extendBeginnerTimer(qa.timers()[2].id,n);assert.deepEqual(qa.timers().map((t,i)=>t.deadline-prev[i]),[0,0,n*60000,0,0])
 }
-let x=qa.shuffledBrowseList([...RECIPES]), y=qa.shuffledBrowseList([...RECIPES]);assert.deepEqual(x.map(r=>r.id),y.map(r=>r.id));let rank=x.map(qa.recipeBrowseRank);assert.deepEqual(rank,[...rank].sort());console.log("order passed",rank.filter(i=>i===1).length)
+let x=qa.shuffledBrowseList([...RECIPES]), y=qa.shuffledBrowseList([...RECIPES]);assert.deepEqual(x.map(r=>r.id),y.map(r=>r.id));let rank=x.map(recipe=>qa.recipeBrowseRank(recipe));assert.deepEqual(rank,[...rank].sort());console.log("order passed",rank.filter(i=>i===1).length)
 let htmlCount=0,issues=[],nMeals=0;
 for(const r of RECIPES){
  if(r.beginnerTasks?.some(t=>t.handoff))nMeals++;
