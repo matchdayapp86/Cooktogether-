@@ -11,13 +11,18 @@ import android.webkit.*;
 import android.widget.*;
 import androidx.webkit.WebViewAssetLoader;
 import org.json.*;
-import java.io.ByteArrayInputStream;
+import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 public final class CookAlongActivity extends Activity {
  private WebView web;
  private LinearLayout setup;
  private CookingAlarmScheduler scheduler;
  private boolean foreground;
+ private static final int BACKUP_OPEN=41,BACKUP_SAVE=42,MAX_BACKUP=1024*1024;
+ private byte[] pendingBackup;
+ private boolean backupBusy;
  private static final String HOST="appassets.androidplatform.net";
  private boolean ready(){return scheduler.canSchedule() && getSystemService(NotificationManager.class).areNotificationsEnabled()
     && (Build.VERSION.SDK_INT<33||checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED);}
@@ -44,6 +49,17 @@ public final class CookAlongActivity extends Activity {
     return true;
    }
   });
+  // WebView suppresses confirm dialogs without a WebChromeClient.
+  web.setWebChromeClient(new WebChromeClient(){
+   @Override public boolean onJsConfirm(WebView view,String url,String message,JsResult result){
+    if(url==null||!local(Uri.parse(url))){result.cancel();return true;}
+    new AlertDialog.Builder(CookAlongActivity.this).setTitle("It's Cooking Simple").setMessage(message)
+      .setPositiveButton("Confirm",(d,w)->result.confirm()).setNegativeButton("Cancel",(d,w)->result.cancel())
+      .setOnCancelListener(d->result.cancel()).show();
+    return true;
+   }
+  });
+  web.addJavascriptInterface(new KitchenBackupBridge(),"CookingNativeBackup");
   web.addJavascriptInterface(new Bridge(),"CookingNativeAlarms");
   web.loadUrl("https://"+HOST+"/assets/index.html");
  }
@@ -53,6 +69,69 @@ public final class CookAlongActivity extends Activity {
  @Override public void onRequestPermissionsResult(int request,String[] names,int[] results){super.onRequestPermissionsResult(request,names,results);refreshSetup();}
  @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
  private void reconcile(){runOnUiThread(()->{if(foreground)try{startService(new Intent(this,AlarmPlaybackService.class).setAction("reconcile").setData(Uri.parse("cooking-check://timer/reconcile")));}catch(RuntimeException ignored){}});}
+ private void backupResult(String status,String data){
+  runOnUiThread(()->{
+   backupBusy=false;pendingBackup=null;
+   if(isDestroyed()||isFinishing()||web==null||web.getUrl()==null||!local(Uri.parse(web.getUrl())))return;
+   JSONObject result=new JSONObject();
+   try{result.put("status",status);if(data!=null)result.put("data",data);}
+   catch(JSONException ignored){return;}
+   String encoded=result.toString().replace("\u2028","\\u2028").replace("\u2029","\\u2029");
+   web.evaluateJavascript("window.dispatchEvent(new CustomEvent('cooking-native-backup-result',{detail:"+encoded+"}))",null);
+  });
+ }
+ private void pickBackup(boolean save,byte[] bytes,String name){
+  runOnUiThread(()->{
+   if(backupBusy||isDestroyed()||isFinishing())return;
+   backupBusy=true;pendingBackup=bytes;
+   try{
+    Intent intent=new Intent(save?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT);
+    intent.addCategory(Intent.CATEGORY_OPENABLE);
+    if(save){intent.setType("application/json");intent.putExtra(Intent.EXTRA_TITLE,name);}
+    else {intent.setType("*/*");intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/json","text/plain","application/octet-stream"});}
+    startActivityForResult(intent,save?BACKUP_SAVE:BACKUP_OPEN);
+   }catch(RuntimeException e){backupResult("error",null);}
+  });
+ }
+ @Override protected void onActivityResult(int request,int result,Intent intent){
+  super.onActivityResult(request,result,intent);
+  if(request!=BACKUP_OPEN&&request!=BACKUP_SAVE)return;
+  if(result!=RESULT_OK){backupResult("cancelled",null);return;}
+  Uri uri=intent==null?null:intent.getData();
+  if(uri==null||!"content".equals(uri.getScheme())){backupResult("error",null);return;}
+  byte[] bytes=pendingBackup;pendingBackup=null;
+  if(request==BACKUP_SAVE&&bytes==null){backupResult("error",null);return;}
+  backupBusy=true;
+  new Thread(()->{
+   try{
+    if(request==BACKUP_SAVE){
+     try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+      if(out==null)throw new IOException("No output stream");out.write(bytes);out.flush();
+     }
+     backupResult("saved",null);
+    }else{
+     ByteArrayOutputStream buffer=new ByteArrayOutputStream();
+     try(InputStream in=getContentResolver().openInputStream(uri)){
+      if(in==null)throw new IOException("No input stream");
+      byte[] chunk=new byte[8192];int n;
+      while((n=in.read(chunk))!=-1){if(n>MAX_BACKUP-buffer.size())throw new IOException("Backup too large");buffer.write(chunk,0,n);}
+     }
+     String json=StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(buffer.toByteArray())).toString();
+     backupResult("import",json);
+    }
+   }catch(Exception e){backupResult("error",null);}
+  },"kitchen-backup").start();
+ }
+ public final class KitchenBackupBridge {
+  @JavascriptInterface public void save(String json,String name){
+   if(json==null||json.length()>MAX_BACKUP){backupResult("error",null);return;}
+   byte[] bytes=json.getBytes(StandardCharsets.UTF_8);
+   if(bytes.length>MAX_BACKUP){backupResult("error",null);return;}
+   String fileName=name!=null&&name.matches("its-cooking-simple-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}\\.json")?name:"its-cooking-simple-backup.json";
+   pickBackup(true,bytes,fileName);
+  }
+  @JavascriptInterface public void open(){pickBackup(false,null,null);}
+ }
  public final class Bridge {
   @JavascriptInterface public boolean readyForAlarms(){return ready();}
   @JavascriptInterface public long scheduled(String id){return scheduler.deadline(id);}
