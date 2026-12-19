@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const noop=()=>{},listeners={},elements={};
-const element=()=>({innerHTML:'',value:'',style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null,append:noop,setAttribute:noop,focus:noop});
+const element=()=>({innerHTML:'',value:'',style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null,append:noop,setAttribute:noop,removeAttribute:noop,focus:noop});
 // Simulate history traversal asynchronously, like the browser's popstate event.
 const location={hash:'#home',search:''},baseURI='https://example.test/';
 let entries=[{state:{},url:baseURI+'#home'}],position=0,pending=null,failSave=false;
@@ -111,3 +111,22 @@ seedHistory([{state:{},url:baseURI+'#planner'}]);a.simulateFlow('planner',null,n
 a.openCookReview(tomorrow,'planner');a.saveCookReview();assert.equal(pending,0);flushHistory();
 assert.equal(a.getPage(),'home');assert(state.cooked[tomorrow]);assert(!a.activeReview());
 console.log('PASS: direct Home Cook Along and first-time planner completion.');
+
+ // Navigation polish: keep the cooked action outside collapsed options,
+ // expose missing shopping directly, and undo removals without stock changes.
+ const touch=(action,day)=>listeners.click({target:{closest:selector=>selector==='[data-action]'?{dataset:{action,day}}:null}});
+ const slot=a.slotsForDay(a.orderedDays()[0])[0],meal=planned('breakfast-smoky-pepper-shakshuka',slot);
+ state.plan[slot]=meal;delete state.cooked[slot];
+ const card=a.renderPlanSlot(slot);
+ assert(card.indexOf('data-action="cook-day"')<card.indexOf('simple-meal-options'));
+ assert.match(a.renderHome(),new RegExp('data-action="plan-shopping" data-day="'+slot+'"'));
+ const stockBefore=JSON.stringify(state.inventory);
+ failSave=true;touch('remove-day',slot);failSave=false;assert.equal(state.plan[slot],meal);
+ touch('remove-day',slot);assert(!state.plan[slot]);assert.match(a.renderPlanSlot(slot),/Undo removal/);
+ failSave=true;touch('undo-remove-day',slot);failSave=false;assert(!state.plan[slot]);assert.match(a.renderPlanSlot(slot),/Undo removal/);
+ touch('undo-remove-day',slot);assert.equal(state.plan[slot],meal);assert.doesNotMatch(a.renderPlanSlot(slot),/Undo removal/);
+ assert.equal(JSON.stringify(state.inventory),stockBefore);
+ const cooked={id:meal.id,servings:4,used:[]};state.cooked[slot]=cooked;
+ touch('remove-day',slot);assert(!state.cooked[slot]);touch('undo-remove-day',slot);assert.equal(state.cooked[slot],cooked);
+ assert.equal(JSON.stringify(state.inventory),stockBefore);
+ console.log('PASS: visible completion, meal-specific shopping, undo and failed-save recovery without stock changes.');
