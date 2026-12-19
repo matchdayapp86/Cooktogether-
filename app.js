@@ -3053,29 +3053,42 @@ function ingredientPreparationHelp(r,i,portions){
     if(item.unit==='whole'&&(onionWeights.has(item.id)||['carrots','banana','apples','avocado','celery','cod','courgette','cucumber','peppers','tomatoes','sausages'].includes(item.id)))return Math.ceil(qty);
     return qty;
   }
-  const toBuyIngredients=()=>required().map(i=>({...i,qty:buyQuantity(i,i.qty-purchasedQty(i.key))})).filter(i=>i.qty>.001);
+  function toBuyIngredients(){
+    const remaining=new Map();
+    for(const {items} of shoppingByMeal())for(const item of items){
+      remaining.set(item.key,Math.round(((remaining.get(item.key)||0)+item.qty)*100)/100);
+    }
+    return needsForPlan().map(i=>{
+      const missing=remaining.get(i.key)||0;
+      return {...i,need:missing,qty:buyQuantity(i,missing)};
+    }).filter(i=>i.qty>.001);
+  }
   const shoppingMealKey=meal=>`${meal.date||planDate(meal.day)}${extraMealSlot(meal.day)?'-'+slotType(meal.day).toLowerCase():''}|${meal.id}`;
   function shoppingByMeal(){
     const dayOrder=orderedSlots();
     const meals=mealsToShop().sort((a,b)=>dayOrder.indexOf(a.day)-dayOrder.indexOf(b.day));
     const purchases=new Map(state.purchased.map(item=>[item.key,item]));
     const reserved=new Map();
+    const round=amount=>Math.max(0,Math.round(amount*100)/100);
     const lists=meals.map(meal=>({meal,items:shopIngredients([meal]).map(item=>{
-      const boughtForMeal=Math.min(item.qty,purchases.get(item.key)?.mealAmounts?.[shoppingMealKey(meal)]||0);
-      reserved.set(item.key,(reserved.get(item.key)||0)+boughtForMeal);
+      const purchase=purchases.get(item.key);
+      const boughtForMeal=round(Math.min(round(item.qty),purchase?.mealAmounts?.[shoppingMealKey(meal)]||0,
+        Math.max(0,(purchase?.qty||0)-(reserved.get(item.key)||0))));
+      reserved.set(item.key,round((reserved.get(item.key)||0)+boughtForMeal));
       return {...item,boughtForMeal};
     })}));
     // Apply purchases ticked for a specific meal before sharing the remaining stock in planner order.
     const available=new Map();
     return lists.map(({meal,items})=>({meal,items:items.map(item=>{
-      const {key,qty,boughtForMeal}=item;
+      const {key,boughtForMeal}=item,qty=round(item.qty);
       if(!available.has(key))available.set(key,{pantry:stockAmount(key),bought:Math.max(0,(purchases.get(key)?.qty||0)-reserved.get(key))});
       const stock=available.get(key);
-      const fromPantry=Math.min(stock.pantry,qty-boughtForMeal);
-      const fromBought=Math.min(stock.bought,qty-boughtForMeal-fromPantry);
-      stock.pantry-=fromPantry;
-      stock.bought-=fromBought;
-      return {...item,qty:buyQuantity(item,qty-boughtForMeal-fromPantry-fromBought),fromPantry:Math.round(fromPantry*100)/100};
+      const fromPantry=round(Math.min(stock.pantry,qty-boughtForMeal));
+      const fromBought=round(Math.min(stock.bought,qty-boughtForMeal-fromPantry));
+      stock.pantry=round(stock.pantry-fromPantry);
+      stock.bought=round(stock.bought-fromBought);
+      const missing=round(qty-boughtForMeal-fromPantry-fromBought);
+      return {...item,qty:missing,need:qty,buyQty:buyQuantity(item,missing),fromPantry,fromBought:round(boughtForMeal+fromBought)};
     })}));
   }
   const shoppingTotal=()=>toBuyIngredients().length+state.manual.filter(m=>!m.checked).length;
@@ -4156,7 +4169,8 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function shoppingBuyRow(item,day='',grouped=false){
     const id=`shop-${day?day+'-':''}${item.key}`;
-    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(meatShopName(item.id,item.name))} ${esc(ingredientAmount(item.qty,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(meatShopName(item.id,item.name))}</span><span>Amount to buy</span>`:esc(meatShopName(item.id,item.name))}</label><span class="item-qty">${ingredientAmount(item.qty,item.unit)}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='chopped-tomatoes'||item.id==='coconut-milk'?`<small>${Math.ceil(item.qty/400)} × 400${item.unit} tin${item.qty>400?'s':''}; check pack size</small>`:item.id==='spring-onions'?`<small>Buy about ${Math.ceil(item.qty/6)} bunch${item.qty>6?'es':''}; check it contains ${Math.ceil(item.qty)} individual onions</small>`:item.id==='fresh-mint'?`<small>Buy whole bunches; recipes specify leaves to use</small>`:item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(item.qty/10))} small florets; sizes vary</small>`:''}</span></div>`;
+    const needed=day?item.qty:item.need, amount=day?item.buyQty:item.qty;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(meatShopName(item.id,item.name))} ${esc(ingredientAmount(amount,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(meatShopName(item.id,item.name))}</span><span>Amount to buy</span>`:esc(meatShopName(item.id,item.name))}</label><span class="item-qty">${ingredientAmount(amount,item.unit)}${needed<amount-.001?`<small>Need ${ingredientAmount(needed,item.unit)} · rounded to pack size</small>`:''}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='chopped-tomatoes'||item.id==='coconut-milk'?`<small>${Math.ceil(amount/400)} × 400${item.unit} tin${amount>400?'s':''}; check pack size</small>`:item.id==='spring-onions'?`<small>Buy about ${Math.ceil(amount/6)} bunch${amount>6?'es':''}; check it contains ${Math.ceil(amount)} individual onions</small>`:item.id==='fresh-mint'?`<small>Buy whole bunches; recipes specify leaves to use</small>`:item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(amount/10))} small florets; sizes vary</small>`:''}</span></div>`;
   }
   function shoppingGroups(items,day){
     const groups=[...new Set(items.map(item=>item.aisle))].sort();
@@ -4164,7 +4178,7 @@ function ingredientPreparationHelp(r,i,portions){
       const rows=items.filter(item=>item.aisle===group);
       const products=new Map();
       for(const row of rows){const product=products.get(row.id)||[];product.push(row);products.set(row.id,product)}
-      return `<section class="shopping-group"><h3>${esc(group)} <span>${products.size} ${products.size===1?'item':'items'}</span></h3>${[...products.values()].map(rows=>rows.length===1?shoppingBuyRow(rows[0],day):`<div style="padding-top:10px"><strong>${esc(meatShopName(rows[0].id,rows[0].name))}</strong><small style="display:block">Different measuring units — check each amount.</small>${rows.map(item=>shoppingBuyRow(item,day,true)).join('')}</div>`).join('')}</section>`;
+      return `<section class="shopping-group"><h3>${esc(group)} <span>${rows.length} ${rows.length===1?'item':'items'}</span></h3>${[...products.values()].map(rows=>rows.length===1?shoppingBuyRow(rows[0],day):`<div style="padding-top:10px"><strong>${esc(meatShopName(rows[0].id,rows[0].name))}</strong><small style="display:block">Different measuring units — check each amount.</small>${rows.map(item=>shoppingBuyRow(item,day,true)).join('')}</div>`).join('')}</section>`;
     }).join('');
   }
   function renderShoppingMeal({meal,items}){
@@ -4177,7 +4191,7 @@ function ingredientPreparationHelp(r,i,portions){
       <div class="shopping-list-body">
         ${batchControl(toBuy.length,day)}
         <div class="meal-buy-items">${toBuy.length?shoppingGroups(toBuy,day):'<p class="shopping-list-empty">Nothing left to buy for this meal.</p>'}</div>
-        ${selected||pantry.length?`<div class="shopping-pantry-check" id="shopping-meal-pantry-${day}"><h3>Covered by pantry for this meal</h3><p>${pantry.length?'Check you still have these amounts before you shop.':'No ingredients have been allocated from Pantry for this meal.'}</p>
+        ${selected||pantry.length?`<div class="shopping-pantry-check" id="shopping-meal-pantry-${day}"><h3>From pantry for this meal</h3><p>${pantry.length?'Check you still have these amounts before you shop.':'No ingredients have been allocated from Pantry for this meal.'}</p>
           <ul>${pantry.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>${ingredientAmount(item.fromPantry,item.unit)} from Pantry</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul></div>`:''}
       </div></details>`;
   }
@@ -4200,8 +4214,12 @@ function ingredientPreparationHelp(r,i,portions){
 
   function renderShopping(){
     const items=toBuyIngredients(), bought=[...state.purchased].reverse(), manualToBuy=state.manual.filter(m=>!m.checked),manualBought=state.manual.filter(m=>m.checked).reverse();
-    const pending=items.length+manualToBuy.length,complete=shoppingDone(),meals=shoppingByMeal(),covered=stocked();
+    const pending=items.length+manualToBuy.length,complete=shoppingDone(),meals=shoppingByMeal();
+    const pantryAmounts=new Map();
+    for(const {items} of meals)for(const item of items)pantryAmounts.set(item.key,Math.round(((pantryAmounts.get(item.key)||0)+item.fromPantry)*100)/100);
+    const covered=needsForPlan().map(item=>({...item,covered:pantryAmounts.get(item.key)||0})).filter(i=>i.covered>.001);
     const selected=meals.find(entry=>entry.meal.day===shoppingDay);
+    const mealBought=selected?.items.filter(item=>item.fromBought>.001)||[];
     if(!selected)shoppingDay=null;
     const toBuyCount=selected?selected.items.filter(item=>item.qty>0).length:pending;
     const pantryCount=selected?selected.items.filter(item=>item.fromPantry>0).length:covered.length;
@@ -4217,14 +4235,14 @@ function ingredientPreparationHelp(r,i,portions){
         ${meals.map(({meal})=>`<option value="${meal.day}" ${meal.day===shoppingDay?'selected':''}>${planDayLabel(meal.day)} · ${esc(recipeById(meal.id).title)}</option>`).join('')}
       </select>
     </div>
-    <div class="shopping-top simple-shop-tabs" role="group" aria-label="Shopping list view">${[['buy','Still to buy',toBuyCount],['bought',selected?'Bought · all meals':'Bought',complete],['covered','Covered by pantry',pantryCount]].map(([view,label,count])=>`<button type="button" class="shop-metric" data-action="shopping-view" data-view="${view}" aria-pressed="${shoppingView===view}"><strong>${count}</strong><small>${label}</small></button>`).join('')}</div>
-    ${shoppingCompletionNotice(toBuyCount,bought.length,manualBought.length,selected)}
-    ${selected&&shoppingView==='bought'?'<p class="hint">Bought items are shared across your whole plan, including other meals and extras.</p>':''}
+    <div class="shopping-top simple-shop-tabs" role="group" aria-label="Shopping list view">${[['buy','Still to buy',toBuyCount],['bought','Bought',selected?mealBought.length:complete],['covered','From pantry',pantryCount]].map(([view,label,count])=>`<button type="button" class="shop-metric" data-action="shopping-view" data-view="${view}" aria-pressed="${shoppingView===view}"><strong>${count}</strong><small>${label}</small></button>`).join('')}</div>
+    ${shoppingCompletionNotice(toBuyCount,selected?mealBought.length:bought.length,selected?0:manualBought.length,selected)}
     <div class="shopping-grid simple-shopping" data-view="${shoppingView}" data-scope="${selected?'meal':'all'}"><div>
     <details class="simple-extra shopping-tools"><summary>More shopping options</summary><div class="shopping-side-actions">${btn(ic('printer')+' Print list','print','','btn btn-sm')}${btn('Copy whole plan','copy-shopping','','btn btn-sm')}${btn('Edit meal plan','go-planner','','btn btn-sm')}</div></details>
     <details id="shopping-to-buy" class="shopping-list-choice shopping-all-list" data-shopping-list="all"${(openShoppingLists===null||openShoppingLists.has('all'))?' open':''}${selected?' hidden':''}>
       <summary><strong>All ingredients for all meals</strong><span class="shopping-list-count">${pending} to buy</span></summary>
       <div class="shopping-list-body">
+        <p class="hint">Shared ingredients are combined here; individual meal lists may repeat the same ingredient.</p>
         ${batchControl(items.length)}
         ${pending?'':complete?'<p class="shopping-list-empty">Nothing left to buy. Your purchases are under Bought.</p>':meals.length?'<p class="shopping-list-empty">Your Pantry covers the ingredients for your planned meals.</p>':'<p class="shopping-list-empty">Your shopping list is empty. Plan a meal to add its ingredients, or add an item yourself.</p>'}
         ${shoppingGroups(items)}
@@ -4232,16 +4250,18 @@ function ingredientPreparationHelp(r,i,portions){
         ${stocked().length||partialStock().length?`<div class="notice" style="margin-top:14px"><strong>Check your pantry:</strong> The list subtracts the amounts saved in Pantry. Confirm you still have them before you shop. ${btn('Update pantry','go-pantry','','btn btn-sm')}</div>`:''}
       </div></details>
     ${selected?renderShoppingMeal(selected):`<details class="simple-extra shopping-individual" data-shopping-list="individual"${openShoppingLists?.has('individual')?' open':''}><summary>Shopping lists by meal</summary>${meals.map(renderShoppingMeal).join('')}</details>`}
-    <section id="shopping-bought" class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><div class="shop-section-kicker" style="margin:0">BOUGHT · READY TO PUT AWAY</div><h2 id="bought-heading">Your basket <span>${complete}</span></h2><p>Ticked items move here. When your shopping is home, review the actual quantities and add them together.</p></div></div>
+    ${selected?`<section id="shopping-bought" class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><h2 id="bought-heading">Bought for this meal <span>${mealBought.length}</span></h2><p>These amounts are allocated from your purchases for this meal. Review or undo the actual purchases in the whole-plan basket.</p></div></div>
+      ${mealBought.length?mealBought.map(item=>`<div class="bought-item"><span class="bought-done-icon" aria-hidden="true">✓</span><div class="bought-copy"><strong>${esc(item.name)}</strong><small>${ingredientAmount(item.fromBought,item.unit)} allocated</small></div></div>`).join(''):'<p class="shopping-list-empty">No bought ingredients allocated to this meal yet.</p>'}
+      ${btn('View whole-plan basket','home-shopping','data-view="bought"','btn btn-primary')}</section>`:`<section id="shopping-bought" class="bought-section" aria-labelledby="bought-heading"><div class="bought-section-header"><div><div class="shop-section-kicker" style="margin:0">BOUGHT · READY TO PUT AWAY</div><h2 id="bought-heading">Your basket <span>${complete}</span></h2><p>Ticked items move here. When your shopping is home, review the actual quantities and add them together.</p></div></div>
       ${bought.length?btn(ic('pantry')+' Add bought items to Pantry','bulk-pantry-open','','btn btn-primary bulk-pantry-button'):''}
       ${complete?(boughtShowAll?[...bought.map(boughtRow),...manualBought.map(boughtManualRow)]:[...bought.map(boughtRow),...manualBought.map(boughtManualRow)].slice(0,3)).join(''):'<p class="shopping-list-empty">Nothing bought yet. Tick items on your shopping list to move them here.</p>'}
       ${complete>3?`<button class="bought-more" type="button" data-action="bought-toggle">${boughtShowAll?'Show fewer':'Show all '+complete+' bought items'}</button>`:''}
       ${complete?`<div class="bought-section-foot"><button class="btn btn-sm" type="button" data-action="clear-checks">Put all back on list</button></div>`:''}
-    </section>
+    </section>`}
     <details id="shopping-covered" class="shopping-list-choice" data-shopping-list="covered"${openShoppingLists?.has('covered')?' open':''}${selected?' hidden':''}>
-      <summary><strong>Covered by pantry</strong><span class="shopping-list-count">${covered.length} covered</span></summary>
-      <div class="shopping-list-body"><div class="shopping-pantry-check"><h3>Already at home</h3><p>These ingredients are fully covered by the amounts saved in your Pantry. Double-check you still have them before you shop.</p>
-        ${covered.length?`<ul>${covered.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>Need ${ingredientAmount(item.qty,item.unit)} · Have ${ingredientAmount(item.have,item.unit)}</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul>`:'<p>No planned ingredients are fully covered by your recorded pantry yet.</p>'}
+      <summary><strong>From pantry</strong><span class="shopping-list-count">${covered.length} from pantry</span></summary>
+      <div class="shopping-list-body"><div class="shopping-pantry-check"><h3>Already at home</h3><p>These are the amounts allocated from your Pantry, including partially covered ingredients. Double-check you still have them before you shop.</p>
+        ${covered.length?`<ul>${covered.map(item=>`<li><span><strong>${esc(item.name)}</strong><small>${ingredientAmount(item.covered,item.unit)} allocated · Need ${ingredientAmount(item.qty,item.unit)} · Have ${ingredientAmount(item.have,item.unit)}</small></span>${btn('Edit amount','pantry-edit',`data-key="${esc(item.key)}" aria-label="Edit pantry amount for ${esc(item.name)}"`,'btn btn-sm')}</li>`).join('')}</ul>`:'<p>No planned ingredients are covered by your recorded pantry yet.</p>'}
         <div style="margin-top:12px">${btn('View pantry','go-pantry','','btn btn-sm')}</div></div></div>
     </details>
     ${!selected&&all?`<div class="progress-track" style="margin-bottom:18px"><div class="progress-fill" style="width:${(complete/all*100).toFixed(1)}%"></div></div>`:''}
@@ -4361,12 +4381,13 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function recordPurchase(item,list){
     const {key}=item;
+    const amount=list?item.buyQty:item.qty;
     let bought=state.purchased.find(p=>p.key===key);
     if(!bought){
       bought={key,id:item.id,name:item.name,qty:0,unit:item.unit,aisle:item.aisle};
       state.purchased.push(bought);
     }
-    bought.qty=Math.round((bought.qty+item.qty)*100)/100;
+    bought.qty=Math.round((bought.qty+amount)*100)/100;
     if(list){
       const meal=shoppingMealKey(list.meal);
       bought.mealAmounts??={};
@@ -5715,7 +5736,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(recipePage){
       recipePage.id=next.id;
       const entry=window.history.state?.cookTogetherRecipe;
-      if(entry)window.history.replaceState({...window.history.state,cookTogetherRecipe:{...entry,id:next.id}},'',recipeHref(next.id));
+      if(entry)window.history.replaceState({...window.history.state,cookTogetherRecipe:{...entry,id:next.id,...(entry.pickerSlot?{pickerPortions:portions}:{})}},'',recipeHref(next.id));
     }
     const scroll=window.scrollY;
     recipePreviewKey=next.id+'|'+(planned?day:'recipe');
@@ -5746,7 +5767,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
 
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
         ${canOfferSharedMeal(r)?renderHouseholdMealChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay])):`<label class="recipe-serving-control">${r.fixedBatch?'Batch yield':'People eating'} <select id="recipe-view-portions" aria-label="${r.fixedBatch?'Fixed batch yield':'Number of people eating'}" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></label>`}
-        <details class="simple-extra simple-recipe-options" ${optionsOpen||pendingDay?'open':''}><summary>Cooking methods &amp; options</summary>${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
+        <details class="simple-extra simple-recipe-options" ${optionsOpen||pendingDay||recipePage?.configurePicker?'open':''}><summary>Cooking methods &amp; options</summary>${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
         ${renderRecipeKitchen(r,!!(activeDay&&state.cooked?.[activeDay]))}
         ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}</details>
         <div class="recipe-cook-cta" style="flex-direction:column;align-items:stretch"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button><button type="button" class="btn" data-action="simple-instructions" aria-controls="simple-instructions" style="width:100%;white-space:normal;line-height:1.35;min-height:44px;padding:10px 12px">Don’t want to use Cook Along? Show simple cooking instructions</button>${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(planDayLabel(pendingDay))}</button>`:''}</div>
@@ -5774,9 +5795,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
     return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a,selectedPickerTabs)-recipeBrowseRank(b,selectedPickerTabs));
   }
+  function pickerNeedsOptions(r){
+    return Boolean(r.drink||drinkMatches.has(r.id)||mealSides.has(r.id)||yorkshireBase(r)||r.breakfast||r.sundayRoast||chickenCuts?.supports(r)||householdMeals?.supports(r));
+  }
   function pickerCard(r,nutritionLabel=''){
     const planned=recipeById(state.plan[pickerDay]?.id);
-    const current=planned&&(planned.id===r.id||planned.yorkshireBase===r.id||planned.chickenCut?.base===r.id||planned.sundayRoast?.base===r.id||householdMeals?.sameFamily(planned,r));
+    const current=planned?.id===r.id;
+    const configure=pickerNeedsOptions(r)&&(!current||(!r.fixedBatch&&pickerServings!==state.plan[pickerDay].servings));
     const favourite=state.favorites.includes(r.id);
     const portions = r.fixedBatch ? r.servings : pickerServings;
     const heart = `<button type="button" class="icon-btn heart ${favourite?'is-favourite':''}" data-action="picker-favourite" data-id="${esc(r.id)}" aria-pressed="${favourite}" aria-label="${favourite?'Remove':'Save'} ${esc(r.title)} ${favourite?'from':'to'} favourites">${ic('heart')}</button>`;
@@ -5791,7 +5816,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         ${nutritionLabel?`<p class="recipe-nutrition-metric">${esc(nutritionLabel)}</p>`:''}
         <div class="picker-card-actions">
           <button type="button" class="picker-details-btn" data-action="picker-details" data-id="${esc(r.id)}" aria-haspopup="dialog">Ingredients ${ic('arrow')}</button>
-          <button type="button" class="picker-choose-btn" data-action="picker-add" data-id="${esc(r.id)}" aria-label="${current?'Keep':'Choose'} ${esc(r.title)} for ${esc(pickerDay)}">${ic(current?'check':'plus')} ${current?'Keep meal':'Choose meal'}</button>
+          <button type="button" class="picker-choose-btn" data-action="picker-add" data-id="${esc(r.id)}" aria-label="${configure?'Choose options for':current?'Keep':'Choose'} ${esc(r.title)} for ${esc(pickerDay)}">${ic(current?'check':'plus')} ${configure?'Choose options':current?'Keep meal':'Choose meal'}</button>
         </div>
       </div>
     </article>`;
@@ -5879,14 +5904,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     document.getElementById('picker-title')?.setAttribute('tabindex','-1');
     document.getElementById('picker-title')?.focus({preventScroll:true});
   }
-  function previewPickerRecipe(id){
+  function previewPickerRecipe(id,configure=false){
     if(!pickerDay||pickerClosing||!recipeById(id))return;
     const slot=pickerDay,servings=pickerServings;
     const snapshot={id,query:pickerQuery,tabs:[...selectedPickerTabs],sort:pickerNutritionSort,servings,scrollTop:document.getElementById('picker-scroll')?.scrollTop||0,categoriesOpen:!!document.querySelector('#picker-categories details')?.open};
     window.history.replaceState({...window.history.state,cookTogetherPickerSnapshot:snapshot},'');
     closeMealPicker(false);
     recipePreviewKey=id+'|recipe';recipePreviewPortions=servings;
-    openRecipeDetails(id,null,null,slot);
+    openRecipeDetails(id,null,null,slot,configure);
   }
   function closeMealPicker(restoreFocus=true){
     if(!pickerDay)return;
@@ -5907,11 +5932,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     document.getElementById('modal-root').innerHTML='';
     renderGlobalBeginnerTimers();
   }
-  function openRecipeDetails(id,opener,day=null,pickerSlot=null){
+  function openRecipeDetails(id,opener,day=null,pickerSlot=null,configurePicker=false){
     if(!recipeById(id))return;
     if(!recipePage) sectionScroll.set(page,window.scrollY||0);
     renderedSection=null;
-    const entry={id,day,page,pickerSlot,scrollTop:window.scrollY,categoriesOpen:!!document.querySelector('.filters-row .recipe-category-browser')?.open};
+    const entry={id,day,page,pickerSlot,configurePicker,...(pickerSlot?{pickerPortions:recipePreviewPortions}:{}),scrollTop:window.scrollY,categoriesOpen:!!document.querySelector('.filters-row .recipe-category-browser')?.open};
     window.history.pushState({...window.history.state,cookTogetherRecipe:entry},'',recipeHref(id));
     recipePage={...entry,opener};
     document.getElementById('modal-root').innerHTML='';
@@ -5943,6 +5968,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(!recipePage||recipePage.id!==entry.id){
         page=currentPage;
         recipePage={...entry};
+        if(entry.pickerSlot){recipePreviewKey=entry.id+'|recipe';recipePreviewPortions=entry.pickerPortions||recipeById(entry.id).servings;}
         renderNav();
         showRecipe(entry.id,entry.day);
       }
@@ -6263,19 +6289,14 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='picker-details'){showPickerIngredients(recipeById(id));return}
     if(act==='picker-add'){
       const recipe=recipeById(id),day=pickerDay,servings=Math.min(12,pickerServings);
-      if(!day||!recipe||!orderedSlots().includes(day))return;
+      if(!day||!recipe||recipe.withdrawn||!orderedSlots().includes(day))return;
+      const same=state.plan[day]?.id===id;
+      const portions=recipe.fixedBatch?recipe.servings:servings;
+      if(same&&state.cooked?.[day]&&state.plan[day].servings!==portions){toast('This meal is already cooked. Keep its recorded portions or choose another meal.');return;}
+      if(pickerNeedsOptions(recipe)&&(!same||state.plan[day].servings!==portions)){previewPickerRecipe(id,true);return;}
       dismissMealPicker(()=>{
-        if(recipe.drink||drinkMatches.has(id)||mealSides.has(id)||yorkshireBase(recipe)||recipe.breakfast||recipe.sundayRoast||chickenCuts?.supports(recipe)||householdMeals?.supports(recipe)){
-          const planned=recipeById(state.plan[day]?.id);
-          const selectedId=planned?.sip&&baseMeal(planned).id===id||planned?.main?.id===id||planned?.yorkshireBase===id||planned?.chickenCut?.base===id||planned?.sundayRoast?.base===id||householdMeals?.sameFamily(planned,recipe)?planned.id:id;
-          pendingDay=day;
-          recipePreviewKey=selectedId+'|recipe';
-          recipePreviewPortions=servings;
-          openRecipeDetails(selectedId);
-          return;
-        }
-        const previous=state.plan[day],same=previous?.id===id;
-        if(!saveMealChange(day,{id,servings:recipe.fixedBatch?recipe.servings:servings,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)}))return;
+        const previous=state.plan[day];
+        if((!same||previous.servings!==portions)&&!saveMealChange(day,{id,servings:portions,sauceEnabled:same&&!!previous.sauceEnabled,date:planDate(day)}))return;
         plannerDay=dayForSlot(day);
         navigate('planner');
         toast('Added '+recipe.title+' for '+planDayLabel(day));
