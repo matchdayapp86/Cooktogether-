@@ -320,3 +320,30 @@ console.log('PASS: exact base meal chosen despite existing breast adaptation; Ba
  }
  console.log('PASS: '+checked+' per-person ingredient references; stock units, spoon fractions, baking precision and unchanged underlying quantities.');
 }
+
+// Ingredient reference wording is natural, never exposes internal "whole"
+// units, and preserves the exact recipe amount including count fractions.
+{
+ const p=sandbox.window.CookRecipePageData;
+ const r={id:'test-stew',servings:4};
+ const phrase=(id,name,qty,unit='whole',label='person')=>p.personIngredientText(r,[id,name],{qty,unit},label);
+ assert.equal(phrase('lime','Lime',.5),'half a lime per person');
+ assert.equal(phrase('lemon','Lemon',.25),'a quarter of a lemon per person');
+ assert.equal(phrase('eggs','Eggs',.5),'half an egg per person');
+ assert.equal(phrase('carrots','Carrots',1),'1 carrot per person');
+ assert.equal(phrase('garlic','Garlic cloves',2),'2 garlic cloves per person');
+ assert.equal(phrase('beef-stock','Beef stock',82.5,'ml'),'about 85ml per person');
+ assert.equal(phrase('cumin','Cumin',.25,'tsp'),'¼ tsp per person');
+ assert.equal(phrase('lime','Lime',.5,'whole','meat portion'),'half a lime per meat portion');
+ let rows=0;
+ for(const recipe of a.recipes)for(const ingredient of recipe.ingredients){
+   const measure=p.recipeItemMeasure(recipe,ingredient,1);
+   const before=JSON.stringify(measure);
+   const line=p.personIngredientText(recipe,ingredient,measure);
+   assert.match(line,/per person/i,recipe.id+' '+ingredient[0]);
+   assert(!/\b(?:undefined|NaN)\b|\d whole per person|[¼½¾] whole per person/i.test(line),line);
+   assert.equal(JSON.stringify(measure),before);
+   rows++;
+ }
+ console.log('PASS: natural portion wording on '+rows+' ingredient rows, count nouns, spoon fractions and unchanged quantity values.');
+}
