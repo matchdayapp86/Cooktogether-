@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const noop=()=>{},listeners={},elements={};
-const element=()=>({innerHTML:'',value:'',style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null,append:noop,setAttribute:noop,removeAttribute:noop,focus:noop});
+const element=()=>({closest:()=>element(),scrollTo:noop,scrollIntoView:noop,dataset:{},innerHTML:'',value:'',style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null,append:noop,setAttribute:noop,removeAttribute:noop,focus:noop});
 // Simulate history traversal asynchronously, like the browser's popstate event.
 const location={hash:'#home',search:''},baseURI='https://example.test/';
 let entries=[{state:{},url:baseURI+'#home'}],position=0,pending=null,failSave=false;
@@ -18,7 +18,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={canOfferSharedMeal,withCounts,servingCounts,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,renderHome,renderPlanSlot,openCookReview,saveCookReview,closeCookReview,dismissCookReview,getPage:()=>page,activeReview:()=>!!cookReviewRecipeId,activeGuide:()=>!!guideId,simulateFlow:(next,entry,guide)=>{page=next;recipePage=entry||null;guideId=guide?.id||null;guideDay=guide?.day||null;guideServings=guide?.portions||4;},slotsForDay,planDate,cleanCooked,rows:stockRows,stockRow,cleanInventory,cleanPurchases,recipeStock,needsForPlan,toBuyIngredients,shoppingByMeal,renderShopping,pantryKey,stockNameKey,purchaseIngredient,orderedDays,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={canOfferSharedMeal,withCounts,servingCounts,recipes:RECIPES,resolve:recipeById,tasks:guideTasks,render:renderBeginnerTask,shop:shopIngredients,renderHome,renderPlanSlot,openCookReview,saveCookReview,closeCookReview,dismissCookReview,getPage:()=>page,activeReview:()=>!!cookReviewRecipeId,activeGuide:()=>!!guideId,simulateFlow:(next,entry,guide)=>{page=next;recipePage=entry||null;guideId=guide?.id||null;guideDay=guide?.day||null;guideServings=guide?.portions||4;},slotsForDay,planDate,cleanCooked,openMealPicker,pickerCard,pickerNeedsOptions,pickerSlot:()=>pickerDay,previewId:()=>visibleRecipeId,pickerPortions:()=>pickerServings,previewPortions:()=>recipePreviewPortions,buyIngredients,undoIngredients,undoPurchase,buyQuantity,shoppingMealKey,shoppingTotal,selectShopping:(day,view='buy')=>{shoppingDay=day;shoppingView=view;},rows:stockRows,stockRow,cleanInventory,cleanPurchases,recipeStock,needsForPlan,toBuyIngredients,shoppingByMeal,renderShopping,pantryKey,stockNameKey,purchaseIngredient,orderedDays,getState:()=>state,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 
@@ -130,3 +130,162 @@ console.log('PASS: direct Home Cook Along and first-time planner completion.');
  touch('remove-day',slot);assert(!state.cooked[slot]);touch('undo-remove-day',slot);assert.equal(state.cooked[slot],cooked);
  assert.equal(JSON.stringify(state.inventory),stockBefore);
  console.log('PASS: visible completion, meal-specific shopping, undo and failed-save recovery without stock changes.');
+
+// Exact selection and configuration round trip. This reproduces the picker history
+// paths with the actual catalogue and click handlers, not a separate mock algorithm.
+const click=(action,id,day)=>listeners.click({preventDefault:noop,target:{closest:selector=>selector==='[data-action]'?{dataset:{action,id,day},closest:()=>null}:null}});
+state.appliances='all';
+state.plan={};state.cooked={};state.cookAlong={};state.purchased=[];state.inventory={};state.manual=[];
+const ordinary=a.recipes.find(r=>!r.withdrawn&&!a.pickerNeedsOptions(r)&&!r.fixedBatch);
+const configurable=a.recipes.find(r=>!r.withdrawn&&a.pickerNeedsOptions(r)&&r.id.startsWith('breakfast-'));
+assert(ordinary&&configurable);
+seedHistory([{state:{},url:baseURI+'#planner'}]);a.simulateFlow('planner',null,null);
+a.openMealPicker(dinner,null);
+assert.match(a.pickerCard(ordinary),/Choose meal/);
+click('picker-add',ordinary.id);flushHistory();
+assert.equal(state.plan[dinner].id,ordinary.id);
+assert.equal(state.plan[dinner].servings,4);
+assert.equal(a.pickerSlot(),null);
+assert.equal(a.getPage(),'planner');
+// Configure the recipe the user actually clicked; preserve the existing meal until Add.
+a.openMealPicker(dinner,null);
+assert.match(a.pickerCard(configurable),/Choose options/);
+assert.match(a.pickerCard(ordinary),/Keep meal/);
+click('picker-add',configurable.id);
+assert.equal(a.previewId(),configurable.id);
+assert.equal(history.state.cookTogetherRecipe.id,configurable.id);
+assert.equal(history.state.cookTogetherRecipe.pickerSlot,dinner);
+assert.equal(a.previewPortions(),4);
+assert.equal(state.plan[dinner].id,ordinary.id);
+assert.match(elements.app.innerHTML,/Back to meal choices/);
+click('close-modal');flushHistory();
+assert.equal(a.pickerSlot(),dinner);assert.equal(a.pickerPortions(),4);
+assert.equal(state.plan[dinner].id,ordinary.id);
+// Confirm the configured choice; it must replace the correct slot and return to planner.
+click('picker-add',configurable.id);
+elements['meal-day']=element();elements['meal-day'].value=dinner;
+elements['meal-portions']=element();elements['meal-portions'].value='3';
+click('add-meal',configurable.id);flushHistory();
+assert.equal(state.plan[dinner].id,configurable.id);
+assert.equal(state.plan[dinner].servings,configurable.fixedBatch?configurable.servings:3);
+assert.equal(a.getPage(),'planner');assert.equal(a.pickerSlot(),null);
+// Configurable meal remains unchanged on keep, including the cooked record.
+state.cooked[dinner]={id:configurable.id,servings:state.plan[dinner].servings,used:[]};
+a.openMealPicker(dinner,null);
+assert.match(a.pickerCard(configurable),/Keep meal/);
+click('picker-add',configurable.id);flushHistory();
+assert.equal(state.plan[dinner].id,configurable.id);
+assert(state.cooked[dinner]);
+
+// Two different meals using the same 400 g-pack product. Use catalogue measurements
+// and a pantry quantity chosen so that the combined shortfall is exactly one pack.
+state.plan={};state.cooked={};state.inventory={};state.purchased=[];state.manual=[];
+const packKey='chopped-tomatoes::g';
+const matches=a.recipes.filter(r=>!r.withdrawn&&a.shop([{id:r.id,servings:2}]).some(i=>i.key===packKey&&i.qty>0&&i.qty<=400));
+assert(matches.length>=2);
+state.plan[dinner]={...planned(matches[0].id,dinner),servings:2};
+state.plan[tomorrow]={...planned(matches[1].id,tomorrow),servings:2};
+let rows=()=>a.shoppingByMeal().flatMap(x=>Array.from(x.items));
+let packRows=()=>rows().filter(i=>i.key===packKey);
+const packNeed=packRows().reduce((sum,i)=>sum+i.need,0);
+assert(packNeed>0);
+const packItem=packRows()[0];
+if(packNeed>400)state.inventory[packKey]={...packItem,qty:packNeed-400};
+const expected=()=>a.toBuyIngredients().find(i=>i.key===packKey);
+assert.equal(expected().qty,400);
+const exact=()=>Math.round(packRows().reduce((sum,i)=>sum+i.qty,0)*100)/100;
+assert.equal(expected().need,exact());
+// Verify all ingredient quantities and counts using canonical identity/units.
+function reconcile(){
+ const alloc=rows(), byKey=new Map(), round=n=>Math.round(n*100)/100;
+ for(const item of alloc){
+  assert.equal(round(item.qty+item.fromPantry+item.fromBought),round(item.need),item.key);
+  const grouped=byKey.get(item.key)||{missing:0,pantry:0,bought:0,item};
+  grouped.missing=round(grouped.missing+item.qty);grouped.pantry=round(grouped.pantry+item.fromPantry);grouped.bought=round(grouped.bought+item.fromBought);byKey.set(item.key,grouped);
+ }
+ const buys=a.toBuyIngredients();
+ assert.equal(buys.length,[...byKey.values()].filter(v=>v.missing>.001).length);
+ for(const [key,v] of byKey){
+  assert(v.pantry<=(state.inventory[key]?.qty||0)+.01,key);
+  assert(v.bought<=(state.purchased.find(x=>x.key===key)?.qty||0)+.01,key);
+  const buy=buys.find(i=>i.key===key);
+  if(v.missing>.001){assert.equal(buy.need,v.missing,key);assert.equal(buy.qty,a.buyQuantity(v.item,v.missing),key);}
+  else assert(!buy,key);
+ }
+ assert.equal(a.shoppingTotal(),buys.length+state.manual.filter(m=>!m.checked).length);
+}
+reconcile();
+const lastMeal=a.shoppingByMeal().find(x=>x.meal.day===tomorrow);
+assert(lastMeal.items.some(i=>i.key===packKey&&i.qty>0));
+const snapshot=JSON.stringify(state.purchased);
+failSave=true;a.purchaseIngredient(packKey,tomorrow);failSave=false;
+assert.equal(JSON.stringify(state.purchased),snapshot);
+a.purchaseIngredient(packKey,tomorrow);
+assert.equal(state.purchased.find(i=>i.key===packKey).qty,400);
+assert.equal(exact(),0);assert(!expected());reconcile();
+a.selectShopping(tomorrow,'bought');
+assert.match(a.renderShopping(),/Bought for this meal/);
+assert.match(a.renderShopping(),/View whole-plan basket/);
+a.selectShopping(null,'bought');assert.match(a.renderShopping(),/Your basket/);
+a.undoPurchase(packKey);assert.equal(expected().qty,400);reconcile();
+a.buyIngredients(tomorrow);reconcile();assert(!expected());
+a.undoIngredients(tomorrow);assert.equal(expected().qty,400);reconcile();
+// Many real recipes, all 14 days, mixed portion sizes, partial pantry stock and
+// shopping from different scopes in varying order; no unit can be allocated twice.
+const days=a.orderedDays();
+const eligible=a.recipes.filter(r=>!r.withdrawn);
+for(let scenario=0;scenario<12;scenario++){
+ state.plan={};state.cooked={};state.inventory={};state.purchased=[];state.manual=[{id:'extra',name:'Extra',qty:'1 pack',checked:false}];
+ for(let i=0;i<days.length;i++){
+  const r=eligible[(scenario*17+i*31)%eligible.length];
+  state.plan[days[i]]={...planned(r.id,days[i]),servings:r.fixedBatch?r.servings:1+(scenario+i)%8,sauceEnabled:i%3===0};
+ }
+ for(const [i,item] of a.shop().entries())if(i%3===0)state.inventory[item.key]={...item,qty:Math.round(item.qty*37)/100};
+ reconcile();
+ const first=a.toBuyIngredients()[0];if(first)a.purchaseIngredient(first.key);
+ reconcile();
+ a.buyIngredients(days[7]);reconcile();
+ a.buyIngredients(days[2]);reconcile();
+ a.buyIngredients('');reconcile();assert.equal(a.toBuyIngredients().length,0);assert.equal(a.shoppingTotal(),1);
+}
+console.log('PASS: exact recipe selection, preview/back/confirm, keep cooked, pack sharing, partial stock, failed saves, undo, batch purchases, and 12 mixed two-week plans.');
+// Every active recipe at two portion sizes, with a partly stocked pantry and
+// a recorded purchase. Compare total remaining against plan-level quantities.
+let testedRecipes=0;
+for(const r of eligible){
+ for(const portions of new Set([r.fixedBatch?r.servings:1,r.fixedBatch?r.servings:7])){
+  state.plan={[dinner]:{...planned(r.id,dinner),servings:portions,sauceEnabled:true}};
+  state.cooked={};state.purchased=[];state.manual=[];state.inventory={};
+  for(const [i,item] of a.shop().entries())if(i%2===0)state.inventory[item.key]={...item,qty:Math.round(item.qty*53)/100};
+  reconcile();
+  const first=a.toBuyIngredients()[0];
+  if(first){a.purchaseIngredient(first.key,dinner);reconcile();}
+  testedRecipes++;
+ }
+}
+console.log('PASS: '+testedRecipes+' catalogue/portion scenarios with partial inventory and actual meal-scoped purchase.');
+
+// Regression for the previous variant substitution: choosing the base recipe
+// must not silently open a previously configured chicken breast adaptation.
+state.plan={};state.cooked={};state.inventory={};state.purchased=[];state.manual=[];
+const baseChicken=a.resolve('chicken-roast'),breastChicken=a.resolve('chicken-roast~breast');
+assert(baseChicken&&breastChicken&&baseChicken.id!==breastChicken.id);
+state.plan[dinner]={...planned(breastChicken.id,dinner),servings:4};
+seedHistory([{state:{},url:baseURI+'#planner'}]);a.simulateFlow('planner',null,null);
+a.openMealPicker(dinner,null);
+assert.match(a.pickerCard(baseChicken),/Choose options/);
+assert.doesNotMatch(a.pickerCard(baseChicken),/Keep meal/);
+click('picker-add',baseChicken.id);
+assert.equal(a.previewId(),baseChicken.id);
+assert.equal(state.plan[dinner].id,breastChicken.id);
+assert.equal(history.state.cookTogetherRecipe.pickerSlot,dinner);
+click('close-modal');flushHistory();
+assert.equal(a.pickerSlot(),dinner);
+history.go(1);flushHistory();
+assert.equal(a.previewId(),baseChicken.id);
+assert.equal(a.previewPortions(),4);
+click('close-modal');flushHistory();
+assert.equal(state.plan[dinner].id,breastChicken.id);
+click('close-picker');flushHistory();
+assert.equal(state.plan[dinner].id,breastChicken.id);
+console.log('PASS: exact base meal chosen despite existing breast adaptation; Back and Forward retain selection and leave plan unchanged.');
