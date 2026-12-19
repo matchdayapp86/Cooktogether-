@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - '**/*.js'
+      - '**/*.css'
+      - 'scripts/version-assets.cjs'
       - 'scripts/build-recipe-pages.cjs'
       - '.github/workflows/refresh-recipe-pages.yml'
       - 'recipe-catalogue.js'
@@ -41,13 +44,14 @@ jobs:
         run: node tests/easy-soups.cjs
       - name: Generate all public and saved recipe pages
         run: |
+          node scripts/version-assets.cjs
           node scripts/build-recipe-pages.cjs
           node scripts/build-recipe-pages.cjs --check
       - name: Commit updated recipe entry points if changed
         run: |
-          git add recipes sitemap.xml
+          git add index.html recipes sitemap.xml
           if git diff --cached --quiet; then
-            echo "Generated recipe pages already match."
+            echo "Generated recipe pages and versioned assets already match."
             exit 0
           fi
           git config user.name "github-actions[bot]"
