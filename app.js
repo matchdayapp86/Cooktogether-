@@ -3742,9 +3742,9 @@ function ingredientPreparationHelp(r,i,portions){
     const forMeat=household?.meatIngredients?.includes(i[0]);
     const forVegetarian=household?.vegetarianIngredients?.includes(i[0]);
     const perPerson=recipeItemMeasure(r,i,forMeat?portions/household.meat:forVegetarian?portions/household.vegetarian:1);
-    const reference=window.CookRecipePageData.personIngredientReference(r,i,perPerson);
-    const label=(forMeat?'Per meat portion':forVegetarian?'Per vegetarian portion':'Per person')+(reference.approx?' (approx.)':'');
-    const per=Number(portions)===1||household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${label}: ${reference.amount}${perPerson.unit==='whole'&&!onionWeights.has(i[0])?' whole':''}</div>`;
+    const label=forMeat?'meat portion':forVegetarian?'vegetarian portion':'person';
+    const reference=window.CookRecipePageData.personIngredientText(r,i,perPerson,label);
+    const per=Number(portions)===1||household?.separate||household?.source?.fixedBatch||r.ingredientRoundUp?.[i[0]]?'':`<div class="prepared-person">${esc(reference)}</div>`;
     return `<li class="prepared-ingredient"><div class="prepared-name"><strong>${esc(i[1])}</strong><span>${amount}</span></div>${per}${meatBuyingTip(i)}<div class="prepared-tip">Prep: ${esc(scaledInstruction(prepNoteForStart(r,i),r,portions))}</div></li>`;
   }
   function matchesRecipeTab(recipe,tab,picker){
