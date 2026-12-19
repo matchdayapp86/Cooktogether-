@@ -38,6 +38,27 @@
   function recipeItemAmount(recipe,ingredient,portions){
     return formatRecipeItemAmount(ingredient,recipeItemMeasure(recipe,ingredient,portions));
   }
+  // The per-person reference is an estimate, not a second recipe to multiply.
+  // Never feed this display-only rounding into stock, shopping or Cook Along.
+  function personIngredientReference(recipe,ingredient,measure){
+    const {qty,unit}=measure;
+    const name=ingredient[0]+' '+ingredient[1];
+    const isStock=/(^|-)stock$/.test(ingredient[0]);
+    const delicate=recipe.mealType==='Bakery'||
+      /bakery|baked-oats|pancakes|waffles|muffins|cakes|biscuits|cookies|bread-rolls|scones|pastry|dough/i.test(recipe.id||'')||
+      !isStock&&/salt|pepper|spice|seasoning|herb|yeast|baking|bicarb|flour|cornflour|gelatin|gelatine|agar|extract|essence|cinnamon|nutmeg|cumin|paprika|chilli|turmeric|coriander|parsley|thyme|oregano|rosemary|basil|mint|dill|sage|tarragon|cardamom|clove|ginger|saffron|egg/i.test(name);
+    const normalized=unit==='litre'&&isStock?{...measure,qty:qty*1000,unit:'ml'}:measure;
+    const n=normalized.qty,u=normalized.unit;
+    if(delicate&&['g','ml'].includes(u))return {amount:count(n)+u,approx:false};
+    if(delicate||!['g','ml'].includes(u)||!(n>=20))
+      return {amount:formatRecipeItemAmount(ingredient,normalized),approx:kitchenQuantity(n,u)!==n};
+    // Round a fractional guide upward to a useful 5 g/ml only if the change
+    // is at most 5%; otherwise round to the next whole unit.
+    const five=Math.ceil((n-1e-9)/5)*5;
+    const rounded=five-n<=n*.05?five:Math.ceil(n-1e-9);
+    const amount=isStock?ingredientAmount(rounded,u):formatRecipeItemAmount(ingredient,{...normalized,qty:rounded});
+    return {amount,approx:Math.abs(rounded-n)>1e-9||kitchenQuantity(rounded,u)!==rounded};
+  }
   // UK kitchen measures. Produce sizes and spoon weights are estimates, never exact baking weights.
   // Reference equivalents: medium carrot 80g (Sainsbury's); medium peeled banana 110g
   // (DfE example recipe); broccoli head 350g (Tesco recipe); parsley pack 30g (Sainsbury's);
@@ -617,7 +638,7 @@
     return doneness[recipeKinds[0]];
   }
   window.CookRecipePageData = {kitchenQuantity, count, onionWeights, isWeight, inGrams, recipeItemMeasure,
-    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, preferredIngredientMeasure, localRecipePhoto, generatedRecipePhoto, generatedPhotoNote, cookingSafetyUrl,
+    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, personIngredientReference, preferredIngredientMeasure, localRecipePhoto, generatedRecipePhoto, generatedPhotoNote, cookingSafetyUrl,
     thermometerCheck, thermometerAlternative};
 })();
 
