@@ -289,3 +289,34 @@ assert.equal(state.plan[dinner].id,breastChicken.id);
 click('close-picker');flushHistory();
 assert.equal(state.plan[dinner].id,breastChicken.id);
 console.log('PASS: exact base meal chosen despite existing breast adaptation; Back and Forward retain selection and leave plan unchanged.');
+
+// Per-person display only: metric reference quantities, small measures and
+// delicate baking ingredients, without rounding the underlying stock amounts.
+{
+ const p=sandbox.window.CookRecipePageData;
+ const ref=(recipe,ingredient,qty,unit)=>p.personIngredientReference(recipe,ingredient,{qty,unit});
+ const ordinary={id:'test-stew',servings:4};
+ const stock=['beef-stock','Beef stock',330,'ml','Cupboard'];
+ assert.equal(ref(ordinary,stock,82.5,'ml').amount,'85ml');
+ assert.equal(ref(ordinary,stock,82.5,'ml').approx,true);
+ assert.equal(ref(ordinary,stock,0.25,'litre').amount,'250ml');
+ assert.equal(ref(ordinary,stock,100,'ml').approx,false);
+ assert.equal(ref(ordinary,['cumin','Ground cumin'],0.25,'tsp').amount,'¼ tsp');
+ assert.equal(ref(ordinary,['thyme','Dried thyme'],0.5,'tsp').amount,'½ tsp');
+ assert.equal(ref({id:'bakery-cake',mealType:'Bakery'},['flour','Flour'],82.5,'g').amount,'82.5g');
+ assert.equal(ref({id:'bakery-cake',mealType:'Bakery'},['baking-powder','Baking powder'],0.25,'tsp').amount,'¼ tsp');
+ assert.equal(p.recipeItemMeasure(ordinary,stock,1).qty,82.5);
+ assert.equal(p.recipeItemMeasure(ordinary,stock,4).qty,330);
+ let checked=0;
+ for(const recipe of a.recipes){
+   for(const ingredient of recipe.ingredients){
+     const m=p.recipeItemMeasure(recipe,ingredient,1), before=JSON.stringify(m);
+     const display=p.personIngredientReference(recipe,ingredient,m);
+     assert(display.amount && !/NaN|undefined/.test(display.amount),recipe.id+' '+ingredient[0]);
+     assert.equal(JSON.stringify(m),before);
+     if(/stock$/.test(ingredient[0])&&m.qty>=20&&m.unit==='ml')assert(!/\d\.\d/.test(display.amount),recipe.id);
+     checked++;
+   }
+ }
+ console.log('PASS: '+checked+' per-person ingredient references; stock units, spoon fractions, baking precision and unchanged underlying quantities.');
+}
