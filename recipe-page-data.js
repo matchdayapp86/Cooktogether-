@@ -59,6 +59,33 @@
     const amount=isStock?ingredientAmount(rounded,u):formatRecipeItemAmount(ingredient,{...normalized,qty:rounded});
     return {amount,approx:Math.abs(rounded-n)>1e-9||kitchenQuantity(rounded,u)!==rounded};
   }
+  // Write quantities as a natural phrase, not a count plus the internal unit "whole".
+  function personIngredientText(recipe,ingredient,measure,portionLabel='person'){
+    const reference=personIngredientReference(recipe,ingredient,measure);
+    const {qty,unit,size}=measure;
+    const plainCount=ingredientAmount(qty,'whole');
+    let amount=reference.amount;
+    const name=ingredient[1].toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').trim();
+    const isOnion=onionWeights.has(ingredient[0]);
+    if(unit==='whole'&&(amount===plainCount||isOnion)&&qty>0){
+      const singular=name.replace(/^mixed peppers$/,'pepper').replace(/\bleaves$/,'leaf').replace(/\bpotatoes$/,'potato').replace(/\btomatoes$/,'tomato').replace(/\b([^ ]+?)s$/,'$1');
+      const noun=[size,singular].filter(Boolean).join(' ');
+      const plural=[size,name===singular?singular.replace(/([^ ]+)$/,(word)=>word==='leaf'?'leaves':/^(potato|tomato)$/.test(word)?word+'es':word+'s'):name].filter(Boolean).join(' ');
+      const article=/^[aeiou]/i.test(noun)?'an':'a';
+      const fractions=[[1/2,'half'],[1/4,'a quarter of'],[3/4,'three quarters of'],[1/3,'a third of'],[2/3,'two thirds of'],[1/8,'an eighth of'],[3/8,'three eighths of'],[5/8,'five eighths of'],[7/8,'seven eighths of'],[1/6,'a sixth of'],[1/12,'a twelfth of']];
+      const fraction=fractions.find(([value])=>Math.abs(qty-value)<.005);
+      if(fraction)amount=fraction[1]+' '+article+' '+noun;
+      else if(qty===1)amount='1 '+noun;
+      else if(qty<1)amount=plainCount+' of '+article+' '+noun;
+      else amount=plainCount+' '+plural;
+    }
+    // Converted packs and prep tips already contain the unit; do not append "whole".
+    // Put the label up front for detailed notes to keep the amount tied to the portion.
+    const prefix=reference.approx&&!/^(?:about|approx\.?|approximately)\b/i.test(amount)?'about ':'';
+    const label='per '+portionLabel;
+    if(/[.;()]|^use /i.test(amount))return 'Per '+portionLabel+': '+(prefix?'approximately ':'')+amount;
+    return prefix+amount.replace(/^About /,'about ')+' '+label;
+  }
   // UK kitchen measures. Produce sizes and spoon weights are estimates, never exact baking weights.
   // Reference equivalents: medium carrot 80g (Sainsbury's); medium peeled banana 110g
   // (DfE example recipe); broccoli head 350g (Tesco recipe); parsley pack 30g (Sainsbury's);
@@ -156,7 +183,7 @@
     if(preferred.unit!==unit)return ingredientAmount(preferred.qty,preferred.unit);
     const amount=ingredientAmount(qty,unit);
     if(unit!=='whole'||!onionWeights.has(id))return amount;
-    const onion=ingredient[1].toLowerCase().replace(/onions?\\b/,qty>0&&qty<=1?'onion':'onions');
+    const onion=ingredient[1].toLowerCase().replace(/onions?\b/,qty>0&&qty<=1?'onion':'onions');
     return [amount,size,onion].filter(Boolean).join(' ');
   }
   const homePhotos={'ginger-chicken-rice':'ginger-chicken-rice.webp','chicken-roast':'chicken-roast.webp'};
@@ -638,7 +665,7 @@
     return doneness[recipeKinds[0]];
   }
   window.CookRecipePageData = {kitchenQuantity, count, onionWeights, isWeight, inGrams, recipeItemMeasure,
-    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, personIngredientReference, preferredIngredientMeasure, localRecipePhoto, generatedRecipePhoto, generatedPhotoNote, cookingSafetyUrl,
+    ingredientAmount, recipeItemAmount, formatRecipeItemAmount, personIngredientReference, personIngredientText, preferredIngredientMeasure, localRecipePhoto, generatedRecipePhoto, generatedPhotoNote, cookingSafetyUrl,
     thermometerCheck, thermometerAlternative};
 })();
 
