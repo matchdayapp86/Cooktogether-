@@ -136,3 +136,12 @@ assert(qa.replaceSavedKitchen(qa.validateImport(JSON.parse(original))))
 assert(qa.load().favorites.includes(r.id))
 console.log({recipes:RECIPES.length,htmlCount,perSideTimers:count,customHandoffs:nMeals})
 console.log('Kitchen regression checks passed')
+
+// General app feedback is available without opening a recipe.
+const feedbackSettings=qa.renderSettings();
+assert.match(feedbackSettings,/id="settings-feedback"/);
+assert.match(feedbackSettings,/Feedback email/);
+assert.match(feedbackSettings,/itscookingsimple@gmail\.com/);
+assert.match(feedbackSettings,/data-action="general-feedback-email"/);
+assert.match(fs.readFileSync('app.js','utf8'),/if\(act==='general-feedback-email'&&feedbackEmail\)\{\s*window\.location\.href='mailto:'\+feedbackEmail/);
+console.log('Settings feedback email checks passed');
