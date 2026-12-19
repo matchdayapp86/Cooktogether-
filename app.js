@@ -4479,6 +4479,11 @@ function ingredientPreparationHelp(r,i,portions){
           ${btn('Restore backup','restore-backup','','btn')}
           <input id="import-file" type="file" accept="application/json,.json" hidden>
         </div>`)}
+      ${section('feedback','Feedback email',`
+        <p>Tell us what works, suggest improvements or report a problem with the app.</p>
+        <p><strong>${esc(feedbackEmail)}</strong></p>
+        ${btn('Open email draft','general-feedback-email','','btn btn-primary')}
+        <p class="hint">Your email app opens a draft for you to review and send. Please leave out sensitive personal information.</p>`)}
       ${section('reset','Start fresh',`
         <p>This clears your plans, favourites, shopping, pantry, cooking records and household details. Active timers, alarm settings and downloaded backups stay as they are.</p>
         ${btn(ic('trash')+' Clear kitchen data','reset','','btn btn-danger')}`)}
@@ -6209,6 +6214,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='stock-edit'){openPantryEditor(el.dataset.key);return}
     if(act==='stock-enough'){const info=recipeStock(recipeById(id));const ing=info.details.find(i=>i.key===el.dataset.key);if(ing&&updatePantryStock(ing.key,Math.max(ing.need,ing.have))){openStockCheck(id);toast('Stock amount confirmed')}return}
     if(act==='cook-day'){openCookReview(day,'planner');return}
+    if(act==='general-feedback-email'&&feedbackEmail){
+      window.location.href='mailto:'+feedbackEmail+'?subject='+encodeURIComponent('It’s Cooking Simple – app feedback');return;
+    }
     if(act==='share-email'&&feedbackEmail){
       const panel=el.closest('.share-recipe-feedback'),field=panel.querySelector('textarea');
       let message=field.value.trim();
