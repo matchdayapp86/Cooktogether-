@@ -1103,3 +1103,269 @@ Object.assign(window.COOK_ILLUSTRATION_ACTION_IMAGES, {
     "apple-slice-action"
   ]
 });
+
+// Photorealistic technique photos reviewed against the written instructions.
+Object.assign(window.COOK_ILLUSTRATION_IMAGES, {
+  "whisk": "whisk-realistic",
+  "fold": "fold-realistic",
+  "knead": "knead-realistic",
+  "leafy-greens-shred": "leafy-greens-shred-realistic",
+  "cream-butter-sugar": "cream-butter-sugar-realistic",
+  "line-baking-tin": "line-baking-tin-realistic",
+  "rub-butter-into-flour": "rub-butter-into-flour-realistic",
+  "citrus-juice": "citrus-juice-realistic",
+  "citrus-zest": "citrus-zest-realistic",
+  "baby-potato-halves": "baby-potato-halves-realistic",
+  "cucumber-rounds": "cucumber-rounds-realistic",
+  "carrot-grate": "carrot-grate-realistic",
+  "cucumber-grate": "cucumber-grate-realistic",
+  "halloumi-cubes": "halloumi-cubes-realistic",
+  "rice-rinse": "rice-rinse-realistic",
+  "halloumi-slice": "halloumi-slice-realistic"
+});
+Object.assign(window.COOK_ILLUSTRATION_ACTION_IMAGES, {
+  "grate": [
+    "grate-action"
+  ],
+  "ginger-grate": [
+    "ginger-grate-peel",
+    "ginger-grate-action"
+  ],
+  "carrot-grate": [
+    "carrot-grate-action"
+  ],
+  "cucumber-grate": [
+    "cucumber-grate-action"
+  ],
+  "courgette-grate": [
+    "courgette-grate-action"
+  ],
+  "garlic-grate": [
+    "garlic-grate-action"
+  ],
+  "onion-grate": [
+    "onion-grate-action"
+  ],
+  "apple-grate": [
+    "apple-grate-action"
+  ],
+  "citrus-zest": [
+    "citrus-zest-action"
+  ],
+  "garlic-chop": [
+    "garlic-chop-action"
+  ],
+  "pepper-prep": [
+    "pepper-prep-action"
+  ],
+  "broccoli-florets": [
+    "broccoli-florets-action"
+  ],
+  "cauliflower-florets": [
+    "cauliflower-florets-action"
+  ],
+  "herbs-chop": [
+    "herbs-chop-action"
+  ],
+  "potato-slices": [
+    "potato-slices-action"
+  ],
+  "aubergine-rounds": [
+    "aubergine-rounds-action"
+  ],
+  "tofu-cube": [
+    "tofu-cube-action"
+  ],
+  "cube-paneer-or-feta": [
+    "cube-paneer-or-feta-action"
+  ],
+  "mozzarella-tear": [
+    "mozzarella-tear-action"
+  ],
+  "mozzarella-slice": [
+    "mozzarella-slice-action"
+  ],
+  "butter-cubes": [
+    "butter-cubes-action"
+  ],
+  "bread-cubes": [
+    "bread-cubes-action"
+  ],
+  "banana-mash": [
+    "banana-mash-action"
+  ],
+  "garlic-peel": [
+    "garlic-peel-action"
+  ],
+  "peel-carrot": [
+    "peel-carrot-action"
+  ],
+  "courgette-boats": [
+    "courgette-boats-action"
+  ],
+  "leafy-greens-shred": [
+    "leafy-greens-shred-action"
+  ],
+  "kale-shred": [
+    "kale-shred-action"
+  ],
+  "romaine-shred": [
+    "romaine-shred-action"
+  ],
+  "jarred-pepper-strips": [
+    "jarred-pepper-strips-action"
+  ],
+  "jarred-pepper-dice": [
+    "jarred-pepper-dice-action"
+  ],
+  "artichoke-slice": [
+    "artichoke-slice-action"
+  ],
+  "strawberry-halves": [
+    "strawberry-halves-action"
+  ],
+  "strawberry-quarters": [
+    "strawberry-quarters-action"
+  ],
+  "citrus-wedges": [
+    "citrus-wedges-action"
+  ],
+  "peach-slice": [
+    "peach-slice-action"
+  ],
+  "pear-cubes": [
+    "pear-cubes-action"
+  ],
+  "olive-halves": [
+    "olive-halves-action"
+  ],
+  "baking-potato-halves": [
+    "baking-potato-halves-action"
+  ],
+  "baby-potato-halves": [
+    "baby-potato-halves-action"
+  ],
+  "avocado-prep": [
+    "avocado-prep-action"
+  ],
+  "cucumber-ribbons": [
+    "cucumber-ribbons-action"
+  ],
+  "cucumber-quarter": [
+    "cucumber-quarter-action"
+  ],
+  "cucumber-rounds": [
+    "cucumber-rounds-action"
+  ],
+  "cucumber-half-moons": [
+    "cucumber-half-moons-action"
+  ],
+  "cherry-tomatoes-halved": [
+    "cherry-tomatoes-halved-action"
+  ],
+  "cherry-tomato-quarters": [
+    "cherry-tomato-quarters-action"
+  ],
+  "tomato-wedges": [
+    "tomato-wedges-action"
+  ],
+  "tomato-halves": [
+    "tomato-halves-action"
+  ],
+  "pork-strips": [
+    "pork-strips-action"
+  ],
+  "lamb-strips": [
+    "lamb-strips-action"
+  ],
+  "beef-cubes": [
+    "beef-cubes-action"
+  ],
+  "sausage-pieces": [
+    "sausage-pieces-action"
+  ],
+  "chorizo-dice": [
+    "chorizo-dice-action"
+  ],
+  "chorizo-slice": [
+    "chorizo-slice-action"
+  ],
+  "chicken-shred-cooked": [
+    "chicken-shred-cooked-action"
+  ],
+  "meatball-shape": [
+    "meatball-shape-action"
+  ],
+  "garlic-press": [
+    "garlic-press-action"
+  ],
+  "halloumi-slice": [
+    "halloumi-slice-action"
+  ],
+  "halloumi-cubes": [
+    "halloumi-cubes-action"
+  ],
+  "leeks-prep": [
+    "leeks-prep-action"
+  ],
+  "garlic": [
+    "garlic-action"
+  ],
+  "apricot-halves": [
+    "apricot-halves-action"
+  ],
+  "whisk": [
+    "whisk-action"
+  ],
+  "fold": [
+    "fold-action"
+  ],
+  "knead": [
+    "knead-action"
+  ],
+  "cream-butter-sugar": [
+    "cream-butter-sugar-action"
+  ],
+  "line-baking-tin": [
+    "line-baking-tin-action"
+  ],
+  "rub-butter-into-flour": [
+    "rub-butter-into-flour-action"
+  ],
+  "citrus-juice": [
+    "citrus-juice-action"
+  ],
+  "rice-rinse": [
+    "rice-rinse-action"
+  ],
+  "boiled-egg-peel": [
+    "boiled-egg-peel-action"
+  ],
+  "aubergine-cube": [
+    "aubergine-cube-action"
+  ],
+  "butternut-squash": [
+    "butternut-squash-action"
+  ],
+  "courgette-dice": [
+    "courgette-dice-action"
+  ],
+  "sweet-potato-dice": [
+    "sweet-potato-dice-action"
+  ],
+  "parsnip-dice": [
+    "parsnip-dice-action"
+  ],
+  "parsnip-half-moons": [
+    "parsnip-half-moons-action"
+  ],
+  "celery-prep": [
+    "celery-prep-action"
+  ],
+  "banana-slice": [
+    "banana-slice-action"
+  ],
+  "apple-dice": [
+    "apple-dice-action"
+  ]
+});
