@@ -1389,3 +1389,8 @@ window.COOK_ILLUSTRATION_STAGE_LABELS={
   "carrot-batons-action":"Cut the planks lengthways into sticks",
   "carrot-dice-action":"Cut across the sticks into cubes"
 };
+
+// Halving is a distinct preparation, not a substitute for a finished dice.
+window.COOK_ILLUSTRATIONS['onion-halves']={title:'Halve an onion',steps:['Trim the dry top and rest the onion securely on a board','Cut from top to root, dividing it into two halves','Peel away the papery skin and rest each half flat-side down'],note:'Use the next cut specified by the recipe. Leave a little root attached if wedges or dice are needed.'};
+window.COOK_ILLUSTRATION_IMAGES['onion-halves']='onion-halves-realistic';
+window.COOK_ILLUSTRATION_ACTION_IMAGES['onion-halves']=['onion-halve-action','onion-peel-action'];

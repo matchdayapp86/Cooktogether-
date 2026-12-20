@@ -229,7 +229,9 @@
     if (!valid.length) return '';
     return `<aside class="action-illustrations" aria-label="Illustrated actions">${valid.map(key => {
       const info = catalog[key];
-      return `<button type="button" class="action-illustration" data-illustration="${key}" aria-label="Enlarge: ${escape(info.title)}" aria-haspopup="dialog">${renderImage(key, true)}<span>${escape(info.title)}</span><small>${actionImages[key]?.length>1?'See each cut ↗':'Tap to enlarge ↗'}</small></button>`;
+      const stages=actionImages[key]||[];
+      if(stages.length>1) return `<button type="button" class="action-illustration action-sequence" data-illustration="${key}" aria-label="Enlarge: ${escape(info.title)}" aria-haspopup="dialog"><span class="action-sequence-title">${escape(info.title)}</span><span class="action-sequence-grid">${stages.map((asset,i)=>`<span class="action-sequence-stage">${renderImage(key,true,false,asset)}<span>${i+1}. ${escape(stageLabels[asset]||info.steps[Math.min(i,info.steps.length-1)])}</span></span>`).join('')}</span><small>Tap for full guide and finished result ↗</small></button>`;
+      return `<button type="button" class="action-illustration" data-illustration="${key}" aria-label="Enlarge: ${escape(info.title)}" aria-haspopup="dialog">${renderImage(key, true)}<span>${escape(info.title)}</span><small>Tap for full guide ↗</small></button>`;
     }).join('')}</aside>`;
   }
   let opener;

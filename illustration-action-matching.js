@@ -214,3 +214,95 @@
     return keys;
   };
 })();
+// Resolve natural-language prep actions and their exact shapes; never draw an
+// already-prepared ingredient merely because a recipe lists or adds it.
+(() => {
+ const api=window.CookIllustrations, previous=api.select;
+ const normalize=s=>String(s||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[–—]/g,'-');
+ const directions=/\b(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim)\b/;
+ const startAction=/^(?:(?:first|carefully|finely|roughly|thinly|evenly|coarsely|gently|now)\s+)*(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim|wash|rinse)\b/;
+ const foodPatterns={onion:'(?:red |brown |white |yellow )?onions?',carrot:'carrots?',pepper:'(?:red |yellow |green |bell |mixed )?peppers?',potato:'(?:(?:baby|new|baking|jacket|sweet) )?potato(?:es)?',cucumber:'cucumbers?',tomato:'(?:cherry |fresh |large )?tomatoes?',mushroom:'mushrooms?',garlic:'garlic(?: cloves?)?',courgette:'courgettes?',apple:'apples?',parsnip:'parsnips?',chicken:'chicken(?: breasts?| thighs?| fillets?)?',leek:'leeks?'};
+ const onionKeys=['onion-halves','dice','slice-onion','onion-wedges','onion-grate'];
+ const carrotKeys=['peel-carrot','carrot-slice','carrot-batons','carrot-dice','carrot-grate'];
+ const excluded=/\b(?:already|pre[- ]?(?:cut|chopped|diced|sliced)|ready[- ]?(?:cut|chopped|diced|sliced)|do not|don't|no need to)\b/;
+ const foodName=(s,p)=>new RegExp('\\b'+p+'\\b').test(s);
+ const direct=(s,p)=>new RegExp('\\b(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim|wash|rinse)\\b\\s+(?:(?:the|a|an|each|both|all|one|two|three|four|half|of|whole|fresh|peeled|washed|large|small|finely|roughly|thinly|evenly|and|to|into|\\d+(?:\\.\\d+)?(?:\\s*(?:g|kg))?)\\s+)*'+p+'\\b').test(s);
+ const namedCut=(s,p)=>new RegExp('\\b(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim)\\b\\s+(?:(?:the|a|an|each|both|all|one|two|three|four|half|of|whole|fresh|peeled|washed|large|small|finely|roughly|thinly|evenly|and|to|into|\\d+(?:\\.\\d+)?(?:\\s*(?:g|kg))?)\\s+)*'+p+'\\b').test(s);
+ function onionShape(s){
+   if(/\b(?:grate|grating)\b/.test(s))return 'onion-grate';
+   if(/\b(?:dice|diced|mince|minced|chop|chopped|small (?:even )?(?:pieces|cubes)|fine pieces)\b/.test(s))return 'dice';
+   if(/\b(?:wedges?|quarter|quarters?)\b/.test(s))return 'onion-wedges';
+   if(/\b(?:rings?)\b/.test(s)&&!/\bhalf[- ]?rings?\b/.test(s))return null; // do not substitute half-moons for whole rings
+   if(/\b(?:slice|slices|half[- ]?moons?|half[- ]?rings?|thin strips)\b/.test(s))return 'slice-onion';
+   if(/\b(?:halve|halves|half|peel)\b/.test(s))return 'onion-halves';
+   return null;
+ }
+ function carrotShape(s){
+   if(/\bgrate\b/.test(s))return 'carrot-grate';
+   if(/\b(?:dice|diced|cube|cubes|small (?:even )?pieces)\b/.test(s))return 'carrot-dice';
+   if(/\b(?:baton|batons|sticks|matchsticks)\b/.test(s))return 'carrot-batons';
+   if(/\b(?:rounds?|coins?|discs?|slice|slices)\b/.test(s)&&!/\b(?:lengthways|lengthwise|half[- ]moons?)\b/.test(s))return 'carrot-slice';
+   if(/\bpeel\b/.test(s))return 'peel-carrot';
+   return null;
+ }
+ function subjectText(text,ingredient,p,kind){
+   if(kind==='onion'&&/\bspring[- ]onions?\b/.test(ingredient||text))return '';
+   if(ingredient) {
+     if(!foodName(ingredient,p)||/\b(?:powder|paste|stock|frozen|pre[- ]?cut|canned|tinned)\b/.test(ingredient))return '';
+     if(!directions.test(text)||excluded.test(text)||/\b(?:no specific cutting action|when instructed|ready to be|as directed|in the next stage|at the cooking step)\b/.test(text)&&!startAction.test(text))return '';
+     // The primary instruction precedes explanatory technique text. Do not
+     // confuse a preliminary halving or slicing movement with the final cut.
+     return text;
+   }
+   // Local clauses and coordinated ingredients (e.g. "chop potatoes into
+   // chunks and carrots into batons"). Avoid a shape leaking from another food.
+   const chunks=text.split(/[.;!?]|\bthen\b|,\s*(?=(?:finely |thinly |roughly )?(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim|wash|rinse|add|stir|mix|toss)\b)|\band\s+(?=(?:(?:the|a|an|finely|thinly|roughly)\s+)*(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim|wash|rinse|add|stir|mix|toss)\b)/);
+   let found=[], active=false;
+   for(let c of chunks){
+     c=c.trim();
+     if(excluded.test(c)||/^(?:add|use|serve|mix|stir|toss|sprinkle|scatter|fold|pour|transfer|place)\b/.test(c)){active=false;continue;}
+     if(namedCut(c,p)){active=true;found.push(c);continue;}
+     if(direct(c,p)){active=true;continue;}
+     const coordinated=c.match(new RegExp('\\band\\s+(?:the\\s+)?('+p+')\\b\\s+(?:into|in)\\s+(.+)$'));
+     if(coordinated&&directions.test(c)){found.push('cut '+coordinated[1]+' into '+coordinated[2]);active=true;continue;}
+     const another=Object.entries(foodPatterns).some(([k,v])=>k!==kind&&foodName(c,v));
+     if(active&&!another&&startAction.test(c)&&!foodName(c,p))found.push(c);
+     else if(another)active=false;
+   }
+   return found.join('. ');
+ }
+ api.select=function(instruction,context={}){
+   let text=normalize(instruction), ingredient=normalize(context.ingredient);
+   const coordinated=text.match(/^(cut|chop|slice)\s+(.+?\binto\b.+?)\s+and\s+(?:the\s+)?((?:red |brown |white |yellow )?onions?|carrots?|potato(?:es)?|peppers?|cucumbers?|courgettes?)\s+(into|in)\s+(.+)$/);
+   let keys=(coordinated&&!ingredient
+      ? [...previous(coordinated[1]+' '+coordinated[2],context),...previous(coordinated[1]+' '+coordinated[3]+' '+coordinated[4]+' '+coordinated[5],context)]
+      : previous(instruction,context)).filter(k=>k!=='beans-drain-rinse');
+   const set=(family,key)=>{keys=keys.filter(k=>!family.includes(k));if(key&&api.catalog[key])keys.push(key);};
+   for(const [kind,p,shaper,family] of [['onion',foodPatterns.onion,onionShape,onionKeys],['carrot',foodPatterns.carrot,carrotShape,carrotKeys]]){
+     const phrase=subjectText(text,ingredient,p,kind);
+     if(phrase){
+       let shape=shaper(phrase);
+       // Generic cuts may use the explicit preparation note for this recipe,
+       // but never assume diced when the recipe gives no shape.
+       const vague=/\b(?:cut|chop)\b/.test(phrase)&&!/\b(?:wedges?|rings?|dice|diced|mince|slices?|rounds?|half|halves|batons?|sticks|cubes?|pieces|grate|peel|chop|chopped)\b/.test(phrase);
+       if(vague){
+         const hint=context.prepHints?.[kind];
+         if(hint)shape=shaper(normalize(hint));
+         if(!shape&&kind==='onion')shape='onion-halves';
+       }
+       if(kind==='onion'&&/\b(?:whole |full )?rings?\b/.test(phrase)&&!/\bhalf[- ]?rings?\b/.test(phrase))shape=null;
+       set(family,shape);
+     }else if(ingredient&&foodName(ingredient,p)||!ingredient&&foodName(text,p)&&/^(?:add|use|serve|mix|stir|toss|sprinkle|scatter|fold|pour|transfer)\b/.test(text)&&!namedCut(text,p))set(family,null);
+   }
+   
+   // Scoped prep notes may say "halve lengthways" or "cut into cubes"
+   // without naming the ingredient. These are existing exact-shape guides.
+   if(ingredient && startAction.test(text) && !excluded.test(text)){
+     const add=k=>{if(api.catalog[k]&&!keys.includes(k))keys.push(k);};
+     if(/\b(?:red |yellow |green |bell )?peppers?\b/.test(ingredient)&&!/\b(?:black|white|ground|jarred|roasted)\b/.test(ingredient)&&/\b(?:halve|half|halves)\b/.test(text)&&/\b(?:seeds?|deseed)\b/.test(text)&&!/\b(?:dice|strips?|pieces)\b/.test(text))add('pepper-prep');
+     if(/\bchicken (?:breasts?|thighs?|fillets?)\b/.test(ingredient)&&!/\b(?:cooked|leftover)\b/.test(ingredient)&&/\bcut\b/.test(text)&&/\bcubes?\b/.test(text))add('chicken-cube');
+     if(/\bsweet[- ]potato(?:es)?\b/.test(ingredient)&&/\bcut\b/.test(text)&&/\b(?:chunks?|cubes?|pieces)\b/.test(text))add('sweet-potato-dice');
+   }
+   return [...new Set(keys)];
+ };
+})();

@@ -157,10 +157,18 @@
       return actions.map((_, index) => placement.actionKeys ? [...(placement.actionKeys[index] || [])] : index === (placement.actionIndex ?? 0) ? [...placement.keys] : []);
     }
     const shown = new Set();
-    return actions.map(action => illustrations.select(action, context).filter(key => {
-      if (shown.has(key)) return false;
-      shown.add(key);
-      return true;
-    }));
+    let precedingSubject = '';
+    return actions.map(action => {
+      const lower=action.toLowerCase();
+      let keys=illustrations.select(action,context);
+      // A following imperative can omit the food just named: "Peel the
+      // carrots. Cut into batons." Do not use this for unrelated instructions.
+      if(!keys.length&&precedingSubject&&/^(?:then\s+)?(?:cut|slice|dice|chop|baton|grate|halve)\s+(?:them\s+|it\s+)?(?:into|in|lengthways|across|finely|thinly|roughly)\b/.test(lower)){
+        keys=illustrations.select(action,{...context,ingredient:precedingSubject});
+      }
+      const named=lower.match(/\b(?:peel|wash|rinse|trim|halve|cut|slice|chop|dice|baton|grate)\s+(?:the\s+)?((?:red |brown |white )?onions?|carrots?)\b/);
+      if(named)precedingSubject=named[1];else if(!/^(?:then\s+)?(?:cut|slice|dice|chop|baton|grate|halve)\b/.test(lower))precedingSubject='';
+      return keys.filter(key=>{if(shown.has(key))return false;shown.add(key);return true;});
+    });
   };
 })();

@@ -23,3 +23,11 @@ body:has(.illustration-dialog[open]){overflow:hidden}
 .illustration-art{display:block;position:relative;width:100%;isolation:isolate}
 .illustration-art img{display:block;width:100%;height:auto}
 .illustration-art-no-number::after{content:"";position:absolute;left:var(--badge-left);top:var(--badge-top);width:var(--badge-width);height:var(--badge-height);border-radius:46%;background:var(--badge-paper);pointer-events:none}
+
+/* Show the actual cutting sequence directly, not only after opening the modal. */
+.action-illustration.action-sequence{width:min(100%,410px);padding:8px;gap:8px}
+.action-sequence-title{font-size:14px!important;font-weight:750}
+.action-sequence-grid{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.action-sequence-stage{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.4}
+.illustrated-action:has(.action-sequence){display:block}.illustrated-action:has(.action-sequence)>.action-illustrations{display:flex;margin:8px 0 12px}
+.beginner-ready-item>.action-illustrations:has(.action-sequence){margin-left:12px}
