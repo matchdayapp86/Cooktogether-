@@ -121,7 +121,7 @@
   },
   {
     "recipeId": "lunch-cheddar-tomato-toasties",
-    "instruction": "Wash and dry both tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
+    "instruction": "Wash and dry the listed amount of tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
     "keys": [
       "tomato-slice"
     ]
@@ -135,7 +135,7 @@
   },
   {
     "recipeId": "lunch-egg-cress-sandwiches",
-    "instruction": "Crack and peel all six eggs, checking for pieces of shell.",
+    "instruction": "Crack and peel the cooled eggs, checking for pieces of shell.",
     "keys": [
       "boiled-egg-peel"
     ]
