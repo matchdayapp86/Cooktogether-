@@ -5255,6 +5255,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(/chopped tomatoes|passata|coconut milk|sauce|vinegar|paste|purée|seasoning/.test(name))return 'Measure the amount shown into a clean container. Keep ready for the step that adds it; do not drain sauces or canned tomatoes.';
     if(/flatbread|tortilla|wrap/.test(name))return 'Count out the amount shown; keep covered and warm at the cooking step as directed by the recipe or packet.';
     if(/canned|tinned|beans|chickpea/.test(name))return 'If commercially canned and ready-cooked, drain and rinse before the recipe step that uses them.';
+    if (/^(?:dried-(?:thyme|basil|dill|oregano|sage)|ground-(?:coriander|black-pepper)|(?:mild-)?chilli-powder|curry-powder|ras-el-hanout|garam-masala|italian-herbs|turmeric|salt|sesame-seeds|cornflour)$/.test(i[0])) {
+      return 'Measure the amount shown. Use level measuring spoons for teaspoon or tablespoon quantities; keep separate until the step that adds them. If the recipe uses the ingredient in more than one step, divide it as directed.';
+    }
     if(/\b(?:butter|oil|honey|mustard|stock|purée|passata|paprika|cumin|spice|herb|flour|breadcrumbs|cheese|yoghurt|cream|milk)\b/.test(name))return 'Measure the quantity shown into a clean container; follow the recipe for when it goes into the dish.';
     return 'Measure the stated amount. Check the recipe method for when it is added; no specific cutting action is recorded for this item.';
   }

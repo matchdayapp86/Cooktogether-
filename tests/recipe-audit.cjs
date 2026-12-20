@@ -91,6 +91,12 @@ function prepEquipment(recipe) {
 for(const recipe of a.recipes){
  assert(!prepEquipment(recipe).includes('Garlic press or grater where needed'),recipe.id+' shows generic prep equipment');
 }
+// A measured dry ingredient needs actionable measuring guidance, not a cutting-action warning.
+for (const recipe of a.recipes) {
+ const markup=a.prep(recipe,recipe.servings,[]);
+ assert(!markup.includes('no specific cutting action is recorded for this item'),recipe.id+' has generic preparation fallback');
+}
+
 for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
  const recipe=a.resolve(id);
  const tools=prepEquipment(recipe);
