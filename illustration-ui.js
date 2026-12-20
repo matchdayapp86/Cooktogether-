@@ -215,14 +215,14 @@
   function renderImage(key, lazy = false) {
     const info = catalog[key], badge = atlasBadges[approvedImages[key]];
     const style = badge ? ` style="--badge-left:${badge[0]}%;--badge-top:${badge[1]}%;--badge-width:${badge[2]}%;--badge-height:${badge[3]}%;--badge-paper:${badge[4]}"` : '';
-    return `<span class="illustration-art${badge ? ' illustration-art-no-number' : ''}"${style}><img src="${imageSrc(key)}" width="900" height="900" alt="${escape(info.steps.join('. '))}"${lazy ? ' loading="lazy"' : ''}></span>`;
+    return `<span class="illustration-art${badge ? ' illustration-art-no-number' : ''}"${style}><img src="${imageSrc(key)}" width="900" height="900" alt="${escape(approvedImages[key]?.endsWith('-realistic') ? info.title + ': preparation reference and finished result' : info.steps.join('. '))}"${lazy ? ' loading="lazy"' : ''}></span>`;
   }
   function render(keys) {
     const valid = [...new Set(keys)].filter(k => catalog[k] && imageSrc(k));
     if (!valid.length) return '';
     return `<aside class="action-illustrations" aria-label="Illustrated actions">${valid.map(key => {
       const info = catalog[key];
-      return `<button type="button" class="action-illustration" data-illustration="${key}" aria-label="Enlarge: ${escape(info.title)}" aria-haspopup="dialog">${renderImage(key, true)}<span>${escape(info.title)}</span><small>Tap to enlarge ↗</small></button>`;
+      return `<button type="button" class="action-illustration" data-illustration="${key}" aria-label="Enlarge: ${escape(info.title)}" aria-haspopup="dialog">${renderImage(key, true)}<span>${escape(info.title)}</span>${approvedImages[key]?.endsWith("-realistic") ? `<small>${escape(info.steps.join(" · "))}</small>` : ""}<small>Tap to enlarge ↗</small></button>`;
     }).join('')}</aside>`;
   }
   let opener;

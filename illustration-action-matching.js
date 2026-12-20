@@ -149,6 +149,47 @@
     if(scope('cucumbers?','grate') && !/^(?:add|mix|toss)\b/.test(text)) add('cucumber-grate');
     if(scope('halloumi','cube|dice|cut') && /\b(?:cubes?|dice|diced)\b/.test(text)) {add('halloumi-cubes');drop('halloumi-slice');}
     if(scope('rice','rinse|wash') && !/\b(?:cooked rice|ready.cooked|do not rinse|do not wash)\b/.test(text+' '+ingredient)) add('rice-rinse');
+    // Additional illustrated preparations: require a performed action with an explicit food
+    // or a prep note scoped to that single ingredient. Never illustrate a ready-to-use item.
+    for (const clause of text.split(/[.;]|\bthen\b/).map(s=>s.trim())) {
+      if (!clause || prepared.test(clause) || /^(?:add|stir|mix|toss|serve|use|sprinkle|scatter|fold|pour|place|transfer)\b/.test(clause) || /\b(?:do not|don't|no need to|avoid)\b/.test(clause)) continue;
+      const act=(verb,food)=>perform(clause, '', verb, food) ||
+        (has(ingredient,food) && new RegExp('^(?:finely |thinly |roughly |carefully |gently |first |wash and |peel and |trim and )*(?:'+verb+')\\b').test(clause));
+      const fmt=pattern=>has(clause,pattern);
+      if (act('grate','garlic(?: cloves?)?')) {add('garlic-grate');drop('garlic');drop('garlic-chop');}
+      else if (act('slice','garlic(?: cloves?)?')) {add('garlic-slice');drop('garlic-chop');}
+      else if (act('press|crush','garlic(?: cloves?)?') && fmt('press|garlic press')) {add('garlic-press');drop('garlic');}
+      else if (act('peel','garlic(?: cloves?)?') && !fmt('crush|chop|mince|slice|grate|press')) add('garlic-peel');
+      if (act('grate','(?:red |white |brown )?onions?') && !has(ingredient+' '+clause,'spring onions?')) {add('onion-grate');drop('grate');}
+      if (act('grate','apples?')) {add('apple-grate');drop('grate');}
+      if (act('grate','courgettes?|zucchinis?')) {add('courgette-grate');drop('grate');}
+      if (act('cut|slice','(?:pork|lamb)(?: steaks?| fillets?| loin)?') && fmt('strips?') && !fmt('cooked|leftover')) {
+        if (has(ingredient+' '+clause,'pork')) add('pork-strips');
+        if (has(ingredient+' '+clause,'lamb')) add('lamb-strips');
+        drop('beef-strips');
+      }
+      if (act('cut|slice','lemons?|limes?') && fmt('wedges?')) add('citrus-wedges');
+      if (act('quarter|cut','strawberr(?:y|ies)') && fmt('quarter|quarters?')) add('strawberry-quarters');
+      else if (act('halve|cut|slice','strawberr(?:y|ies)') && fmt('halve|half|halves')) add('strawberry-halves');
+      if (act('cube|dice|cut','bread') && fmt('cube|cubes?|dice')) add('bread-cubes');
+      if (act('dice|cube|cut','parsnips?') && fmt('dice|cube|cubes?')) add('parsnip-dice');
+      if (act('hollow|scoop|halve|cut','courgettes?|zucchinis?') && fmt('hollow|scoop|boats?')) add('courgette-boats');
+      if (act('halve|cut','(?:large |fresh )?tomatoes?') && fmt('halve|half|halves') && !has(ingredient+' '+clause,'cherry|tinned|canned|wedges?|dice|strips?')) {add('tomato-halves');drop('tomato-slice');}
+      if (act('tear','mozzarella')) add('mozzarella-tear');
+      else if (act('slice','mozzarella')) add('mozzarella-slice');
+      if (act('halve|cut','(?:baking|jacket) potatoes?') && fmt('halve|half|halves') && !fmt('cooked|baked|wedges?')) {add('baking-potato-halves');drop('potato-prep');}
+      if (act('mash','bananas?')) {add('banana-mash');drop('mash');}
+      if (act('cube|dice|cut','butter') && fmt('cube|cubes?|dice')) add('butter-cubes');
+      if (act('slice|cut','cucumbers?') && fmt('half.moons?|semi.circles?')) {add('cucumber-half-moons');drop('cucumber-rounds');}
+      if (act('slice|cut','aubergines?|eggplants?') && fmt('rounds?|discs?')) add('aubergine-rounds');
+      if (/\b(?:roll|shape|form)\b[^.;]{0,55}\b(?:meatballs?|balls)\b/.test(clause) && /\b(?:mince|meatballs?|meat mixture)\b/.test(text+' '+ingredient) && !fmt('cooked|ready.made')) add('meatball-shape');
+    }
+    // A white-potato illustration must not represent a sweet potato.
+    if (/\bsweet[- ]potato(?:es)?\b/.test(ingredient || text)) {
+      drop('potato-prep');drop('potato-sticks');drop('potato-slices');drop('potato-wedges');
+    }
+    // Canned draining is text-only, even when an older rule identifies it.
+    drop('beans-drain-rinse');
     return keys;
   };
 })();

@@ -80,9 +80,7 @@
   {
     "recipeId": "sweet-potato-enchiladas",
     "instruction": "Peel and dice sweet potato into small even cubes.",
-    "keys": [
-      "potato-prep"
-    ]
+    "keys": []
   },
   {
     "recipeId": "spinach-mushroom-gnocchi",

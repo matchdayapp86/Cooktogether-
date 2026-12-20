@@ -541,3 +541,267 @@ Object.assign(window.COOK_ILLUSTRATION_IMAGES, {
   "halloumi-cubes": "halloumi-cubes",
   "rice-rinse": "rice-rinse"
 });
+
+// Lifelike preparation reference artwork; preserve the written guidance.
+Object.assign(window.COOK_ILLUSTRATIONS, {
+  "garlic-press": {
+    "title": "Press garlic",
+    "steps": [
+      "Peel a clove of garlic",
+      "Place it in the basket of a garlic press",
+      "Squeeze the handles over a bowl and scrape off the pressed garlic"
+    ],
+    "note": "Use a press only if the recipe calls for crushed or pressed garlic."
+  },
+  "garlic-slice": {
+    "title": "Slice garlic",
+    "steps": [
+      "Peel the cloves",
+      "Lay a clove flat on a clean board",
+      "Cut across into thin slices with fingertips tucked back"
+    ],
+    "note": "Slices are different from minced or crushed garlic."
+  },
+  "garlic-peel": {
+    "title": "Peel garlic",
+    "steps": [
+      "Separate the number of cloves needed from the bulb",
+      "Loosen the papery skin and peel it away",
+      "Trim the hard root end if needed"
+    ],
+    "note": "Keep cloves whole unless the recipe needs them cut."
+  },
+  "pork-strips": {
+    "title": "Cut raw pork into strips",
+    "steps": [
+      "Use a separate raw-meat board and clean knife",
+      "Trim only as directed and cut into even strips",
+      "Wash hands and clean the knife and board afterwards"
+    ],
+    "note": "Use the exact pork cut specified by the recipe."
+  },
+  "lamb-strips": {
+    "title": "Cut raw lamb into strips",
+    "steps": [
+      "Use a separate raw-meat board and clean knife",
+      "Trim only as directed and cut into even strips",
+      "Wash hands and clean the knife and board afterwards"
+    ],
+    "note": "Use the exact lamb cut specified by the recipe."
+  },
+  "courgette-grate": {
+    "title": "Grate courgette",
+    "steps": [
+      "Wash and trim the courgette",
+      "Grate on a stable box grater",
+      "Stop before fingertips reach the holes; squeeze out excess water if instructed"
+    ],
+    "note": "Use coarse or fine grating as requested."
+  },
+  "garlic-grate": {
+    "title": "Grate garlic",
+    "steps": [
+      "Peel the clove",
+      "Use a stable fine grater over a bowl",
+      "Grate with short strokes and stop before your fingertips reach the teeth"
+    ],
+    "note": "Do not substitute sliced garlic for grated garlic."
+  },
+  "citrus-wedges": {
+    "title": "Cut lemon or lime wedges",
+    "steps": [
+      "Wash the fruit",
+      "Halve lengthways and rest each half cut-side down",
+      "Cut each half lengthways into wedges"
+    ],
+    "note": "Use the quantity and number of wedges requested."
+  },
+  "onion-grate": {
+    "title": "Grate onion",
+    "steps": [
+      "Peel onion and remove the tough ends",
+      "Use a stable box grater over a bowl or board",
+      "Grate downwards, stopping before fingertips reach the holes"
+    ],
+    "note": "Keep onion juice if the recipe needs it."
+  },
+  "apple-grate": {
+    "title": "Grate an apple",
+    "steps": [
+      "Wash, quarter and remove the core and seeds",
+      "Grate each piece on a stable grater",
+      "Stop before your fingertips reach the holes"
+    ],
+    "note": "Peel only if the recipe asks; use the shreds promptly."
+  },
+  "strawberry-halves": {
+    "title": "Halve strawberries",
+    "steps": [
+      "Wash and remove the green tops",
+      "Rest each berry on its flat trimmed end or side",
+      "Cut lengthways into two halves"
+    ],
+    "note": "Use halves rather than quarters or slices."
+  },
+  "bread-cubes": {
+    "title": "Cut bread into cubes",
+    "steps": [
+      "Place bread on a clean board",
+      "Cut into even slices and then strips",
+      "Cut across the strips into cubes using a bread knife"
+    ],
+    "note": "Follow the recipe's cube size."
+  },
+  "parsnip-dice": {
+    "title": "Dice parsnips",
+    "steps": [
+      "Wash, trim and peel if requested",
+      "Cut a flat side, then cut slabs into sticks",
+      "Cut across sticks into even cubes"
+    ],
+    "note": "Keep fingertips tucked back and pieces evenly sized."
+  },
+  "courgette-boats": {
+    "title": "Hollow courgette halves",
+    "steps": [
+      "Wash the courgette and halve lengthways",
+      "Place the halves cut-side up on a board",
+      "Use a spoon to scoop out the centre, leaving a sturdy wall"
+    ],
+    "note": "Keep any scooped flesh if the recipe uses it."
+  },
+  "strawberry-quarters": {
+    "title": "Quarter strawberries",
+    "steps": [
+      "Wash and remove green tops",
+      "Cut each strawberry lengthways into halves",
+      "Rest halves cut-side down and halve each again"
+    ],
+    "note": "Four pieces per berry, not slices."
+  },
+  "tomato-halves": {
+    "title": "Halve large tomatoes",
+    "steps": [
+      "Wash and remove the stalk",
+      "Steady each tomato on a board",
+      "Cut through the middle into two halves"
+    ],
+    "note": "This guide shows large tomatoes, not cherry tomatoes."
+  },
+  "mozzarella-tear": {
+    "title": "Tear mozzarella",
+    "steps": [
+      "Drain fresh mozzarella and pat dry if asked",
+      "Hold the ball over a clean plate",
+      "Tear it into roughly even bite-size pieces"
+    ],
+    "note": "Use fresh mozzarella rather than pre-grated cheese."
+  },
+  "mozzarella-slice": {
+    "title": "Slice mozzarella",
+    "steps": [
+      "Drain fresh mozzarella and pat dry if asked",
+      "Place the ball securely on a board",
+      "Cut into even slices with a clean knife"
+    ],
+    "note": "Use the thickness requested."
+  },
+  "baking-potato-halves": {
+    "title": "Halve a baking potato",
+    "steps": [
+      "Wash the potato and remove any damaged spots",
+      "Rest it securely on a board",
+      "Cut lengthways into two halves with fingertips tucked back"
+    ],
+    "note": "The illustration shows raw potato, not a baked jacket."
+  },
+  "banana-mash": {
+    "title": "Mash a banana",
+    "steps": [
+      "Peel the banana",
+      "Place the flesh in a bowl",
+      "Press repeatedly with a fork until the texture matches the recipe"
+    ],
+    "note": "Leave small lumps only if the recipe allows."
+  },
+  "butter-cubes": {
+    "title": "Cube butter",
+    "steps": [
+      "Weigh out the butter",
+      "Cut into slabs then strips",
+      "Cut across the strips into even cubes"
+    ],
+    "note": "Use the temperature and size specified by the recipe."
+  },
+  "cucumber-half-moons": {
+    "title": "Cut cucumber half-moons",
+    "steps": [
+      "Wash and trim cucumber",
+      "Halve lengthways and rest halves flat-side down",
+      "Slice across to make even half-moons"
+    ],
+    "note": "Half-moons are different from full rounds."
+  },
+  "aubergine-rounds": {
+    "title": "Slice aubergine into rounds",
+    "steps": [
+      "Wash and trim the aubergine",
+      "Steady it on a clean board",
+      "Slice across into even rounds"
+    ],
+    "note": "Follow the recipe thickness and keep fingertips tucked back."
+  },
+  "meatball-shape": {
+    "title": "Shape meatballs",
+    "steps": [
+      "Mix ingredients as instructed",
+      "Divide the mixture into equally sized portions",
+      "Roll gently into balls; wash hands and clean surfaces afterwards"
+    ],
+    "note": "Use the recipe's size or number of meatballs. Raw meatballs still need thorough cooking."
+  }
+});
+Object.assign(window.COOK_ILLUSTRATION_IMAGES, {
+  "slice-onion": "slice-onion-realistic",
+  "onion-wedges": "onion-wedges-realistic",
+  "spring-onion": "spring-onion-realistic",
+  "pepper-prep": "pepper-prep-realistic",
+  "pepper-strips": "pepper-strips-realistic",
+  "carrot-batons": "carrot-batons-realistic",
+  "carrot-slice": "carrot-slice-realistic",
+  "broccoli-florets": "broccoli-florets-realistic",
+  "dice": "dice-realistic",
+  "pepper-dice": "pepper-dice-realistic",
+  "potato-prep": "potato-prep-realistic",
+  "chicken-cube": "chicken-cube-realistic",
+  "carrot-dice": "carrot-dice-realistic",
+  "ginger-grate": "ginger-grate-realistic",
+  "grate": "grate-realistic",
+  "mushroom-slice": "mushroom-slice-realistic",
+  "garlic-press": "garlic-press-realistic",
+  "garlic-slice": "garlic-slice-realistic",
+  "garlic-peel": "garlic-peel-realistic",
+  "pork-strips": "pork-strips-realistic",
+  "lamb-strips": "lamb-strips-realistic",
+  "courgette-grate": "courgette-grate-realistic",
+  "garlic-grate": "garlic-grate-realistic",
+  "citrus-wedges": "citrus-wedges-realistic",
+  "onion-grate": "onion-grate-realistic",
+  "apple-grate": "apple-grate-realistic",
+  "strawberry-halves": "strawberry-halves-realistic",
+  "bread-cubes": "bread-cubes-realistic",
+  "parsnip-dice": "parsnip-dice-realistic",
+  "courgette-boats": "courgette-boats-realistic",
+  "strawberry-quarters": "strawberry-quarters-realistic",
+  "tomato-halves": "tomato-halves-realistic",
+  "mozzarella-tear": "mozzarella-tear-realistic",
+  "mozzarella-slice": "mozzarella-slice-realistic",
+  "baking-potato-halves": "baking-potato-halves-realistic",
+  "banana-mash": "banana-mash-realistic",
+  "butter-cubes": "butter-cubes-realistic",
+  "cucumber-half-moons": "cucumber-half-moons-realistic",
+  "aubergine-rounds": "aubergine-rounds-realistic",
+  "meatball-shape": "meatball-shape-realistic"
+});
+// Draining or rinsing canned ingredients only needs written guidance.
+delete window.COOK_ILLUSTRATION_IMAGES["beans-drain-rinse"];
