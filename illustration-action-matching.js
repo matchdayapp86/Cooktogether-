@@ -413,3 +413,26 @@
     return [...new Set(keys)].filter(k=>k!=='beans-drain-rinse');
   };
 })();
+
+(() => {
+  const api=window.CookIllustrations,previous=api.select;
+  api.select=function(instruction,context={}){
+    const s=String(instruction||'').toLowerCase(),i=String(context.ingredient||'').toLowerCase();
+    let keys=previous(instruction,context);
+    const add=(k,drop=[])=>{keys=keys.filter(v=>!drop.includes(v));if(api.catalog[k]&&!keys.includes(k))keys.push(k);};
+    const valid=!/\b(?:do not|don't|no need to|already cut|when instructed|as instructed)\b/.test(s);
+    if(valid){
+      if(/\b(?:cut|slice|chop)\b/.test(s)&&/\bscooped (?:courgette )?flesh\b/.test(s)&&(/\bcourgette/.test(i)||/^\s*chop\b/.test(s)&&/\bcourgette/.test(s)))add('courgette-flesh-chop',['courgette-dice']);
+      if(/\b(?:aubergines?|eggplants?)\b/.test(i+' '+s)&&/\bscore\b/.test(s)&&/\b(?:face|faces|flesh|halves|lengthways|lengthwise)\b/.test(s)&&/\b(?:cut|halve|score)\b/.test(s))add('aubergine-score');
+      if(/\b(?:potatoes?|potato chunks)\b/.test(i+' '+s)&&/\bslice\b/.test(s)&&/\b(?:prepared potato chunks|potato chunks)\b/.test(s))add('potato-chunk-slices',['potato-slices']);
+      if(/\b(?:cod|white fish)\b/.test(i+' '+s)&&/\b(?:cut|slice)\b/.test(s)&&/\b(?:fingers|strips)\b/.test(s)&&!/\b(?:cooked|ready.to.eat)\b/.test(i+' '+s))add('cod-fingers');
+      if(/\bpeanuts?\b/.test(i)&&/\b(?:chop|pulse)\b/.test(s)&&!/\b(?:add|stir in|sprinkle)\b/.test(s))add('peanuts-chop');
+      if(/\b(?:cooked |tinned )?corned beef\b/.test(i)&&/\b(?:cut|dice|cube)\b/.test(s)&&/\b(?:cubes?|dice)\b/.test(s))add('corned-beef-cubes',['beef-cubes']);
+      if(/\bbaby potatoes?\b/.test(i)&&/\b(?:quarter|quarters)\b/.test(s)){if(/\bhalve\b/.test(s))add('baby-potato-halves');add('baby-potato-quarters',['potato-wedges','potato-prep']);}
+      if(/\bdiced lamb\b/.test(i)&&/\bcut into\b/.test(s)&&/\bpieces\b/.test(s))add('lamb-cubes');
+      if(/\bsweet potatoes?\b/.test(i)&&/\bcut into\b/.test(s)&&/\bchunks?\b/.test(s))add('sweet-potato-dice',['potato-prep']);
+      if(/\bbutter\b/.test(i)&&/\bcut into (?:small )?(?:pieces|cubes)\b/.test(s))add('butter-cubes');
+    }
+    return [...new Set(keys)].filter(k=>k!=='beans-drain-rinse');
+  };
+})();

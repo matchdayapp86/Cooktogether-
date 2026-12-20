@@ -1837,3 +1837,78 @@ Object.assign(window.COOK_ILLUSTRATION_STAGE_LABELS,{
 });
 window.COOK_ILLUSTRATION_ACTION_IMAGES['carrot-batons']=['carrot-planks-action','carrot-batons-action'];
 window.COOK_ILLUSTRATION_ACTION_IMAGES['carrot-dice']=['carrot-planks-action','carrot-batons-action','carrot-dice-action'];
+
+Object.assign(window.COOK_ILLUSTRATIONS,{
+  "courgette-flesh-chop": {
+    "title": "Chop the scooped courgette flesh",
+    "steps": [
+      "Halve the courgette and scoop out the centre as directed",
+      "Gather the removed flesh on a stable board",
+      "Roughly chop it into small pieces for the filling"
+    ],
+    "note": "Keep the hollow courgette shells intact."
+  },
+  "aubergine-score": {
+    "title": "Score aubergine halves",
+    "steps": [
+      "Halve the aubergine lengthways and lay cut-side up on a stable board",
+      "Use the tip of a knife to make shallow diagonal cuts",
+      "Repeat in the other direction to make a crosshatch"
+    ],
+    "note": "Do not cut through the skin or into the hand; keep the halves intact."
+  },
+  "potato-chunk-slices": {
+    "title": "Slice potato chunks into thin pieces",
+    "steps": [
+      "Use the potato chunks already prepared as directed",
+      "Rest each chunk on a flat side",
+      "Slice into flat pieces about 5 mm thick, or the recipe's stated thickness"
+    ],
+    "note": "Keep the pieces a similar thickness so they cook evenly."
+  },
+  "cod-fingers": {
+    "title": "Cut raw cod into fish fingers",
+    "steps": [
+      "Use the skinless boneless fillet on a separate raw-fish board",
+      "Check for stray bones and pat dry as directed",
+      "Cut across into even thick strips"
+    ],
+    "note": "Use the width in the recipe; wash hands and clean the board and knife afterwards."
+  },
+  "peanuts-chop": {
+    "title": "Chop roasted peanuts",
+    "steps": [
+      "Put shelled peanuts in a small pile on a stable board",
+      "Use a controlled rocking motion with the knife, keeping fingers clear of the sharp edge",
+      "Continue until the pieces are the required size"
+    ],
+    "note": "Stop before the peanuts become a paste."
+  },
+  "corned-beef-cubes": {
+    "title": "Dice cooked corned beef",
+    "steps": [
+      "Remove the cooked corned beef from its tin as directed",
+      "Set the block on a clean board and slice into thick strips",
+      "Cut across the strips to make even cubes"
+    ],
+    "note": "Follow the size in the recipe; this is cooked corned beef, not raw steak."
+  },
+  "baby-potato-quarters": {
+    "title": "Quarter baby potatoes",
+    "steps": [
+      "Scrub the baby potatoes",
+      "Cut each large potato in half and place both halves flat-side down",
+      "Cut each half again, making four pieces"
+    ],
+    "note": "Leave the smaller potatoes halved when the recipe asks for similar-size pieces."
+  }
+});
+Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
+  "courgette-flesh-chop": "courgette-flesh-chop-realistic",
+  "aubergine-score": "aubergine-score-realistic",
+  "potato-chunk-slices": "potato-chunk-slices-realistic",
+  "cod-fingers": "cod-fingers-realistic",
+  "peanuts-chop": "peanuts-chop-realistic",
+  "corned-beef-cubes": "corned-beef-cubes-realistic",
+  "baby-potato-quarters": "baby-potato-quarters-realistic"
+});

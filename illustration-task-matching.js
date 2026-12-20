@@ -206,6 +206,31 @@
   "paprika-chicken-chips-beans\nCut them into chips about 1 cm thick.": "potato-sticks",
   "avocado-fried-egg-toast\nCut around the stone, rotate the halves to separate them, then scoop the stone and flesh out with a spoon.": "avocado-prep"
 };
+  Object.assign(exactActions,{
+  "pork-stuffed-courgettes\nChop the scooped flesh and keep it for the filling.": [
+    "courgette-flesh-chop"
+  ],
+  "turkey-orzo-courgette-boats\nChop and keep the scooped flesh.": [
+    "courgette-flesh-chop"
+  ],
+  "pork-feta-stuffed-aubergines\nCut the aubergines lengthways and score the cut faces without breaking through the skin.": [
+    "aubergine-halves",
+    "aubergine-score"
+  ],
+  "ham-potato-gratin\nSlice the prepared potato chunks into pieces about 5mm thick.": [
+    "potato-chunk-slices"
+  ],
+  "lemon-crumbed-chicken-peas-potatoes\nSlice the meat into thin pieces, about 1 cm thick.": [
+    "chicken-cutlets"
+  ],
+  "crispy-fish-finger-rolls\nPat dry with kitchen paper and cut into strips about 2 cm thick.": [
+    "cod-fingers"
+  ],
+  "dinner-sausage-veg-traybake\nScrub the potatoes and halve them, cutting any large ones into quarters so all pieces are roughly 3cm across.": [
+    "baby-potato-halves",
+    "baby-potato-quarters"
+  ]
+});
   const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row]));
   illustrations.selectTask = function(instruction, context = {}) {
     const placement = placements.get(context.recipeId + '\n' + instruction);
@@ -222,7 +247,7 @@
       const lower=action.toLowerCase();
       let keys=illustrations.select(action,context);
       const exactKey=exactActions[context.recipeId+'\n'+action];
-      if(exactKey&&illustrations.catalog[exactKey])keys=[exactKey];
+      if(exactKey)keys=(Array.isArray(exactKey)?exactKey:[exactKey]).filter(k=>illustrations.catalog[k]);
       const meatKey=meatCutKey(action,instruction,context);
       if(meatKey&&illustrations.catalog[meatKey]){
         const meatCuts=['chicken-cube','chicken-strips','beef-strips','beef-cubes','pork-strips','lamb-strips','pork-cubes','lamb-cubes','turkey-cubes','turkey-strips','turkey-cutlets','chicken-cutlets','pork-medallions','cooked-chicken-dice','beef-shred-cooked','chicken-crosswise','pork-cutlets','lamb-cutlets'];
