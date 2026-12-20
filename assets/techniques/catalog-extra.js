@@ -1725,3 +1725,115 @@ Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
   "pastry-rectangles": "pastry-rectangles-realistic",
   "courgette-halves": "courgette-halves-realistic"
 });
+
+Object.assign(window.COOK_ILLUSTRATIONS,{
+  "turkey-strips": {
+    "title": "Cut turkey breast into strips",
+    "steps": [
+      "Use a separate board for raw turkey",
+      "Rest the breast securely on the board",
+      "Slice lengthways into even strips of the specified width"
+    ],
+    "note": "Wash hands and clean the knife and board afterwards."
+  },
+  "chicken-crosswise": {
+    "title": "Slice chicken breast crosswise",
+    "steps": [
+      "Use a separate raw-meat board",
+      "Hold the breast securely with fingertips tucked back",
+      "Slice across the breast into even pieces"
+    ],
+    "note": "Follow the recipe's thickness. Wash hands and clean equipment afterwards."
+  },
+  "pork-cutlets": {
+    "title": "Slice pork into thin cutlets",
+    "steps": [
+      "Use the specified boneless pork on a separate board",
+      "Hold the meat steady and slice across the grain",
+      "Make flat pieces of even thickness, about 1 cm if specified"
+    ],
+    "note": "Wash hands and clean the knife and board after raw meat."
+  },
+  "lamb-cutlets": {
+    "title": "Slice lamb into thin cutlets",
+    "steps": [
+      "Use boneless lamb on a separate raw-meat board",
+      "Slice across the meat with a sharp knife",
+      "Make even flat slices of the thickness specified"
+    ],
+    "note": "Wash hands and clean equipment afterwards."
+  },
+  "tortilla-strips": {
+    "title": "Cut tortillas into strips",
+    "steps": [
+      "Lay each tortilla flat on a clean board",
+      "Cut straight parallel lines across the tortilla",
+      "Separate the strips before cooking"
+    ],
+    "note": "Follow the recipe for strip width."
+  },
+  "pastry-squares": {
+    "title": "Cut pastry into squares",
+    "steps": [
+      "Lay chilled pastry flat on its paper or a clean board",
+      "Measure the number and size of squares needed",
+      "Cut straight lines in both directions"
+    ],
+    "note": "Follow the recipe if lids need to be larger than bases."
+  },
+  "pastry-vent": {
+    "title": "Cut a steam vent in pastry",
+    "steps": [
+      "Seal the filled pastry parcel first",
+      "Set it securely on the baking tray",
+      "Use the tip of a small knife to make a short slit in the top"
+    ],
+    "note": "Cut the top layer only; follow the recipe for the egg wash."
+  },
+  "cabbage-leaves": {
+    "title": "Separate whole cabbage leaves",
+    "steps": [
+      "Remove damaged outer leaves and wash the cabbage",
+      "Cut around and remove the tough core on a stable board",
+      "Gently lift off the largest intact leaves"
+    ],
+    "note": "If needed, soften the leaves as directed in the recipe."
+  },
+  "scone-rounds": {
+    "title": "Cut scone dough into rounds",
+    "steps": [
+      "Roll or pat the dough to the recipe's thickness",
+      "Press a floured round cutter straight down",
+      "Lift the cutter without twisting and gather scraps gently"
+    ],
+    "note": "Use the cutter diameter and dough thickness in the recipe."
+  }
+});
+Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
+  "turkey-strips": "turkey-strips-realistic",
+  "chicken-crosswise": "chicken-crosswise-realistic",
+  "pork-cutlets": "pork-cutlets-realistic",
+  "lamb-cutlets": "lamb-cutlets-realistic",
+  "tortilla-strips": "tortilla-strips-realistic",
+  "pastry-squares": "pastry-squares-realistic",
+  "pastry-vent": "pastry-vent-realistic",
+  "cabbage-leaves": "cabbage-leaves-realistic",
+  "scone-rounds": "scone-rounds-realistic"
+});
+
+Object.assign(window.COOK_ILLUSTRATION_STAGE_LABELS,{
+  "pepper-strips-action": "Cut pepper panels lengthways into strips",
+  "pepper-dice-action": "Cut across the strips into even pieces",
+  "potato-sticks-action": "Cut potato planks lengthways into sticks",
+  "potato-prep-action": "Cut across the sticks into even cubes",
+  "mushroom-slice-action": "Slice the mushroom into even slices",
+  "dice-mushrooms-action": "Cut across the slices into small pieces",
+  "cucumber-dice-sticks-action": "Cut cucumber planks lengthways into sticks",
+  "cucumber-dice-action": "Cut across the sticks into small pieces",
+  "chicken-strips-action": "Cut the raw chicken into even strips on a separate board",
+  "chicken-cube-action": "Cut across the strips into bite-size cubes",
+  "ginger-grate-peel": "Peel the ginger with a teaspoon",
+  "ginger-grate-action": "Grate the peeled ginger"
+});
+window.COOK_ILLUSTRATION_ACTION_IMAGES['carrot-batons']=['carrot-planks-action','carrot-batons-action'];
+window.COOK_ILLUSTRATION_ACTION_IMAGES['carrot-dice']=['carrot-planks-action','carrot-batons-action','carrot-dice-action'];

@@ -389,3 +389,27 @@
    return [...new Set(keys)];
  };
 })();
+(() => {
+  const api=window.CookIllustrations,previous=api.select;
+  api.select=function(instruction,context={}){
+    const text=String(instruction||'').toLowerCase().replace(/[’‘]/g,"'"), ingredient=String(context.ingredient||'').toLowerCase();
+    let keys=previous(instruction,context);
+    const has=(s,p)=>new RegExp('\\b(?:'+p+')\\b').test(s);
+    const doPrep=s=>! /^(?:add|stir|mix|toss|serve|use|sprinkle|fold|pour|place|transfer)\b/.test(s.trim())&&!/\b(?:already prepared|do not|don't|no need to|pre[- ]?cut)\b/.test(s);
+    const action=(food,verb,shape)=>{
+      if(ingredient)return has(ingredient,food)&&doPrep(text)&&has(text,verb)&&(!shape||has(text,shape));
+      return text.split(/[.;!?]|\bthen\b/).some(s=>doPrep(s)&&(!shape||has(s,shape))&&new RegExp('\\b(?:'+verb+')\\b(?:\\s+(?:the|a|an|each|both|fresh|raw|peeled|thinly|finely|roughly|large|small|chilled))*\\s+(?:'+food+')\\b').test(s));
+    };
+    const add=(key,drop=[])=>{keys=keys.filter(v=>!drop.includes(v));if(api.catalog[key]&&!keys.includes(key))keys.push(key);};
+    if(action('turkey(?: breast)?','cut|slice','strips?')&&!has(text+' '+ingredient,'cooked|leftover'))add('turkey-strips',['turkey-cubes','turkey-cutlets']);
+    if(action('chicken(?: breasts?)?','cut|slice','crosswise')&&!has(text+' '+ingredient,'cooked|leftover|strips?'))add('chicken-crosswise',['chicken-cube','chicken-strips','chicken-cutlets']);
+    if(action('pork(?: tenderloin| loin)?','cut|slice','cutlets?|thin pieces')&&!has(text,'cooked'))add('pork-cutlets',['pork-cubes','pork-strips']);
+    if(action('lamb(?: leg steaks?)?','cut|slice','cutlets?|thin pieces')&&!has(text,'cooked'))add('lamb-cutlets',['lamb-cubes','lamb-strips']);
+    if(action('tortillas?','cut|slice','strips?'))add('tortilla-strips');
+    if(action('(?:puff |shortcrust )?pastry','cut|slice','squares?'))add('pastry-squares',['pastry-rectangles']);
+    if(doPrep(text)&&/^\s*cut (?:a |one )?(?:small |short )?(?:steam )?(?:vent|slit)\b/.test(text)&&/steam|pastry|egg/.test(text+' '+ingredient))add('pastry-vent');
+    if(doPrep(text)&&/^\s*cut around the cabbage core\b/.test(text)&&/\b(?:leaves|leaf)\b/.test(text))add('cabbage-leaves',['cabbage-chop','cabbage-shred']);
+    if(keys.some(k=>['carrot-batons','carrot-dice','carrot-slice','carrot-grate'].includes(k))&&action('carrots?','peel',null)&&!keys.includes('peel-carrot'))keys.unshift('peel-carrot');
+    return [...new Set(keys)].filter(k=>k!=='beans-drain-rinse');
+  };
+})();

@@ -13,7 +13,7 @@
   const isKnifeCut = key => !graterKeys.has(key) && !otherKeys.has(key);
   const toolGuidance = key => graterKeys.has(key) ? 'Keep the grater steady and stop before your fingers approach the holes.' : isKnifeCut(key) ? 'Keep the board steady. Curl the thumb and fingertips of your guiding hand back behind your knuckles. Keep the blade away from your fingertips.' : '';
 
-  const imageSrc = key => approvedImages[key] ? `assets/techniques/${approvedImages[key]}.webp` : null;
+  const imageSrc = key => key !== 'beans-drain-rinse' && approvedImages[key] ? `assets/techniques/${approvedImages[key]}.webp` : null;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function select(instruction, context = {}) {
     const text = String(instruction || '').toLowerCase().replace(/[’']/g, "'");

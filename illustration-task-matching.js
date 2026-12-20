@@ -173,12 +173,39 @@
       return '';
     }
     if(meat==='chicken'&&/\bhorizontally\b/.test(s)&&/\b(?:cutlets?|thin|thick)\b/.test(s))return 'chicken-cutlets';
+    if(meat==='chicken'&&/\bcrosswise\b/.test(s)&&/\b(?:slice|cut)\b/.test(s))return 'chicken-crosswise';
+    if(meat==='pork'&&/\bslice\b/.test(s)&&/\bthin pieces\b/.test(s))return 'pork-cutlets';
+    if(meat==='lamb'&&/\bslice\b/.test(s)&&/\bthin pieces\b/.test(s))return 'lamb-cutlets';
     if(meat==='pork'&&/\bmedallions?\b/.test(s))return 'pork-medallions';
     if(meat==='turkey'&&/\b(?:cutlets?|thin pieces|pieces about 1\s*cm thick)\b/.test(s))return 'turkey-cutlets';
     if(/\bstrips?\b/.test(s)||meat==='chicken'&&/\bslice\b/.test(s)&&/\bthickest strip\b/.test(full))return ({chicken:'chicken-strips',beef:'beef-strips',pork:'pork-strips',lamb:'lamb-strips',turkey:'turkey-strips'})[meat];
     if(/\b(?:dice|cube|cubes|chunks|bite.size|pieces)\b/.test(s)&&!/\b(?:slice|crosswise|thin pieces|medallions?|cutlets?)\b/.test(s))return ({chicken:'chicken-cube',beef:'beef-cubes',pork:'pork-cubes',lamb:'lamb-cubes',turkey:'turkey-cubes'})[meat];
     return '';
   }
+  const exactActions={
+  "slow-chicken-apricot\nPeel the garlic and crush it with the flat side of the knife, keeping fingers clear of the blade, or finely chop it.": "garlic",
+  "pork-apple-meatballs\nFinely grate half for the meatball mixture and set the rest aside for the gravy.": "apple-grate",
+  "breakfast-apple-overnight-oats\nGrate the flesh into a bowl, keeping fingers clear of the grater.": "apple-grate",
+  "breakfast-fruit-yoghurt-bowl\nCut large berries into quarters.": "strawberry-quarters",
+  "bakery-cheddar-chive-scones\nCut six rounds with a roughly 7–8cm cutter, gathering scraps gently.": "scone-rounds",
+  "mushroom-spinach-wellingtons\nCut pastry into two squares per mushroom, making the lids slightly larger.": "pastry-squares",
+  "mushroom-spinach-wellingtons\nCut a steam slit and brush with egg.": "pastry-vent",
+  "beef-baked-empanadas\nCut into large equal squares, sharing the pastry evenly for two parcels per person.": "pastry-squares",
+  "ham-potato-gratin\nSlice the prepared potato chunks into pieces about 5mm thick.": "potato-slices",
+  "slow-chicken-apricot\nHalve the apricots.": "apricot-halves",
+  "chicken-mustard-leek-skillet\nSlice the breasts crosswise into pieces about 2 cm thick.": "chicken-crosswise",
+  "chicken-chorizo-gnocchi-bake\nDice the chorizo on a clean board and put it in a deep frying pan over medium heat for 3 minutes.": "chorizo-dice",
+  "pork-chorizo-pepper-skewers\nCut the chorizo into thick rounds and set it beside the prepared peppers and onion.": "chorizo-slice",
+  "turkey-chorizo-pepper-rice\nSlice the chorizo on a clean board and fry it over medium heat for 3 minutes.": "chorizo-slice",
+  "beef-tomato-cabbage-rolls\nCut around the cabbage core and peel off the largest intact leaves.": "cabbage-leaves",
+  "smoky-beef-corn-taco-salad\nCut the tortillas into thin strips, toss with half the oil and spread onto a tray.": "tortilla-strips",
+  "turkey-broccoli-cheddar-turnovers\nCut a small vent and brush with beaten egg.": "pastry-vent",
+  "turkey-sweet-potato-cottage-pie\nPeel and cut the sweet potatoes into chunks.": "sweet-potato-dice",
+  "pork-parsley-crumb-broccoli-potatoes\nSlice the meat into thin pieces, about 1 cm thick.": "pork-cutlets",
+  "lamb-thyme-crumbed-cutlets-carrots\nSlice the meat into thin pieces, about 1 cm thick.": "lamb-cutlets",
+  "paprika-chicken-chips-beans\nCut them into chips about 1 cm thick.": "potato-sticks",
+  "avocado-fried-egg-toast\nCut around the stone, rotate the halves to separate them, then scoop the stone and flesh out with a spoon.": "avocado-prep"
+};
   const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row]));
   illustrations.selectTask = function(instruction, context = {}) {
     const placement = placements.get(context.recipeId + '\n' + instruction);
@@ -194,9 +221,11 @@
     return actions.map(action => {
       const lower=action.toLowerCase();
       let keys=illustrations.select(action,context);
+      const exactKey=exactActions[context.recipeId+'\n'+action];
+      if(exactKey&&illustrations.catalog[exactKey])keys=[exactKey];
       const meatKey=meatCutKey(action,instruction,context);
       if(meatKey&&illustrations.catalog[meatKey]){
-        const meatCuts=['chicken-cube','chicken-strips','beef-strips','beef-cubes','pork-strips','lamb-strips','pork-cubes','lamb-cubes','turkey-cubes','turkey-strips','turkey-cutlets','chicken-cutlets','pork-medallions','cooked-chicken-dice','beef-shred-cooked'];
+        const meatCuts=['chicken-cube','chicken-strips','beef-strips','beef-cubes','pork-strips','lamb-strips','pork-cubes','lamb-cubes','turkey-cubes','turkey-strips','turkey-cutlets','chicken-cutlets','pork-medallions','cooked-chicken-dice','beef-shred-cooked','chicken-crosswise','pork-cutlets','lamb-cutlets'];
         keys=[...keys.filter(k=>!meatCuts.includes(k)),meatKey];
       }
       // A following imperative can omit the food just named: "Peel the

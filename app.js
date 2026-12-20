@@ -3534,10 +3534,10 @@ function ingredientPreparationHelp(r,i,portions){
   };
   const potatoCutKeys=['potato-wedges','potato-sticks','potato-prep'];
   const schoolTechniqueGroups={
-    'Knife & prep skills':[...potatoCutKeys,"pork-cubes","chicken-cutlets","cooked-chicken-dice","ham-dice","sweet-potato-wedges","pork-medallions","boiled-egg-chop","bread-slice","banana-peel","lamb-cubes","turkey-cubes","turkey-cutlets","bacon-strips","beef-shred-cooked","courgette-halves","parsnip-batons","potato-grate","mango-dice","kiwi-slice","mushroom-halves","cheddar-slice","ham-strips","aubergine-halves","cucumber-sticks","red-cabbage-shred","spinach-chop","olive-chop","artichoke-chop","courgette-chunks","pepper-stuffed-halves","cabbage-chop","onion-halves","slice-onion","onion-wedges","spring-onion","grate","garlic","garlic-chop","pepper-prep","pepper-strips","pepper-dice","carrot-slice","mushroom-slice","chicken-cube","beef-strips","broccoli-florets","carrot-batons","carrot-dice","ginger-grate","herbs-chop","leeks-prep","potato-slices","aubergine-cube","butternut-squash","cauliflower-florets","chicken-strips","chicken-slice-cooked","courgette-half-moons","halloumi-slice","tofu-cube","tomato-dice","tomato-slice","apple-slice","avocado-prep","banana-slice","celery-prep","cherry-tomatoes-halved","chicken-shred-cooked","courgette-dice","cucumber-dice","cucumber-ribbons","leafy-greens-shred","apple-dice","cucumber-quarter","tomato-wedges","dice-mushrooms","peel-carrot","cube-paneer-or-feta","citrus-juice","citrus-zest","baby-potato-halves","cucumber-rounds","carrot-grate","cucumber-grate","halloumi-cubes","garlic-press","garlic-slice","garlic-peel","pork-strips","lamb-strips","courgette-grate","garlic-grate","citrus-wedges","onion-grate","apple-grate","strawberry-halves","bread-cubes","parsnip-dice","courgette-boats","strawberry-quarters","tomato-halves","mozzarella-tear","mozzarella-slice","baking-potato-halves","banana-mash","butter-cubes","cucumber-half-moons","aubergine-rounds","meatball-shape","cabbage-shred","sweet-potato-dice","parsnip-half-moons","olive-halves","apricot-halves","cherry-tomato-quarters","chorizo-dice","chorizo-slice","peach-slice","sausage-pieces","pear-cubes","jarred-pepper-strips","jarred-pepper-dice","artichoke-slice","kale-shred","romaine-shred","beef-cubes"],
+    'Knife & prep skills':[...potatoCutKeys,'turkey-strips','chicken-crosswise','pork-cutlets','lamb-cutlets','tortilla-strips','cabbage-leaves',"pork-cubes","chicken-cutlets","cooked-chicken-dice","ham-dice","sweet-potato-wedges","pork-medallions","boiled-egg-chop","bread-slice","banana-peel","lamb-cubes","turkey-cubes","turkey-cutlets","bacon-strips","beef-shred-cooked","courgette-halves","parsnip-batons","potato-grate","mango-dice","kiwi-slice","mushroom-halves","cheddar-slice","ham-strips","aubergine-halves","cucumber-sticks","red-cabbage-shred","spinach-chop","olive-chop","artichoke-chop","courgette-chunks","pepper-stuffed-halves","cabbage-chop","onion-halves","slice-onion","onion-wedges","spring-onion","grate","garlic","garlic-chop","pepper-prep","pepper-strips","pepper-dice","carrot-slice","mushroom-slice","chicken-cube","beef-strips","broccoli-florets","carrot-batons","carrot-dice","ginger-grate","herbs-chop","leeks-prep","potato-slices","aubergine-cube","butternut-squash","cauliflower-florets","chicken-strips","chicken-slice-cooked","courgette-half-moons","halloumi-slice","tofu-cube","tomato-dice","tomato-slice","apple-slice","avocado-prep","banana-slice","celery-prep","cherry-tomatoes-halved","chicken-shred-cooked","courgette-dice","cucumber-dice","cucumber-ribbons","leafy-greens-shred","apple-dice","cucumber-quarter","tomato-wedges","dice-mushrooms","peel-carrot","cube-paneer-or-feta","citrus-juice","citrus-zest","baby-potato-halves","cucumber-rounds","carrot-grate","cucumber-grate","halloumi-cubes","garlic-press","garlic-slice","garlic-peel","pork-strips","lamb-strips","courgette-grate","garlic-grate","citrus-wedges","onion-grate","apple-grate","strawberry-halves","bread-cubes","parsnip-dice","courgette-boats","strawberry-quarters","tomato-halves","mozzarella-tear","mozzarella-slice","baking-potato-halves","banana-mash","butter-cubes","cucumber-half-moons","aubergine-rounds","meatball-shape","cabbage-shred","sweet-potato-dice","parsnip-half-moons","olive-halves","apricot-halves","cherry-tomato-quarters","chorizo-dice","chorizo-slice","peach-slice","sausage-pieces","pear-cubes","jarred-pepper-strips","jarred-pepper-dice","artichoke-slice","kale-shred","romaine-shred","beef-cubes"],
     'Hob & timings':['potato-boil','noodles','mash','soften','brown-mince','brown-pieces','mushrooms','spinach','roast'],
     'Sauces & oils':['simmer','reduce'],
-    'Baking & mixing':['pastry-rectangles','whisk','fold','knead','line-baking-tin','rub-butter-into-flour','cream-butter-sugar'],
+    'Baking & mixing':['pastry-squares','pastry-vent','scone-rounds','pastry-rectangles','whisk','fold','knead','line-baking-tin','rub-butter-into-flour','cream-butter-sugar'],
     'Food preparation':['boiled-egg-peel','beans-drain-rinse','rice-rinse']
   };
   for(const [category,keys] of Object.entries(schoolTechniqueGroups))for(const key of keys){
@@ -3581,11 +3581,11 @@ function ingredientPreparationHelp(r,i,portions){
     ['Courgettes',['courgette-halves','courgette-boats','courgette-chunks','courgette-half-moons','courgette-dice','courgette-grate']],
     ['Aubergines',['aubergine-halves','aubergine-rounds','aubergine-cube']],
     ['Mushrooms',['mushroom-halves','mushroom-slice','dice-mushrooms']],
-    ['Chicken',['chicken-cutlets','chicken-strips','chicken-cube','chicken-slice-cooked','cooked-chicken-dice','chicken-shred-cooked']],
+    ['Chicken',['chicken-cutlets','chicken-crosswise','chicken-strips','chicken-cube','chicken-slice-cooked','cooked-chicken-dice','chicken-shred-cooked']],
     ['Beef',['beef-strips','beef-cubes','beef-shred-cooked']],
-    ['Pork',['pork-medallions','pork-strips','pork-cubes']],
-    ['Lamb',['lamb-strips','lamb-cubes']],
-    ['Turkey',['turkey-cutlets','turkey-cubes']],
+    ['Pork',['pork-medallions','pork-cutlets','pork-strips','pork-cubes']],
+    ['Lamb',['lamb-cutlets','lamb-strips','lamb-cubes']],
+    ['Turkey',['turkey-cutlets','turkey-strips','turkey-cubes']],
     ['Bacon',['bacon-strips']],
     ['Ham',['ham-strips','ham-dice']],
     ['Mince',['meatball-shape']],
@@ -3603,7 +3603,7 @@ function ingredientPreparationHelp(r,i,portions){
     ['Kiwis',['kiwi-slice']],
     ['Olives',['olive-halves','olive-chop']],
     ['Artichokes',['artichoke-slice','artichoke-chop']],
-    ['Cabbage',['cabbage-shred','cabbage-chop','red-cabbage-shred']],
+    ['Cabbage',['cabbage-leaves','cabbage-shred','cabbage-chop','red-cabbage-shred']],
     ['Spinach',['spinach-chop']],
     ['Cheddar & hard cheese',['cheddar-slice','grate']],
     ['Halloumi',['halloumi-slice','halloumi-cubes']],
@@ -3612,6 +3612,7 @@ function ingredientPreparationHelp(r,i,portions){
     ['Mozzarella',['mozzarella-slice','mozzarella-tear']],
     ['Butter',['butter-cubes']],
     ['Bread',['bread-slice','bread-cubes']],
+    ['Tortillas',['tortilla-strips']],
     ['Boiled eggs',['boiled-egg-chop']],
     ['Broccoli',['broccoli-florets']],
     ['Cauliflower',['cauliflower-florets']],
