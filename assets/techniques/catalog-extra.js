@@ -1015,3 +1015,60 @@ Object.assign(window.COOK_ILLUSTRATION_IMAGES, {
   "artichoke-slice": "artichoke-slice-realistic",
   "beef-cubes": "beef-cubes-realistic"
 });
+
+// Reviewed cutting-action images; references remain visible in the expanded lesson.
+window.COOK_ILLUSTRATION_ACTION_IMAGES = {
+  "onion-wedges": [
+    "onion-wedges-action"
+  ],
+  "slice-onion": [
+    "slice-onion-action"
+  ],
+  "dice": [
+    "dice-action"
+  ],
+  "pepper-strips": [
+    "pepper-strips-action"
+  ],
+  "pepper-dice": [
+    "pepper-strips-action",
+    "pepper-dice-action"
+  ],
+  "carrot-slice": [
+    "carrot-slice-action"
+  ],
+  "carrot-batons": [
+    "carrot-batons-action"
+  ],
+  "carrot-dice": [
+    "carrot-batons-action",
+    "carrot-dice-action"
+  ],
+  "potato-wedges": [
+    "potato-wedges-action"
+  ],
+  "potato-sticks": [
+    "potato-sticks-action"
+  ],
+  "potato-prep": [
+    "potato-sticks-action",
+    "potato-prep-action"
+  ],
+  "mushroom-slice": [
+    "mushroom-slice-action"
+  ],
+  "dice-mushrooms": [
+    "mushroom-slice-action",
+    "dice-mushrooms-action"
+  ],
+  "spring-onion": [
+    "spring-onion-action"
+  ],
+  "courgette-half-moons": [
+    "courgette-half-moons-action"
+  ],
+  "cucumber-dice": [
+    "cucumber-dice-sticks-action",
+    "cucumber-dice-action"
+  ]
+};
