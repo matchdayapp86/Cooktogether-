@@ -306,3 +306,43 @@
    return [...new Set(keys)];
  };
 })();
+(() => {
+  const api=window.CookIllustrations,previous=api.select;
+  api.select=function(instruction,context={}){
+    const text=String(instruction||'').toLowerCase().replace(/[’‘]/g,"'");
+    const ingredient=String(context.ingredient||'').toLowerCase();
+    let keys=previous(instruction,context);
+    const scoped=Boolean(ingredient);
+    const has=(s,p)=>new RegExp('\\b(?:'+p+')\\b').test(s);
+    const active=/\b(?:cut|chop|dice|cube|slice|halve|grate|shred|baton|quarter)\b/;
+    const invalid=/\b(?:already|pre[- ]?(?:cut|sliced|grated|chopped)|do not|don't|no need to)\b/;
+    // Never re-prep an ingredient described as sliced/chopped/etc.
+    const valid=s=>active.test(s)&&!invalid.test(s)&&! /^(?:add|stir|mix|toss|serve|use|sprinkle|fold|pour|place|transfer)\b/.test(s.trim());
+    const scope=(food,verb,shape)=>{
+      if(scoped)return has(ingredient,food)&&valid(text)&&has(text,verb)&&(!shape||has(text,shape));
+      return text.split(/[.;!?]|\bthen\b|,\s*(?=(?:finely |thinly |roughly )?(?:cut|chop|dice|cube|slice|halve|grate|shred|baton|quarter|add|stir|mix|toss)\b)/).some(c=>{
+        if(!valid(c)||!has(c,verb)||shape&&!has(c,shape))return false;
+        const direct=new RegExp('\\b(?:'+verb+')\\b(?:\\s+(?:the|a|an|each|both|all|fresh|raw|cooked|pitted|peeled|thinly|finely|roughly|large|small|prepared|red|white|brown|green|yellow|one|two|\\d+(?:\\.\\d+)?(?:g|kg)?))*\\s+(?:'+food+')\\b').test(c);
+        return direct||new RegExp('\\b(?:'+food+')\\b(?:\\s+(?:and|then|to|them|it|lengthways|lengthwise))*\\s+(?:'+verb+')\\b').test(c);
+      });
+    };
+    const set=(key,drop=[])=>{keys=keys.filter(k=>!drop.includes(k));if(api.catalog[key]&&!keys.includes(key))keys.push(key);};
+    if(scope('parsnips?','cut|slice|baton','baton|batons|sticks'))set('parsnip-batons',['parsnip-dice','parsnip-half-moons']);
+    if(scope('potato(?:es)?','grate',null)&&!has(ingredient||text,'sweet potato(?:es)?'))set('potato-grate',['grate','potato-prep']);
+    if(scope('mango(?:es|s)?','dice|cube|cut','dice|cube|cubes|pieces'))set('mango-dice');
+    if(scope('kiwis?|kiwifruit','slice|cut',null))set('kiwi-slice');
+    if(scope('mushrooms?','halve|cut','halve|half|halves')&&!has(text,'dice|slices?|strips?|pieces'))set('mushroom-halves',['mushroom-slice','dice-mushrooms']);
+    if(scope('cheddar','slice|cut','slice|slices|thinly')&&!has(text,'grate|cubes?'))set('cheddar-slice',['grate']);
+    if(scope('(?:cooked |deli )?ham','slice|cut','strips?')&&!has(ingredient||text,'raw|gammon'))set('ham-strips');
+    if(scope('aubergines?|eggplants?','halve|cut','halve|half|halves')&&!has(text,'cubes?|diced|rounds?|slices?|scoop|hollow'))set('aubergine-halves',['aubergine-rounds','aubergine-cube']);
+    if(scope('cucumbers?','cut|slice','sticks?|batons?')&&!has(text,'dice|cube|cubes'))set('cucumber-sticks',['cucumber-rounds','cucumber-quarter','cucumber-half-moons']);
+    if(scope('red cabbage','shred|slice|cut','thinly|thin|finely|shred|strips?'))set('red-cabbage-shred',['leafy-greens-shred','cabbage-shred']);
+    if(scope('spinach','chop|cut','chop|pieces|roughly'))set('spinach-chop');
+    if(scope('(?:pitted |green |black )?olives?','chop|dice','chop|dice|pieces'))set('olive-chop',['olive-halves']);
+    if(scope('(?:artichoke hearts?|artichokes?)','chop|dice|cut','chop|dice|pieces')&&!has(ingredient||text,'whole fresh|raw'))set('artichoke-chop',['artichoke-slice']);
+    if(scope('courgettes?|zucchinis?','cut|chop','bite[- ]size|chunks?')&&!has(text,'dice|cubes?|boats?|wedges?'))set('courgette-chunks',['courgette-dice','courgette-half-moons']);
+    if(scope('(?:red |yellow |green |bell |mixed )?peppers?','halve|cut','halve|half|halves')&&has(text,'stalks? attached|for stuffing|leaving the stalk|leave the stalk')&&!has(text,'dice|strips?|pieces'))set('pepper-stuffed-halves',['pepper-prep','pepper-dice','pepper-strips']);
+    if(scope('(?:white |green |savoy )?cabbage','chop|dice','finely|small pieces|dice')&&!has(ingredient||text,'red cabbage'))set('cabbage-chop',['leafy-greens-shred','cabbage-shred']);
+    return [...new Set(keys)];
+  };
+})();

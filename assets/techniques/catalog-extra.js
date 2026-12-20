@@ -1394,3 +1394,169 @@ window.COOK_ILLUSTRATION_STAGE_LABELS={
 window.COOK_ILLUSTRATIONS['onion-halves']={title:'Halve an onion',steps:['Trim the dry top and rest the onion securely on a board','Cut from top to root, dividing it into two halves','Peel away the papery skin and rest each half flat-side down'],note:'Use the next cut specified by the recipe. Leave a little root attached if wedges or dice are needed.'};
 window.COOK_ILLUSTRATION_IMAGES['onion-halves']='onion-halves-realistic';
 window.COOK_ILLUSTRATION_ACTION_IMAGES['onion-halves']=['onion-halve-action','onion-peel-action'];
+
+// Ingredient-specific cutting and grating photographs, each showing the action and finished shape.
+Object.assign(window.COOK_ILLUSTRATIONS,{
+  "parsnip-batons": {
+    "title": "Cut parsnips into batons",
+    "steps": [
+      "Peel and trim both ends",
+      "Cut a flat side and slice lengthways into planks",
+      "Slice the planks lengthways into even sticks"
+    ],
+    "note": "Use the length and thickness in the recipe."
+  },
+  "potato-grate": {
+    "title": "Grate a potato",
+    "steps": [
+      "Peel and wash the potato",
+      "Rest a box grater firmly on a board or bowl and use the coarse holes",
+      "Grate the potato in controlled strokes"
+    ],
+    "note": "Stop before your fingertips reach the holes. Follow the recipe for squeezing out moisture."
+  },
+  "mango-dice": {
+    "title": "Dice a mango",
+    "steps": [
+      "Cut the two cheeks from either side of the flat stone on a board",
+      "Rest each cheek securely on the board and cut a grid in the flesh",
+      "Separate the cubes from the skin"
+    ],
+    "note": "Use only the flesh. Avoid cutting through the skin into your hand."
+  },
+  "kiwi-slice": {
+    "title": "Slice a kiwi",
+    "steps": [
+      "Trim both ends and peel the fruit",
+      "Lay it securely on the board",
+      "Cut across into even rounds"
+    ],
+    "note": "Use the thickness specified."
+  },
+  "mushroom-halves": {
+    "title": "Halve mushrooms",
+    "steps": [
+      "Wipe loose dirt away",
+      "Set each mushroom securely on a board",
+      "Cut through the cap and stem into two halves"
+    ],
+    "note": "Small mushrooms may be left whole when the recipe allows."
+  },
+  "cheddar-slice": {
+    "title": "Slice cheddar",
+    "steps": [
+      "Unwrap the block and lay flat on a board",
+      "Use a sharp knife or cheese slicer",
+      "Cut slices of the thickness specified in the recipe"
+    ],
+    "note": "Keep the block stable and fingers out of the blade path."
+  },
+  "ham-strips": {
+    "title": "Cut cooked ham into strips",
+    "steps": [
+      "Lay the cooked ham slices flat on a clean board",
+      "Stack a few together if helpful",
+      "Slice into strips of the requested width"
+    ],
+    "note": "Keep cooked ham chilled until needed; use clean equipment."
+  },
+  "aubergine-halves": {
+    "title": "Halve an aubergine",
+    "steps": [
+      "Wash and dry",
+      "Rest securely on a board",
+      "Cut lengthways through the centre to make two halves"
+    ],
+    "note": "Use the halves as directed; do not cut into rounds."
+  },
+  "cucumber-sticks": {
+    "title": "Cut cucumber into sticks",
+    "steps": [
+      "Wash and trim the cucumber",
+      "Cut into sections of the requested length and halve lengthways",
+      "Place each piece flat and slice lengthways into even sticks"
+    ],
+    "note": "Use the stick width and length in the recipe."
+  },
+  "red-cabbage-shred": {
+    "title": "Shred red cabbage",
+    "steps": [
+      "Remove damaged outer leaves and wash",
+      "Quarter it and cut out the hard core",
+      "Lay flat and slice finely into thin purple strips"
+    ],
+    "note": "Keep fingers behind the knuckles and use the width in the recipe."
+  },
+  "spinach-chop": {
+    "title": "Roughly chop spinach",
+    "steps": [
+      "Wash and drain the spinach",
+      "Gather a manageable pile of leaves on a board",
+      "Cut across the pile into rough pieces"
+    ],
+    "note": "Do not mince the leaves unless the recipe calls for it."
+  },
+  "olive-chop": {
+    "title": "Chop pitted olives",
+    "steps": [
+      "Drain the pitted olives as directed and check for stray stones",
+      "Place them securely on a board",
+      "Roughly chop into small pieces"
+    ],
+    "note": "Use the amount and chopped size in the recipe."
+  },
+  "artichoke-chop": {
+    "title": "Chop prepared artichoke hearts",
+    "steps": [
+      "Drain the prepared hearts as described",
+      "Lay them securely on the board",
+      "Roughly cut into small sections"
+    ],
+    "note": "This is for prepared jarred or canned hearts, not whole fresh artichokes."
+  },
+  "courgette-chunks": {
+    "title": "Cut courgette into chunky pieces",
+    "steps": [
+      "Wash and trim the ends",
+      "Halve lengthways and lay flat-side down",
+      "Cut across into chunky half-moons"
+    ],
+    "note": "Use the piece size in the recipe, usually about 2cm."
+  },
+  "pepper-stuffed-halves": {
+    "title": "Halve peppers for stuffing",
+    "steps": [
+      "Wash and dry the peppers",
+      "Cut each pepper lengthways into two halves",
+      "Gently lift out seeds and white pith, leaving the stalk attached if required"
+    ],
+    "note": "Keep the halves intact for stuffing; do not dice them."
+  },
+  "cabbage-chop": {
+    "title": "Finely chop cabbage",
+    "steps": [
+      "Remove damaged leaves, wash and quarter",
+      "Cut out the tough core and lay the wedge flat",
+      "Cut thin strips then cut across into small pieces"
+    ],
+    "note": "Use finely chopped pieces for fillings, not long shreds."
+  }
+});
+Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
+  "parsnip-batons": "parsnip-batons-realistic",
+  "potato-grate": "potato-grate-realistic",
+  "mango-dice": "mango-dice-realistic",
+  "kiwi-slice": "kiwi-slice-realistic",
+  "mushroom-halves": "mushroom-halves-realistic",
+  "cheddar-slice": "cheddar-slice-realistic",
+  "ham-strips": "ham-strips-realistic",
+  "aubergine-halves": "aubergine-halves-realistic",
+  "cucumber-sticks": "cucumber-sticks-realistic",
+  "red-cabbage-shred": "red-cabbage-shred-realistic",
+  "spinach-chop": "spinach-chop-realistic",
+  "olive-chop": "olive-chop-realistic",
+  "artichoke-chop": "artichoke-chop-realistic",
+  "courgette-chunks": "courgette-chunks-realistic",
+  "pepper-stuffed-halves": "pepper-stuffed-halves-realistic",
+  "cabbage-chop": "cabbage-chop-realistic"
+});
