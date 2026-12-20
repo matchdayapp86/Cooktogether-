@@ -1560,3 +1560,168 @@ Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
   "pepper-stuffed-halves": "pepper-stuffed-halves-realistic",
   "cabbage-chop": "cabbage-chop-realistic"
 });
+
+Object.assign(window.COOK_ILLUSTRATIONS,{
+  "pork-cubes": {
+    "title": "Cut raw pork into cubes",
+    "steps": [
+      "Use a clean separate board for raw meat",
+      "Cut the specified pork cut into thick strips",
+      "Cut across into even cubes, then wash hands and clean equipment"
+    ],
+    "note": "Follow the recipe's exact pork cut and cube size."
+  },
+  "chicken-cutlets": {
+    "title": "Slice chicken breast into thin cutlets",
+    "steps": [
+      "Lay the boneless breast flat on a separate raw-meat board",
+      "Hold the top gently with a flat hand clear of the blade",
+      "Slice horizontally with a sharp knife parallel to the board, making thin flat pieces"
+    ],
+    "note": "Keep the guiding hand above and clear of the knife; never cut towards the hand. Clean equipment afterwards."
+  },
+  "cooked-chicken-dice": {
+    "title": "Dice cooked chicken",
+    "steps": [
+      "Use fully cooked chicken on a clean board",
+      "Cut into strips using a clean knife",
+      "Cut across into evenly sized pieces"
+    ],
+    "note": "Use the cooked meat specified, not raw chicken; keep chilled when instructed."
+  },
+  "ham-dice": {
+    "title": "Dice cooked ham",
+    "steps": [
+      "Lay the cooked ham on a clean board",
+      "Cut into strips",
+      "Cut across into even small cubes"
+    ],
+    "note": "Use ready-to-eat cooked ham, not raw bacon or gammon."
+  },
+  "sweet-potato-wedges": {
+    "title": "Cut sweet potatoes into wedges",
+    "steps": [
+      "Wash or peel as directed",
+      "Halve along the length and rest each half flat-side down",
+      "Cut lengthways into evenly thick wedges"
+    ],
+    "note": "Use the thickness specified; these are sweet potato wedges, not cubes."
+  },
+  "pork-medallions": {
+    "title": "Slice pork tenderloin into medallions",
+    "steps": [
+      "Place raw tenderloin securely on a separate board",
+      "Trim as directed in the recipe",
+      "Slice crosswise into even thick rounds"
+    ],
+    "note": "Wash hands and clean the board and knife; cook thoroughly according to the recipe."
+  },
+  "boiled-egg-chop": {
+    "title": "Chop boiled eggs",
+    "steps": [
+      "Peel the cooked eggs and check for shell",
+      "Halve them on a clean board",
+      "Cut into small chunks including the yolks"
+    ],
+    "note": "Use cooled cooked eggs, not raw eggs."
+  },
+  "bread-slice": {
+    "title": "Slice bread",
+    "steps": [
+      "Place the loaf on a stable board",
+      "Use a serrated bread knife",
+      "Cut across the loaf using a controlled sawing motion"
+    ],
+    "note": "Use the slice thickness needed in the recipe."
+  },
+  "banana-peel": {
+    "title": "Peel a banana",
+    "steps": [
+      "Break the stem end gently",
+      "Pull the skin down in sections",
+      "Remove the peel and use the flesh"
+    ],
+    "note": "Use the stated amount of banana."
+  },
+  "lamb-cubes": {
+    "title": "Cut lamb into cubes",
+    "steps": [
+      "Use the specified boneless lamb cut on a separate raw-meat board",
+      "Cut lengthways into strips",
+      "Cut across into even cubes"
+    ],
+    "note": "Follow the recipe's cube size; wash hands and clean equipment."
+  },
+  "turkey-cubes": {
+    "title": "Cut raw turkey into cubes",
+    "steps": [
+      "Use a separate clean board for raw turkey",
+      "Slice the meat into strips",
+      "Cut across the strips into evenly sized pieces"
+    ],
+    "note": "Clean hands and equipment afterwards; use the recipe's exact size."
+  },
+  "turkey-cutlets": {
+    "title": "Slice turkey breast into cutlets",
+    "steps": [
+      "Lay the raw turkey breast on a separate clean board",
+      "Use a sharp knife to slice into thin, flat pieces",
+      "Make pieces an even thickness"
+    ],
+    "note": "Use the recipe's thickness; wash hands and clean equipment after handling raw poultry."
+  },
+  "bacon-strips": {
+    "title": "Cut bacon into strips",
+    "steps": [
+      "Lay raw rashers flat on a separate board",
+      "Stack a few if easier to handle",
+      "Cut across the rashers into short even strips"
+    ],
+    "note": "Wash hands and equipment after handling the raw bacon."
+  },
+  "beef-shred-cooked": {
+    "title": "Shred cooked beef",
+    "steps": [
+      "Use fully cooked tender beef on a clean board or plate",
+      "Pull the fibres apart with two forks",
+      "Remove large unwanted pieces of fat if directed"
+    ],
+    "note": "This is for cooked beef, not raw meat."
+  },
+  "pastry-rectangles": {
+    "title": "Cut pastry into rectangles",
+    "steps": [
+      "Lay the chilled pastry sheet flat on a clean board",
+      "Measure the number and size of rectangles needed",
+      "Cut straight lines with a knife or pastry cutter"
+    ],
+    "note": "Follow the recipe for the shape and size of each parcel."
+  },
+  "courgette-halves": {
+    "title": "Halve a courgette lengthways",
+    "steps": [
+      "Wash and trim the ends",
+      "Rest the courgette securely on a board",
+      "Cut lengthways down the middle into two equal halves"
+    ],
+    "note": "Keep the halves intact for the next stage, such as scooping."
+  }
+});
+Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
+  "pork-cubes": "pork-cubes-realistic",
+  "chicken-cutlets": "chicken-cutlets-realistic",
+  "cooked-chicken-dice": "cooked-chicken-dice-realistic",
+  "ham-dice": "ham-dice-realistic",
+  "sweet-potato-wedges": "sweet-potato-wedges-realistic",
+  "pork-medallions": "pork-medallions-realistic",
+  "boiled-egg-chop": "boiled-egg-chop-realistic",
+  "bread-slice": "bread-slice-realistic",
+  "banana-peel": "banana-peel-realistic",
+  "lamb-cubes": "lamb-cubes-realistic",
+  "turkey-cubes": "turkey-cubes-realistic",
+  "turkey-cutlets": "turkey-cutlets-realistic",
+  "bacon-strips": "bacon-strips-realistic",
+  "beef-shred-cooked": "beef-shred-cooked-realistic",
+  "pastry-rectangles": "pastry-rectangles-realistic",
+  "courgette-halves": "courgette-halves-realistic"
+});

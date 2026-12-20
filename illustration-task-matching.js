@@ -146,6 +146,39 @@
     ]
   }
 ];
+
+  // On a raw-meat prep step the actual cut is sometimes called "the meat",
+  // "the breasts", or simply "cut into...". Resolve only a unique meat from
+  // that task's ingredient list, and require a cutting action and size/shape.
+  function meatCutKey(action,instruction,context){
+    const s=String(action).toLowerCase(), full=String(instruction).toLowerCase();
+    if(!/^\s*(?:on a (?:separate|clean) board,\s*)?(?:then\s+)?(?:cut|dice|cube|slice|shred)\b/.test(s))return '';
+    const unique=new Set();
+    for(const id of context.taskIngredients||[]){
+      if(/^(?:chicken-(?:breast|thigh|fillet)|whole-roast-chicken)/.test(id))unique.add('chicken');
+      if(/^(?:beef-(?:steak|brisket|braising)|diced-beef)/.test(id))unique.add('beef');
+      if(/^pork-(?:shoulder|tenderloin|loin|steak|fillet|leg)/.test(id))unique.add('pork');
+      if(/^lamb-(?:leg-steak|steak|loin|shoulder)/.test(id))unique.add('lamb');
+      if(/^turkey-(?:breast|thigh|fillet)/.test(id))unique.add('turkey');
+    }
+    const explicit=s.match(/\b(chicken|beef|pork|lamb|turkey)\b/);
+    const generic=/\b(?:the meat|the breasts?|each thigh|the thighs?|thighs?|breasts?|braising steak|the steak|brisket)\b/.test(s)||/^(?:on a separate board, )?(?:cut|slice) (?:into|it into|them into)\b/.test(s);
+    const rawContext=/\b(?:separate board|raw meat|take the meat out of the fridge|wash your hands, knife and board)\b/.test(full)||/\bprepare the meat\b/i.test(context.taskTitle||'');
+    const meat=explicit?.[1]||((generic&&rawContext&&unique.size===1)?[...unique][0]:'');
+    if(!meat)return '';
+    const cooked=/\b(?:cooked|leftover|braised) (?:chicken|beef|pork|lamb|turkey)\b|\byou just cooked\b/.test(s);
+    if(cooked){
+      if(meat==='chicken'&&/\b(?:dice|cubes?|small pieces|chunks?|bite.size)\b/.test(s))return 'cooked-chicken-dice';
+      if(meat==='beef'&&/\bshred\b/.test(s))return 'beef-shred-cooked';
+      return '';
+    }
+    if(meat==='chicken'&&/\bhorizontally\b/.test(s)&&/\b(?:cutlets?|thin|thick)\b/.test(s))return 'chicken-cutlets';
+    if(meat==='pork'&&/\bmedallions?\b/.test(s))return 'pork-medallions';
+    if(meat==='turkey'&&/\b(?:cutlets?|thin pieces|pieces about 1\s*cm thick)\b/.test(s))return 'turkey-cutlets';
+    if(/\bstrips?\b/.test(s)||meat==='chicken'&&/\bslice\b/.test(s)&&/\bthickest strip\b/.test(full))return ({chicken:'chicken-strips',beef:'beef-strips',pork:'pork-strips',lamb:'lamb-strips',turkey:'turkey-strips'})[meat];
+    if(/\b(?:dice|cube|cubes|chunks|bite.size|pieces)\b/.test(s)&&!/\b(?:slice|crosswise|thin pieces|medallions?|cutlets?)\b/.test(s))return ({chicken:'chicken-cube',beef:'beef-cubes',pork:'pork-cubes',lamb:'lamb-cubes',turkey:'turkey-cubes'})[meat];
+    return '';
+  }
   const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row]));
   illustrations.selectTask = function(instruction, context = {}) {
     const placement = placements.get(context.recipeId + '\n' + instruction);
@@ -161,6 +194,11 @@
     return actions.map(action => {
       const lower=action.toLowerCase();
       let keys=illustrations.select(action,context);
+      const meatKey=meatCutKey(action,instruction,context);
+      if(meatKey&&illustrations.catalog[meatKey]){
+        const meatCuts=['chicken-cube','chicken-strips','beef-strips','beef-cubes','pork-strips','lamb-strips','pork-cubes','lamb-cubes','turkey-cubes','turkey-strips','turkey-cutlets','chicken-cutlets','pork-medallions','cooked-chicken-dice','beef-shred-cooked'];
+        keys=[...keys.filter(k=>!meatCuts.includes(k)),meatKey];
+      }
       // A following imperative can omit the food just named: "Peel the
       // carrots. Cut into batons." Do not use this for unrelated instructions.
       if(!keys.length&&precedingSubject&&/^(?:then\s+)?(?:cut|slice|dice|chop|baton|grate|halve)\s+(?:them\s+|it\s+)?(?:into|in|lengthways|across|finely|thinly|roughly)\b/.test(lower)){

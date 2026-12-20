@@ -346,3 +346,46 @@
     return [...new Set(keys)];
   };
 })();
+(() => {
+ const api=window.CookIllustrations,previous=api.select;
+ api.select=function(instruction,context={}){
+   const text=String(instruction||'').toLowerCase().replace(/[’‘]/g,"'");
+   const ingredient=String(context.ingredient||'').toLowerCase();
+   let keys=previous(instruction,context);
+   const add=(k,drop=[])=>{keys=keys.filter(v=>!drop.includes(v));if(api.catalog[k]&&!keys.includes(k))keys.push(k);};
+   const has=(s,p)=>new RegExp('\\b(?:'+p+')\\b').test(s);
+   const doPrep=s=>! /^(?:add|stir|mix|toss|serve|use|sprinkle|fold|pour|transfer)\b/.test(s.trim())&&!/\b(?:already prepared|do not|don't|no need to|pre[- ]?cut)\b/.test(s);
+   const action=(food,verb,shape)=>{
+     if(ingredient)return has(ingredient,food)&&doPrep(text)&&has(text,verb)&&(!shape||has(text,shape));
+     return text.split(/[.;!?]|\bthen\b/).some(s=>doPrep(s)&&(!shape||has(s,shape))&&new RegExp('\\b(?:'+verb+')\\b(?:\\s+(?:the|a|an|each|both|all|fresh|raw|cooked|chilled|peeled|thinly|finely|roughly|cold|large|small|same|ripe|\\d+(?:\\.\\d+)?(?:g|kg)?))*\\s+(?:'+food+')\\b').test(s));
+   };
+   if(action('pork(?: tenderloin| loin| shoulder| fillet)?','cut|dice|cube','dice|cubes?|chunks?|pieces')&&!has(text,'cooked|medallions?|strips?|thin|slice'))add('pork-cubes',['pork-strips']);
+   if(action('lamb(?: leg steak)?','cut|dice|cube','dice|cubes?|chunks?|pieces')&&!has(text,'cooked|strips?|thin|slice'))add('lamb-cubes',['lamb-strips']);
+   if(action('turkey(?: breast)?','cut|dice|cube','dice|cubes?|chunks?|pieces')&&!has(text,'cooked|strips?|thin|slice'))add('turkey-cubes');
+   if(action('turkey(?: breast)?','slice|cut','cutlets?|thin pieces|pieces about 1 cm thick'))add('turkey-cutlets',['turkey-cubes']);
+   if(action('chicken(?: breast)?','slice|cut','horizontally|cutlets?')&&!has(text,'cooked|leftover'))add('chicken-cutlets',['chicken-cube','chicken-strips']);
+   if(action('(?:fully )?(?:cooked )?chicken','cut|dice|chop','dice|cubes?|chunks?|small pieces')&&has(text+' '+ingredient,'cooked|just cooked|leftover'))add('cooked-chicken-dice',['chicken-cube','chicken-strips']);
+   if(action('(?:cooked |ready.to.eat )?ham','dice|cut|cube','dice|cubes?|chunks?|small pieces')&&!has(text+' '+ingredient,'raw|gammon'))add('ham-dice',['ham-strips']);
+   if(action('sweet[- ]potato(?:es)?','cut|slice','wedges?'))add('sweet-potato-wedges',['potato-wedges','sweet-potato-dice','potato-prep']);
+   if(action('pork(?: tenderloin)?','cut|slice','medallions?')&&!has(text,'cooked'))add('pork-medallions',['pork-cubes','pork-strips']);
+   if(action('(?:peeled |boiled |hard.boiled )?eggs?','chop|cut|dice','chunks?|pieces|dice')&&has(text+' '+ingredient,'peeled|boiled|cooked|hard.boiled'))add('boiled-egg-chop',['boiled-egg-peel']);
+   if(action('(?:crusty |sourdough |wholemeal )?bread(?: loaf)?','slice|cut','slice|slices')&&!has(text,'cubes?|chunks?|dice|when instructed|slices or cubes'))add('bread-slice');
+   if(action('bananas?','peel',null)&&!has(text,'slice|mash|cut'))add('banana-peel');
+   if(action('bananas?','slice|cut','coins?|rounds?|slice|slices')||action('bananas?','peel','coins?|rounds?|slice|slices'))add('banana-slice',['banana-peel']);
+   if(action('bacon(?: rashers?)?','cut|slice','strips?')&&!has(text,'cooked'))add('bacon-strips');
+   if(action('(?:cooked |braised )?beef','shred|pull','shred|forks?')&&has(text+' '+ingredient,'cooked|braised'))add('beef-shred-cooked');
+   if(action('(?:puff |shortcrust )?pastry','cut|slice','rectangles?'))add('pastry-rectangles');
+   if(action('courgettes?|zucchinis?','halve|cut','lengthways|lengthwise')&&!has(text,'scoop|hollow|boats?|chunks?|pieces|half.moons?|cubes?'))add('courgette-halves',['courgette-boats','courgette-chunks']);
+   // Existing guides: accept exact everyday synonyms and quantified food names.
+   if(action('parmesan|cheddar|cheese','grate',null))add('grate');
+   if(action('cherry tomatoes?','halve|cut','halve|half|halves'))add('cherry-tomatoes-halved',['tomato-halves','tomato-dice']);
+   if(action('(?:cold )?butter','cut|dice|cube','cubes?|dice'))add('butter-cubes');
+   if(action('(?:fresh )?ginger','peel|grate','grate'))add('ginger-grate',['grate']);
+   if(action('lemons?|limes?|(?:green |yellow )?(?:lemon|lime) skin','grate|zest','grate|zest|skin'))add('citrus-zest');
+   if(action('lemons?|limes?','halve|cut|squeeze','squeeze|juice')||action('lemons?|limes?','halve|cut',null)&&has(text,'squeeze|juice'))add('citrus-juice');
+   if(action('(?:red |yellow |green |bell )?peppers?','halve|cut','halve|half|halves')&&has(text,'stalk to tip|scoop out the seeds')&&!has(text,'dice|strips?'))add('pepper-stuffed-halves',['pepper-prep']);
+   if(action('sausages?','cut|slice','bite.size|pieces|rounds?|coins?')&&!/\b(?:cooked|ready.to.eat) sausages?\b/.test(text+' '+ingredient))add('sausage-pieces');
+   if(action('(?:braising |rump |sirloin )?steak|(?:fully thawed )?brisket','cut|dice','cubes?|pieces|chunks?')&&!has(text,'cooked|strips?'))add('beef-cubes',['beef-strips']);
+   return [...new Set(keys)];
+ };
+})();
