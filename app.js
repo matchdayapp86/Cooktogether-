@@ -3535,7 +3535,7 @@ function ingredientPreparationHelp(r,i,portions){
     COOKING_SCHOOL_LESSONS.push({id,category,icon:'👩‍🍳',title:info.title,duration:'2-minute read',intro:info.steps.join(' · '),steps:CookIllustrations.imageSrc(key)?info.steps:(technique?.actions||info.steps),result:info.note,source:technique?.source?'Published technique reference':category==='Knife & prep skills'?'BDA · Peeling and chopping':'',url:technique?.source||(category==='Knife & prep skills'?'https://www.bda.uk.com/food-health/cooking-at-home/top-tips/correct-peeling-and-chopping-techniques.html':'')});
     SCHOOL_ILLUSTRATIONS[id]=[key];
   }
-  let schoolFilter='All', schoolSearch='';
+  let schoolFilter='Browse', schoolSearch='';
   // v0.16: groups reflect what a learner is trying to do. Published lesson texts and source URLs remain unchanged.
   const SCHOOL_GROUPS=[
     {name:'Getting started',icon:'🧺',description:'Get organised before turning on the hob.',ids:['before-you-cook']},
@@ -3550,36 +3550,58 @@ function ingredientPreparationHelp(r,i,portions){
   function schoolCategory(l){return SCHOOL_GROUPS.find(g=>g.ids.includes(l.id))?.name||l.category||'Getting started';}
   function matchedSchoolLessons(){
     const q=schoolSearch.trim().toLocaleLowerCase('en-GB');
-    return COOKING_SCHOOL_LESSONS.filter(l=>(schoolFilter==='All'||schoolCategory(l)===schoolFilter)&&(!q||[l.title,l.intro,schoolCategory(l),l.steps.join(' ')].join(' ').toLocaleLowerCase('en-GB').includes(q)));
+    return COOKING_SCHOOL_LESSONS.filter(l=>(schoolFilter==='Browse'||schoolFilter==='All'||schoolCategory(l)===schoolFilter)&&(!q||[l.title,l.intro,schoolCategory(l),l.steps.join(' ')].join(' ').toLocaleLowerCase('en-GB').includes(q)));
   }
-  function schoolLessonCard(l){return `<details class="school-lesson" id="lesson-${esc(l.id)}"><summary><span class="school-icon" aria-hidden="true">${l.icon}</span><span class="school-summary-main"><small>${esc(schoolCategory(l))} · ${esc(l.duration)}</small><strong>${esc(l.title)}</strong><span>${esc(l.intro)}</span></span><span class="school-chevron" aria-hidden="true">⌄</span></summary><div class="school-lesson-body">${CookIllustrations.render(SCHOOL_ILLUSTRATIONS[l.id]||[])}<h3>Try it step by step</h3><ol>${l.steps.map(v=>`<li>${esc(v)}</li>`).join('')}</ol><div class="school-outcome"><strong>What to look for</strong><p>${esc(l.result)}</p></div>${l.url?`<a class="school-source" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Read the source: ${esc(l.source)} ↗</a>`:""}</div></details>`;}
+  function schoolLessonCard(l){return `<details class="school-lesson" id="lesson-${esc(l.id)}"><summary><span class="school-icon" aria-hidden="true">${l.icon}</span><span class="school-summary-main"><strong>${esc(l.title)}</strong><small>${esc(l.duration)}</small></span><span class="school-chevron" aria-hidden="true">⌄</span></summary><div class="school-lesson-body">${l.id.startsWith('action-')?'':'<p>'+esc(l.intro)+'</p>'}${CookIllustrations.render(SCHOOL_ILLUSTRATIONS[l.id]||[])}<h3>Try it step by step</h3><ol>${l.steps.map(v=>`<li>${esc(v)}</li>`).join('')}</ol><div class="school-outcome"><strong>What to look for</strong><p>${esc(l.result)}</p></div>${l.url?`<a class="school-source" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Read the source: ${esc(l.source)} ↗</a>`:""}</div></details>`;}
+  // Ingredient families make the large prep catalogue scannable on a phone.
+  const SCHOOL_PREP_FAMILIES=[
+    ['Knife basics',['knife-basics']],
+    ['Onions & garlic',['chop-onions','slice-onion','onion-wedges','spring-onion','garlic','garlic-chop','garlic-press','garlic-slice','garlic-peel','onion-grate','garlic-grate']],
+    ['Potato cuts',['potato-wedges','potato-sticks','potato-prep','potato-slices','baby-potato-halves','baking-potato-halves','sweet-potato-dice']],
+    ['Carrots & root vegetables',['carrot-slice','carrot-batons','carrot-dice','peel-carrot','carrot-grate','parsnip-dice','parsnip-half-moons','ginger-grate']],
+    ['Peppers & tomatoes',['pepper-prep','pepper-strips','pepper-dice','jarred-pepper-strips','jarred-pepper-dice','tomato-dice','tomato-slice','tomato-wedges','tomato-halves','cherry-tomatoes-halved','cherry-tomato-quarters']],
+    ['Meat preparation',['chicken-cube','chicken-strips','chicken-slice-cooked','chicken-shred-cooked','beef-strips','beef-cubes','pork-strips','lamb-strips','meatball-shape','chorizo-dice','chorizo-slice','sausage-pieces']],
+    ['Fruit',['apple-slice','apple-dice','apple-grate','banana-slice','banana-mash','avocado-prep','citrus-juice','citrus-zest','citrus-wedges','strawberry-halves','strawberry-quarters','peach-slice','pear-cubes','apricot-halves','olive-halves']],
+    ['Cheese, tofu & other ingredients',['grate','halloumi-slice','halloumi-cubes','tofu-cube','cube-paneer-or-feta','mozzarella-tear','mozzarella-slice','butter-cubes','bread-cubes']]
+  ];
+  function schoolPrepGroups(lessons){
+    const remaining=new Set(lessons);
+    const groups=SCHOOL_PREP_FAMILIES.map(([name,keys])=>{
+      const matching=keys.map(key=>lessons.find(l=>l.id===key||l.id==='action-'+key)).filter(l=>l&&remaining.delete(l));
+      return [name,matching];
+    });
+    groups.push(['Other vegetables & herbs',[...remaining]]);
+    return groups.filter(([,items])=>items.length).map(([name,items])=>
+      `<details class="school-subgroup${name==='Potato cuts'?' school-potato-cuts':''}"${schoolSearch.trim()?' open':''}><summary><strong>${esc(name)}</strong><small>${items.length} ${items.length===1?'skill':'skills'}</small><span aria-hidden="true">⌄</span></summary><div class="school-lessons">${items.map(schoolLessonCard).join('')}</div></details>`).join('');
+  }
   function schoolResults(){
+    if(schoolFilter==='Browse'&&!schoolSearch.trim()) return '';
     const lessons=matchedSchoolLessons();
-    if(!lessons.length)return '<div class="empty-state"><h3>No lessons found</h3><p>Try another search or select All categories.</p></div>';
+    if(!lessons.length)return '<div class="empty-state"><h3>No lessons found</h3><p>Try another search or select All skills.</p></div>';
     return SCHOOL_GROUPS.map(group=>{
       const matching=lessons.filter(l=>schoolCategory(l)===group.name);
       if(!matching.length)return '';
-      const potatoLessons=matching.filter(lesson=>potatoCutKeys.some(key=>lesson.id==='action-'+key));
-      const otherLessons=matching.filter(lesson=>!potatoLessons.includes(lesson));
-      const potatoSection=potatoLessons.length?`<section class="school-potato-cuts"><h3>Potato cuts</h3><p>Choose the cut your recipe calls for. Each technique starts with a whole potato.</p><div class="school-lessons">${potatoLessons.map(schoolLessonCard).join('')}</div></section>`:'';
-      return `<section class="school-group" aria-label="${esc(group.name)}"><div class="school-group-heading"><span class="school-group-icon" aria-hidden="true">${group.icon}</span><div><h2>${esc(group.name)}</h2><p>${esc(group.description)}</p></div><span class="school-group-count">${matching.length} ${matching.length===1?'lesson':'lessons'}</span></div>${potatoSection}${otherLessons.length?`<div class="school-lessons">${otherLessons.map(schoolLessonCard).join('')}</div>`:''}</section>`;
+      return `<section class="school-group" aria-label="${esc(group.name)}"><div class="school-group-heading"><h2>${esc(group.name)}</h2><span class="school-group-count">${matching.length} ${matching.length===1?'lesson':'lessons'}</span></div>${group.name==='Knife & prep skills'?schoolPrepGroups(matching):`<div class="school-lessons">${matching.map(schoolLessonCard).join('')}</div>`}</section>`;
     }).join('');
+  }
+  function schoolCountText(){
+    if(schoolFilter==='Browse'&&!schoolSearch.trim())return 'Choose a category or search for a skill.';
+    const n=matchedSchoolLessons().length;
+    return n+' '+(n===1?'lesson':'lessons');
   }
   function schoolCategories(){return `<div class="school-category-grid"><button class="school-category ${schoolFilter==='All'?'active':''}" type="button" data-action="school-filter" data-filter="All" aria-pressed="${schoolFilter==='All'}"><span class="school-category-icon">📚</span><strong>All skills</strong><small>${COOKING_SCHOOL_LESSONS.length} lessons</small></button>${SCHOOL_GROUPS.map(group=>{const count=COOKING_SCHOOL_LESSONS.filter(l=>schoolCategory(l)===group.name).length;return `<button type="button" class="school-category ${schoolFilter===group.name?'active':''}" data-action="school-filter" data-filter="${esc(group.name)}" aria-pressed="${schoolFilter===group.name}"><span class="school-category-icon">${group.icon}</span><strong>${esc(group.name)}</strong><small>${count} ${count===1?'lesson':'lessons'}</small></button>`}).join('')}</div>`;}
   function renderSchool(){
-    return `${pageHead('LEARN AT YOUR OWN PACE','Cooking School','Practical skills for beginners and less-confident cooks. Every lesson includes a published source.')}
-      <div class="school-intro"><span aria-hidden="true">👩‍🍳</span><div><h2>Pick a skill to learn</h2><p>Browse by category or search for what you need. Food-safety guidance takes priority over recipe timing.</p></div></div>
-      ${schoolCategories()}
+    return `${pageHead('','Cooking School','Find a skill and follow the illustrated guidance.')}
       <div class="school-controls"><label class="search-box">${ic('search')}<input id="school-search" aria-label="Search Cooking School lessons" type="search" placeholder="Search skills or ingredients" value="${esc(schoolSearch)}"></label></div>
-      <div class="school-count" id="school-count">${matchedSchoolLessons().length} lessons · Tap one to learn</div>
+      ${schoolCategories()}
+      <div class="school-count" id="school-count" aria-live="polite">${schoolCountText()}</div>
       <div id="school-results">${schoolResults()}</div>
-      <div class="school-disclaimer"><strong>Sources, not guesses.</strong> These are short summaries of published kitchen guidance. Each lesson links to its source. Cooking results vary by equipment and ingredients. Check the food packaging and any allergy advice relevant to your household. This library does not certify food as safe or replace in-person tuition.</div>`;
+      <div class="school-disclaimer"><strong>Sources, not guesses.</strong> Lessons link to published guidance where available. Follow the recipe’s food-safety checks. Cooking results vary by equipment and ingredients. Check the food packaging and any allergy advice relevant to your household. This library does not certify food as safe or replace in-person tuition.</div>`;
   }
   function updateSchoolResults(){
     const el=document.getElementById('school-results');if(!el)return;
     el.innerHTML=schoolResults();
-    const n=matchedSchoolLessons().length;
-    const c=document.getElementById('school-count');if(c)c.textContent=n+' '+(n===1?'lesson':'lessons')+' · Tap one to learn';
+    const c=document.getElementById('school-count');if(c)c.textContent=schoolCountText();
   }
   const recipePreferenceCategories=['Chicken','Lamb','Beef','Pork','Fish','Vegetarian','Vegan'];
   const personPrefs=name=>Object.hasOwn(state.foodPreferences||{},name)?state.foodPreferences[name]||{}:{};
@@ -6307,7 +6329,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       });
       return;
     }
-    if(act==='school-filter'){schoolFilter=el.dataset.filter;render();return}
+    if(act==='school-filter'){schoolFilter=schoolFilter===el.dataset.filter?'Browse':el.dataset.filter;render();return}
     if(act==='browse-drinks'){
       selectedRecipeTabs.clear();selectedRecipeTabs.add('Drinks');search='';nutritionSort='';render();
       document.querySelector('.drink-tabs button')?.focus({preventScroll:true});return;

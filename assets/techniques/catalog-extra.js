@@ -1369,3 +1369,23 @@ Object.assign(window.COOK_ILLUSTRATION_ACTION_IMAGES, {
     "apple-dice-action"
   ]
 });
+
+// Show how to make the first cuts, not just the final cutting action.
+Object.assign(window.COOK_ILLUSTRATION_ACTION_IMAGES, {
+  "dice":["onion-halve-action","onion-peel-action","onion-lengthwise-action","dice-action"],
+  "slice-onion":["onion-halve-action","onion-peel-action","slice-onion-action"],
+  "onion-wedges":["onion-halve-action","onion-peel-action","onion-wedges-action"],
+  "carrot-batons":["carrot-planks-action","carrot-batons-action"],
+  "carrot-dice":["carrot-planks-action","carrot-batons-action","carrot-dice-action"]
+});
+window.COOK_ILLUSTRATION_STAGE_LABELS={
+  "onion-halve-action":"Halve through the root",
+  "onion-peel-action":"Peel the onion",
+  "onion-lengthwise-action":"Cut towards the root, leaving it attached",
+  "dice-action":"Cut across into dice",
+  "slice-onion-action":"Slice into half-moons",
+  "onion-wedges-action":"Cut into wedges",
+  "carrot-planks-action":"Cut a flat base, then slice lengthways into planks",
+  "carrot-batons-action":"Cut the planks lengthways into sticks",
+  "carrot-dice-action":"Cut across the sticks into cubes"
+};

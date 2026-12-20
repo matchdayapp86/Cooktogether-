@@ -31,6 +31,7 @@
       const named=food=>has(clause+' '+ingredient,food);
       const fmt=pattern=>has(clause,pattern);
       // Carrot: choose ONE picture for dice, batons, rounds or simply peeling.
+      if (act('baton','carrots?') && !/\b(?:add|use|serve|mix|toss)\b/.test(clause.slice(0,12))) {add('carrot-batons');drop('carrot-slice');}
       if (act('dice|cube','carrots?') || (act('cut|chop','carrots?')&&fmt('dice|diced|cubes?'))) {add('carrot-dice');drop('carrot-slice');}
       else if(act('cut|slice|make','carrots?')&&fmt('batons?|sticks|matchsticks')) {add('carrot-batons');drop('carrot-slice');}
       else if(act('peel','carrots?')&&!fmt('dice|diced|cube|cubes|slice|batons?|sticks|matchsticks')) add('peel-carrot');

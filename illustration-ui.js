@@ -7,6 +7,7 @@
   // Only approved full-colour guides can appear; legacy SVG diagrams are intentionally hidden.
   const approvedImages = Object.freeze(Object.assign({"dice":"dice","garlic":"garlic-knife","pepper-dice":"pepper-dice","potato-prep":"potato-prep","carrot-slice":"carrot-slice","mushroom-slice":"mushroom-slice","chicken-cube":"chicken-cube","beef-strips":"beef-strips","potato-wedges":"potato-wedges","broccoli-florets":"broccoli-florets"}, window.COOK_ILLUSTRATION_IMAGES||{}));
   const actionImages = Object.freeze(window.COOK_ILLUSTRATION_ACTION_IMAGES || {});
+  const stageLabels = window.COOK_ILLUSTRATION_STAGE_LABELS || {};
   const graterKeys = new Set(['grate','ginger-grate','carrot-grate','cucumber-grate','courgette-grate','garlic-grate','onion-grate','apple-grate','citrus-zest']);
   const otherKeys = new Set(['garlic','pepper-prep','whisk','fold','knead','avocado-prep','chicken-shred-cooked','cucumber-ribbons','boiled-egg-peel','cream-butter-sugar','line-baking-tin','rub-butter-into-flour','peel-carrot','citrus-juice','rice-rinse','garlic-press','garlic-peel','courgette-boats','mozzarella-tear','banana-mash','meatball-shape','apricot-halves']);
   const isKnifeCut = key => !graterKeys.has(key) && !otherKeys.has(key);
@@ -221,14 +222,14 @@
   function renderImage(key, lazy = false, resultOnly = false, actionOverride = null) {
     const info = catalog[key], sequence = actionImages[key] || [], action = !resultOnly && (actionOverride || sequence[sequence.length - 1]), badge = action ? null : atlasBadges[approvedImages[key]];
     const style = badge ? ` style="--badge-left:${badge[0]}%;--badge-top:${badge[1]}%;--badge-width:${badge[2]}%;--badge-height:${badge[3]}%;--badge-paper:${badge[4]}"` : '';
-    return `<span class="illustration-art${badge ? ' illustration-art-no-number' : ''}"${style}><img src="${action ? `assets/techniques/${action}.webp` : imageSrc(key)}" width="900" height="900" alt="${escape(action ? info.title + ': illustrated preparation technique' : approvedImages[key]?.endsWith('-realistic') ? info.title + ': preparation reference and finished result' : info.steps.join('. '))}"${lazy ? ' loading="lazy"' : ''}></span>`;
+    return `<span class="illustration-art${badge ? ' illustration-art-no-number' : ''}"${style}><img src="${action ? `assets/techniques/${action}.webp` : imageSrc(key)}" width="900" height="900" alt="${escape(action ? (stageLabels[action] || info.title + ': illustrated preparation technique') : approvedImages[key]?.endsWith('-realistic') ? info.title + ': preparation reference and finished result' : info.steps.join('. '))}"${lazy ? ' loading="lazy"' : ''}></span>`;
   }
   function render(keys) {
     const valid = [...new Set(keys)].filter(k => catalog[k] && imageSrc(k));
     if (!valid.length) return '';
     return `<aside class="action-illustrations" aria-label="Illustrated actions">${valid.map(key => {
       const info = catalog[key];
-      return `<button type="button" class="action-illustration" data-illustration="${key}" aria-label="Enlarge: ${escape(info.title)}" aria-haspopup="dialog">${renderImage(key, true)}<span>${escape(info.title)}</span>${approvedImages[key]?.endsWith("-realistic") ? `<small>${escape(info.steps.join(" · "))}</small>` : ""}<small>Tap to enlarge ↗</small></button>`;
+      return `<button type="button" class="action-illustration" data-illustration="${key}" aria-label="Enlarge: ${escape(info.title)}" aria-haspopup="dialog">${renderImage(key, true)}<span>${escape(info.title)}</span><small>${actionImages[key]?.length>1?'See each cut ↗':'Tap to enlarge ↗'}</small></button>`;
     }).join('')}</aside>`;
   }
   let opener;
@@ -252,7 +253,7 @@
       });
     }
     opener = button;
-    dialog.innerHTML = `<header><h2 id="illustration-title">${escape(info.title)}</h2><button type="button" data-close-illustration aria-label="Close illustration" autofocus>×</button></header>${actionImages[key]?.length && toolGuidance(key) ? `<p>${toolGuidance(key)}</p>` : ''}${actionImages[key]?.length ? actionImages[key].map((asset,i)=>`${actionImages[key].length > 1 ? `<h3>${key === 'ginger-grate' ? (i === 0 ? 'Peel with a teaspoon' : 'Grate the ginger') : (i === 0 ? 'Make the first cuts' : 'Cut across into pieces')}</h3>` : ''}${renderImage(key,false,false,asset)}`).join('') : renderImage(key)}<ol>${info.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol><p>${escape(info.note)}</p>${actionImages[key]?.length ? `<h3>${isKnifeCut(key) ? 'Finished cut' : 'Finished result'}</h3>${renderImage(key,false,true)}` : ""}<small>Visual guide. Follow the recipe’s exact instructions, quantities and doneness checks.</small>`;
+    dialog.innerHTML = `<header><h2 id="illustration-title">${escape(info.title)}</h2><button type="button" data-close-illustration aria-label="Close illustration" autofocus>×</button></header>${actionImages[key]?.length && toolGuidance(key) ? `<p>${toolGuidance(key)}</p>` : ''}${actionImages[key]?.length ? actionImages[key].map((asset,i)=>`${actionImages[key].length > 1 ? `<h3>${escape(stageLabels[asset] || (key === 'ginger-grate' ? (i === 0 ? 'Peel with a teaspoon' : 'Grate the ginger') : (i === 0 ? 'Make the first cuts' : 'Continue the cut')))}</h3>` : ''}${renderImage(key,false,false,asset)}`).join('') : renderImage(key)}<ol>${info.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol><p>${escape(info.note)}</p>${actionImages[key]?.length ? `<h3>${isKnifeCut(key) ? 'Finished cut' : 'Finished result'}</h3>${renderImage(key,false,true)}` : ""}<small>Visual guide. Follow the recipe’s exact instructions, quantities and doneness checks.</small>`;
     dialog.showModal();
   }
   document.addEventListener('click', event => {
