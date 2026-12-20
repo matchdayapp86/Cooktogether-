@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,guideTimerOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,guideTimerOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n,scale:scaledInstruction,note:prepNoteForStart};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -251,3 +251,58 @@ for(const [id,indices,key] of [
  }
 }
 a.setPortions(4);
+
+// Portion scaling affects the amount of food, never per-person assembly or pan capacity.
+{
+ const data=sandbox.window.CookRecipePageData;
+ let scaledRows=0;
+ for(const recipe of a.recipes){
+  if(recipe.fixedBatch)continue;
+  for(const ingredient of recipe.ingredients){
+   const base=data.recipeItemMeasure(recipe,ingredient,recipe.servings);
+   for(const n of [1,2,3,4,6]){
+    const scaled=data.recipeItemMeasure(recipe,ingredient,n);
+    assert.equal(scaled.unit,base.unit,recipe.id+' '+ingredient[0]+' inconsistent unit');
+    if(!recipe.ingredientRoundUp?.[ingredient[0]]){
+     assert(Math.abs(scaled.qty-base.qty*n/recipe.servings)<1e-7,recipe.id+' '+ingredient[0]+' inconsistent portion quantity');
+    }else{
+     assert(Number.isFinite(scaled.qty)&&scaled.qty>=0,recipe.id+' '+ingredient[0]+' invalid rounded quantity');
+    }
+    scaledRows++;
+   }
+  }
+ }
+ const cases=[
+  ['beef-tomato-skillet-eggs',2,/Crack an egg into each hollow/],
+  ['breakfast-crispy-rosti-eggs',1,/Top each rösti with a fried egg/],
+  ['breakfast-cinnamon-french-toast',3,/two slices at a time/],
+  ['breakfast-smoky-pepper-shakshuka',8,/two eggs per person/],
+  ['lunch-hummus-crunch-pittas',10,/evenly between the pittas/],
+  ['lunch-jackets-beans-cheese',9,/evenly between the potatoes/],
+  ['lunch-cheddar-tomato-toasties',5,/in batches, without crowding/],
+  ['three-bean-chilli',1,/listed amounts of the three kinds/],
+  ['turkey-bbq-meatloaf',9,/half of their packing liquid/]
+ ];
+ for(const [id,index,pattern] of cases){
+  const r=a.resolve(id);
+  for(const n of [1,2,3,4,6]){
+   assert.match(a.scale(a.tasks(r)[index].instructions,r,n),pattern,id+' scaling '+n);
+  }
+ }
+ const sandwich=a.resolve('lunch-egg-cress-sandwiches');
+ for(const n of [1,2,3,4,6]){
+  const egg=sandwich.ingredients.find(i=>i[0]==='eggs');
+  const amount=data.recipeItemMeasure(sandwich,egg,n).qty;
+  assert.equal(amount,Math.ceil(6*n/4));
+  assert.equal(a.shop([{id:sandwich.id,servings:n}]).find(i=>i.id==='large-eggs').qty,amount);
+  assert.match(a.prep(sandwich,n,[]),/whole eggs shown for your portions/);
+ }
+ const pancakes=a.resolve('breakfast-lemon-pancakes');
+ assert.equal(data.recipeItemMeasure(pancakes,pancakes.ingredients.find(i=>i[0]==='eggs'),1).qty,.5);
+ assert.match(a.prep(pancakes,1,[]),/beat an egg in a cup and measure only that fraction/);
+ assert(!a.tasks(pancakes)[1].tools.some(t=>/saucepan/i.test(t)));
+ assert(a.tasks(pancakes)[1].tools.includes('Whisk'));
+ assert.deepEqual(Array.from(a.tasks(a.resolve('lunch-hummus-crunch-pittas'))[6].tools),['Kitchen paper']);
+ assert(a.tasks(a.resolve('bakery-soda-bread'))[8].tools.includes('Cooling rack'));
+ console.log('PASS: '+scaledRows+' ingredient portion measures; preserved pan capacity and serving instructions; whole boiled eggs and exact baking fractions.');
+}
