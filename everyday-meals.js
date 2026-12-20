@@ -906,7 +906,7 @@
         'Squeeze the grated potato in handfuls over the sink. Mix it with the cornflour and a small pinch of salt. Heat most of the oil in a non-stick pan over medium heat. Divide the potato into equal portions and press into rounds no thicker than 1 cm. Cook for 6–8 minutes a side, turning with a wide spatula. Work in batches if needed.',
         'The rounds are golden on both sides and the potato in the middle is tender.', ['Box grater', 'Bowl', 'Frying pan', 'Wide turner']),
       task('Fry and season the eggs', 'eggs vegetable-oil smoked-paprika potatoes',
-        'Transfer the rösti to plates. Add the reserved oil to the pan over medium-low heat and crack in the eggs. Cook until the whites are opaque and the yolks are firm. Cover briefly if the tops need help setting. Put one egg on each rösti and dust lightly with paprika.',
+        'Transfer the rösti to plates. Add the reserved oil to the pan over medium-low heat and crack in the eggs. Cook until the whites are opaque and the yolks are firm. Cover briefly if the tops need help setting. Top each rösti with a fried egg and dust lightly with paprika.',
         'The eggs are fully set and the rösti still crisp.', ['Frying pan with lid', 'Turner'])
     ]);
 

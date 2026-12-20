@@ -829,7 +829,7 @@
     'onion red-pepper garlic', [
       task('Brown the beef with the vegetables','beef-mince onion red-pepper garlic olive-oil','Heat the oil over medium heat. Cook the onion and pepper for 6 minutes. Add the beef and break it up with a spoon. Cook for 8–10 minutes, then add the garlic.','The onion is soft and the beef has browned.',['Deep frying pan with lid','Wooden spoon']),
       task('Simmer the tomato base','chopped-tomatoes ground-cumin smoked-paprika beef-mince','Add the tomatoes and spices. Simmer uncovered for 10 minutes until thick. '+probe('a mound of mince, keeping the probe off the pan'),'The beef is cooked through and the sauce can hold little hollows.',['Frying pan','Food thermometer']),
-      task('Set the eggs and serve','eggs bread','Make one hollow in the sauce per person. Crack one egg into each, cover and cook over low heat for about 7–10 minutes, until the whites and yolks are set. Slice the bread and serve for dipping.','The eggs are set and the sauce is hot.',['Frying pan lid','Board','Bread knife'])
+      task('Set the eggs and serve','eggs bread','Make one hollow in the sauce per person. Crack an egg into each hollow, cover and cook over low heat for about 7–10 minutes, until the whites and yolks are set. Slice the bread and serve for dipping.','The eggs are set and the sauce is hot.',['Frying pan lid','Board','Bread knife'])
     ]);
 
   add('Beef','paprika-beef-pepper-skewers','Paprika beef and pepper skewers with pittas',40,

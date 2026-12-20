@@ -6516,7 +6516,7 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic. Drain and rinse all three tins of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans.",
+      "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic. Drain and rinse the listed amounts of the three kinds of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans.",
       "Heat rapeseed oil in a deep pan over medium heat. Cook the onion and peppers for 7–9 minutes, stirring until softened and beginning to take on colour. Add garlic for the final minute without letting it burn.",
       "Add tomato purée, cumin, smoked paprika and half the chilli powder. Stir for 1 minute until fragrant; taste later before deciding whether to add the remaining chilli powder.",
       "Add chopped tomatoes and vegetable stock. Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken.",
@@ -6546,7 +6546,7 @@ window.COOK_RECIPES = [
       "rice": "Measure dry rice; cook as the chilli finishes simmering, following the rice packet."
     },
     "methodBeforeBeginner": [
-      "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic. Drain and rinse all three tins of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans.",
+      "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic. Drain and rinse the listed amounts of the three kinds of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans.",
       "Heat rapeseed oil in a deep pan over medium heat. Cook the onion and peppers for 7–9 minutes, stirring until softened and beginning to take on colour. Add garlic for the final minute without letting it burn.",
       "Add tomato purée, cumin, smoked paprika and half the chilli powder. Stir for 1 minute until fragrant; taste later before deciding whether to add the remaining chilli powder.",
       "Add chopped tomatoes and vegetable stock. Simmer uncovered for 12 minutes, stirring occasionally, until the tomato sauce starts to thicken.",
@@ -6581,7 +6581,7 @@ window.COOK_RECIPES = [
         "instructions": "Peel and finely dice the onion; deseed and dice the peppers; peel and crush the garlic."
       },
       {
-        "title": "Drain and rinse all three tins of cooked beans under cold…",
+        "title": "Drain and rinse the listed amounts of the three kinds of cooked beans under cold…",
         "uses": [
           "kidney-beans",
           "black-beans",
@@ -6596,7 +6596,7 @@ window.COOK_RECIPES = [
           "Can opener"
         ],
         "sourceStage": 0,
-        "instructions": "Drain and rinse all three tins of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans."
+        "instructions": "Drain and rinse the listed amounts of the three kinds of cooked beans under cold running water. Use only commercially canned, ready-cooked kidney beans, not raw or undercooked dried kidney beans."
       },
       {
         "title": "Heat rapeseed oil in a deep pan over medium heat",
@@ -9443,7 +9443,7 @@ window.COOK_RECIPES = [
       "Weigh the beef strips to the amount shown in this step using kitchen scales (or ask the butcher to weigh that amount). Once the wok and other ingredients are ready, take the beef from the fridge. There is no need to wait for thin strips to reach room temperature. Pat the beef dry with kitchen paper; if starting with a whole steak, cut into even thin strips with a separate clean board and knife. Heat about half the rapeseed oil in a large wok or frying pan over medium-high to high heat. Cook the beef in small batches, turning so the strips brown rather than steam; cook thoroughly if using ready-cut or processed strips, following butcher advice. Transfer with clean tongs to a clean plate. Wash hands and utensils after touching raw meat.",
       "Add the remaining rapeseed oil to the same hot pan. Add the sliced peppers and red onion and stir-fry for 4–5 minutes, turning regularly, until the edges begin to colour but the vegetables still have a little bite. Add the already-crushed garlic and grated ginger; stir for about 30 seconds, lowering the heat if they brown too fast. Garlic should smell fragrant, never burnt.",
       "Turn the heat to medium. Add the drained noodles, the measured soy sauce and sesame oil and 2–3 tbsp water to the vegetables. Lift and toss with tongs until the noodles are coated and loosen up. Return the cooked beef and any juices from its clean plate, and keep tossing until all ingredients are hot throughout. If the noodles stick, add another splash of water, not more oil.",
-      "Turn off the heat. Squeeze over the lime a little at a time, toss, then taste a small bite once the food is safely cooked. If you want a little more lime flavour, add another small squeeze, toss and taste again. The soy sauce may already be salty enough. Divide into four bowls and serve straight away."
+      "Turn off the heat. Squeeze over the lime a little at a time, toss, then taste a small bite once the food is safely cooked. If you want a little more lime flavour, add another small squeeze, toss and taste again. The soy sauce may already be salty enough. Divide evenly between serving bowls and serve straight away."
     ],
     "category": "Beef",
     "flavour": "High heat and small batches encourage browning instead of steaming, while lime lifts the sauce.",
@@ -9476,7 +9476,7 @@ window.COOK_RECIPES = [
       "Weigh the beef strips to the amount shown in this step using kitchen scales (or ask the butcher to weigh that amount). Once the wok and other ingredients are ready, take the beef from the fridge. There is no need to wait for thin strips to reach room temperature. Pat the beef dry with kitchen paper; if starting with a whole steak, cut into even thin strips with a separate clean board and knife. Heat about half the rapeseed oil in a large wok or frying pan over medium-high to high heat. Cook the beef in small batches, turning so the strips brown rather than steam; cook thoroughly if using ready-cut or processed strips, following butcher advice. Transfer with clean tongs to a clean plate. Wash hands and utensils after touching raw meat.",
       "Add the remaining rapeseed oil to the same hot pan. Add the sliced peppers and red onion and stir-fry for 4–5 minutes, turning regularly, until the edges begin to colour but the vegetables still have a little bite. Add the already-crushed garlic and grated ginger; stir for about 30 seconds, lowering the heat if they brown too fast. Garlic should smell fragrant, never burnt.",
       "Turn the heat to medium. Add the drained noodles, the measured soy sauce and sesame oil and 2–3 tbsp water to the vegetables. Lift and toss with tongs until the noodles are coated and loosen up. Return the cooked beef and any juices from its clean plate, and keep tossing until all ingredients are hot throughout. If the noodles stick, add another splash of water, not more oil.",
-      "Turn off the heat. Squeeze over the lime a little at a time, toss, then taste a small bite once the food is safely cooked. If you want a little more lime flavour, add another small squeeze, toss and taste again. The soy sauce may already be salty enough. Divide into four bowls and serve straight away."
+      "Turn off the heat. Squeeze over the lime a little at a time, toss, then taste a small bite once the food is safely cooked. If you want a little more lime flavour, add another small squeeze, toss and taste again. The soy sauce may already be salty enough. Divide evenly between serving bowls and serve straight away."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -9825,7 +9825,7 @@ window.COOK_RECIPES = [
         "instructions": "If you want a little more lime flavour, add another small squeeze, toss and taste again. The soy sauce may already be salty enough."
       },
       {
-        "title": "Divide into four bowls and serve straight away",
+        "title": "Divide evenly between serving bowls and serve straight away",
         "uses": [
           "soy-sauce",
           "lime"
@@ -9836,7 +9836,7 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Divide into four bowls and serve straight away."
+        "instructions": "Divide evenly between serving bowls and serve straight away."
       }
     ]
   },
@@ -13856,13 +13856,13 @@ window.COOK_RECIPES = [
       "Set out a large saucepan and measure 160g porridge oats, 800ml milk and 1 tsp cinnamon. Keep the milk in the fridge until you are ready to use it.",
       "Put the oats, milk and cinnamon into the cold pan. Heat on medium, stirring regularly, until the mixture begins to bubble gently; turn the heat to low.",
       "Simmer gently for 5–7 minutes, stirring often and scraping the base. Stop when the oats are tender and the porridge looks thick but still slowly drops from a spoon. If too thick, stir in 30–60ml water.",
-      "Peel and slice both bananas. Divide the hot porridge among four bowls and top with banana slices. Let it cool slightly before serving to children."
+      "Peel and slice the listed amount of banana. Divide the hot porridge evenly between serving bowls and top with banana slices. Let it cool slightly before serving to children."
     ],
     "prep": {
       "porridge-oats": "Weigh 160g dry oats into a bowl; check the pack for any allergy or gluten information.",
       "milk": "Measure 800ml; keep chilled until you put it in the pan.",
       "banana": "Choose ripe bananas; peel and slice just before serving.",
-      "ground-cinnamon": "Measure 1 level tsp, ready to add to the pan."
+      "ground-cinnamon": "Measure the listed amount using a level teaspoon measure, ready for the pan."
     },
     "safety": {
       "recipeAllergens": [
@@ -13883,7 +13883,7 @@ window.COOK_RECIPES = [
       "Set out a large saucepan and measure 160g porridge oats, 800ml milk and 1 tsp cinnamon. Keep the milk in the fridge until you are ready to use it.",
       "Put the oats, milk and cinnamon into the cold pan. Heat on medium, stirring regularly, until the mixture begins to bubble gently; turn the heat to low.",
       "Simmer gently for 5–7 minutes, stirring often and scraping the base. Stop when the oats are tender and the porridge looks thick but still slowly drops from a spoon. If too thick, stir in 30–60ml water.",
-      "Peel and slice both bananas. Divide the hot porridge among four bowls and top with banana slices. Let it cool slightly before serving to children."
+      "Peel and slice the listed amount of banana. Divide the hot porridge evenly between serving bowls and top with banana slices. Let it cool slightly before serving to children."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -13963,7 +13963,7 @@ window.COOK_RECIPES = [
         "instructions": "Stop when the oats are tender and the porridge looks thick but still slowly drops from a spoon. If too thick, stir in 30–60ml water."
       },
       {
-        "title": "Peel and slice both bananas",
+        "title": "Peel and slice the listed amount of banana",
         "uses": [
           "banana"
         ],
@@ -13973,10 +13973,10 @@ window.COOK_RECIPES = [
           "Non-slip board and knife"
         ],
         "sourceStage": 3,
-        "instructions": "Peel and slice both bananas."
+        "instructions": "Peel and slice the listed amount of banana."
       },
       {
-        "title": "Divide the hot porridge among four bowls and top with banana…",
+        "title": "Divide the hot porridge evenly between serving bowls and top with banana…",
         "uses": [
           "banana"
         ],
@@ -13986,7 +13986,7 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Divide the hot porridge among four bowls and top with banana slices."
+        "instructions": "Divide the hot porridge evenly between serving bowls and top with banana slices."
       },
       {
         "title": "Let it cool slightly before serving to children",
@@ -14227,7 +14227,7 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Weigh 100g plain flour into a large bowl. Make a well, add two eggs and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil.",
+      "Weigh 100g plain flour into a large bowl. Make a well, add the measured egg and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil.",
       "Heat a 20–24cm non-stick frying pan over medium heat. Wipe it carefully with a tiny amount of extra oil if necessary; avoid leaving a pool of oil.",
       "Pour in roughly 50ml batter, immediately tilting the pan to spread a thin layer. Cook for 45–90 seconds, until the edge lifts and the underside has light golden patches.",
       "Turn carefully with a spatula; cook the second side for 30–60 seconds, ensuring the batter is set. Repeat to make roughly eight pancakes; pan size changes the yield.",
@@ -14235,7 +14235,7 @@ window.COOK_RECIPES = [
     ],
     "prep": {
       "plain-flour": "Weigh 100g plain flour; have a whisk and bowl ready.",
-      "eggs": "Take two eggs from the fridge; crack into the flour without leaving shell fragments.",
+      "eggs": "Use the egg amount shown for your selected portions. If a fraction of an egg is needed, beat an egg in a cup and measure only that fraction before adding it.",
       "milk": "Measure 300ml milk; use a little first to make a smooth paste, then add the rest.",
       "sunflower-oil": "Measure 1 tbsp for the batter; keep a little extra available for wiping the pan if required.",
       "lemon": "Wash the outside, then cut into wedges just before serving.",
@@ -14258,7 +14258,7 @@ window.COOK_RECIPES = [
     "reference": "https://www.bbcgoodfood.com/recipes/easy-pancakes",
     "fixedBatch": false,
     "methodBeforeBeginner": [
-      "Weigh 100g plain flour into a large bowl. Make a well, add two eggs and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil.",
+      "Weigh 100g plain flour into a large bowl. Make a well, add the measured egg and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil.",
       "Heat a 20–24cm non-stick frying pan over medium heat. Wipe it carefully with a tiny amount of extra oil if necessary; avoid leaving a pool of oil.",
       "Pour in roughly 50ml batter, immediately tilting the pan to spread a thin layer. Cook for 45–90 seconds, until the edge lifts and the underside has light golden patches.",
       "Turn carefully with a spatula; cook the second side for 30–60 seconds, ensuring the batter is set. Repeat to make roughly eight pancakes; pan size changes the yield.",
@@ -14274,32 +14274,32 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The amount matches the ingredient quantity for your selected portions.",
         "tools": [
-          "Kitchen scales or measuring jug"
+          "Kitchen scales",
+          "Large mixing bowl"
         ],
         "sourceStage": 0,
         "instructions": "Weigh 100g plain flour into a large bowl."
       },
       {
-        "title": "Make a well, add two eggs and a splash of the measured milk",
+        "title": "Make a well, add the measured egg and a splash of the measured milk",
         "uses": [
           "eggs",
           "milk",
           "sunflower-oil"
         ],
         "skills": [
-          "milk-sauce",
           "whisk"
         ],
         "check": "Ingredients are evenly combined, without separate streaks.",
         "tools": [
-          "Saucepan",
+          "Large mixing bowl",
           "Whisk",
           "Measuring jug",
-          "Bowl or jug",
-          "Whisk or fork"
+          "Measuring spoon",
+          "Small cup (if measuring part of an egg)"
         ],
         "sourceStage": 0,
-        "instructions": "Make a well, add two eggs and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil."
+        "instructions": "Make a well, add the measured egg and a splash of the measured milk; whisk to a thick smooth paste, then gradually whisk in the remaining milk and 1 tbsp sunflower oil."
       },
       {
         "title": "Heat a 20–24cm non-stick frying pan over medium heat",
@@ -14322,8 +14322,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "There is a thin film of oil, not a pool, in the pan.",
         "tools": [
-          "Baking tray or dish named in the action",
-          "Dry oven gloves if hot"
+          "Non-stick frying pan",
+          "Kitchen paper or pastry brush"
         ],
         "sourceStage": 1,
         "instructions": "Wipe it carefully with a tiny amount of extra oil if necessary; avoid leaving a pool of oil."
@@ -14334,7 +14334,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Non-stick frying pan"
+          "Non-stick frying pan",
+          "Ladle or measuring jug"
         ],
         "sourceStage": 2,
         "instructions": "Pour in roughly 50ml batter, immediately tilting the pan to spread a thin layer."
@@ -14689,7 +14690,7 @@ window.COOK_RECIPES = [
     "theme": "mint",
     "time": 40,
     "servings": 4,
-    "cost": 5.0,
+    "cost": 5,
     "description": "A thick tomato soup with tender red lentils and small diced carrots.",
     "tags": [
       "Dinner",
@@ -14764,7 +14765,7 @@ window.COOK_RECIPES = [
       "onion": "Peel and finely dice for the soup base.",
       "olive-oil": "Measure 1 tbsp for sweating the vegetables.",
       "veg-stock": "Prepare 850ml stock according to its packaging; check salt and allergen content.",
-      "smoked-paprika": "Measure 1 level tsp; add after the vegetables soften."
+      "smoked-paprika": "Measure the listed amount using a level teaspoon measure; add after the vegetables soften."
     },
     "safety": {
       "recipeAllergens": [
@@ -15661,7 +15662,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The oven is set to the stated temperature; allow it to preheat before the baking stage.",
         "tools": [
-          "Dry oven gloves"
+          "Oven"
         ],
         "sourceStage": 0,
         "instructions": "Heat oven to 180°C fan."
@@ -15676,8 +15677,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Baking tray or dish named in the action",
-          "Dry oven gloves if hot"
+          "Baking tray",
+          "Baking parchment"
         ],
         "sourceStage": 0,
         "instructions": "Put baking paper on a sturdy baking tray."
@@ -15695,7 +15696,9 @@ window.COOK_RECIPES = [
         ],
         "check": "Ingredients are evenly distributed or coated.",
         "tools": [
-          "Bowl or pan",
+          "Large mixing bowl",
+          "Kitchen scales",
+          "Measuring spoons",
           "Large spoon"
         ],
         "sourceStage": 0,
@@ -15711,7 +15714,7 @@ window.COOK_RECIPES = [
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
           "Mixing bowl",
-          "Spoon or spatula"
+          "Measuring jug"
         ],
         "sourceStage": 1,
         "instructions": "Make a hollow in the middle of the flour and pour in 425ml cold buttermilk."
@@ -15724,7 +15727,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Check that you have a rough, slightly sticky dough with no pockets of dry flour.",
         "tools": [
-          "Heatproof spoon or spatula"
+          "Blunt table knife",
+          "Mixing bowl"
         ],
         "sourceStage": 1,
         "instructions": "Stir promptly with a blunt table knife until you have a rough, slightly sticky dough with no pockets of dry flour."
@@ -15735,8 +15739,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The work surface is lightly floured and the dough is ready for shaping.",
         "tools": [
-          "Mixing bowl",
-          "Spoon or spatula"
+          "Chopping board or clean work surface"
         ],
         "sourceStage": 2,
         "instructions": "Tip onto a lightly floured board and use floured hands to gently draw the dough together for about 20–30 seconds. Do not knead like yeast bread."
@@ -15747,7 +15750,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food has the cut and size stated here and is ready for the next action.",
         "tools": [
-          "Non-slip board and knife"
+          "Baking tray",
+          "Sharp knife"
         ],
         "sourceStage": 3,
         "instructions": "Shape into a thick round about 18cm across, put on the tray and carefully cut a deep cross about 1–2cm into the top with a sharp knife."
@@ -15760,8 +15764,10 @@ window.COOK_RECIPES = [
         ],
         "check": "The specific texture and doneness checks in this action are satisfied.",
         "tools": [
-          "Oven-safe tray or dish",
-          "Dry oven gloves"
+          "Oven",
+          "Baking tray",
+          "Oven gloves",
+          "Skewer"
         ],
         "sourceStage": 4,
         "instructions": "Bake in the centre of the oven for approximately 35–40 minutes. The crust should be browned and firm; a skewer into the thickest part should emerge without wet dough. If needed, continue for 5-minute intervals."
@@ -15772,8 +15778,10 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Baking tray or dish named in the action",
-          "Dry oven gloves if hot"
+          "Cooling rack",
+          "Oven gloves",
+          "Bread knife",
+          "Chopping board"
         ],
         "sourceStage": 5,
         "instructions": "Transfer to a rack and leave for at least 15 minutes before slicing with a bread knife."
@@ -16082,20 +16090,20 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "First prepare the vegetables on a clean board: wash and deseed the two peppers and slice into strips about 1 cm wide; peel the red onion and slice into thin half-moons. Wash, halve and squeeze the lemon into a small bowl; mix the juice with 150g yoghurt. Refrigerate the sauce while cooking.",
+      "First prepare the vegetables on a clean board: wash and deseed the listed amount of peppers and slice into strips about 1 cm wide; peel the red onion and slice into thin half-moons. Wash, halve and squeeze the lemon into a small bowl; mix the juice with 150g yoghurt. Refrigerate the sauce while cooking.",
       "Heat 1 tbsp olive oil in a large frying pan on medium heat. Add the pepper strips and onion. Stir occasionally for 6–8 minutes until softened and lightly coloured. Move them to a clean bowl.",
       "Only now take 500g raw chicken breast from the fridge. On a separate board, use a clean knife to cut it into even strips about 1 cm thick. Wash your hands and clean the board and knife after handling raw chicken. Do not wash the chicken.",
       "Wipe the pan clean if necessary and heat the remaining 1 tbsp olive oil over medium heat. Add the chicken strips in a single layer, cooking in two batches if the pan is crowded. Sprinkle over 1 tsp paprika. Cook for roughly 8–12 minutes, turning until fully cooked: the thickest piece must reach 75°C for 30 seconds with a clean food thermometer (or a recognised equivalent). Do not rely on colour alone.",
-      "Return the cooked peppers and onion to the pan and stir for 1–2 minutes until thoroughly hot. Warm four tortillas one at a time in a clean dry pan for about 15–20 seconds on each side, following pack guidance.",
-      "Share the hot chicken and pepper mixture between the four tortillas. Add the yoghurt-and-lemon sauce, fold in the lower edge and roll the sides in to make wraps. Serve immediately."
+      "Return the cooked peppers and onion to the pan and stir for 1–2 minutes until thoroughly hot. Warm the tortillas one at a time in a clean dry pan for about 15–20 seconds on each side, following pack guidance.",
+      "Share the hot chicken and pepper mixture evenly between the tortillas. Add the yoghurt-and-lemon sauce, fold in the lower edge and roll the sides in to make wraps. Serve immediately."
     ],
     "prep": {
       "chicken": "Keep the 500g chicken breast refrigerated while you prepare the vegetables and sauce. At the chicken cooking step, cut into even 1 cm strips on a separate board, then wash hands and clean equipment.",
-      "peppers": "Wash both peppers, remove stalk, core and seeds; slice the flesh into 1 cm strips.",
+      "peppers": "Wash and deseed the listed amount of peppers; remove the stalk, core and seeds and slice the flesh into 1 cm strips.",
       "red-onion": "Peel one onion, cut through the root, and slice each half into thin half-moons.",
-      "tortillas": "Count four large wraps; leave sealed until you are ready to warm and fill them.",
+      "tortillas": "Count the listed wraps; leave sealed until ready to warm and fill them.",
       "olive-oil": "Measure 2 tbsp: 1 tbsp for the vegetables and 1 tbsp for cooking chicken.",
-      "smoked-paprika": "Measure 1 level tsp ready for the chicken pan.",
+      "smoked-paprika": "Measure the listed amount using a level teaspoon measure.",
       "plain-yoghurt": "Measure 150g and mix with lemon juice; refrigerate the sauce until filling the wraps.",
       "lemon": "Wash and halve; squeeze the juice into the yoghurt, removing any seeds."
     },
@@ -16115,12 +16123,12 @@ window.COOK_RECIPES = [
     "reference": "https://www.bbcgoodfood.com/recipes/chicken-tzatziki-wraps",
     "fixedBatch": false,
     "methodBeforeBeginner": [
-      "First prepare the vegetables on a clean board: wash and deseed the two peppers and slice into strips about 1 cm wide; peel the red onion and slice into thin half-moons. Wash, halve and squeeze the lemon into a small bowl; mix the juice with 150g yoghurt. Refrigerate the sauce while cooking.",
+      "First prepare the vegetables on a clean board: wash and deseed the listed amount of peppers and slice into strips about 1 cm wide; peel the red onion and slice into thin half-moons. Wash, halve and squeeze the lemon into a small bowl; mix the juice with 150g yoghurt. Refrigerate the sauce while cooking.",
       "Heat 1 tbsp olive oil in a large frying pan on medium heat. Add the pepper strips and onion. Stir occasionally for 6–8 minutes until softened and lightly coloured. Move them to a clean bowl.",
       "Only now take 500g raw chicken breast from the fridge. On a separate board, use a clean knife to cut it into even strips about 1 cm thick. Wash your hands and clean the board and knife after handling raw chicken. Do not wash the chicken.",
       "Wipe the pan clean if necessary and heat the remaining 1 tbsp olive oil over medium heat. Add the chicken strips in a single layer, cooking in two batches if the pan is crowded. Sprinkle over 1 tsp paprika. Cook for roughly 8–12 minutes, turning until fully cooked: the thickest piece must reach 75°C for 30 seconds with a clean food thermometer (or a recognised equivalent). Do not rely on colour alone.",
-      "Return the cooked peppers and onion to the pan and stir for 1–2 minutes until thoroughly hot. Warm four tortillas one at a time in a clean dry pan for about 15–20 seconds on each side, following pack guidance.",
-      "Share the hot chicken and pepper mixture between the four tortillas. Add the yoghurt-and-lemon sauce, fold in the lower edge and roll the sides in to make wraps. Serve immediately."
+      "Return the cooked peppers and onion to the pan and stir for 1–2 minutes until thoroughly hot. Warm the tortillas one at a time in a clean dry pan for about 15–20 seconds on each side, following pack guidance.",
+      "Share the hot chicken and pepper mixture evenly between the tortillas. Add the yoghurt-and-lemon sauce, fold in the lower edge and roll the sides in to make wraps. Serve immediately."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -16136,13 +16144,11 @@ window.COOK_RECIPES = [
         ],
         "check": "No stalk or seeds remain; pieces are evenly cut.",
         "tools": [
-          "Non-slip board",
-          "Sharp knife",
-          "Knife",
-          "Non-slip board and knife"
+          "Chopping board",
+          "Knife"
         ],
         "sourceStage": 0,
-        "instructions": "First prepare the vegetables on a clean board: wash and deseed the two peppers and slice into strips about 1 cm wide; peel the red onion and slice into thin half-moons."
+        "instructions": "First prepare the vegetables on a clean board: wash and deseed the listed amount of peppers and slice into strips about 1 cm wide; peel the red onion and slice into thin half-moons."
       },
       {
         "title": "Wash, halve and squeeze the lemon into a small bowl",
@@ -16244,8 +16250,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The cooking area and other ingredients are ready; raw food is kept separate and handled promptly.",
         "tools": [
-          "Covered container",
-          "Fridge"
+          "Kitchen scales (if needed)"
         ],
         "sourceStage": 2,
         "instructions": "Only now take 500g raw chicken breast from the fridge."
@@ -16313,8 +16318,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Clean spoon or spatula",
-          "Bowl or plate already in use"
+          "Measuring spoon",
+          "Frying pan"
         ],
         "sourceStage": 3,
         "instructions": "Sprinkle over 1 tsp paprika."
@@ -16330,7 +16335,9 @@ window.COOK_RECIPES = [
         ],
         "check": "Check that fully cooked: the thickest piece must reach 75°C for 30 seconds with a clean food thermometer (or a recognised equivalent).",
         "tools": [
-          "Clean food thermometer"
+          "Frying pan",
+          "Tongs",
+          "Food thermometer"
         ],
         "sourceStage": 3,
         "instructions": "Cook for roughly 8–12 minutes, turning until fully cooked: the thickest piece must reach 75°C for 30 seconds with a clean food thermometer (or a recognised equivalent). Do not rely on colour alone."
@@ -16351,7 +16358,7 @@ window.COOK_RECIPES = [
         "instructions": "Tip the cooked peppers and onion from their bowl back into the pan with the chicken. Stir with a spatula for 1–2 minutes, lifting from the bottom so the vegetables heat evenly."
       },
       {
-        "title": "Warm four tortillas one at a time in a clean dry pan for…",
+        "title": "Warm the tortillas one at a time in a clean dry pan for…",
         "uses": [
           "tortillas"
         ],
@@ -16361,10 +16368,10 @@ window.COOK_RECIPES = [
           "Large frying pan"
         ],
         "sourceStage": 4,
-        "instructions": "Warm four tortillas one at a time in a clean dry pan for about 15–20 seconds on each side, following pack guidance."
+        "instructions": "Warm the tortillas one at a time in a clean dry pan for about 15–20 seconds on each side, following pack guidance."
       },
       {
-        "title": "Share the hot chicken and pepper mixture between the four…",
+        "title": "Divide the filling between the tortillas",
         "uses": [
           "chicken",
           "peppers",
@@ -16373,11 +16380,11 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Each tortilla has an even share of the cooked filling.",
         "tools": [
-          "Mixing bowl",
-          "Spoon or spatula"
+          "Serving spoon",
+          "Plate or clean work surface"
         ],
         "sourceStage": 5,
-        "instructions": "Share the hot chicken and pepper mixture between the four tortillas."
+        "instructions": "Share the hot chicken and pepper mixture evenly between the tortillas."
       },
       {
         "title": "Add the lemon yoghurt and roll the wraps",
@@ -16464,15 +16471,15 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Grate 160g cheddar. Wash and dry both tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
-      "Lay out eight bread slices. Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of all four sandwiches.",
-      "Heat a large non-stick frying pan over a medium-low heat. Place in one or two sandwiches, depending on pan size. Cook for about 3–4 minutes on the first side; lift an edge to check the bread is golden rather than dark brown.",
+      "Grate 160g cheddar. Wash and dry the listed amount of tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
+      "Lay out eight bread slices. Divide the grated cheese between half the bread slices, place tomato slices in a single layer on top, and close with the remaining bread slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of each assembled sandwich.",
+      "Heat a large non-stick frying pan over a medium-low heat. Place sandwiches in the pan in batches, without crowding, depending on pan size. Cook for about 3–4 minutes on the first side; lift an edge to check the bread is golden rather than dark brown.",
       "Turn carefully with a wide spatula. Cook the second side for about 3–4 minutes until golden and the cheddar is melted all the way through. Reduce the heat if the bread colours before the cheese melts. Repeat with the other sandwiches.",
       "Rest each toastie for about a minute so hot cheese is less likely to burn, then slice and serve."
     ],
     "prep": {
-      "bread-slices": "Count eight similarly sized bread slices; four are bases and four are lids.",
-      "mature-cheddar": "Weigh and coarsely grate 160g cheddar; divide into four even piles.",
+      "bread-slices": "Count the listed bread slices; use half as bases and half as lids.",
+      "mature-cheddar": "Weigh the amount shown and coarsely grate it. Divide evenly between the sandwiches.",
       "tomatoes": "Wash, dry and remove stalk ends; slice thinly about 3–4 mm and pat dry.",
       "butter": "Weigh 30g, cut into small cubes and leave in a small bowl at room temperature while preparing the cheese and tomatoes. It should spread easily without tearing the bread. Do not heat or melt it."
     },
@@ -16492,9 +16499,9 @@ window.COOK_RECIPES = [
     "reference": "https://www.bbcgoodfood.com/recipes/three-cheese-toastie",
     "fixedBatch": false,
     "methodBeforeBeginner": [
-      "Grate 160g cheddar. Wash and dry both tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
-      "Lay out eight bread slices. Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of all four sandwiches.",
-      "Heat a large non-stick frying pan over a medium-low heat. Place in one or two sandwiches, depending on pan size. Cook for about 3–4 minutes on the first side; lift an edge to check the bread is golden rather than dark brown.",
+      "Grate 160g cheddar. Wash and dry the listed amount of tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy.",
+      "Lay out eight bread slices. Divide the grated cheese between half the bread slices, place tomato slices in a single layer on top, and close with the remaining bread slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of each assembled sandwich.",
+      "Heat a large non-stick frying pan over a medium-low heat. Place sandwiches in the pan in batches, without crowding, depending on pan size. Cook for about 3–4 minutes on the first side; lift an edge to check the bread is golden rather than dark brown.",
       "Turn carefully with a wide spatula. Cook the second side for about 3–4 minutes until golden and the cheddar is melted all the way through. Reduce the heat if the bread colours before the cheese melts. Repeat with the other sandwiches.",
       "Rest each toastie for about a minute so hot cheese is less likely to burn, then slice and serve."
     ],
@@ -16518,7 +16525,7 @@ window.COOK_RECIPES = [
         "instructions": "Grate 160g cheddar."
       },
       {
-        "title": "Wash and dry both tomatoes, remove the tough stalk ends and…",
+        "title": "Wash and dry the listed amount of tomatoes, remove the tough stalk ends and…",
         "uses": [
           "tomatoes"
         ],
@@ -16528,7 +16535,7 @@ window.COOK_RECIPES = [
           "Non-slip board and knife"
         ],
         "sourceStage": 0,
-        "instructions": "Wash and dry both tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy."
+        "instructions": "Wash and dry the listed amount of tomatoes, remove the tough stalk ends and cut into thin 3–4 mm slices; pat with kitchen paper so the toasties do not become soggy."
       },
       {
         "title": "Lay out eight bread slices",
@@ -16538,14 +16545,13 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Non-slip board",
-          "Knife"
+          "Clean work surface or plate"
         ],
         "sourceStage": 1,
         "instructions": "Lay out eight bread slices."
       },
       {
-        "title": "Divide the grated cheese between four slices, place tomato…",
+        "title": "Divide the grated cheese between half the bread slices, place tomato…",
         "uses": [
           "mature-cheddar",
           "butter"
@@ -16553,10 +16559,11 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Clean serving spoon"
+          "Table knife",
+          "Clean work surface or plate"
         ],
         "sourceStage": 1,
-        "instructions": "Divide the grated cheese between four slices, place tomato slices in a single layer on top, and close with the other four slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of all four sandwiches."
+        "instructions": "Divide the grated cheese between half the bread slices, place tomato slices in a single layer on top, and close with the remaining bread slices. Use a table knife to spread the 30g softened (not melted) butter thinly on the outside of each assembled sandwich."
       },
       {
         "title": "Heat a large non-stick frying pan over a medium-low heat",
@@ -16572,7 +16579,7 @@ window.COOK_RECIPES = [
         "instructions": "Heat a large non-stick frying pan over a medium-low heat."
       },
       {
-        "title": "Place in one or two sandwiches, depending on pan size",
+        "title": "Cook the toasties in batches",
         "uses": [
           "bread-slices"
         ],
@@ -16582,7 +16589,7 @@ window.COOK_RECIPES = [
           "Large non-stick frying pan"
         ],
         "sourceStage": 2,
-        "instructions": "Place in one or two sandwiches, depending on pan size."
+        "instructions": "Place sandwiches in the pan in batches, without crowding, depending on pan size."
       },
       {
         "title": "Cook for about 3–4 minutes on the first side",
@@ -16607,8 +16614,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food has been turned without tearing or spilling; cook the second side as directed.",
         "tools": [
-          "Clean spoon or spatula",
-          "Bowl or plate already in use"
+          "Wide spatula",
+          "Frying pan"
         ],
         "sourceStage": 3,
         "instructions": "Turn carefully with a wide spatula."
@@ -16719,17 +16726,17 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Wash both carrots, the cucumber and the spinach if the pack instructs you to. Peel the carrots if needed. Grate the carrots using the large holes of a box grater.",
+      "Wash the listed amount of carrots and cucumber. Wash the spinach only if the pack instructs you to. Peel the carrots if needed. Grate the carrots using the large holes of a box grater.",
       "Trim both ends of the cucumber. Cut it lengthways into quarters and slice each quarter into thin pieces about 3 mm thick. Dry the cucumber with clean kitchen paper to avoid soggy bread.",
-      "Warm the four pittas according to the packet instructions, if desired, then set them on a board until just cool enough to hold. Carefully slice one side of each to make a pocket without cutting all the way through.",
-      "Divide 240g hummus evenly across the four pockets, spreading gently with a spoon. Fill each with one-quarter of the grated carrot, sliced cucumber and spinach.",
+      "Warm the pittas according to the packet instructions, if desired, then set them on a board until just cool enough to hold. Carefully slice one side of each to make a pocket without cutting all the way through.",
+      "Divide 240g hummus evenly across the four pockets, spreading gently with a spoon. Divide the grated carrot, sliced cucumber and spinach evenly between the pittas.",
       "Serve straight away. If packing for later, refrigerate promptly and keep chilled until eaten; follow the hummus pack’s storage directions."
     ],
     "prep": {
-      "pitta-breads": "Count four pittas and check for any sesame or other allergens on the pack. Leave sealed until filling.",
+      "pitta-breads": "Count the listed pittas and check the packaging for allergens. Leave sealed until filling.",
       "hummus": "Measure 240g ready-made hummus (60g per pitta) and keep refrigerated until assembling.",
-      "carrots": "Wash and trim two carrots; peel if necessary and coarsely grate.",
-      "cucumber": "Wash and trim one cucumber; quarter lengthways, slice thinly and pat dry.",
+      "carrots": "Wash and trim the listed amount of carrots; peel if necessary and coarsely grate.",
+      "cucumber": "Wash and trim the listed amount of cucumber; quarter lengthways, slice thinly and pat dry.",
       "baby-spinach": "Weigh 60g spinach; wash only if the pack requires it and drain thoroughly."
     },
     "safety": {
@@ -16748,16 +16755,16 @@ window.COOK_RECIPES = [
     "reference": "https://www.bbcgoodfood.com/recipes/hummus-rainbow-wraps",
     "fixedBatch": false,
     "methodBeforeBeginner": [
-      "Wash both carrots, the cucumber and the spinach if the pack instructs you to. Peel the carrots if needed. Grate the carrots using the large holes of a box grater.",
+      "Wash the listed amount of carrots and cucumber. Wash the spinach only if the pack instructs you to. Peel the carrots if needed. Grate the carrots using the large holes of a box grater.",
       "Trim both ends of the cucumber. Cut it lengthways into quarters and slice each quarter into thin pieces about 3 mm thick. Dry the cucumber with clean kitchen paper to avoid soggy bread.",
-      "Warm the four pittas according to the packet instructions, if desired, then set them on a board until just cool enough to hold. Carefully slice one side of each to make a pocket without cutting all the way through.",
-      "Divide 240g hummus evenly across the four pockets, spreading gently with a spoon. Fill each with one-quarter of the grated carrot, sliced cucumber and spinach.",
+      "Warm the pittas according to the packet instructions, if desired, then set them on a board until just cool enough to hold. Carefully slice one side of each to make a pocket without cutting all the way through.",
+      "Divide 240g hummus evenly across the four pockets, spreading gently with a spoon. Divide the grated carrot, sliced cucumber and spinach evenly between the pittas.",
       "Serve straight away. If packing for later, refrigerate promptly and keep chilled until eaten; follow the hummus pack’s storage directions."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Wash both carrots, the cucumber and the spinach if the pack…",
+        "title": "Wash the vegetables",
         "uses": [
           "carrots",
           "cucumber",
@@ -16766,11 +16773,10 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Produce is washed as its label requires, without contact with raw-food utensils.",
         "tools": [
-          "Clean spoon or spatula",
-          "Bowl or plate already in use"
+          "Colander (if needed)"
         ],
         "sourceStage": 0,
-        "instructions": "Wash both carrots, the cucumber and the spinach if the pack instructs you to."
+        "instructions": "Wash the listed amount of carrots and cucumber. Wash the spinach only if the pack instructs you to."
       },
       {
         "title": "Peel the carrots if needed",
@@ -16780,7 +16786,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food has the cut and size stated here and is ready for the next action.",
         "tools": [
-          "Non-slip board and knife"
+          "Vegetable peeler",
+          "Chopping board"
         ],
         "sourceStage": 0,
         "instructions": "Peel the carrots if needed."
@@ -16837,25 +16844,24 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Excess cucumber moisture is blotted away so the filling will not wet the bread.",
         "tools": [
-          "Baking tray or dish named in the action",
-          "Dry oven gloves if hot"
+          "Kitchen paper"
         ],
         "sourceStage": 1,
         "instructions": "Dry the cucumber with clean kitchen paper to avoid soggy bread."
       },
       {
-        "title": "Warm the four pittas according to the packet instructions, if…",
+        "title": "Warm the pittas",
         "uses": [
           "pitta-breads"
         ],
         "skills": [],
         "check": "Check that just cool enough to hold.",
         "tools": [
-          "Heatproof surface",
-          "Dry oven gloves for hot cookware"
+          "Chopping board",
+          "Equipment specified on the pitta packet"
         ],
         "sourceStage": 2,
-        "instructions": "Warm the four pittas according to the packet instructions, if desired, then set them on a board until just cool enough to hold."
+        "instructions": "Warm the pittas according to the packet instructions, if desired, then set them on a board until just cool enough to hold."
       },
       {
         "title": "Carefully slice one side of each to make a pocket without…",
@@ -16865,7 +16871,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food has the cut and size stated here and is ready for the next action.",
         "tools": [
-          "Non-slip board and knife"
+          "Chopping board",
+          "Knife"
         ],
         "sourceStage": 2,
         "instructions": "Carefully slice one side of each to make a pocket without cutting all the way through."
@@ -16884,7 +16891,7 @@ window.COOK_RECIPES = [
         "instructions": "Divide 240g hummus evenly across the four pockets, spreading gently with a spoon."
       },
       {
-        "title": "Fill each with one-quarter of the grated carrot, sliced…",
+        "title": "Divide the vegetables between the pittas",
         "uses": [
           "carrots",
           "cucumber",
@@ -16893,11 +16900,11 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Non-slip board",
-          "Knife"
+          "Spoon",
+          "Clean work surface or plate"
         ],
         "sourceStage": 3,
-        "instructions": "Fill each with one-quarter of the grated carrot, sliced cucumber and spinach."
+        "instructions": "Divide the grated carrot, sliced cucumber and spinach evenly between the pittas."
       },
       {
         "title": "Serve straight away",
@@ -16991,7 +16998,7 @@ window.COOK_RECIPES = [
       "Pour the hot stock over the couscous, stir once, and cover the bowl with a heatproof plate. Leave undisturbed for 8–10 minutes until the liquid has been absorbed and the grains are tender. Keep hot liquid away from the edge of the worktop.",
       "While the couscous absorbs the stock, drain the 400g tin of chickpeas and rinse well. Drain and chop 150g jarred roasted peppers into 1 cm pieces. Wash and halve 200g cherry tomatoes. Wash and halve the lemon, then squeeze the juice into a small bowl.",
       "Remove the plate carefully: steam can be hot. Use a fork to fluff up the couscous, separating any clumps. Add the chickpeas, peppers, tomatoes, lemon juice and 1 tbsp olive oil. Gently toss everything together.",
-      "Taste when the couscous has cooled enough to eat. If you want more lemon flavour and have some juice left, stir in a little and taste again. Divide between four bowls and serve promptly; refrigerate leftovers promptly."
+      "Taste when the couscous has cooled enough to eat. If you want more lemon flavour and have some juice left, stir in a little and taste again. Divide evenly between serving bowls and serve promptly; refrigerate leftovers promptly."
     ],
     "prep": {
       "couscous": "Weigh 200g instant medium-grain couscous; do not substitute pearl couscous, which needs simmering.",
@@ -17021,7 +17028,7 @@ window.COOK_RECIPES = [
       "Pour the hot stock over the couscous, stir once, and cover the bowl with a heatproof plate. Leave undisturbed for 8–10 minutes until the liquid has been absorbed and the grains are tender. Keep hot liquid away from the edge of the worktop.",
       "While the couscous absorbs the stock, drain the 400g tin of chickpeas and rinse well. Drain and chop 150g jarred roasted peppers into 1 cm pieces. Wash and halve 200g cherry tomatoes. Wash and halve the lemon, then squeeze the juice into a small bowl.",
       "Remove the plate carefully: steam can be hot. Use a fork to fluff up the couscous, separating any clumps. Add the chickpeas, peppers, tomatoes, lemon juice and 1 tbsp olive oil. Gently toss everything together.",
-      "Taste when the couscous has cooled enough to eat. If you want more lemon flavour and have some juice left, stir in a little and taste again. Divide between four bowls and serve promptly; refrigerate leftovers promptly."
+      "Taste when the couscous has cooled enough to eat. If you want more lemon flavour and have some juice left, stir in a little and taste again. Divide evenly between serving bowls and serve promptly; refrigerate leftovers promptly."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -17229,7 +17236,7 @@ window.COOK_RECIPES = [
         "instructions": "Taste when the couscous has cooled enough to eat. If you want more lemon flavour and have some juice left, stir in a little and taste again."
       },
       {
-        "title": "Divide between four bowls and serve promptly",
+        "title": "Divide evenly between serving bowls and serve promptly",
         "uses": [
           "lemon"
         ],
@@ -17239,7 +17246,7 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 4,
-        "instructions": "Divide between four bowls and serve promptly; refrigerate leftovers promptly."
+        "instructions": "Divide evenly between serving bowls and serve promptly; refrigerate leftovers promptly."
       }
     ]
   },
@@ -17252,7 +17259,7 @@ window.COOK_RECIPES = [
     "theme": "mint",
     "time": 25,
     "servings": 4,
-    "cost": 6.0,
+    "cost": 6,
     "description": "Hard-boiled egg, creamy mayonnaise and fresh cress between soft bread.",
     "tags": [
       "Lunch",
@@ -17301,18 +17308,18 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Put six eggs in a saucepan in a single layer and cover them with cool water by about 2 cm. Bring to a boil, then lower the heat to a gentle simmer. Set a timer for 10–12 minutes to cook the yolks through.",
-      "Carefully drain off the hot water and run cold water over the eggs for several minutes until cool enough to handle. Crack and peel all six eggs, checking for pieces of shell.",
+      "Put the listed number of whole eggs in a saucepan in a single layer and cover them with cool water by about 2 cm. Bring to a boil, then lower the heat to a gentle simmer. Set a timer for 10–12 minutes to cook the yolks through.",
+      "Carefully drain off the hot water and run cold water over the eggs for several minutes until cool enough to handle. Crack and peel the cooled eggs, checking for pieces of shell.",
       "Chop the peeled eggs into small chunks about 1 cm across. Rinse the cress if needed and snip into short pieces with clean kitchen scissors. Put the egg and cress in a bowl with 90g mayonnaise and ¼ tsp ground black pepper; stir gently.",
-      "Lay out eight slices of bread. Divide the egg mixture between four slices, spreading it to the edges, then close with the remaining slices. Cut each sandwich in half with a clean knife.",
+      "Lay out eight slices of bread. Divide the egg mixture between half the bread slices, spreading it to the edges, then close with the remaining slices. Cut each sandwich in half with a clean knife.",
       "Serve immediately. If preparing in advance, cover and refrigerate straight away and keep chilled until needed; use within the safe storage period on the mayonnaise and egg-pack labels."
     ],
     "prep": {
-      "eggs": "Count six large eggs; keep chilled until putting them into the saucepan for hard-boiling. Shell and chop only after cooling.",
+      "eggs": "Count the whole eggs shown for your portions; keep chilled until hard-boiling. Shell and chop only after cooling. The amount is rounded up to whole eggs for this filling.",
       "mayonnaise": "Weigh 90g and keep in the fridge until mixing it with the cooled eggs.",
       "cress": "Measure about 30g; rinse if required and snip into short pieces.",
-      "bread-slices": "Count eight slices: four bases and four lids.",
-      "ground-black-pepper": "Measure ¼ tsp ready for the finished egg mixture."
+      "bread-slices": "Count the listed slices: half for bases and half for lids.",
+      "ground-black-pepper": "Measure the amount shown, using a level teaspoon measure for the fraction needed."
     },
     "safety": {
       "recipeAllergens": [
@@ -17331,27 +17338,26 @@ window.COOK_RECIPES = [
     "reference": "https://www.bbcgoodfood.com/recipes/egg-mayo-watercress-rolls",
     "fixedBatch": false,
     "methodBeforeBeginner": [
-      "Put six eggs in a saucepan in a single layer and cover them with cool water by about 2 cm. Bring to a boil, then lower the heat to a gentle simmer. Set a timer for 10–12 minutes to cook the yolks through.",
-      "Carefully drain off the hot water and run cold water over the eggs for several minutes until cool enough to handle. Crack and peel all six eggs, checking for pieces of shell.",
+      "Put the listed number of whole eggs in a saucepan in a single layer and cover them with cool water by about 2 cm. Bring to a boil, then lower the heat to a gentle simmer. Set a timer for 10–12 minutes to cook the yolks through.",
+      "Carefully drain off the hot water and run cold water over the eggs for several minutes until cool enough to handle. Crack and peel the cooled eggs, checking for pieces of shell.",
       "Chop the peeled eggs into small chunks about 1 cm across. Rinse the cress if needed and snip into short pieces with clean kitchen scissors. Put the egg and cress in a bowl with 90g mayonnaise and ¼ tsp ground black pepper; stir gently.",
-      "Lay out eight slices of bread. Divide the egg mixture between four slices, spreading it to the edges, then close with the remaining slices. Cut each sandwich in half with a clean knife.",
+      "Lay out eight slices of bread. Divide the egg mixture between half the bread slices, spreading it to the edges, then close with the remaining slices. Cut each sandwich in half with a clean knife.",
       "Serve immediately. If preparing in advance, cover and refrigerate straight away and keep chilled until needed; use within the safe storage period on the mayonnaise and egg-pack labels."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Put six eggs in a saucepan in a single layer and cover them…",
+        "title": "Start boiling the eggs",
         "uses": [
           "eggs"
         ],
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Heatproof surface",
-          "Dry oven gloves for hot cookware"
+          "Saucepan"
         ],
         "sourceStage": 0,
-        "instructions": "Put six eggs in a saucepan in a single layer and cover them with cool water by about 2 cm."
+        "instructions": "Put the listed number of whole eggs in a saucepan in a single layer and cover them with cool water by about 2 cm."
       },
       {
         "title": "Bring to a boil, then lower the heat to a gentle simmer",
@@ -17363,8 +17369,7 @@ window.COOK_RECIPES = [
         ],
         "check": "The liquid bubbles gently. It is not spitting vigorously or catching on the pan base.",
         "tools": [
-          "Saucepan or casserole",
-          "Heatproof spoon"
+          "Saucepan"
         ],
         "sourceStage": 0,
         "instructions": "Bring to a boil, then lower the heat to a gentle simmer."
@@ -17378,7 +17383,7 @@ window.COOK_RECIPES = [
         "check": "The eggs have completed the stated cooking period; the yolks should be firm for this filling.",
         "tools": [
           "Saucepan",
-          "Heatproof spoon or spatula"
+          "Timer"
         ],
         "sourceStage": 0,
         "instructions": "Set a timer for 10–12 minutes to cook the yolks through."
@@ -17391,24 +17396,25 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Check that cool enough to handle.",
         "tools": [
-          "Heatproof surface",
-          "Dry oven gloves for hot cookware"
+          "Saucepan",
+          "Colander",
+          "Oven gloves if handles are hot"
         ],
         "sourceStage": 1,
         "instructions": "Carefully drain off the hot water and run cold water over the eggs for several minutes until cool enough to handle."
       },
       {
-        "title": "Crack and peel all six eggs, checking for pieces of shell",
+        "title": "Peel the cooled eggs",
         "uses": [
           "eggs"
         ],
         "skills": [],
         "check": "The food has the cut and size stated here and is ready for the next action.",
         "tools": [
-          "Non-slip board and knife"
+          "Bowl or plate for shells"
         ],
         "sourceStage": 1,
-        "instructions": "Crack and peel all six eggs, checking for pieces of shell."
+        "instructions": "Crack and peel the cooled eggs, checking for pieces of shell."
       },
       {
         "title": "Chop the peeled eggs into small chunks about 1 cm across",
@@ -17431,8 +17437,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Cress is prepared as its label requires and snipped with clean scissors.",
         "tools": [
-          "Clean spoon or spatula",
-          "Bowl or plate already in use"
+          "Kitchen scissors",
+          "Bowl"
         ],
         "sourceStage": 2,
         "instructions": "Rinse the cress if needed and snip into short pieces with clean kitchen scissors."
@@ -17448,7 +17454,10 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Spoon",
+          "Kitchen scales",
+          "Measuring spoon"
         ],
         "sourceStage": 2,
         "instructions": "Put the egg and cress in a bowl with 90g mayonnaise and ¼ tsp ground black pepper; stir gently."
@@ -17461,14 +17470,13 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Non-slip board",
-          "Knife"
+          "Clean work surface or plate"
         ],
         "sourceStage": 3,
         "instructions": "Lay out eight slices of bread."
       },
       {
-        "title": "Divide the egg mixture between four slices, spreading it to…",
+        "title": "Divide the egg mixture between half the bread slices, spreading it to…",
         "uses": [
           "bread-slices",
           "eggs"
@@ -17479,7 +17487,7 @@ window.COOK_RECIPES = [
           "Clean serving spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Divide the egg mixture between four slices, spreading it to the edges, then close with the remaining slices."
+        "instructions": "Divide the egg mixture between half the bread slices, spreading it to the edges, then close with the remaining slices."
       },
       {
         "title": "Cut each sandwich in half with a clean knife",
@@ -17508,7 +17516,10 @@ window.COOK_RECIPES = [
         "sourceStage": 4,
         "instructions": "Serve immediately. If preparing in advance, cover and refrigerate straight away and keep chilled until needed; use within the safe storage period on the mayonnaise and egg-pack labels."
       }
-    ]
+    ],
+    "ingredientRoundUp": {
+      "eggs": 1
+    }
   },
   {
     "id": "lunch-jackets-beans-cheese",
@@ -17561,17 +17572,17 @@ window.COOK_RECIPES = [
       ]
     ],
     "steps": [
-      "Heat the oven to 200°C fan. Scrub four baking potatoes (about 250–300g each) under running water and dry thoroughly. Prick each potato several times with a fork; rub the skins with a total of 2 tsp olive oil.",
+      "Heat the oven to 200°C fan. Scrub the listed baking potatoes (about 250–300g each) under running water and dry thoroughly. Prick each potato several times with a fork; rub the skins with a total of 2 tsp olive oil.",
       "Place the potatoes directly on a clean baking tray with space between them. Bake for roughly 60–75 minutes, depending on potato size and oven, until the skins are crisp and a skewer goes easily through the centre of the largest potato.",
-      "During the last 10 minutes of baking, grate 120g cheddar and return it to the fridge until needed. Open both 415g tins of baked beans, tip into a saucepan and heat over medium-low heat for about 5–8 minutes, stirring occasionally until steaming hot throughout. Follow the pack’s reheating instructions.",
-      "Using oven gloves, put each cooked potato on a plate. Carefully cut a cross in the top; hot steam will escape. Gently open each and spoon over about one-quarter of the hot baked beans.",
+      "During the last 10 minutes of baking, grate 120g cheddar and return it to the fridge until needed. Measure the listed amount of baked beans and sauce, tip into a saucepan and heat over medium-low heat for about 5–8 minutes, stirring occasionally until steaming hot throughout. Follow the pack’s reheating instructions.",
+      "Using oven gloves, put each cooked potato on a plate. Carefully cut a cross in the top; hot steam will escape. Gently open each and divide the hot baked beans evenly between the potatoes.",
       "Scatter 30g grated cheddar over each potato. Let the potatoes cool briefly to an eating temperature before serving."
     ],
     "prep": {
-      "baking-potatoes": "Choose four similarly sized potatoes, each roughly 250–300g; scrub, dry and prick each several times with a fork.",
-      "baked-beans-tins": "Have two 415g tins ready; open and heat them only towards the end of baking.",
+      "baking-potatoes": "Choose the listed number of similarly sized potatoes, each roughly 250–300g. Scrub, dry and prick each several times with a fork.",
+      "baked-beans-tins": "Set aside the listed amount of baked beans and sauce; open and heat near the end of baking.",
       "mature-cheddar": "Weigh and grate 120g; refrigerate until the potatoes are almost cooked.",
-      "olive-oil": "Measure 2 tsp to rub lightly over all four potato skins."
+      "olive-oil": "Measure the oil shown and divide it evenly over the potato skins."
     },
     "safety": {
       "recipeAllergens": [
@@ -17588,10 +17599,10 @@ window.COOK_RECIPES = [
     "reference": "https://www.bbcgoodfood.com/recipes/classic-jacket-potatoes",
     "fixedBatch": false,
     "methodBeforeBeginner": [
-      "Heat the oven to 200°C fan. Scrub four baking potatoes (about 250–300g each) under running water and dry thoroughly. Prick each potato several times with a fork; rub the skins with a total of 2 tsp olive oil.",
+      "Heat the oven to 200°C fan. Scrub the listed baking potatoes (about 250–300g each) under running water and dry thoroughly. Prick each potato several times with a fork; rub the skins with a total of 2 tsp olive oil.",
       "Place the potatoes directly on a clean baking tray with space between them. Bake for roughly 60–75 minutes, depending on potato size and oven, until the skins are crisp and a skewer goes easily through the centre of the largest potato.",
-      "During the last 10 minutes of baking, grate 120g cheddar and return it to the fridge until needed. Open both 415g tins of baked beans, tip into a saucepan and heat over medium-low heat for about 5–8 minutes, stirring occasionally until steaming hot throughout. Follow the pack’s reheating instructions.",
-      "Using oven gloves, put each cooked potato on a plate. Carefully cut a cross in the top; hot steam will escape. Gently open each and spoon over about one-quarter of the hot baked beans.",
+      "During the last 10 minutes of baking, grate 120g cheddar and return it to the fridge until needed. Measure the listed amount of baked beans and sauce, tip into a saucepan and heat over medium-low heat for about 5–8 minutes, stirring occasionally until steaming hot throughout. Follow the pack’s reheating instructions.",
+      "Using oven gloves, put each cooked potato on a plate. Carefully cut a cross in the top; hot steam will escape. Gently open each and divide the hot baked beans evenly between the potatoes.",
       "Scatter 30g grated cheddar over each potato. Let the potatoes cool briefly to an eating temperature before serving."
     ],
     "instructionVersion": 29,
@@ -17608,18 +17619,17 @@ window.COOK_RECIPES = [
         "instructions": "Heat the oven to 200°C fan."
       },
       {
-        "title": "Scrub four baking potatoes (about 250–300g each) under…",
+        "title": "Scrub the listed baking potatoes (about 250–300g each) under…",
         "uses": [
           "baking-potatoes"
         ],
         "skills": [],
         "check": "Potatoes are washed and the cut pieces are the stated size.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Kitchen paper or clean tea towel"
         ],
         "sourceStage": 0,
-        "instructions": "Scrub four baking potatoes (about 250–300g each) under running water and dry thoroughly."
+        "instructions": "Scrub the listed baking potatoes (about 250–300g each) under running water and dry thoroughly."
       },
       {
         "title": "Prick each potato several times with a fork",
@@ -17629,8 +17639,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Potato skins are pierced and lightly coated with the listed oil.",
         "tools": [
-          "Clean spoon",
-          "Bowl or plate already in use"
+          "Fork",
+          "Measuring spoon"
         ],
         "sourceStage": 0,
         "instructions": "Prick each potato several times with a fork; rub the skins with a total of 2 tsp olive oil."
@@ -17679,7 +17689,7 @@ window.COOK_RECIPES = [
         "instructions": "During the last 10 minutes of baking, grate 120g cheddar and return it to the fridge until needed."
       },
       {
-        "title": "Open both 415g tins of baked beans, tip into a saucepan and…",
+        "title": "Measure the listed amount of baked beans and sauce, tip into a saucepan and…",
         "uses": [
           "mature-cheddar",
           "baked-beans-tins"
@@ -17687,10 +17697,12 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Check that steaming hot throughout.",
         "tools": [
-          "Dry oven gloves"
+          "Saucepan",
+          "Heatproof spoon",
+          "Can opener (if needed)"
         ],
         "sourceStage": 2,
-        "instructions": "Open both 415g tins of baked beans, tip into a saucepan and heat over medium-low heat for about 5–8 minutes, stirring occasionally until steaming hot throughout. Follow the pack’s reheating instructions."
+        "instructions": "Measure the listed amount of baked beans and sauce, tip into a saucepan and heat over medium-low heat for about 5–8 minutes, stirring occasionally until steaming hot throughout. Follow the pack’s reheating instructions."
       },
       {
         "title": "Using oven gloves, put each cooked potato on a plate",
@@ -17716,18 +17728,17 @@ window.COOK_RECIPES = [
         "instructions": "Carefully cut a cross in the top; hot steam will escape."
       },
       {
-        "title": "Gently open each and spoon over about one-quarter of the hot…",
+        "title": "Share the beans evenly between the potatoes",
         "uses": [
           "baked-beans-tins"
         ],
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Dry oven gloves",
-          "Clean serving spoon"
+          "Serving spoon"
         ],
         "sourceStage": 3,
-        "instructions": "Gently open each and spoon over about one-quarter of the hot baked beans."
+        "instructions": "Gently open each and divide the hot baked beans evenly between the potatoes."
       },
       {
         "title": "Scatter 30g grated cheddar over each potato",
@@ -17846,20 +17857,20 @@ window.COOK_RECIPES = [
     ],
     "steps": [
       "Cut the peppers into thin strips, finely dice the onion and crush the garlic. Heat 1 tbsp oil in a large lidded frying pan over medium heat; cook onion and peppers for 8–10 minutes, stirring often, until softened.",
-      "Add garlic, smoked paprika and cumin; stir for 1 minute without burning. Pour in two 400g tins chopped tomatoes. Simmer uncovered for 10–12 minutes until thick enough to hold a spoon-made well. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
+      "Add garlic, smoked paprika and cumin; stir for 1 minute without burning. Pour in the listed amount of chopped tomatoes. Simmer uncovered for 10–12 minutes until thick enough to hold a spoon-made well. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
       "Make eight wells in the sauce. Crack each egg into a small cup and slide it into a well. Cover and cook over gentle heat for about 6–10 minutes, until whites are fully set; cook yolks firm if serving anyone who needs fully cooked eggs.",
-      "Warm flatbreads according to the pack instructions and serve one per person with two eggs and tomato sauce."
+      "Warm the flatbreads according to the pack instructions. Serve two eggs per person with a flatbread and a share of the tomato sauce."
     ],
     "prep": {
       "olive-oil": "Measure 1 tbsp.",
-      "red-pepper": "Deseed and slice two peppers into strips about 5mm wide.",
+      "red-pepper": "Deseed the listed amount of peppers and cut into strips about 5mm wide.",
       "red-onion": "Peel and finely dice one onion.",
-      "garlic": "Peel and crush three cloves.",
+      "garlic": "Peel and crush the listed amount of garlic cloves.",
       "smoked-paprika": "Measure 1 tsp.",
       "ground-cumin": "Measure 1 tsp.",
-      "chopped-tomatoes": "Open two 400g tins.",
+      "chopped-tomatoes": "Measure the listed amount of chopped tomatoes, including their juice.",
       "eggs": "Have eight eggs ready; crack individually into a cup when the sauce is ready.",
-      "flatbread": "Keep four flatbreads ready to warm at the end."
+      "flatbread": "Set out the listed flatbreads to warm at the end."
     },
     "safety": {
       "recipeAllergens": [
@@ -17878,9 +17889,9 @@ window.COOK_RECIPES = [
     "fixedBatch": false,
     "methodBeforeBeginner": [
       "Cut the peppers into thin strips, finely dice the onion and crush the garlic. Heat 1 tbsp oil in a large lidded frying pan over medium heat; cook onion and peppers for 8–10 minutes, stirring often, until softened.",
-      "Add garlic, smoked paprika and cumin; stir for 1 minute without burning. Pour in two 400g tins chopped tomatoes. Simmer uncovered for 10–12 minutes until thick enough to hold a spoon-made well. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
+      "Add garlic, smoked paprika and cumin; stir for 1 minute without burning. Pour in the listed amount of chopped tomatoes. Simmer uncovered for 10–12 minutes until thick enough to hold a spoon-made well. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
       "Make eight wells in the sauce. Crack each egg into a small cup and slide it into a well. Cover and cook over gentle heat for about 6–10 minutes, until whites are fully set; cook yolks firm if serving anyone who needs fully cooked eggs.",
-      "Warm flatbreads according to the pack instructions and serve one per person with two eggs and tomato sauce."
+      "Warm the flatbreads according to the pack instructions. Serve two eggs per person with a flatbread and a share of the tomato sauce."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
@@ -17897,12 +17908,9 @@ window.COOK_RECIPES = [
         ],
         "check": "No skin remains; the garlic is a soft paste or very fine pieces.",
         "tools": [
-          "Non-slip board",
-          "Sharp knife",
-          "Garlic press or knife",
-          "Board",
-          "Small bowl",
-          "Non-slip board and knife"
+          "Chopping board",
+          "Knife",
+          "Garlic press (optional)"
         ],
         "sourceStage": 0,
         "instructions": "Cut the peppers into thin strips, finely dice the onion and crush the garlic."
@@ -17939,18 +17947,18 @@ window.COOK_RECIPES = [
         "instructions": "Add garlic, smoked paprika and cumin; stir for 1 minute without burning."
       },
       {
-        "title": "Pour in two 400g tins chopped tomatoes",
+        "title": "Add chopped tomatoes",
         "uses": [
           "chopped-tomatoes"
         ],
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Baking tray or dish named in the action",
-          "Dry oven gloves if hot"
+          "Lidded frying pan",
+          "Can opener (if needed)"
         ],
         "sourceStage": 1,
-        "instructions": "Pour in two 400g tins chopped tomatoes."
+        "instructions": "Pour in the listed amount of chopped tomatoes."
       },
       {
         "title": "Simmer uncovered for 10–12 minutes until thick enough to hold…",
@@ -17967,11 +17975,9 @@ window.COOK_RECIPES = [
         ],
         "check": "Check that thick enough to hold a spoon-made well.",
         "tools": [
-          "Saucepan or casserole",
+          "Lidded frying pan",
           "Heatproof spoon",
-          "Large lidded frying pan",
-          "Clean tasting spoon",
-          "Clean serving spoon"
+          "Clean tasting spoon"
         ],
         "sourceStage": 1,
         "instructions": "Simmer uncovered for 10–12 minutes until thick enough to hold a spoon-made well. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
@@ -17998,8 +18004,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Each egg is in its well without shell fragments; the eggs still need the next cooking stage.",
         "tools": [
-          "Mixing bowl",
-          "Spoon or spatula"
+          "Small cup",
+          "Lidded frying pan"
         ],
         "sourceStage": 2,
         "instructions": "Crack each egg into a small cup and slide it into a well."
@@ -18019,7 +18025,7 @@ window.COOK_RECIPES = [
         "instructions": "Cover and cook over gentle heat for about 6–10 minutes, until whites are fully set; cook yolks firm if serving anyone who needs fully cooked eggs."
       },
       {
-        "title": "Warm flatbreads according to the pack instructions and serve…",
+        "title": "Warm flatbreads and serve",
         "uses": [
           "eggs",
           "flatbread"
@@ -18027,10 +18033,11 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Clean serving spoon"
+          "Serving plates",
+          "Equipment specified on the flatbread packet"
         ],
         "sourceStage": 3,
-        "instructions": "Warm flatbreads according to the pack instructions and serve one per person with two eggs and tomato sauce."
+        "instructions": "Warm the flatbreads according to the pack instructions. Serve two eggs per person with a flatbread and a share of the tomato sauce."
       }
     ]
   },
@@ -18819,70 +18826,70 @@ window.COOK_RECIPES = [
       [
         "large-eggs",
         "Large eggs",
-        4.0,
+        4,
         "whole",
         "Chilled"
       ],
       [
         "milk",
         "Milk",
-        160.0,
+        160,
         "ml",
         "Chilled"
       ],
       [
         "vanilla",
         "Vanilla extract",
-        1.0,
+        1,
         "tsp",
         "Cupboard"
       ],
       [
         "ground-cinnamon",
         "Ground cinnamon",
-        1.0,
+        1,
         "tsp",
         "Cupboard"
       ],
       [
         "bread-slices",
         "Sliced bread",
-        8.0,
+        8,
         "slices",
         "Bakery"
       ],
       [
         "butter",
         "Cold unsalted butter",
-        30.0,
+        30,
         "g",
         "Chilled"
       ],
       [
         "vegetable-oil",
         "Vegetable oil",
-        1.0,
+        1,
         "tbsp",
         "Cupboard"
       ],
       [
         "berries",
         "Fresh berries",
-        200.0,
+        200,
         "g",
         "Fresh produce"
       ],
       [
         "maple-syrup",
         "Maple syrup",
-        2.0,
+        2,
         "tbsp",
         "Cupboard"
       ]
     ],
     "steps": [
       "Whisk the eggs, milk, vanilla and cinnamon together. Dip bread on both sides until moistened but still firm enough to lift.",
-      "Heat a little of the measured butter and oil in a non-stick pan over medium heat. Cook two slices for 3–4 minutes each side until golden, with the egg coating set through the centre.",
+      "Heat a little of the measured butter and oil in a non-stick pan over medium heat. Cook up to two slices at a time for 3–4 minutes each side until golden, with the egg coating set through the centre.",
       "Repeat in batches with the remaining butter, oil and bread. Keep cooked slices warm on a tray at 100°C fan while finishing.",
       "Serve the toast with berries and a share of the maple syrup."
     ],
@@ -18920,7 +18927,7 @@ window.COOK_RECIPES = [
     ],
     "methodBeforeBeginner": [
       "Whisk the eggs, milk, vanilla and cinnamon together. Dip bread on both sides until moistened but still firm enough to lift.",
-      "Heat a little of the measured butter and oil in a non-stick pan over medium heat. Cook two slices for 3–4 minutes each side until golden, with the egg coating set through the centre.",
+      "Heat a little of the measured butter and oil in a non-stick pan over medium heat. Cook up to two slices at a time for 3–4 minutes each side until golden, with the egg coating set through the centre.",
       "Repeat in batches with the remaining butter, oil and bread. Keep cooked slices warm on a tray at 100°C fan while finishing.",
       "Serve the toast with berries and a share of the maple syrup."
     ],
@@ -18953,8 +18960,7 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "Check that moistened but still firm enough to lift.",
         "tools": [
-          "Clean spoon or spatula",
-          "Bowl or plate already in use"
+          "Shallow dish"
         ],
         "sourceStage": 0,
         "instructions": "Dip bread on both sides until moistened but still firm enough to lift."
@@ -18968,24 +18974,24 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use"
+          "Non-stick frying pan"
         ],
         "sourceStage": 1,
         "instructions": "Heat a little of the measured butter and oil in a non-stick pan over medium heat."
       },
       {
-        "title": "Cook two slices for 3–4 minutes each side until golden, with…",
+        "title": "Cook up to two slices at a time for 3–4 minutes each side until golden, with…",
         "uses": [
           "large-eggs"
         ],
         "skills": [],
         "check": "Check that golden, with the egg coating set through the centre.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Non-stick frying pan",
+          "Wide spatula"
         ],
         "sourceStage": 1,
-        "instructions": "Cook two slices for 3–4 minutes each side until golden, with the egg coating set through the centre."
+        "instructions": "Cook up to two slices at a time for 3–4 minutes each side until golden, with the egg coating set through the centre."
       },
       {
         "title": "Repeat in batches with the remaining butter, oil and bread",
@@ -18997,8 +19003,10 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
         "tools": [
-          "Saucepan or frying pan already in use",
-          "Heatproof spoon or spatula"
+          "Non-stick frying pan",
+          "Wide spatula",
+          "Baking tray",
+          "Oven gloves"
         ],
         "sourceStage": 2,
         "instructions": "Repeat in batches with the remaining butter, oil and bread. Keep cooked slices warm on a tray at 100°C fan while finishing."
@@ -19013,8 +19021,8 @@ window.COOK_RECIPES = [
         "skills": [],
         "check": "The food is arranged as this action describes; use the stated next action for any further cooking.",
         "tools": [
-          "Toaster or dry frying pan",
-          "Clean serving spoon"
+          "Serving plates",
+          "Spoon"
         ],
         "sourceStage": 3,
         "instructions": "Serve the toast with berries and a share of the maple syrup."
@@ -24821,35 +24829,35 @@ window.COOK_RECIPES = [
       [
         "turkey-mince",
         "Turkey thigh mince",
-        500.0,
+        500,
         "g",
         "Meat & fish"
       ],
       [
         "onion",
         "Onion",
-        1.0,
+        1,
         "whole",
         "Fresh produce"
       ],
       [
         "garlic",
         "Garlic cloves",
-        2.0,
+        2,
         "whole",
         "Fresh produce"
       ],
       [
         "olive-oil",
         "Olive oil",
-        1.0,
+        1,
         "tbsp",
         "Cupboard"
       ],
       [
         "worcestershire-sauce",
         "Worcestershire sauce",
-        1.0,
+        1,
         "tbsp",
         "Cupboard"
       ],
@@ -24863,28 +24871,28 @@ window.COOK_RECIPES = [
       [
         "eggs",
         "Medium eggs",
-        1.0,
+        1,
         "whole",
         "Chilled"
       ],
       [
         "breadcrumbs",
         "Breadcrumbs",
-        85.0,
+        85,
         "g",
         "Cupboard"
       ],
       [
         "bbq-sauce",
         "Barbecue sauce",
-        6.0,
+        6,
         "tbsp",
         "Cupboard"
       ],
       [
         "cannellini-beans",
         "Cannellini beans, canned",
-        2.0,
+        2,
         "tins",
         "Cupboard"
       ],
@@ -24900,7 +24908,7 @@ window.COOK_RECIPES = [
       "Heat oven to 160°C fan. Cook onion in oil over medium heat for 8–10 minutes, stirring often. Add garlic, Worcestershire and half the tomato purée; stir for 1 minute. Cool for 10 minutes.",
       "Mix turkey, egg, breadcrumbs and cooled onion. Shape into one or more loaves no more than 6cm high in a roasting dish. Wash hands and utensils after raw mince.",
       "Spread one third of the barbecue sauce over the loaf. Bake for 30 minutes.",
-      "Mix both tins of beans, including liquid from one, with remaining barbecue sauce and tomato purée. Spoon around the loaf and bake for 15–25 minutes more, until the centre reaches 75°C for 30 seconds and beans are piping hot.",
+      "Mix the measured beans, including half of their packing liquid, with remaining barbecue sauce and tomato purée. Spoon around the loaf and bake for 15–25 minutes more, until the centre reaches 75°C for 30 seconds and beans are piping hot.",
       "Use oven gloves to move the cooked food off the heat onto a heatproof surface. Rest for 5 minutes, sprinkle with parsley and slice to serve. Resting means leaving it undisturbed before cutting or serving; do not keep cooking it during this wait."
     ],
     "prep": {
@@ -24913,7 +24921,7 @@ window.COOK_RECIPES = [
       "eggs": "Beat in a cup.",
       "breadcrumbs": "Measure the amount shown in your ingredients list.",
       "bbq-sauce": "Use one third for the glaze, remainder for beans.",
-      "cannellini-beans": "Drain one 400g tin; keep the liquid in the second.",
+      "cannellini-beans": "Measure the listed amount of beans, retaining roughly half of the corresponding packing liquid for the sauce.",
       "fresh-parsley": "Wash and chop."
     },
     "flavour": "A barbecue glaze adds sweetness while beans catch the savoury cooking juices.",
@@ -24942,7 +24950,7 @@ window.COOK_RECIPES = [
       "Heat oven to 160°C fan. Cook onion in oil over medium heat for 8–10 minutes, stirring often. Add garlic, Worcestershire and half the tomato purée; stir for 1 minute. Cool for 10 minutes.",
       "Mix turkey, egg, breadcrumbs and cooled onion. Shape into one or more loaves no more than 6cm high in a roasting dish. Wash hands and utensils after raw mince.",
       "Spread one third of the barbecue sauce over the loaf. Bake for 30 minutes.",
-      "Mix both tins of beans, including liquid from one, with remaining barbecue sauce and tomato purée. Spoon around the loaf and bake for 15–25 minutes more, until the centre reaches 75°C for 30 seconds and beans are piping hot.",
+      "Mix the measured beans, including half of their packing liquid, with remaining barbecue sauce and tomato purée. Spoon around the loaf and bake for 15–25 minutes more, until the centre reaches 75°C for 30 seconds and beans are piping hot.",
       "Use oven gloves to move the cooked food off the heat onto a heatproof surface. Rest for 5 minutes, sprinkle with parsley and slice to serve. Resting means leaving it undisturbed before cutting or serving; do not keep cooking it during this wait."
     ],
     "instructionVersion": 29,
@@ -25083,7 +25091,7 @@ window.COOK_RECIPES = [
         "instructions": "Put the glazed meatloaf on the middle shelf of the preheated oven and set a timer for 30 minutes. While it bakes, start the bean mixture in the next task. Follow the later thermometer check before serving."
       },
       {
-        "title": "Mix both tins of beans, including liquid from one, with…",
+        "title": "Mix the measured beans, including half of their packing liquid, with…",
         "uses": [
           "tomato-puree",
           "cannellini-beans",
@@ -25099,7 +25107,7 @@ window.COOK_RECIPES = [
           "Heatproof spoon or spatula"
         ],
         "sourceStage": 3,
-        "instructions": "Mix both tins of beans, including liquid from one, with remaining barbecue sauce and tomato purée."
+        "instructions": "Mix the measured beans, including half of their packing liquid, with remaining barbecue sauce and tomato purée."
       },
       {
         "title": "Spoon around the loaf and bake for 15–25 minutes more, until…",
