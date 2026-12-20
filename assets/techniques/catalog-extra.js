@@ -1072,3 +1072,34 @@ window.COOK_ILLUSTRATION_ACTION_IMAGES = {
     "cucumber-dice-action"
   ]
 };
+
+Object.assign(window.COOK_ILLUSTRATION_ACTION_IMAGES, {
+  "chicken-strips": [
+    "chicken-strips-action"
+  ],
+  "chicken-cube": [
+    "chicken-strips-action",
+    "chicken-cube-action"
+  ],
+  "chicken-slice-cooked": [
+    "chicken-slice-cooked-action"
+  ],
+  "beef-strips": [
+    "beef-strips-action"
+  ],
+  "garlic-slice": [
+    "garlic-slice-action"
+  ],
+  "cabbage-shred": [
+    "cabbage-shred-action"
+  ],
+  "tomato-slice": [
+    "tomato-slice-action"
+  ],
+  "tomato-dice": [
+    "tomato-dice-action"
+  ],
+  "apple-slice": [
+    "apple-slice-action"
+  ]
+});
