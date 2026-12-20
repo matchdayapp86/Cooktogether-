@@ -73,7 +73,7 @@ for (const [ingredient,note,key] of [
 ]) assert(select(note,{ingredient}).includes(key),ingredient+': '+note);
 for (const [key,info] of Object.entries(catalog)) assert.equal(info.steps.length,3,key);
 const approved=Object.keys(catalog).filter(key=>imageSrc(key));
-assert.equal(approved.length,58,'all approved illustration types available');
+assert.equal(approved.length,66,'all approved illustration types available');
 for(const key of approved){
  const src=imageSrc(key);
  assert(src && src.endsWith('.webp'),key+' approved WebP file');
@@ -134,10 +134,38 @@ for(const [instruction,ctx,expected] of [
  ['Cut the peppers in half lengthways and remove the seeds.',{},['pepper-prep']],
  ['Slice the carrots lengthways into thin slabs, then cut the slabs lengthways into matchsticks.',{},['carrot-batons']],
  ['Peel and cut into thin rounds.',{ingredient:'carrots'},['carrot-slice']],
- ['Drain, pat dry and cut into cubes about 2.5 cm across.',{ingredient:'vegetarian halloumi'},[]],
+ ['Drain, pat dry and cut into cubes about 2.5 cm across.',{ingredient:'vegetarian halloumi'},['halloumi-cubes']],
  ['Weigh 100g plain flour; have a whisk and bowl ready.',{ingredient:'plain flour'},[]],
  ['Heat oven to 170°C fan and line a 12-hole muffin tin with paper cases.',{},[]],
  ['Toss the cut squash and thick onion wedges with half the oil and cumin.',{},[]],
  ['If you already cut the potatoes in Get Ready, put the chunks in the large saucepan now.',{},[]],
  ['Drain one 400g tin; keep the liquid in the second.',{ingredient:'cannellini beans, canned'},[]]
 ])assert.deepEqual([...select(instruction,ctx)].filter(key=>imageSrc(key)),expected,instruction);
+
+// Get Ready rows may refer to other ingredients or alternative prep methods.
+for(const [ingredient,note,key] of [
+ ['Butter','Keep chilled until needed; grate cheese, dice ham or bacon, or unroll pastry when instructed.','grate'],
+ ['Beef mince','Dice the onion and peppers first; then cook the mince.','dice'],
+ ['Beef mince','Dice the onion and peppers first; then cook the mince.','pepper-dice'],
+ ['Roasted red peppers in a jar, drained','Drain peppers from their jar; cut into 1 cm pieces.','pepper-dice'],
+ ['Boneless lamb leg steaks','Keep chilled until you cut them into strips.','beef-strips'],
+ ['Carrots','Peel, cut lengthways into thin sticks, then cut across into roughly 5 mm cubes.','carrot-batons'],
+]) assert(!select(note,{ingredient:ingredient.toLowerCase()}).includes(key),ingredient+': '+key);
+assert(select('Peel and cut into 1cm slices.',{ingredient:'carrots'}).includes('carrot-slice'));
+
+for(const [ingredient,note,key] of [
+ ['lemon','Wash, halve and squeeze when the step asks for juice.','citrus-juice'],
+ ['lime','Wash and zest finely then squeeze the juice.','citrus-zest'],
+ ['baby potatoes','Scrub and halve any large potatoes.','baby-potato-halves'],
+ ['cucumber','Wash the cucumber and cut it into thin slices.','cucumber-rounds'],
+ ['carrot','Scrub, trim and grate coarsely.','carrot-grate'],
+ ['cucumber','Grate and squeeze out excess water.','cucumber-grate'],
+ ['halloumi','Cut into 2 cm cubes.','halloumi-cubes'],
+ ['basmati rice','Rinse before cooking.','rice-rinse'],
+]) assert(select(note,{ingredient}).includes(key),key);
+for (const [instruction,ingredient,key] of [
+ ['Add sliced cucumber to the salad.','cucumber','cucumber-rounds'],
+ ['Cut into half-moons.','cucumber','cucumber-rounds'],
+ ['Do not rinse cooked rice.','rice','rice-rinse'],
+ ['Add the grated carrot to the pan.','carrot','carrot-grate'],
+]) assert(!select(instruction,{ingredient}).includes(key),instruction);

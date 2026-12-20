@@ -112,6 +112,43 @@
         (/\bbaked beans?\b/.test(text) && !/\b(?:kidney|black|cannellini|butter) beans?\b|\bchickpeas?\b/.test(text))) {
       drop('beans-drain-rinse');
     }
+    // Get Ready cards belong to the ingredient on that row, not another
+    // ingredient mentioned in a shared note. Keep task matching independent.
+    if (ingredient) {
+      if (!has(ingredient,'cheddar|cheese|parmesan|mozzarella')) drop('grate');
+      if (!has(ingredient,'onions?')) for (const key of ['dice','slice-onion','onion-wedges','spring-onion']) drop(key);
+      if (!has(ingredient,'peppers?') || /\b(?:roasted|jar|jarred|black|white|ground|chilli)\b/.test(ingredient))
+        for (const key of ['pepper-dice','pepper-prep','pepper-strips']) drop(key);
+      if (!/\bbeef\b/.test(ingredient) && /\b(?:lamb|pork|chicken|turkey)\b/.test(ingredient)) drop('beef-strips');
+      if (has(ingredient,'carrots?')) {
+        if (/\b(?:dice|cubes?)\b/.test(text)) {
+          add('carrot-dice'); drop('carrot-batons'); drop('carrot-slice'); drop('peel-carrot');
+        } else if (/\b(?:cut|slice)\b/.test(text) && /\b(?:slices?|rounds?)\b/.test(text) && !/\b(?:sticks?|batons?|matchsticks)\b/.test(text)) {
+          add('carrot-slice'); drop('peel-carrot');
+        }
+      }
+      // A fully grated product only needs weighing, not grating again.
+      if (/^grated\b/.test(ingredient) && !/\bgrate\b/.test(text)) drop('grate');
+    }
+    // New illustrated techniques. For unscoped cooking actions require the
+    // actual food name near the verb, rather than guessing from a skill tag.
+    const scope=(food,verb)=>ingredient ? has(ingredient,food) && has(text,verb) :
+      text.split(/[.;]|\bthen\b/).some(c=>perform(c,'',verb,food));
+    const citrus=has(ingredient,'lemons?|limes?') || (!ingredient && /\b(?:lemons?|limes?)\b/.test(text));
+    if(citrus && !/^add\b/.test(text) && !/\b(?:bottled|juice)\b/.test(ingredient) &&
+      !/\bleave (?:the )?(?:lemon|lime) whole\b/.test(text)) {
+      if(scope('lemons?|limes?','zest|grate') && !/\b(?:add|stir in) (?:the )?zest\b/.test(text)) add('citrus-zest');
+      if(scope('lemons?|limes?','squeeze') || /\b(?:halve|zest)\b[^.;]{0,20}\band juice\b/.test(text)) add('citrus-juice');
+    }
+    if(scope('(?:baby|new|small) potatoes?','halve|cut') && /\b(?:halve|half|halves)\b/.test(text) &&
+      !/\b(?:wedges?|cubes?|quarters?|slices?)\b/.test(text)) {add('baby-potato-halves');drop('potato-prep');}
+    if(scope('cucumbers?','slice|cut') && /\b(?:slices?|rounds?|slice)\b/.test(text) &&
+      !/\b(?:lengthways|half.moons?|quarters?|ribbons?|dice|cubes?|sticks?|batons?)\b/.test(text) &&
+      !/^(?:add|mix|toss)\b/.test(text)) add('cucumber-rounds');
+    if(scope('carrots?','grate') && !/^(?:add|mix|toss)\b/.test(text)) add('carrot-grate');
+    if(scope('cucumbers?','grate') && !/^(?:add|mix|toss)\b/.test(text)) add('cucumber-grate');
+    if(scope('halloumi','cube|dice|cut') && /\b(?:cubes?|dice|diced)\b/.test(text)) {add('halloumi-cubes');drop('halloumi-slice');}
+    if(scope('rice','rinse|wash') && !/\b(?:cooked rice|ready.cooked|do not rinse|do not wash)\b/.test(text+' '+ingredient)) add('rice-rinse');
     return keys;
   };
 })();

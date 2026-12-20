@@ -51,3 +51,13 @@ Run `node tests/illustrations.cjs`, `node tests/task-illustrations.cjs` and
 4 and 6 portions and task reordering; the catalogue test covers all loaded base
 recipes and verifies image files. New artwork must be visually checked before
 approval, then tested in the applicable task and Get Ready screens.
+
+## 20 December 2026 — preparation coverage pass
+
+Screened all 466 base recipes, 3,817 Get Ready notes and 2,374 cooking steps (7,695 action sentences). Visually inspected contact sheets of the 59 existing WebP assets. The baseline matcher selected an approved visual on 1,006 prep notes. The updated matcher selects an approved visual on 1,111 notes, including 126 notes using one or more of eight new illustrations. 142 prep rows changed. This is automated coverage, not a manual sign-off of each recipe or variant. The asset review and regression tests do not establish that every placement is correct.
+
+Added matching Cooking School lessons and new WebP artwork for citrus zest, citrus juice, baby potato halves, cucumber rounds, carrot grating, cucumber grating, halloumi cubes and dry rice rinsing. Corrected ingredient-row leakage from shared preparation notes (cheese on butter/yoghurt, pepper/onion on beef mince), fresh pepper diagrams on jarred roasted peppers, beef strips on lamb and incorrect/redundant carrot shape cards. All eight newly illustrated lessons render in Cooking School. Rejected a generated garlic-grating panel because its finger position was too close to the grater.
+
+Outstanding: additional distinct prep techniques need artwork, including garlic grating and pressing, onion and apple grating, slicing cabbage, washing leaves/produce, draining sweetcorn and tuna, citrus wedges, halving strawberries and tomatoes, and meatball shaping. Routine weighing, counting, refrigeration and notes that describe no action should not get misleading prep pictures. Verify remaining unmatched notes and appliance/portion variants, then manually check mobile placement. No claim of full prep coverage is made.
+
+The illustration matcher tests, task placement tests and catalogue render checks pass (66 exposed approved guides, 1,398 rendered references across the catalogue). The new guides have caption/three-step text in the shared catalogue, with recipe-specific instructions taking precedence.

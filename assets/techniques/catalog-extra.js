@@ -456,3 +456,88 @@ window.COOK_ILLUSTRATION_IMAGES = {
   "peel-carrot": "peel-carrot",
   "cube-paneer-or-feta": "cube-paneer-or-feta"
 };
+// Reviewed preparation artwork, December 20.
+Object.assign(window.COOK_ILLUSTRATIONS, {
+  "citrus-juice": {
+    "title": "Squeeze lemon or lime juice",
+    "steps": [
+      "Wash the fruit and cut it in half on a board",
+      "Squeeze the cut half over a bowl or a small sieve",
+      "Remove any pips and use the amount the recipe asks for"
+    ],
+    "note": "Squeeze at the point specified in the recipe; keep any remaining fruit for later."
+  },
+  "citrus-zest": {
+    "title": "Zest a lemon or lime",
+    "steps": [
+      "Wash and dry the fruit",
+      "Use a fine zester or grater with gentle strokes, turning the fruit as you go",
+      "Remove only the coloured outer skin; stop before the white pith"
+    ],
+    "note": "Zest before squeezing the fruit. Use the amount stated in the recipe."
+  },
+  "baby-potato-halves": {
+    "title": "Halve baby potatoes",
+    "steps": [
+      "Scrub the potatoes and remove any damaged spots",
+      "Place each potato securely on a board and cut through the middle with tucked fingers",
+      "Keep the halves roughly the same size for even cooking"
+    ],
+    "note": "Only halve the potatoes the recipe asks you to cut."
+  },
+  "cucumber-rounds": {
+    "title": "Slice cucumber into rounds",
+    "steps": [
+      "Wash the cucumber and trim its ends",
+      "Hold it steady on a clean board with fingertips tucked away",
+      "Cut across into thin, even circular slices"
+    ],
+    "note": "Use the thickness given in the recipe; do not cut lengthways for full rounds."
+  },
+  "carrot-grate": {
+    "title": "Grate a carrot",
+    "steps": [
+      "Wash and trim the carrot; peel if needed",
+      "Hold a stable box grater and grate using the side requested",
+      "Stop before your fingers reach the holes; collect the shreds"
+    ],
+    "note": "Use the fine or coarse side as instructed."
+  },
+  "cucumber-grate": {
+    "title": "Grate cucumber",
+    "steps": [
+      "Wash the cucumber and trim the ends",
+      "Hold a stable box grater over a board or bowl and grate the cucumber",
+      "Stop before fingers reach the holes; squeeze the shreds if the recipe requests it"
+    ],
+    "note": "For tzatziki, removing excess water keeps the sauce from becoming thin."
+  },
+  "halloumi-cubes": {
+    "title": "Cube halloumi",
+    "steps": [
+      "Pat the halloumi dry and place the block on a clean board",
+      "Cut into equal slices and then into sticks",
+      "Cut across the sticks into even cubes"
+    ],
+    "note": "Use the cube size specified by your recipe."
+  },
+  "rice-rinse": {
+    "title": "Rinse uncooked rice",
+    "steps": [
+      "Measure the dry rice and tip it into a fine-mesh sieve",
+      "Rinse under cold running water, moving the grains gently",
+      "Let excess water drain, then cook as directed"
+    ],
+    "note": "Only rinse if the packet or recipe calls for it. This is uncooked rice."
+  }
+});
+Object.assign(window.COOK_ILLUSTRATION_IMAGES, {
+  "citrus-juice": "citrus-juice",
+  "citrus-zest": "citrus-zest",
+  "baby-potato-halves": "baby-potato-halves",
+  "cucumber-rounds": "cucumber-rounds",
+  "carrot-grate": "carrot-grate",
+  "cucumber-grate": "cucumber-grate",
+  "halloumi-cubes": "halloumi-cubes",
+  "rice-rinse": "rice-rinse"
+});

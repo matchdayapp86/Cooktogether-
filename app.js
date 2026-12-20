@@ -3523,11 +3523,11 @@ function ingredientPreparationHelp(r,i,portions){
   };
   const potatoCutKeys=['potato-wedges','potato-sticks','potato-prep'];
   const schoolTechniqueGroups={
-    'Knife & prep skills':[...potatoCutKeys,"slice-onion","onion-wedges","spring-onion","grate","garlic","garlic-chop","pepper-prep","pepper-strips","pepper-dice","carrot-slice","mushroom-slice","chicken-cube","beef-strips","broccoli-florets","carrot-batons","carrot-dice","ginger-grate","herbs-chop","leeks-prep","potato-slices","aubergine-cube","butternut-squash","cauliflower-florets","chicken-strips","chicken-slice-cooked","courgette-half-moons","halloumi-slice","tofu-cube","tomato-dice","tomato-slice","apple-slice","avocado-prep","banana-slice","celery-prep","cherry-tomatoes-halved","chicken-shred-cooked","courgette-dice","cucumber-dice","cucumber-ribbons","leafy-greens-shred","apple-dice","cucumber-quarter","tomato-wedges","dice-mushrooms","peel-carrot","cube-paneer-or-feta"],
+    'Knife & prep skills':[...potatoCutKeys,"slice-onion","onion-wedges","spring-onion","grate","garlic","garlic-chop","pepper-prep","pepper-strips","pepper-dice","carrot-slice","mushroom-slice","chicken-cube","beef-strips","broccoli-florets","carrot-batons","carrot-dice","ginger-grate","herbs-chop","leeks-prep","potato-slices","aubergine-cube","butternut-squash","cauliflower-florets","chicken-strips","chicken-slice-cooked","courgette-half-moons","halloumi-slice","tofu-cube","tomato-dice","tomato-slice","apple-slice","avocado-prep","banana-slice","celery-prep","cherry-tomatoes-halved","chicken-shred-cooked","courgette-dice","cucumber-dice","cucumber-ribbons","leafy-greens-shred","apple-dice","cucumber-quarter","tomato-wedges","dice-mushrooms","peel-carrot","cube-paneer-or-feta","citrus-juice","citrus-zest","baby-potato-halves","cucumber-rounds","carrot-grate","cucumber-grate","halloumi-cubes"],
     'Hob & timings':['potato-boil','noodles','mash','soften','brown-mince','brown-pieces','mushrooms','spinach','roast'],
     'Sauces & oils':['simmer','reduce'],
     'Baking & mixing':['whisk','fold','knead','line-baking-tin','rub-butter-into-flour','cream-butter-sugar'],
-    'Food preparation':['boiled-egg-peel','beans-drain-rinse']
+    'Food preparation':['boiled-egg-peel','beans-drain-rinse','rice-rinse']
   };
   for(const [category,keys] of Object.entries(schoolTechniqueGroups))for(const key of keys){
     const info=CookIllustrations.catalog[key],technique=BEGINNER_TECHNIQUES[key]||BEGINNER_TECHNIQUES[{'garlic-chop':'garlic','pepper-prep':'pepper','pepper-strips':'pepper','pepper-dice':'pepper'}[key]];
