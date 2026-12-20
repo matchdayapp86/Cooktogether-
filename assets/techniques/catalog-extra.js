@@ -805,3 +805,213 @@ Object.assign(window.COOK_ILLUSTRATION_IMAGES, {
 });
 // Draining or rinsing canned ingredients only needs written guidance.
 delete window.COOK_ILLUSTRATION_IMAGES["beans-drain-rinse"];
+
+// Second reviewed lifelike preparation batch.
+Object.assign(window.COOK_ILLUSTRATIONS, {
+  "cabbage-shred": {
+    "title": "Shred cabbage",
+    "steps": [
+      "Remove outer damaged leaves and wash",
+      "Quarter the cabbage and cut out the tough core",
+      "Lay pieces flat and slice into thin strips"
+    ],
+    "note": "Use the thickness requested; tuck fingertips away from the blade."
+  },
+  "sweet-potato-dice": {
+    "title": "Dice sweet potatoes",
+    "steps": [
+      "Wash and peel if instructed",
+      "Cut a flat side, then make slabs and sticks",
+      "Cut across the sticks into even cubes"
+    ],
+    "note": "Sweet potatoes have orange flesh; do not use the white-potato illustration."
+  },
+  "parsnip-half-moons": {
+    "title": "Cut parsnip half-moons",
+    "steps": [
+      "Wash and peel the parsnip",
+      "Halve large sections lengthways and lay flat",
+      "Slice across into even half-moons"
+    ],
+    "note": "Use the thickness in the recipe."
+  },
+  "olive-halves": {
+    "title": "Halve pitted olives",
+    "steps": [
+      "Use pitted olives and drain as directed",
+      "Set the olive securely on a board",
+      "Cut lengthways into two pieces"
+    ],
+    "note": "Check for stray stones before serving."
+  },
+  "apricot-halves": {
+    "title": "Halve dried apricots",
+    "steps": [
+      "Place the dried apricots on a clean board",
+      "Cut each apricot in half with kitchen scissors or a suitable knife",
+      "Keep the pieces evenly sized"
+    ],
+    "note": "This shows dried, not fresh, apricots."
+  },
+  "cherry-tomato-quarters": {
+    "title": "Quarter cherry tomatoes",
+    "steps": [
+      "Wash the cherry tomatoes",
+      "Cut each one in half securely on a board",
+      "Place each half cut-side down and halve again"
+    ],
+    "note": "Four pieces per tomato, not halves or dice."
+  },
+  "chorizo-dice": {
+    "title": "Dice cured chorizo",
+    "steps": [
+      "Use ready-to-eat cured chorizo as specified",
+      "Cut into slices and then strips",
+      "Cut across the strips into even small cubes"
+    ],
+    "note": "Remove casing if the packaging says it is not edible."
+  },
+  "chorizo-slice": {
+    "title": "Slice cured chorizo",
+    "steps": [
+      "Use ready-to-eat cured chorizo as specified",
+      "Rest on a clean board",
+      "Slice across into even rounds"
+    ],
+    "note": "Remove casing if the packaging says it is not edible."
+  },
+  "peach-slice": {
+    "title": "Slice a peach",
+    "steps": [
+      "Wash the peach",
+      "Cut around the stone on a board, twist and remove the stone",
+      "Slice the flesh into thin wedges"
+    ],
+    "note": "If the stone sticks, cut the flesh away from it on the board."
+  },
+  "sausage-pieces": {
+    "title": "Cut raw sausages into pieces",
+    "steps": [
+      "Use a separate board and clean knife for raw meat",
+      "Cut across into bite-size pieces",
+      "Wash hands and clean equipment afterwards"
+    ],
+    "note": "Keep raw sausage chilled until needed and cook thoroughly."
+  },
+  "pear-cubes": {
+    "title": "Cut pear into chunks",
+    "steps": [
+      "Wash and quarter the pear",
+      "Remove the core and seeds",
+      "Cut the quarters into even pieces"
+    ],
+    "note": "Peel only if the recipe asks."
+  },
+  "jarred-pepper-strips": {
+    "title": "Slice jarred roasted peppers",
+    "steps": [
+      "Drain and pat the roasted peppers dry if directed",
+      "Lay the soft sections flat on a clean board",
+      "Slice into even strips"
+    ],
+    "note": "This guide is for roasted peppers from a jar, not fresh bell peppers."
+  },
+  "jarred-pepper-dice": {
+    "title": "Cut jarred roasted peppers into pieces",
+    "steps": [
+      "Drain the peppers and weigh what the recipe calls for",
+      "Lay the soft sections flat and cut into strips",
+      "Cut across into pieces of the requested size"
+    ],
+    "note": "This guide is for roasted peppers from a jar, not fresh bell peppers."
+  },
+  "artichoke-slice": {
+    "title": "Slice jarred artichoke hearts",
+    "steps": [
+      "Drain and pat dry if instructed",
+      "Place hearts securely on a clean board",
+      "Slice lengthways into even pieces"
+    ],
+    "note": "Use prepared jarred hearts, not whole raw artichokes."
+  },
+  "kale-shred": {
+    "title": "Shred kale",
+    "steps": [
+      "Wash and dry the kale",
+      "Remove tough stems and gather leaves",
+      "Slice into thin strips"
+    ],
+    "note": "Keep fingertips curled away from the blade."
+  },
+  "romaine-shred": {
+    "title": "Shred romaine lettuce",
+    "steps": [
+      "Wash and dry lettuce leaves",
+      "Trim the tough base",
+      "Gather several leaves and slice across into thin strips"
+    ],
+    "note": "Use the width in the recipe."
+  },
+  "beef-cubes": {
+    "title": "Cube raw beef",
+    "steps": [
+      "Use a separate raw-meat board and clean knife",
+      "Cut the specified beef cut into strips then even cubes",
+      "Wash hands and clean equipment afterwards"
+    ],
+    "note": "Use the beef cut and cube size given by the recipe."
+  }
+});
+Object.assign(window.COOK_ILLUSTRATION_IMAGES, {
+  "potato-sticks": "potato-sticks-realistic",
+  "chicken-slice-cooked": "chicken-slice-cooked-realistic",
+  "garlic-chop": "garlic-chop-realistic",
+  "herbs-chop": "herbs-chop-realistic",
+  "leeks-prep": "leeks-prep-realistic",
+  "potato-slices": "potato-slices-realistic",
+  "aubergine-cube": "aubergine-cube-realistic",
+  "butternut-squash": "butternut-squash-realistic",
+  "cauliflower-florets": "cauliflower-florets-realistic",
+  "chicken-strips": "chicken-strips-realistic",
+  "courgette-half-moons": "courgette-half-moons-realistic",
+  "halloumi-slice": "halloumi-slice-realistic",
+  "tofu-cube": "tofu-cube-realistic",
+  "tomato-dice": "tomato-dice-realistic",
+  "tomato-slice": "tomato-slice-realistic",
+  "apple-slice": "apple-slice-realistic",
+  "avocado-prep": "avocado-prep-realistic",
+  "banana-slice": "banana-slice-realistic",
+  "celery-prep": "celery-prep-realistic",
+  "chicken-shred-cooked": "chicken-shred-cooked-realistic",
+  "courgette-dice": "courgette-dice-realistic",
+  "cucumber-dice": "cucumber-dice-realistic",
+  "cucumber-ribbons": "cucumber-ribbons-realistic",
+  "cabbage-shred": "cabbage-shred-realistic",
+  "apple-dice": "apple-dice-realistic",
+  "boiled-egg-peel": "boiled-egg-peel-realistic",
+  "cucumber-quarter": "cucumber-quarter-realistic",
+  "tomato-wedges": "tomato-wedges-realistic",
+  "dice-mushrooms": "dice-mushrooms-realistic",
+  "peel-carrot": "peel-carrot-realistic",
+  "cube-paneer-or-feta": "cube-paneer-or-feta-realistic",
+  "potato-wedges": "potato-wedges-realistic",
+  "beef-strips": "beef-strips-realistic",
+  "sweet-potato-dice": "sweet-potato-dice-realistic",
+  "parsnip-half-moons": "parsnip-half-moons-realistic",
+  "olive-halves": "olive-halves-realistic",
+  "apricot-halves": "apricot-halves-realistic",
+  "cherry-tomato-quarters": "cherry-tomato-quarters-realistic",
+  "chorizo-dice": "chorizo-dice-realistic",
+  "chorizo-slice": "chorizo-slice-realistic",
+  "peach-slice": "peach-slice-realistic",
+  "sausage-pieces": "sausage-pieces-realistic",
+  "pear-cubes": "pear-cubes-realistic",
+  "jarred-pepper-strips": "jarred-pepper-strips-realistic",
+  "garlic": "garlic-realistic",
+  "cherry-tomatoes-halved": "cherry-tomatoes-halved-realistic",
+  "kale-shred": "kale-shred-realistic",
+  "romaine-shred": "romaine-shred-realistic",
+  "jarred-pepper-dice": "jarred-pepper-dice-realistic",
+  "artichoke-slice": "artichoke-slice-realistic",
+  "beef-cubes": "beef-cubes-realistic"
+});

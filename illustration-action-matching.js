@@ -154,7 +154,7 @@
     for (const clause of text.split(/[.;]|\bthen\b/).map(s=>s.trim())) {
       if (!clause || prepared.test(clause) || /^(?:add|stir|mix|toss|serve|use|sprinkle|scatter|fold|pour|place|transfer)\b/.test(clause) || /\b(?:do not|don't|no need to|avoid)\b/.test(clause)) continue;
       const act=(verb,food)=>perform(clause, '', verb, food) ||
-        (has(ingredient,food) && new RegExp('^(?:finely |thinly |roughly |carefully |gently |first |wash and |peel and |trim and )*(?:'+verb+')\\b').test(clause));
+        (has(ingredient,food) && new RegExp('(?:^|,\\s*|\\band\\s+|\\bthen\\s+|\\byou\\s+)(?:finely |thinly |roughly |carefully |gently |coarsely |first )*(?:'+verb+')\\b').test(clause));
       const fmt=pattern=>has(clause,pattern);
       if (act('grate','garlic(?: cloves?)?')) {add('garlic-grate');drop('garlic');drop('garlic-chop');}
       else if (act('slice','garlic(?: cloves?)?')) {add('garlic-slice');drop('garlic-chop');}
@@ -171,7 +171,7 @@
       if (act('cut|slice','lemons?|limes?') && fmt('wedges?')) add('citrus-wedges');
       if (act('quarter|cut','strawberr(?:y|ies)') && fmt('quarter|quarters?')) add('strawberry-quarters');
       else if (act('halve|cut|slice','strawberr(?:y|ies)') && fmt('halve|half|halves')) add('strawberry-halves');
-      if (act('cube|dice|cut','bread') && fmt('cube|cubes?|dice')) add('bread-cubes');
+      if (act('cube|dice|cut','bread') && fmt('cube|cubes?|dice') && !fmt('slices? or cubes?|cubes? or slices?|when instructed')) add('bread-cubes');
       if (act('dice|cube|cut','parsnips?') && fmt('dice|cube|cubes?')) add('parsnip-dice');
       if (act('hollow|scoop|halve|cut','courgettes?|zucchinis?') && fmt('hollow|scoop|boats?')) add('courgette-boats');
       if (act('halve|cut','(?:large |fresh )?tomatoes?') && fmt('halve|half|halves') && !has(ingredient+' '+clause,'cherry|tinned|canned|wedges?|dice|strips?')) {add('tomato-halves');drop('tomato-slice');}
@@ -179,9 +179,29 @@
       else if (act('slice','mozzarella')) add('mozzarella-slice');
       if (act('halve|cut','(?:baking|jacket) potatoes?') && fmt('halve|half|halves') && !fmt('cooked|baked|wedges?')) {add('baking-potato-halves');drop('potato-prep');}
       if (act('mash','bananas?')) {add('banana-mash');drop('mash');}
-      if (act('cube|dice|cut','butter') && fmt('cube|cubes?|dice')) add('butter-cubes');
+      if (act('cube|dice|cut','butter') && fmt('cube|cubes?|dice') && !fmt('when instructed|dice ham|dice bacon')) add('butter-cubes');
       if (act('slice|cut','cucumbers?') && fmt('half.moons?|semi.circles?')) {add('cucumber-half-moons');drop('cucumber-rounds');}
-      if (act('slice|cut','aubergines?|eggplants?') && fmt('rounds?|discs?')) add('aubergine-rounds');
+      if (act('slice|cut','aubergines?|eggplants?') && (fmt('rounds?|discs?|slices?|slice')) && !fmt('cubes?|dice|wedges?|sticks?')) {add('aubergine-rounds');drop('aubergine-cube');}
+      if (act('shred|slice|cut','(?:white |green |red |savoy )?cabbage') && fmt('shred|thinly|thin|finely|strips?') && !has(ingredient+' '+clause,'red cabbage')) {add('cabbage-shred');drop('leafy-greens-shred');}
+      if (act('shred|slice|cut','kale') && fmt('shred|thinly|thin|finely|strips?')) {add('kale-shred');drop('leafy-greens-shred');}
+      if (act('shred|slice|cut','romaine lettuce') && fmt('shred|thinly|thin|finely|strips?')) {add('romaine-shred');drop('leafy-greens-shred');}
+      if (act('dice|cube|cut','sweet[- ]potato(?:es)?') && fmt('dice|cube|cubes?')) add('sweet-potato-dice');
+      if (act('cut|slice','parsnips?') && fmt('half.moons?')) {add('parsnip-half-moons');drop('parsnip-dice');}
+      if (act('halve|cut','(?:pitted |green |black )?olives?') && fmt('halve|half|halves') && !fmt('slices?|dice')) add('olive-halves');
+      if (act('halve|cut','dried apricots?') && fmt('halve|half|halves')) add('apricot-halves');
+      if (act('quarter|cut','cherry tomatoes?') && fmt('quarter|quarters?')) {add('cherry-tomato-quarters');drop('cherry-tomatoes-halved');}
+      else if (act('halve|slice|cut','cherry tomatoes?') && fmt('halve|half|halves') && !fmt('dice|quarters?')) {add('cherry-tomatoes-halved');drop('tomato-halves');drop('tomato-slice');}
+      if (act('dice|cube|cut','chorizo') && fmt('dice|cube|cubes?') && has(text+' '+ingredient,'ready.to.eat|cured')) add('chorizo-dice');
+      else if (act('slice','chorizo') && has(text+' '+ingredient,'ready.to.eat|cured')) add('chorizo-slice');
+      if (act('slice|cut','(?:ripe )?peaches?|peach') && fmt('thinly|slices?|slice|wedges?') && !fmt('dice|cubes?')) add('peach-slice');
+      if (act('slice|cut','(?:raw |pork )?sausages?') && fmt('bite.size|pieces|rounds?|coins?') && !has(text+' '+ingredient,'cooked|ready.to.eat')) add('sausage-pieces');
+      if (act('cut|dice|cube','pears?') && fmt('chunks?|pieces|cubes?|dice')) add('pear-cubes');
+      if (has(ingredient+' '+clause,'jarred|roasted red peppers|peppers in a jar') && has(ingredient+' '+clause,'peppers?')) {
+        if (act('cut|dice|chop','(?:roasted red )?peppers?') && fmt('pieces|cube|cubes?|dice')) add('jarred-pepper-dice');
+        else if (act('slice|cut','(?:roasted red )?peppers?') && !fmt('pieces|cube|cubes?|dice')) add('jarred-pepper-strips');
+      }
+      if (has(ingredient+' '+clause,'jarred|artichoke hearts') && act('slice','(?:jarred )?artichokes?(?: hearts?)?')) add('artichoke-slice');
+      if (act('dice|cube|cut','(?:diced |raw |stewing )?beef(?: steak)?') && fmt('dice|cubes?|pieces') && !fmt('cooked|leftover|strips?|mince') && !has(ingredient,'mince|ground beef')) add('beef-cubes');
       if (/\b(?:roll|shape|form)\b[^.;]{0,55}\b(?:meatballs?|balls)\b/.test(clause) && /\b(?:mince|meatballs?|meat mixture)\b/.test(text+' '+ingredient) && !fmt('cooked|ready.made')) add('meatball-shape');
     }
     // A white-potato illustration must not represent a sweet potato.
