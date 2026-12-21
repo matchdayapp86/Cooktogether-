@@ -253,9 +253,19 @@ const hooks=`window.cookTest={
  await page.locator('#recipe-view-portions').selectOption('2');
  await page.locator('[data-action="guide-start"]').click();
  assert((await page.locator('.guide-meta').innerText()).includes('2 portions'));
+ assert(await page.getByRole('heading',{name:'Get ready before cooking'}).isVisible());
+ assert.match(await page.locator('.ready-hero').innerText(),/before you start cooking/);
+ assert(await page.getByRole('button',{name:'Start cooking →'}).isVisible());
+ await page.locator('.ready-setup-details > summary').click();
+ assert(await page.locator('.ready-equipment li').first().isVisible());
+ await page.locator('.ready-setup-details > summary').click();
+
  const onion=page.locator('.beginner-ready-item').filter({hasText:'Onion'}).first();
  assert((await onion.innerText()).includes('flat-side down'));
  await onion.locator('input').check();
+ assert.match(await page.locator('#ready-check-count').innerText(),/^1 of /);
+ assert.equal(await page.locator('#ready-check-progress').evaluate(el=>el.value),1);
+ await onion.locator('.ready-technique > summary').click();
  const prepButton=onion.locator('[data-illustration="dice"]');await prepButton.click();
  assert(await page.locator('#illustration-dialog').evaluate(d=>d.open));
  await page.keyboard.press('Tab');

@@ -95,6 +95,15 @@ for(const recipe of a.recipes){
 for (const recipe of a.recipes) {
  const markup=a.prep(recipe,recipe.servings,[]);
  assert(!markup.includes('no specific cutting action is recorded for this item'),recipe.id+' has generic preparation fallback');
+ assert.match(markup,/This is where you get everything ready <strong>before you start cooking/);
+ assert.equal((markup.match(/data-action="guide-check" data-index=/g)||[]).length,recipe.ingredients.length,recipe.id+' prep checklist count');
+ assert.match(markup,new RegExp('id="ready-check-progress" value="0" max="'+recipe.ingredients.length+'"'));
+ const checkedMarkup=a.prep(recipe,recipe.servings,[0]);
+ assert.match(checkedMarkup,/id="ready-check-progress" value="1"/);
+ assert.match(checkedMarkup,/data-action="guide-check" data-index="0" checked/);
+ assert(checkedMarkup.includes('ready-setup-details'),recipe.id+' equipment disclosure missing');
+ assert(checkedMarkup.includes('Before you begin'),recipe.id+' safety reminder missing');
+
 }
 
 for(const id of ['jerk-chicken-rice-beans','jerk-chicken-rice-beans~breast']){
