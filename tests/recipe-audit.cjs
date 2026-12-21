@@ -136,7 +136,7 @@ a.setPortions(4);
 const riceStep=a.render(a.resolve('chicken-katsu-rice'),8);
 assert.match(riceStep,/Cook rice following pack instructions while chicken bakes\.<\/p><div class="beginner-packet-timer"/);
 const pastaStep=a.render(a.resolve('beef-meatballs-spaghetti'),7);
-assert.match(pastaStep,/Cook spaghetti following pack instructions\.<div class="beginner-packet-timer".*<\/div><\/li><li>Check a thick meatball/);
+assert.match(pastaStep,/Cook spaghetti following pack instructions\.<div class="beginner-packet-timer".*<\/div><aside class="action-illustrations".*data-illustration="pasta".*<\/aside><\/li><li>Check a thick meatball/);
 assert.match(pastaStep,/add cooked meatballs to the sauce for 3–5 minutes\.<div class="beginner-reminder-buttons"[^>]*><button[^>]*data-seconds="180"/);
 assert.doesNotMatch(pastaStep,/data-seconds="30"/);
 const r=a.resolve('halloumi-couscous'),task=r.beginnerTasks.find(t=>/Roast 22/.test(t.instructions));

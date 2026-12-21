@@ -1837,10 +1837,10 @@ function renderBeginnerTask(r,index){
  const needsButton=hasIngredientAmounts&&hasTaskEquipment?'View ingredients &amp; equipment ↓':hasIngredientAmounts?'View amounts ↓':hasTaskEquipment?'View equipment ↓':'View all ingredients ↓';
  const checkAction=actions.findIndex(action=>thermometerCheck.test(action));
  const actionMarkup=renderGuideActions(actions,actionIndex=>
-   CookIllustrations.render(actionIllustrations[actionIndex]||[])+
-   renderBeginnerActionGuidance(actions[actionIndex],text)+
    renderTaskReminders(r,t,index,reminders.filter(option=>option.actionIndex===actionIndex))+
    (actionIndex===packetAction?renderPacketTimer(index,actions[actionIndex],actionIndex):'')+
+   CookIllustrations.render(actionIllustrations[actionIndex]||[])+
+   renderBeginnerActionGuidance(actions[actionIndex],text)+
    (checkAction===actionIndex?renderThermometerAlternative(alternative):''));
  return `<section class="beginner-task" id="guide-current-instruction"><div class="beginner-task-heading"><span class="eyebrow">STEP ${index+1} OF ${guideTaskCount(r)}</span><h3>${esc(scaledInstruction(t.title,r,guideServings))}</h3></div>${amounts}${heat?`<p class="beginner-heat">Heat: <strong>${esc(heat)}</strong></p>`:''}${internalTemperature?`<p class="beginner-heat">Internal temperature <strong>${esc(internalTemperature)}</strong></p>`:''}
  ${reminders.some(o=>o.simmer&&o.seconds>=600)?`<p class="beginner-turn-help"><strong>Look for a gentle simmer.</strong> Lower the heat until small bubbles break the surface now and then. If the whole surface is bubbling hard, turn the heat down.</p>`:''}
@@ -1862,7 +1862,7 @@ function recipeIllustrationHints(r){
  return hints;
 }
 function recipePrepIllustrationKeys(r,i,note=prepNoteForStart(r,i)){
- return CookIllustrations.select(note,{ingredient:i[1].toLowerCase(),prepHints:recipeIllustrationHints(r)});
+ return CookIllustrations.select(note,{ingredient:i[1].toLowerCase(),ingredientId:i[0],ingredientUnit:i[3],prepHints:recipeIllustrationHints(r)});
 }
 function ingredientPreparationHelp(r,i,portions){
  const keys=recipePrepIllustrationKeys(r,i);
@@ -3643,7 +3643,7 @@ function ingredientPreparationHelp(r,i,portions){
     return SCHOOL_GROUPS.map(group=>{
       const matching=lessons.filter(l=>schoolCategory(l)===group.name);
       if(!matching.length)return '';
-      return `<section class="school-group" aria-label="${esc(group.name)}"><div class="school-group-heading"><h2>${esc(group.name)}</h2><span class="school-group-count">${matching.length} ${matching.length===1?'lesson':'lessons'}</span></div>${group.name==='Knife & prep skills'?schoolPrepGroups(matching):`<div class="school-lessons">${matching.map(schoolLessonCard).join('')}</div>`}</section>`;
+      return `<section class="school-group" aria-label="${esc(group.name)}">${schoolFilter==='Browse'||schoolFilter==='All'?`<div class="school-group-heading"><h2>${esc(group.name)}</h2><span class="school-group-count">${matching.length} ${matching.length===1?'lesson':'lessons'}</span></div>`:''}${group.name==='Knife & prep skills'?schoolPrepGroups(matching):`<div class="school-lessons">${matching.map(schoolLessonCard).join('')}</div>`}</section>`;
     }).join('');
   }
   function schoolCountText(){
@@ -4021,7 +4021,7 @@ function ingredientPreparationHelp(r,i,portions){
     return [...tabs].map(tab=>{
       const label=recipeTabLabel(tab);
       return `<button type="button" class="recipe-selected-category" data-action="remove-${action}" data-filter="${esc(tab)}" aria-label="Remove ${esc(label)} filter">${esc(label)} <span aria-hidden="true">×</span></button>`;
-    }).join('');
+    }).join('')+(tabs.size>1?`<button type="button" class="recipe-selected-category clear-categories" data-action="clear-${action}-categories">Clear categories</button>`:'');
   }
   function focusCategoryAfterRemoval(region) {
     const scope=region.closest('.recipe-categories');
@@ -4096,7 +4096,7 @@ function ingredientPreparationHelp(r,i,portions){
     return `<div class="recipe-nutrition-sort"><label for="${id}">Sort by nutrition</label><select id="${id}" class="select-field" aria-describedby="${id}-description"><option value="">Default order</option>${Object.entries(window.CookNutrition.sortOptions).map(([key,[label]])=>`<option value="${key}" ${key===selection?'selected':''}>${label}</option>`).join('')}</select><p id="${id}-description">Estimated per serving, before optional extras.</p></div>`;
   }
   function renderRecipeSearch(){
-    return `<div class="recipe-search"><p class="recipe-search-hint" id="recipe-search-hint">Type in an ingredient to find meals. Try “broccoli and chicken” to find recipes that use both.</p><div class="search-box">${ic('search')}<input id="recipe-search" role="combobox" aria-label="Search recipes" aria-describedby="recipe-search-hint" aria-autocomplete="list" aria-controls="recipe-suggestions" aria-expanded="false" autocomplete="off" placeholder="Search meals or ingredients" value="${esc(search)}"></div><ul id="recipe-suggestions" class="recipe-suggestions" role="listbox" aria-label="Recipe and ingredient suggestions" hidden></ul></div>`;
+    return `<div class="recipe-search"><p class="recipe-search-hint" id="recipe-search-hint">Search by recipe name or ingredients, e.g. “broccoli and chicken”.</p><div class="search-box">${ic('search')}<input id="recipe-search" role="combobox" aria-label="Search recipes" aria-describedby="recipe-search-hint" aria-autocomplete="list" aria-controls="recipe-suggestions" aria-expanded="false" autocomplete="off" placeholder="Search meals or ingredients" value="${esc(search)}"></div><ul id="recipe-suggestions" class="recipe-suggestions" role="listbox" aria-label="Recipe and ingredient suggestions" hidden></ul></div>`;
   }
   let searchSuggestions=[], activeSuggestion=-1;
   function updateSearchSuggestions(){
@@ -5339,7 +5339,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(/frozen.*peas|peas.*frozen/.test(name))return 'Measure the frozen peas and keep frozen until their cooking step; follow the packet cooking time.';
     if(/chopped tomatoes|passata|coconut milk|sauce|vinegar|paste|purée|seasoning/.test(name))return 'Measure the amount shown into a clean container. Keep ready for the step that adds it; do not drain sauces or canned tomatoes.';
     if(/flatbread|tortilla|wrap/.test(name))return 'Count out the amount shown; keep covered and warm at the cooking step as directed by the recipe or packet.';
-    if(/canned|tinned|beans|chickpea/.test(name))return 'If commercially canned and ready-cooked, drain and rinse before the recipe step that uses them.';
+    if(/\bbaked beans\b/.test(name)||/^baked-beans/.test(i[0]))return 'Keep the beans and their tomato sauce together. Measure the amount shown and heat at the cooking step; do not rinse or drain.';
+    if(/\b(?:green|runner|fine) beans\b/.test(name))return /frozen/.test(name)?'Keep frozen until needed; cook as the packet directs.':'Wash and trim the ends, then cut only if the recipe calls for it.';
+    if(/^(?:chickpeas|kidney-beans|black-beans|cannellini-beans|butter-beans|mixed-beans|pinto-beans)$/.test(i[0]))return 'If commercially canned and ready-cooked, drain and rinse as directed. Keep any tin liquid the recipe asks you to reserve. Dried beans require separate preparation and thorough cooking according to their packet.';
+    if(/\b(?:tuna|tinned fish|canned fish)\b/.test(name))return 'Open at the step that uses it. Drain the oil or brine if the recipe directs; do not rinse the fish.';
+    if(/\b(?:canned|tinned)\b/.test(name))return 'Check the recipe and packet before opening. Measure the amount shown; drain only when the instruction specifically asks you to.';
     if (/^(?:dried-(?:thyme|basil|dill|oregano|sage)|ground-(?:coriander|black-pepper)|(?:mild-)?chilli-powder|curry-powder|ras-el-hanout|garam-masala|italian-herbs|turmeric|salt|sesame-seeds|cornflour)$/.test(i[0])) {
       return 'Measure the amount shown. Use level measuring spoons for teaspoon or tablespoon quantities; keep separate until the step that adds them. If the recipe uses the ingredient in more than one step, divide it as directed.';
     }
@@ -6367,6 +6371,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       toggleRecipeTab(selectedPickerTabs,el.dataset.filter);updatePickerResults();
       return;
     }
+    if(act==='clear-picker-filter-categories'){selectedPickerTabs.clear();updatePickerResults();focusCategoryAfterRemoval(document.getElementById('picker-active-categories'));return}
     if(act==='remove-picker-filter'){
       selectedPickerTabs.delete(el.dataset.filter);updatePickerResults();
       focusCategoryAfterRemoval(document.getElementById('picker-active-categories'));
@@ -6401,6 +6406,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       selectedRecipeTabs.clear();selectedRecipeTabs.add(el.dataset.tab);updateRecipeFilters();return;
     }
     if(act==='filter'){toggleRecipeTab(selectedRecipeTabs,el.dataset.filter);updateRecipeFilters();return}
+    if(act==='clear-filter-categories'){selectedRecipeTabs.clear();updateRecipeFilters();focusCategoryAfterRemoval(document.getElementById('recipe-active-categories'));return}
     if(act==='remove-filter'){
       selectedRecipeTabs.delete(el.dataset.filter);updateRecipeFilters();
       focusCategoryAfterRemoval(document.getElementById('recipe-active-categories'));

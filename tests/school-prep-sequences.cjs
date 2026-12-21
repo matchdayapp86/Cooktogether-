@@ -33,6 +33,7 @@ assert.equal(count(t.render()),0,'category-first landing');
 t.set('All','');assert.equal(count(t.results()),t.lessons.length,'no lessons lost');
 t.set('Browse','spring onion');assert.equal(count(t.results()),1,'global search');
 t.set('Knife & prep skills','');const prep=t.results();assert(prep.includes('>Onions<')&&prep.includes('>Garlic<')&&prep.includes('>Carrots<'));
+assert(!prep.includes('class="school-group-heading"'),'selected category is not repeated above the results');
 assert(!t.chooser().includes('id="school-category-chooser" open'),'selected category should collapse the chooser');
 t.set('Browse','');assert(t.chooser().includes('id="school-category-chooser" open'),'categories open on the landing screen');
 t.set('Browse','carrot');assert(!t.chooser().includes('id="school-category-chooser" open'),'search results should hide the large category grid');

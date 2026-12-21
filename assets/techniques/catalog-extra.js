@@ -1947,3 +1947,27 @@ Object.assign(window.COOK_ILLUSTRATION_STAGE_LABELS,{
   'baby-potato-quarter-action':'Set each half flat-side down and cut it into two quarters',
   'parsnip-half-moons-v2-action':'Halve lengthways; slice across with the flat side down'
 });
+
+// Technique examples: distinguish the pictured food and method from the recipe.
+for(const key of ['potato-boil','brown-mince','brown-pieces','drain','roast','reduce','pasta','rice','noodles','mushrooms','roux','milk-sauce','probe']){
+  window.COOK_ILLUSTRATION_IMAGES[key]=key+'-realistic';
+}
+const cookingExamples={
+  'brown-mince':{title:'Brown mince (beef example)',note:'Beef mince is shown partway through browning. Break up the clumps and finish cooking as directed; colour alone does not establish safe cooking.'},
+  'brown-pieces':{title:'Brown meat pieces (beef example)',note:'Beef cubes are shown partway through searing. Use the meat and heat in your recipe; a browned surface does not mean the centre is cooked.'},
+  drain:{title:'Drain hot food safely (pasta example)',note:'Use a heat-safe colander in a clear sink and dry oven gloves for hot handles. Turn off the hob; pour slowly and away from your face. Do not use this method for draining hot fat.'},
+  roast:{title:'Use the oven safely (vegetable tray example)',note:'Use dry oven gloves on both hands and follow the actual recipe temperature, time and food checks. The pictured vegetables are an example, not a doneness check.'},
+  reduce:{title:'Reduce a sauce (tomato sauce example)',note:'Simmer gently uncovered when directed and stir the base and corners. The sauce thickens as water evaporates; thickness is not a food-safety check.'},
+  pasta:{title:'Boil dried pasta (penne example)'},
+  rice:{title:'Cook plain rice (absorption example)',note:'Use the packet method for the rice you have. The image shows rice cooked by absorption; lift the lid away from your face with a dry oven glove. Do not use this method for rice dishes such as risotto or paella.'},
+  noodles:{title:'Soak rice noodles (if packet directs)',note:'The image shows rice noodles soaking. Some noodles must be boiled or added directly to a stir-fry; follow the packet, not the picture, if the method differs.'},
+  'milk-sauce':{title:'Whisk liquid into a roux (milk example)'},
+  probe:{title:'Check the centre with a clean probe (chicken example)',note:'The picture illustrates probe placement only. Use clean utensils and keep any undercooked food away from ready-to-eat food. For food requiring thorough cooking, check the thickest part or centre, avoiding bone and the pan. Use a safe time/temperature combination such as 75°C for 30 seconds or 70°C for 2 minutes. Clean the probe before rechecking.'}
+};
+for(const [key,values] of Object.entries(cookingExamples))Object.assign(window.COOK_ILLUSTRATIONS[key],values);
+
+// Replacement for the retired bean diagram; never use this as a rice guide.
+window.COOK_ILLUSTRATION_IMAGES['beans-drain-rinse']='beans-drain-rinse-realistic';
+Object.assign(window.COOK_ILLUSTRATIONS['beans-drain-rinse'],{
+  note:'Use ready-cooked tinned pulses when draining and rinsing is directed. The picture uses kidney beans and chickpeas. Keep any liquid the recipe asks you to reserve. Not for dried beans, baked beans in tomato sauce or rice.'
+});

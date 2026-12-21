@@ -82,7 +82,7 @@ for(const key of approved){
  assert.equal(data.subarray(8,12).toString(),'WEBP',key+' WEBP header');
  assert(render([key]).includes('.webp'),key+' card present');
 }
-assert.equal(render(['roux','pasta','mushrooms']),'','legacy diagrams must not render');
+assert.equal(render(['slice-carrot-rounds']),'','unapproved diagrams must not render');
 for(const [instruction,ctx,key] of [
  ['Slice the carrots into rounds.',{},'carrot-slice'],
  ['Slice mushrooms into even pieces.',{},'mushroom-slice'],
@@ -139,7 +139,16 @@ for(const [instruction,ctx,expected] of [
  ['Heat oven to 170°C fan and line a 12-hole muffin tin with paper cases.',{},[]],
  ['Toss the cut squash and thick onion wedges with half the oil and cumin.',{},[]],
  ['If you already cut the potatoes in Get Ready, put the chunks in the large saucepan now.',{},[]],
- ['Drain one 400g tin; keep the liquid in the second.',{ingredient:'cannellini beans, canned'},[]]
+ ['Drain one 400g tin; keep the liquid in the second.',{ingredient:'cannellini beans, canned'},[]],
+ ['Drain and rinse the chickpeas.',{},['beans-drain-rinse']],
+ ['Drain the kidney beans and rinse them.',{},['beans-drain-rinse']],
+ ['Rinse and drain beans only after cooking dry beans.',{},[]],
+ ['Rinse the rice until the water runs clear.',{},['rice-rinse']],
+ ['Drain and rinse the green beans.',{},[]],
+ ['Drain and rinse the baked beans.',{},[]],
+ ['Add drained and rinsed chickpeas.',{},[]],
+ ['Rinse and drain.',{ingredient:'Kidney beans',ingredientId:'kidney-beans',ingredientUnit:'tins'},['beans-drain-rinse']],
+ ['Drain and rinse.',{ingredient:'Rice'},['rice-rinse']]
 ])assert.deepEqual([...select(instruction,ctx)].filter(key=>imageSrc(key)),expected,instruction);
 
 // Get Ready rows may refer to other ingredients or alternative prep methods.

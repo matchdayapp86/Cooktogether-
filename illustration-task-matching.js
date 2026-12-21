@@ -233,12 +233,13 @@
 });
   // These photographs illustrate cooking techniques, not every mention of a
   // simmer, mash, softening or wilting elsewhere in the same step.
-  const cookingPictures=new Set(['simmer','soften','mash','spinach']);
+  const cookingPictures=new Set(['simmer','soften','mash','spinach','potato-boil','brown-mince','brown-pieces','drain','roast','probe','reduce','pasta','rice','noodles','mushrooms','roux','milk-sauce']);
   function cookingPictureKeys(action,instruction,context){
     const s=String(action).toLowerCase(),full=String(instruction).toLowerCase();
     const out=[];
     const timingOnly=/^(?:aim to finish|move on|start .* when|during |while |when .*timer|once .* (?:finished|ends?)\b)/;
-    if(timingOnly.test(s)||/\b(?:simmer timer|simmering stew|simmer is finished|simmer ends)\b/.test(s)&&!/(?:bring|keep) [^.;]*\bsimmer\b/.test(s))return out;
+    const referenceOnly=timingOnly.test(s)||/\b(?:simmer timer|simmering stew|simmer is finished|simmer ends)\b/.test(s)&&!/(?:bring|keep) [^.;]*\bsimmer\b/.test(s);
+    if(!referenceOnly){
     if(!/\b(?:do not|don't|avoid) simmer\b/.test(s)&&
       (/\b(?:bring|return|keep|reduce|lower|turn)\b[^.;]{0,90}\b(?:gentle |steady |low )?simmer\b/.test(s)||
        /(?:^|[,;]|\band\s+|\bthen\s+|\b(?:uncover|cover)\s+and\s+)(?:\s*|\s*then\s+)(?:gently\s+)?simmer\b/.test(s)))out.push('simmer');
@@ -251,6 +252,59 @@
       /(?:^|[,;]|\band\s+|\bthen\s+)(?:\s*)mash\b/.test(s))out.push('mash');
     if(/\bspinach\b/.test(s)&&
       (/\bwilt (?:the )?(?:washed )?spinach\b/.test(s)||/\b(?:add|stir|fold|cook)\b[^.;]{0,90}\bspinach\b[^.;]{0,90}\bwilt(?:s|ed)?\b/.test(s)))out.push('spinach');
+    }
+    // Remove timing introductions, not the main instruction that follows one.
+    const main=s.replace(/^(?:while |when |once |during |with about )[^,]+,\s*/,'').replace(/^meanwhile\s*,?\s*/,'');
+    if(/^(?:aim to finish|move on|start .* when|during |while |when |once |with about )/.test(main))return out;
+    const ids=context.taskIngredients||[],title=String(context.taskTitle||'').toLowerCase();
+    const hasId=re=>ids.some(id=>re.test(id));
+    const potato=hasId(/^(?:potatoes|baby-potatoes|new-potatoes|floury-potatoes)$/);
+    const starch=hasId(/^(?:potatoes|baby-potatoes|new-potatoes|floury-potatoes|pasta|spaghetti|.*noodles)$/);
+    const mince=hasId(/mince/);
+    const meatPieces=hasId(/^(?:diced-(?:beef|lamb|pork)|(?:beef|lamb|pork)-(?:steak|strips|cubes|braising|fillet|tenderloin)|chicken-(?:breast|thighs?|strips))/);
+    const act=(re)=>re.test(main);
+    if(!/\bsweet[- ]potato/.test(main)&&(
+      act(/\b(?:boil|parboil|simmer)\s+(?:the |prepared |halved |sliced |new |evenly cut )*potatoes?\b/)||
+      act(/\b(?:cut|cover|put|place)\b[^.;]*\bpotatoes?\b[^.;]*\b(?:bring to (?:the |a )?boil|boil for|simmer for|boil in (?:salted )?water)\b/)||
+      potato&&act(/^(?:lower|reduce|turn)\b[^.;]*\bsimmer\b[^.;]*\bcook for\b/)&&/\bpotato/.test(title+' '+full)
+    ))out.push('potato-boil');
+    const browning=act(/(?:^|[,;]|\b(?:and|then)\s+)\s*(?:use tongs to |gently )?(?:brown|sear)\s+(?:the |remaining |diced )*(?:beef|lamb|pork|chicken|meat|mince)\b/)||
+      act(/\badd\s+(?:half |the |remaining |rest of )*(?:beef |lamb |pork |turkey )?mince\b[^.;]*\b(?:break|press|clumps|brown)\b/);
+    if(browning){
+      if(mince||act(/\bmince\b|\bclumps\b/))out.push('brown-mince');
+      else if(meatPieces||act(/\b(?:meat|beef|lamb|pork|chicken)\s+(?:pieces|cubes|strips)\b/))out.push('brown-pieces');
+    }
+    const drainAct=act(/(?:^|[,;]|\b(?:and|then)\s+)\s*(?:carefully\s+)?drain\b(?!ed|ing)/);
+    if(drainAct&&!act(/\bdrain\s+(?:off\s+)?(?:the\s+)?(?:fat|oil|grease|beans|chickpeas|tinned|canned)\b/)&&(
+      act(/\bdrain\s+(?:the |cooked |hot )*(?:pasta|spaghetti|potatoes|noodles)\b/)||
+      starch&&act(/\b(?:drain|colander)\b/)&&(/\b(?:colander|tender|steam.dry|mash|boil|cook|noodles|pasta|potatoes)\b/.test(main+' '+title))||
+      act(/\bdrain\b[^.;]*\b(?:mash|colander|steam.dry)\b/)&&/\bpotato/.test(title+' '+full)
+    ))out.push('drain');
+    if(act(/(?:^|[,;]|\b(?:and|then)\s+)\s*(?:bake|roast)\b(?!d|ing)\s+(?:the |at |for |until |another |\d|[a-z])/)
+      ||act(/^(?:put|place|transfer|return|slide)\b[^.;]*\b(?:tray|dish|tin)\b[^.;]*\b(?:into|in|to) the (?:preheated |hot )?oven\b/))out.push('roast');
+    if(!act(/\b(?:without|no|don't use|do not use)\s+(?:a |the )?(?:clean |food )?(?:thermometer|probe)\b/)&&
+      act(/\b(?:thermometer|probe)\b/)&&act(/\b(?:insert|check|test|measure|hold)\b/)&&
+      act(/\b(?:centre|center|middle|thickest|\d+\s*°c|away from the pan)\b/))out.push('probe');
+    if(act(/\b(?:reduce|reduces|reduced)(?!-)\b[^.;]*\b(?:sauce|glaze|liquid|spoon.coating|thick|half)\b/)&&
+      !act(/\breduce\s+(?:the\s+)?(?:heat|flame|to a (?:gentle |low )?simmer)\b/))out.push('reduce');
+    if(act(/\b(?:cook|boil)\s+(?:the |dried |weighed )*(?:pasta|spaghetti|penne|fusilli|macaroni)\b/)||
+      act(/\badd\s+(?:the |weighed |dried )*(?:pasta|spaghetti|penne|fusilli|macaroni)\b[^.;]*\bcook for\b/)||
+      act(/\bboil\b[^.;]*\bcook\s+(?:the )?(?:pasta|spaghetti|penne)\b/))out.push('pasta');
+    if(act(/\b(?:cook|boil)\s+(?:the |plain |basmati |long.grain )*rice\b[^.;]*\b(?:packet|pack|separate saucepan)\b/)&&
+      !act(/\b(?:cooked rice|risotto|paella|biryani|into (?:the )?sauce)\b/))out.push('rice');
+    // Soaking is one packet method, not the method for every type of noodle.
+    if(!act(/\b(?:boil|stir.fry)\b/)&&(
+      act(/\bsoak\b[^.;]*\brice noodles\b/)||
+      (hasId(/^rice-noodles$/)||act(/\brice noodles\b/))&&act(/\b(?:cook|prepare|soak)\s+(?:the |rice )*noodles\b[^.;]*\b(?:pack|packet|directed)\b/)
+    ))out.push('noodles');
+    if(act(/\b(?:fry|brown|sauté|saute|cook)\s+(?:the |sliced )*mushrooms\b[^.;]*\b(?:brown|golden|evaporat|colour)/))out.push('mushrooms');
+    const rouxContext=/\b(?:roux|white sauce|sauce base|chowder|whisk in (?:the )?milk|flour.*paste)\b/.test(title+' '+full)||
+      hasId(/^plain-flour$/)&&hasId(/^butter$/);
+    if(act(/\b(?:stir|mix|whisk)\s+in\s+(?:the |plain )?flour\b[^.;]*\b(?:minute|paste|roux)\b/)&&
+      (rouxContext||['broccoli-cheddar-pasta-bake','chicken-leek-puff-pie'].includes(context.recipeId)&&hasId(/^plain-flour$/)&&/^stir in flour for 1 minute/i.test(main))&&!hasId(/^(?:eggs|baking-powder)$/))out.push('roux');
+    if(!/\b(?:pancakes?|batter|yorkshire|eggs?)\b/.test(title+' '+main)&&!hasId(/^eggs?$/)&&
+      (rouxContext||hasId(/^milk$/)&&/\b(?:gradually|small splash|a little at a time)\b/.test(main))&&
+      act(/\b(?:whisk|add|pour)\b[^.;]*\bmilk\b/)&&act(/\b(?:gradually|whisk|splash)\b/))out.push('milk-sauce');
     return out;
   }
   const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row]));
@@ -261,7 +315,8 @@
   illustrations.selectTaskActions = function(instruction, actions, context = {}) {
     const placement = placements.get(context.recipeId + '\n' + instruction);
     if (placement) {
-      return actions.map((_, index) => placement.actionKeys ? [...(placement.actionKeys[index] || [])] : index === (placement.actionIndex ?? 0) ? [...placement.keys] : []);
+      const shown=new Set();
+      return actions.map((action,index)=>[...(placement.actionKeys?placement.actionKeys[index]||[]:index===(placement.actionIndex??0)?placement.keys:[]),...cookingPictureKeys(action,instruction,context).filter(key=>!['simmer','soften','mash','spinach'].includes(key))].filter(key=>{if(shown.has(key))return false;shown.add(key);return true;}));
     }
     const shown = new Set();
     let precedingSubject = '';

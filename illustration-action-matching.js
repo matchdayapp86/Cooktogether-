@@ -443,9 +443,33 @@
 // Get Ready shows ingredient preparation, not pictures for later pan actions.
 (() => {
   const api=window.CookIllustrations,previous=api.select;
-  const cooking=new Set(['simmer','soften','mash','spinach']);
+  const cooking=new Set(['simmer','soften','mash','spinach','potato-boil','brown-mince','brown-pieces','drain','roast','probe','reduce','pasta','rice','noodles','mushrooms','roux','milk-sauce']);
   api.select=function(instruction,context={}){
     const keys=previous(instruction,context);
     return context.ingredient?keys.filter(key=>!cooking.has(key)):keys;
+  };
+})();
+
+// Re-enable only the replacement photo on an explicitly scoped bean-rinsing action.
+// The old broad matcher stays suppressed, especially on rice and other grains.
+(() => {
+  const api=window.CookIllustrations,previous=api.select;
+  const pulseIds=/^(?:chickpeas|kidney-beans|black-beans|cannellini-beans|butter-beans|mixed-beans|pinto-beans)$/;
+  const pulse='(?:chickpeas|kidney beans|black beans|cannellini beans|butter beans|mixed beans|pinto beans|(?:canned|tinned) beans)';
+  const named=new RegExp('^(?:drain (?:and |then )rinse|rinse|drain) (?:the |your |ready-cooked |canned |tinned )*'+pulse+'\\b');
+  api.select=function(instruction,context={}){
+    const keys=previous(instruction,context).filter(key=>key!=='beans-drain-rinse');
+    const s=String(instruction||'').toLowerCase();
+    const subject=String(context.ingredient||'').toLowerCase();
+    // No rinsing step if it is already done, forbidden, or its tin liquid is retained.
+    const first=s.split(/[.!?]/)[0];
+    if(!/\brinse\b/.test(first)||/\b(?:already|do not|don't|without|reserve|retain|keep|baked beans|green beans|uncooked|dried|raw|aquafaba)\b/.test(first))return keys;
+    const scopedPrep=!!context.ingredient&&
+      (pulseIds.test(context.ingredientId||'')&&/^(?:tin|tins)$/.test(context.ingredientUnit||'')||
+        new RegExp('(?:canned|tinned|ready-cooked)\\s+'+pulse+'\\b').test(subject))&&
+      /^(?:if commercially canned and ready-cooked, )?(?:drain (?:and |then )rinse|rinse)\b/.test(first);
+    const direct=!context.ingredient&&named.test(first);
+    if((direct||scopedPrep)&&!/\b(?:rice|noodles|pasta|couscous)\b/.test(first))keys.push('beans-drain-rinse');
+    return keys;
   };
 })();

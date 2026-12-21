@@ -13,7 +13,7 @@
   const isKnifeCut = key => !graterKeys.has(key) && !otherKeys.has(key);
   const toolGuidance = key => graterKeys.has(key) ? 'Keep the grater steady and stop before your fingers approach the holes.' : isKnifeCut(key) ? 'Keep the board steady. Curl the thumb and fingertips of your guiding hand back behind your knuckles. Keep the blade away from your fingertips.' : '';
 
-  const imageSrc = key => key !== 'beans-drain-rinse' && approvedImages[key] ? `assets/techniques/${approvedImages[key]}.webp` : null;
+  const imageSrc = key => approvedImages[key] ? `assets/techniques/${approvedImages[key]}.webp` : null;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function select(instruction, context = {}) {
     const text = String(instruction || '').toLowerCase().replace(/[’']/g, "'");
@@ -222,7 +222,7 @@
   function renderImage(key, lazy = false, resultOnly = false, actionOverride = null) {
     const info = catalog[key], sequence = actionImages[key] || [], action = !resultOnly && (actionOverride || sequence[sequence.length - 1]), badge = action ? null : atlasBadges[approvedImages[key]];
     const style = badge ? ` style="--badge-left:${badge[0]}%;--badge-top:${badge[1]}%;--badge-width:${badge[2]}%;--badge-height:${badge[3]}%;--badge-paper:${badge[4]}"` : '';
-    return `<span class="illustration-art${badge ? ' illustration-art-no-number' : ''}"${style}><img src="${action ? `assets/techniques/${action}.webp` : imageSrc(key)}" width="900" height="900" alt="${escape(action ? (stageLabels[action] || info.title + ': illustrated preparation technique') : approvedImages[key]?.endsWith('-realistic') ? info.title + ': preparation reference and finished result' : info.steps.join('. '))}"${lazy ? ' loading="lazy"' : ''}></span>`;
+    return `<span class="illustration-art${badge ? ' illustration-art-no-number' : ''}"${style}><img src="${action ? `assets/techniques/${action}.webp` : imageSrc(key)}" width="900" height="900" alt="${escape(action ? (stageLabels[action] || info.title + ': illustrated preparation technique') : approvedImages[key]?.endsWith('-realistic') ? info.title + ': illustrated technique example' : info.steps.join('. '))}"${lazy ? ' loading="lazy"' : ''}></span>`;
   }
   function render(keys) {
     const valid = [...new Set(keys)].filter(k => catalog[k] && imageSrc(k));

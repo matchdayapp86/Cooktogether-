@@ -275,7 +275,7 @@ for (const r of everyday) {
   }
 }
 
-assert.match(a.renderRecipeSearch(),/Type in an ingredient[^<]*<\/p>.*aria-describedby="recipe-search-hint"/);
+assert.match(a.renderRecipeSearch(),/Search by recipe name or ingredients[^<]*broccoli and chicken[^<]*<\/p>.*aria-describedby="recipe-search-hint"/);
 
 
 let missingNutrition=new Set();

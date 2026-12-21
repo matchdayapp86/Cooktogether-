@@ -1537,3 +1537,6 @@ body:has(.picker-ingredients-dialog[open]){overflow:hidden}
 .school-category-chooser .school-category-grid{padding:10px;margin-bottom:0}
 .recipe-browse-tools .recipe-browse-links{margin:0}
 .recipe-cost-info{margin:18px 0 0}
+
+/* Keep the reset action visually separate from active category chips. */
+.recipe-selected-category.clear-categories{background:#fff;color:var(--forest);border-style:dashed}
