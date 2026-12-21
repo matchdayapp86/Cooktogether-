@@ -531,12 +531,15 @@ const hooks=`window.cookTest={
  assert.equal(await page.locator('#illustration-title').innerText(),'Slice spring onions');
  await page.keyboard.press('Escape');
  await page.locator('#school-search').fill('');
+ await page.locator('#school-category-chooser>summary').click();
  await page.locator('[data-action="school-filter"][data-filter="Knife & prep skills"]').click();
+ assert(!await page.locator('#school-category-chooser').evaluate(el=>el.open));
  assert((await page.locator('.school-lesson').count())>=45,'Prep School lessons missing');
  await page.locator('.school-potato-cuts>summary').click();
  const potatoLessons=page.locator('.school-potato-cuts .school-lesson');
- assert.deepEqual((await potatoLessons.locator('.school-summary-main strong').allTextContents()).slice(0,3),
-   ['Cut potato wedges','Cut potato sticks','Dice potatoes into cubes']);
+ const cutTitles=await potatoLessons.locator('.school-summary-main strong').allTextContents();
+ const cutOrder=['Cut potato wedges','Cut potato sticks','Dice potatoes into cubes'].map(title=>cutTitles.indexOf(title));
+ assert(cutOrder.every(index=>index>=0)&&cutOrder[0]<cutOrder[1]&&cutOrder[1]<cutOrder[2]);
  const positions=await potatoLessons.evaluateAll(lessons=>lessons.map(lesson=>lesson.getBoundingClientRect().top));
  assert(positions[0]<positions[1] && positions[1]<positions[2],'Potato cuts must be stacked in lesson order');
  await page.goto(base+'/#tonight');

@@ -1525,3 +1525,15 @@ body:has(.picker-ingredients-dialog[open]){overflow:hidden}
 .school-subgroup>summary:focus-visible{outline:3px solid #ec9b78;outline-offset:-3px}
 .school-lesson-body>p{margin-top:0}
 @media(max-width:850px){.school-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.school-category{min-height:66px}}
+
+
+/* Keep the selected School category compact and the lesson list close to search. */
+.school-category-chooser{margin:0 0 12px;border:1px solid #b7d2be;border-radius:14px;background:#fff}
+.school-category-chooser>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--deep);list-style:none}
+.school-category-chooser>summary::-webkit-details-marker{display:none}
+.school-category-chooser>summary>span{font-size:13px;color:#476b58;text-align:right}
+.school-category-chooser>summary>span:after{content:' ⌄'}
+.school-category-chooser[open]>summary{border-bottom:1px solid #dfe9df}
+.school-category-chooser .school-category-grid{padding:10px;margin-bottom:0}
+.recipe-browse-tools .recipe-browse-links{margin:0}
+.recipe-cost-info{margin:18px 0 0}

@@ -34,3 +34,14 @@ for(const [key,asset] of Object.entries({'mushroom-halves':'mushroom-halves-real
  assert.equal(data.subarray(8,12).toString(),'WEBP');
 }
 console.log('18 precise action matching checks and 4 halving asset checks passed.');
+
+// The quarter lesson must show both cuts and a separate finished-result asset.
+const quarterMarkup=render(['baby-potato-quarters']);
+const halfStage=quarterMarkup.indexOf('baby-potato-halves-action.webp');
+const quarterStage=quarterMarkup.indexOf('baby-potato-quarter-action.webp');
+assert(halfStage>=0&&quarterStage>halfStage,'quartering follows the whole-potato halving stage');
+assert(fs.existsSync(path.join(root,'assets/techniques/baby-potato-quarter-action.webp')));
+assert(fs.existsSync(path.join(root,'assets/techniques/parsnip-half-moons-v2-action.webp')));
+assert(render(['parsnip-half-moons']).includes('parsnip-half-moons-v2-action.webp'));
+assert.equal(imageSrc('baby-potato-quarters'),'assets/techniques/baby-potato-quarters-v2-realistic.webp');
+assert.equal(imageSrc('parsnip-half-moons'),'assets/techniques/parsnip-half-moons-v2-realistic.webp');

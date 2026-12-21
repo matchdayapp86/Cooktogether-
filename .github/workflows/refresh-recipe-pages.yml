@@ -42,6 +42,14 @@ jobs:
         run: node tests/mixed-method-warning.cjs
       - name: Check removed soup menu and retained recipes
         run: node tests/easy-soups.cjs
+      - name: Check illustration matching, cut stages and Cooking School
+        run: |
+          node tests/illustrations.cjs
+          node tests/halving-illustrations.cjs
+          node tests/cooking-picture-placement.cjs
+          node tests/school-prep-sequences.cjs
+          node tests/task-illustrations.cjs
+          node tests/illustration-catalogue.cjs
       - name: Generate all public and saved recipe pages
         run: |
           node scripts/version-assets.cjs

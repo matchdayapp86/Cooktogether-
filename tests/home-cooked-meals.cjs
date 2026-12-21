@@ -327,6 +327,8 @@ console.log('PASS: exact base meal chosen despite existing breast adaptation; Ba
  const p=sandbox.window.CookRecipePageData;
  const r={id:'test-stew',servings:4};
  const phrase=(id,name,qty,unit='whole',label='person')=>p.personIngredientText(r,[id,name],{qty,unit},label);
+ assert.equal(phrase('egg','Large eggs',2/5),'two fifths of a large egg per person');
+ assert.equal(phrase('lemon','Lemon',1/5),'a fifth of a lemon per person');
  assert.equal(phrase('lime','Lime',.5),'half a lime per person');
  assert.equal(phrase('lemon','Lemon',.25),'a quarter of a lemon per person');
  assert.equal(phrase('eggs','Eggs',.5),'half an egg per person');

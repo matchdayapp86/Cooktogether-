@@ -231,6 +231,28 @@
     "baby-potato-quarters"
   ]
 });
+  // These photographs illustrate cooking techniques, not every mention of a
+  // simmer, mash, softening or wilting elsewhere in the same step.
+  const cookingPictures=new Set(['simmer','soften','mash','spinach']);
+  function cookingPictureKeys(action,instruction,context){
+    const s=String(action).toLowerCase(),full=String(instruction).toLowerCase();
+    const out=[];
+    const timingOnly=/^(?:aim to finish|move on|start .* when|during |while |when .*timer|once .* (?:finished|ends?)\b)/;
+    if(timingOnly.test(s)||/\b(?:simmer timer|simmering stew|simmer is finished|simmer ends)\b/.test(s)&&!/(?:bring|keep) [^.;]*\bsimmer\b/.test(s))return out;
+    if(!/\b(?:do not|don't|avoid) simmer\b/.test(s)&&
+      (/\b(?:bring|return|keep|reduce|lower|turn)\b[^.;]{0,90}\b(?:gentle |steady |low )?simmer\b/.test(s)||
+       /(?:^|[,;]|\band\s+|\bthen\s+|\b(?:uncover|cover)\s+and\s+)(?:\s*|\s*then\s+)(?:gently\s+)?simmer\b/.test(s)))out.push('simmer');
+    if(/\bonions?\b/.test(s)&&/\b(?:cook|fry|soften)\b/.test(s)&&
+      !/\b(?:golden|brown|carameli[sz]\w*|crisp|raw meat|beef|chicken|pork|lamb|stir[- ]fry|edges? (?:begin|start) to colour|little bite)\b/.test(s)&&
+      !/^(?:keep|serve|add .* softened)\b/.test(s))out.push('soften');
+    const potatoes=/\bpotato(?:es)?\b/.test(full)|| (context.taskIngredients||[]).some(id=>/^(?:potato(?:es)?|floury-potatoes|baby-potatoes|new-potatoes)$/.test(id));
+    if(potatoes&&!/\bsweet[- ]potato(?:es)?\b/.test(full)&&
+      !/\b(?:mash the flesh|mash it with a fork|spoon over|serve over|mash ridges|mash with a fork|check the potatoes at the bell)\b/.test(s)&&
+      /(?:^|[,;]|\band\s+|\bthen\s+)(?:\s*)mash\b/.test(s))out.push('mash');
+    if(/\bspinach\b/.test(s)&&
+      (/\bwilt (?:the )?(?:washed )?spinach\b/.test(s)||/\b(?:add|stir|fold|cook)\b[^.;]{0,90}\bspinach\b[^.;]{0,90}\bwilt(?:s|ed)?\b/.test(s)))out.push('spinach');
+    return out;
+  }
   const placements = new Map(reviewed.map(row => [row.recipeId + '\n' + row.instruction, row]));
   illustrations.selectTask = function(instruction, context = {}) {
     const placement = placements.get(context.recipeId + '\n' + instruction);
@@ -260,6 +282,9 @@
       }
       const named=lower.match(/\b(?:peel|wash|rinse|trim|halve|cut|slice|chop|dice|baton|grate)\s+(?:the\s+)?((?:red |brown |white )?onions?|carrots?)\b/);
       if(named)precedingSubject=named[1];else if(!/^(?:then\s+)?(?:cut|slice|dice|chop|baton|grate|halve)\b/.test(lower))precedingSubject='';
+      // Suppress timing/ingredient references and add the guide only under
+      // the actual cooking instruction (not a neighbouring sentence).
+      keys=[...keys.filter(key=>!cookingPictures.has(key)),...cookingPictureKeys(action,instruction,context)];
       return keys.filter(key=>{if(shown.has(key))return false;shown.add(key);return true;});
     });
   };

@@ -3652,10 +3652,15 @@ function ingredientPreparationHelp(r,i,portions){
     return n+' '+(n===1?'lesson':'lessons');
   }
   function schoolCategories(){return `<div class="school-category-grid"><button class="school-category ${schoolFilter==='All'?'active':''}" type="button" data-action="school-filter" data-filter="All" aria-pressed="${schoolFilter==='All'}"><span class="school-category-icon">📚</span><strong>All skills</strong><small>${COOKING_SCHOOL_LESSONS.length} lessons</small></button>${SCHOOL_GROUPS.map(group=>{const count=COOKING_SCHOOL_LESSONS.filter(l=>schoolCategory(l)===group.name).length;return `<button type="button" class="school-category ${schoolFilter===group.name?'active':''}" data-action="school-filter" data-filter="${esc(group.name)}" aria-pressed="${schoolFilter===group.name}"><span class="school-category-icon">${group.icon}</span><strong>${esc(group.name)}</strong><small>${count} ${count===1?'lesson':'lessons'}</small></button>`}).join('')}</div>`;}
+  function schoolCategoryChooser(){
+    const initial=schoolFilter==='Browse'&&!schoolSearch.trim();
+    const name=schoolFilter==='All'?'All skills':schoolFilter==='Browse'?'All categories':schoolFilter;
+    return `<details class="school-category-chooser" id="school-category-chooser"${initial?' open':''}><summary><strong>${initial?'Browse skills':esc(name)}</strong><span>${initial?'Choose a category':'Change category'}</span></summary>${schoolCategories()}</details>`;
+  }
   function renderSchool(){
     return `${pageHead('','Cooking School','Find a skill and follow the illustrated guidance.')}
-      <div class="school-controls"><label class="search-box">${ic('search')}<input id="school-search" aria-label="Search Cooking School lessons" type="search" placeholder="Search skills or ingredients" value="${esc(schoolSearch)}"></label></div>
-      ${schoolCategories()}
+      <div class="school-controls"><label class="search-box">${ic('search')}<input id="school-search" aria-label="Search Cooking School lessons" type="search" placeholder="${schoolFilter==='Browse'||schoolFilter==='All'?'Search skills or ingredients':'Search this category'}" value="${esc(schoolSearch)}"></label></div>
+      <div id="school-category-controls">${schoolCategoryChooser()}</div>
       <div class="school-count" id="school-count" aria-live="polite">${schoolCountText()}</div>
       <div id="school-results">${schoolResults()}</div>
       <div class="school-disclaimer"><strong>Sources, not guesses.</strong> Lessons link to published guidance where available. Follow the recipe’s food-safety checks. Cooking results vary by equipment and ingredients. Check the food packaging and any allergy advice relevant to your household. This library does not certify food as safe or replace in-person tuition.</div>`;
@@ -4008,7 +4013,7 @@ function ingredientPreparationHelp(r,i,portions){
           const options=picker&&title==='Quick filters'?[...tabs,'Family']:tabs;
           return `<fieldset><legend>${title}</legend><div class="recipe-category-options">${options.map(categoryButton).join('')}</div></fieldset>`;
         }).join('')}</div>
-        ${picker?'':renderApplianceFilter()+renderNutritionSort()}
+        ${picker?'':renderApplianceFilter()+renderNutritionSort()+`<details class="simple-extra recipe-cost-info"><summary>About estimated costs</summary>${estimatedCostNote()}</details>`}
       </details>
     </div>`;
   }
@@ -4129,11 +4134,7 @@ function ingredientPreparationHelp(r,i,portions){
     return `${pageHead('','Recipes',`${RECIPES.length} recipes with step-by-step cooking guides.`)}
       <div class="recipe-browse-tools">
         <div class="filters-row">${renderRecipeSearch()}${renderRecipeCategories()}</div>
-        <details class="simple-extra recipe-browse-more"><summary>More to explore</summary><div class="recipe-browse-links">
-          ${btn('Drinks '+ic('arrow'),'browse-drinks','','btn btn-plain')}
-          ${btn('Cooking School '+ic('arrow'),'go-school','','btn btn-plain')}
-          <details><summary>About estimated costs</summary>${estimatedCostNote()}</details>
-        </div></details>
+        <div class="recipe-browse-links">${btn('Cooking School '+ic('arrow'),'go-school','','btn btn-plain')}</div>
       </div>
       <div id="drink-menu">${drinkTabs()}</div><div id="recipe-results" class="recipes-grid">${recipeResults()}</div>
       <div class="notice" style="margin-top:24px"><strong>Kitchen testing:</strong> The Kitchen-tested badge marks recipes cooked by a home tester. Open the recipe to see what was tested. Check food labels and dietary needs.</div>`;
@@ -6391,7 +6392,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       });
       return;
     }
-    if(act==='school-filter'){schoolFilter=schoolFilter===el.dataset.filter?'Browse':el.dataset.filter;render();return}
+    if(act==='school-filter'){schoolFilter=schoolFilter===el.dataset.filter?'Browse':el.dataset.filter;render();document.querySelector('#school-category-chooser>summary')?.focus();return}
     if(act==='browse-drinks'){
       selectedRecipeTabs.clear();selectedRecipeTabs.add('Drinks');search='';nutritionSort='';render();
       document.querySelector('.drink-tabs button')?.focus({preventScroll:true});return;
@@ -6542,7 +6543,13 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='reset'){if(confirm('Clear saved kitchen data on this browser? Active timers and alarm settings will stay as they are.')&&replaceSavedKitchen(defaultState())){pendingDay=null;selectedRecipeTabs.clear();search='';navigate('home');toast('Kitchen data cleared')}return}
   });
   document.addEventListener('input',e=>{
-    if(e.target.id==='school-search'){schoolSearch=e.target.value;updateSchoolResults();return;}
+    if(e.target.id==='school-search'){
+      const hadQuery=!!schoolSearch.trim();schoolSearch=e.target.value;
+      if(schoolFilter==='Browse'&&hadQuery!==!!schoolSearch.trim()){
+        const picker=document.getElementById('school-category-controls');if(picker)picker.innerHTML=schoolCategoryChooser();
+      }
+      updateSchoolResults();return;
+    }
     if(e.target.matches('[data-cook-actual]')){
       const index=Number(e.target.dataset.cookActual),item=cookReviewItems[index];
       if(item&&e.target.value.trim()&&Number.isFinite(Number(e.target.value))&&Number(e.target.value)>=0){item.used=Math.round(Number(e.target.value)*100)/100;updateCookReviewPreview()}

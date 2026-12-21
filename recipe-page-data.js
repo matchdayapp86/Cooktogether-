@@ -72,7 +72,7 @@
       const noun=[size,singular].filter(Boolean).join(' ');
       const plural=[size,name===singular?singular.replace(/([^ ]+)$/,(word)=>word==='leaf'?'leaves':/^(potato|tomato)$/.test(word)?word+'es':word+'s'):name].filter(Boolean).join(' ');
       const article=/^[aeiou]/i.test(noun)?'an':'a';
-      const fractions=[[1/2,'half'],[1/4,'a quarter of'],[3/4,'three quarters of'],[1/3,'a third of'],[2/3,'two thirds of'],[1/8,'an eighth of'],[3/8,'three eighths of'],[5/8,'five eighths of'],[7/8,'seven eighths of'],[1/6,'a sixth of'],[1/12,'a twelfth of']];
+      const fractions=[[1/2,'half'],[1/4,'a quarter of'],[3/4,'three quarters of'],[1/3,'a third of'],[2/3,'two thirds of'],[1/8,'an eighth of'],[3/8,'three eighths of'],[5/8,'five eighths of'],[7/8,'seven eighths of'],[1/5,'a fifth of'],[2/5,'two fifths of'],[3/5,'three fifths of'],[4/5,'four fifths of'],[1/6,'a sixth of'],[1/12,'a twelfth of']];
       const fraction=fractions.find(([value])=>Math.abs(qty-value)<.005);
       if(fraction)amount=fraction[1]+' '+article+' '+noun;
       else if(qty===1)amount='1 '+noun;

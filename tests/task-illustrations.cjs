@@ -4,8 +4,8 @@ const noop=()=>{};const element={innerHTML:'',style:{},classList:{add:noop,remov
 const s={console,window:{addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})},document:{addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null,getElementById:()=>element,body:element,createElement:()=>element},localStorage:{getItem:()=>null,setItem:noop},setInterval:noop,setTimeout:noop,clearInterval:noop,clearTimeout:noop, navigator:{},location:{},URL,Date};s.window.window=s.window;vm.createContext(s);
 for(const n of ['assets/techniques/catalog.js','assets/techniques/catalog-extra.js','illustration-ui.js','illustration-action-matching.js','illustration-task-matching.js'])vm.runInContext(fs.readFileSync(n,'utf8'),s);
 s.CookIllustrations=s.window.CookIllustrations;
-for(const file of ['recipe-catalogue.js','recipe-appliances.js','recipe-page-data.js','app.js']) {
- vm.runInContext(fs.readFileSync(file,'utf8').replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,renderPrep:prepDisplay,school:schoolResults,tonight:renderTonight,setPortions:n=>guideServings=n}; return; const initial=location.hash.slice(1);`),s);
+for(const file of Array.from(fs.readFileSync('index.html','utf8').matchAll(/<script src="([^?"]+)/g),m=>m[1]).filter(n=>!n.includes('illustration')&&!n.includes('assets/techniques'))) {
+ vm.runInContext(fs.readFileSync(file,'utf8').replace('const initial=location.hash.slice(1);', `window.testApi={recipes:RECIPES,tasks:guideTasks,render:renderBeginnerTask,renderPrep:prepDisplay,school:()=>{schoolFilter='All';return schoolResults()},tonight:renderTonight,setPortions:n=>guideServings=n}; return; const initial=location.hash.slice(1);`),s);
 }
 const assert=require('node:assert/strict');
 const api=s.window.testApi, illustrations=s.window.CookIllustrations;
@@ -21,21 +21,21 @@ assert.match(api.tonight(),/class="tonight-pantry-note"[^>]*>[^<]*quantities sav
 const cases=[
  ['chicken-katsu-rice',9,['chicken-slice-cooked']],
  ['chicken-roast',1,['potato-prep','carrot-batons']],
- ['chicken-fajitas',2,['slice-onion','pepper-strips']],
+ ['chicken-fajitas',2,['pepper-strips','slice-onion']],
  ['beef-pepper-skillet',2,['pepper-strips','slice-onion','ginger-grate','garlic']],
  ['pesto-chicken',5,['chicken-cube']],
  ['halloumi-couscous',1,['courgette-half-moons','pepper-prep','pepper-dice']],
  ['halloumi-couscous',7,['halloumi-slice']],
  ['lamb-aubergine-rice',0,['aubergine-cube']],
  ['beef-pepper-skillet',6,['beef-strips']],
- ['sweet-potato-enchiladas',1,['potato-prep']],
+ ['sweet-potato-enchiladas',1,['sweet-potato-dice']],
  ['spinach-mushroom-gnocchi',0,['mushroom-slice']],
  ['pork-apple-meatballs',8,['apple-dice']],
  ['smoky-tofu-peanut-noodles',0,['tofu-cube']],
  ['lunch-chicken-pepper-wraps',8,['chicken-strips']],
  ['lunch-cheddar-tomato-toasties',0,['grate']],
  ['lunch-cheddar-tomato-toasties',1,['tomato-slice']],
- ['lunch-hummus-crunch-pittas',4,['cucumber-quarter']],
+ ['lunch-hummus-crunch-pittas',5,['cucumber-quarter']],
  ['lunch-egg-cress-sandwiches',4,['boiled-egg-peel']],
  ['lunch-jackets-beans-cheese',5,['grate']]
 ];
@@ -47,6 +47,7 @@ for(const portions of [2,4,6]){
   assert.deepEqual([...illustrations.selectTask(instruction,{recipeId:id,taskIndex:index})],keys,id);
   assert(keys.some(key=>illustrations.imageSrc(key)),id+' has an approved guide');
   for(const key of keys.filter(key=>illustrations.imageSrc(key)))assert(output.includes('data-illustration="'+key+'"'),id+' '+key+' at '+portions+' portions');
+  if(id==='chicken-fajitas')assert(output.includes('data-illustration="onion-halves"'),'Updated onion halving action must also have its own illustration');
   // Reordering a task preserves its illustrations; a new instruction cannot inherit them.
   assert.deepEqual([...illustrations.selectTask(instruction,{recipeId:id,taskIndex:999})],keys);
   assert.equal(illustrations.render(illustrations.selectTask('Add the already prepared ingredients.',{recipeId:id,taskIndex:index})), '');

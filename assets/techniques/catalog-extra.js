@@ -1912,3 +1912,38 @@ Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
   "corned-beef-cubes": "corned-beef-cubes-realistic",
   "baby-potato-quarters": "baby-potato-quarters-realistic"
 });
+
+/* Visually reviewed cooking examples. They demonstrate technique, not a
+ * particular recipe's ingredient list or doneness. */
+Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
+  simmer:'simmer-realistic',soften:'soften-realistic',mash:'mash-realistic',spinach:'spinach-realistic'
+});
+Object.assign(window.COOK_ILLUSTRATIONS.simmer,{
+  steps:['Bring the liquid just up to bubbling','Turn the heat down so small bubbles break the surface slowly','Stir and use the lid as the recipe directs'],
+  note:'The photo uses tomato sauce as an example. A gentle simmer has occasional small bubbles, not a vigorous rolling boil.'
+});
+Object.assign(window.COOK_ILLUSTRATIONS.soften,{
+  title:'Soften vegetables (onion example)',
+  steps:['Add the prepared vegetables to the pan','Stir regularly across the base over the heat in the recipe','Stop when the vegetables reach the stated texture'],
+  note:'The photo shows diced onion becoming translucent without browning. Follow the recipe if it calls for deeper colour.'
+});
+Object.assign(window.COOK_ILLUSTRATIONS.mash,{
+  note:'The photo shows boiled potato being mashed, before it is fully smooth. Follow the recipe for butter or milk; do not use a blade blender.'
+});
+Object.assign(window.COOK_ILLUSTRATIONS.spinach,{
+  note:'The photo shows the leaves shrinking and turning soft and glossy. Your recipe may wilt them directly in a sauce or soup.'
+});
+
+// Distinguish the first cut (halving) from the second cut (quartering).
+// New filenames also invalidate the previously cached visuals.
+Object.assign(window.COOK_ILLUSTRATION_IMAGES,{
+  'baby-potato-quarters':'baby-potato-quarters-v2-realistic',
+  'parsnip-half-moons':'parsnip-half-moons-v2-realistic'
+});
+window.COOK_ILLUSTRATION_ACTION_IMAGES['parsnip-half-moons']=['parsnip-half-moons-v2-action'];
+window.COOK_ILLUSTRATION_ACTION_IMAGES['baby-potato-quarters']=['baby-potato-halves-action','baby-potato-quarter-action'];
+Object.assign(window.COOK_ILLUSTRATION_STAGE_LABELS,{
+  'baby-potato-halves-action':'Cut the whole potato in half',
+  'baby-potato-quarter-action':'Set each half flat-side down and cut it into two quarters',
+  'parsnip-half-moons-v2-action':'Halve lengthways; slice across with the flat side down'
+});

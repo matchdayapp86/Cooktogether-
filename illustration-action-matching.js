@@ -385,7 +385,9 @@
    if(action('lemons?|limes?','halve|cut|squeeze','squeeze|juice')||action('lemons?|limes?','halve|cut',null)&&has(text,'squeeze|juice'))add('citrus-juice');
    if(action('(?:red |yellow |green |bell )?peppers?','halve|cut','halve|half|halves')&&has(text,'stalk to tip|scoop out the seeds')&&!has(text,'dice|strips?'))add('pepper-stuffed-halves',['pepper-prep']);
    if(action('sausages?','cut|slice','bite.size|pieces|rounds?|coins?')&&!/\b(?:cooked|ready.to.eat) sausages?\b/.test(text+' '+ingredient))add('sausage-pieces');
-   if(action('(?:braising |rump |sirloin )?steak|(?:fully thawed )?brisket','cut|dice','cubes?|pieces|chunks?')&&!has(text,'cooked|strips?'))add('beef-cubes',['beef-strips']);
+   // Bare steak is ambiguous; explicit lamb leg steak, pork steak and turkey
+   // steak must never acquire a beef illustration.
+   if(action('(?:braising |rump |sirloin )?steak|(?:fully thawed )?brisket','cut|dice','cubes?|pieces|chunks?')&&!has(text,'cooked|strips?')&&!has(ingredient||text,'lamb|pork|turkey|chicken'))add('beef-cubes',['beef-strips']);
    return [...new Set(keys)];
  };
 })();
@@ -434,5 +436,16 @@
       if(/\bbutter\b/.test(i)&&/\bcut into (?:small )?(?:pieces|cubes)\b/.test(s))add('butter-cubes');
     }
     return [...new Set(keys)].filter(k=>k!=='beans-drain-rinse');
+  };
+})();
+
+
+// Get Ready shows ingredient preparation, not pictures for later pan actions.
+(() => {
+  const api=window.CookIllustrations,previous=api.select;
+  const cooking=new Set(['simmer','soften','mash','spinach']);
+  api.select=function(instruction,context={}){
+    const keys=previous(instruction,context);
+    return context.ingredient?keys.filter(key=>!cooking.has(key)):keys;
   };
 })();

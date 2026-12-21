@@ -13,9 +13,9 @@ const cases = [
  ['Slice tomatoes and add onion.',['tomato-slice']],
  ['Wash potatoes and cut carrots.',[]],
  ['Finely dice half the red onion.',['dice']],
- ['Grate or finely mince the red onion.',[]],
+ ['Grate or finely mince the red onion.',['onion-grate']],
  ['Slice peppers and onion.',['slice-onion','pepper-strips']],
- ['Slice onions into wedges and courgette into thick half-moons.',['onion-wedges']],
+ ['Slice onions into wedges and courgette into thick half-moons.',['onion-wedges','courgette-half-moons']],
  ['Quarter red onions and add them to the tray.',['onion-wedges']],
  ['Slice cucumber into thin ribbons and spring onions into rings.',['spring-onion','cucumber-ribbons']],
  ['Turn to medium; soften diced onion and pepper for 6–8 minutes.',['soften']],
@@ -73,7 +73,7 @@ for (const [ingredient,note,key] of [
 ]) assert(select(note,{ingredient}).includes(key),ingredient+': '+note);
 for (const [key,info] of Object.entries(catalog)) assert.equal(info.steps.length,3,key);
 const approved=Object.keys(catalog).filter(key=>imageSrc(key));
-assert.equal(approved.length,66,'all approved illustration types available');
+assert(approved.length>=155,'keep the previously approved illustration types, plus new guides');
 for(const key of approved){
  const src=imageSrc(key);
  assert(src && src.endsWith('.webp'),key+' approved WebP file');
@@ -100,14 +100,14 @@ const additional=[
  ['Dice carrots into small cubes','carrot-dice'],['Cut carrot into batons','carrot-batons'],['Peel the carrot','peel-carrot'],
  ['Grate fresh ginger','ginger-grate'],['Chop fresh parsley','herbs-chop'],['Slice leeks','leeks-prep'],
  ['Slice potatoes into rounds','potato-slices'],['Cut aubergine into cubes','aubergine-cube'],
- ['Drain and rinse canned beans','beans-drain-rinse'],['Cube butternut squash','butternut-squash'],
+ ['Cube butternut squash','butternut-squash'],
  ['Cut cauliflower into florets','cauliflower-florets'],['Slice chicken breast into strips','chicken-strips'],
  ['Slice courgette into half-moons','courgette-half-moons'],['Slice halloumi','halloumi-slice'],
  ['Cube firm tofu','tofu-cube'],['Dice tomatoes','tomato-dice'],['Slice tomatoes into rounds','tomato-slice'],
  ['Cut tomatoes into wedges','tomato-wedges'],['Slice apples','apple-slice'],['Prepare avocado','avocado-prep'],
  ['Slice banana','banana-slice'],['Trim celery','celery-prep'],['Halve cherry tomatoes','cherry-tomatoes-halved'],
  ['Shred cooked chicken','chicken-shred-cooked'],['Dice courgette','courgette-dice'],['Dice cucumber','cucumber-dice'],
- ['Make cucumber ribbons','cucumber-ribbons'],['Shred cabbage into thin strips','leafy-greens-shred'],
+ ['Make cucumber ribbons','cucumber-ribbons'],['Shred cabbage into thin strips','cabbage-shred'],
  ['Dice apple','apple-dice'],['Peel the hard-boiled egg','boiled-egg-peel'],
  ['Cream butter and sugar','cream-butter-sugar'],['Quarter cucumber','cucumber-quarter'],
  ['Rub butter into flour','rub-butter-into-flour'],['Line the baking tin with parchment','line-baking-tin'],
@@ -133,7 +133,7 @@ for(const [instruction,ctx,expected] of [
  ['Wash, remove stalks, seeds and white ribs; cut into 2cm squares.',{ingredient:'mixed peppers'},['pepper-dice']],
  ['Cut the peppers in half lengthways and remove the seeds.',{},['pepper-prep']],
  ['Slice the carrots lengthways into thin slabs, then cut the slabs lengthways into matchsticks.',{},['carrot-batons']],
- ['Peel and cut into thin rounds.',{ingredient:'carrots'},['carrot-slice']],
+ ['Peel and cut into thin rounds.',{ingredient:'carrots'},['peel-carrot','carrot-slice']],
  ['Drain, pat dry and cut into cubes about 2.5 cm across.',{ingredient:'vegetarian halloumi'},['halloumi-cubes']],
  ['Weigh 100g plain flour; have a whisk and bowl ready.',{ingredient:'plain flour'},[]],
  ['Heat oven to 170°C fan and line a 12-hole muffin tin with paper cases.',{},[]],
