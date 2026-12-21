@@ -57,10 +57,10 @@
       else if(act('dice|cube','courgettes?|zucchinis?')||(act('cut|chop','courgettes?|zucchinis?')&&fmt('cubes?|diced'))) add('courgette-dice');
       if(act('slice|cut','halloumi')) add('halloumi-slice');
       if((act('dice|cube','(?:firm |extra.firm )?tofu')||(act('cut','(?:firm |extra.firm )?tofu')&&fmt('cubes?|chunks?')))&&!has(clause+' '+ingredient,'silken'))add('tofu-cube');
-      if((act('dice|chop','(?:fresh |large |cherry )?tomatoes?')||(act('cut','tomatoes?')&&fmt('cubes?|dice')))&&!has(clause+' '+ingredient,'tinned|canned|passata')) add('tomato-dice');
-      else if(act('halve|cut','cherry tomatoes?')&&fmt('half|halves|halve')) add('cherry-tomatoes-halved');
-      else if(act('cut|slice','(?:fresh |large )?tomatoes?')&&fmt('wedges?'))add('tomato-wedges');
-      else if(act('slice|cut','tomatoes?')&&fmt('slice|slices?|rounds?')&&!fmt('wedges?|cubes?|diced|cherry'))add('tomato-slice');
+      if((act('dice|chop','(?:fresh |large |cherry )?tomato(?:es)?')||(act('cut','tomato(?:es)?')&&fmt('cubes?|dice')))&&!has(clause+' '+ingredient,'tinned|canned|passata')) add('tomato-dice');
+      else if(act('halve|cut','cherry tomato(?:es)?')&&fmt('half|halves|halve')) add('cherry-tomatoes-halved');
+      else if(act('cut|slice','(?:fresh |large )?tomato(?:es)?')&&fmt('wedges?'))add('tomato-wedges');
+      else if(act('slice|cut','tomato(?:es)?')&&fmt('slice|slices?|rounds?')&&!fmt('wedges?|cubes?|diced|cherry'))add('tomato-slice');
       if(act('dice|cube','apples?')||(act('cut','apples?')&&fmt('cubes?|dice')))add('apple-dice');
       else if(act('slice|cut','apples?')&&fmt('slices?|wedges?')) add('apple-slice');
       if(act('prepare|halve|slice|cut|peel','avocados?')&&!prepared.test(clause))add('avocado-prep');
@@ -175,7 +175,7 @@
       if (act('cube|dice|cut','bread') && fmt('cube|cubes?|dice') && !fmt('slices? or cubes?|cubes? or slices?|when instructed')) add('bread-cubes');
       if (act('dice|cube|cut','parsnips?') && fmt('dice|cube|cubes?')) add('parsnip-dice');
       if (act('hollow|scoop|halve|cut','courgettes?|zucchinis?') && fmt('hollow|scoop|boats?')) add('courgette-boats');
-      if (act('halve|cut','(?:large |fresh )?tomatoes?') && fmt('halve|half|halves') && !has(ingredient+' '+clause,'cherry|tinned|canned|wedges?|dice|strips?')) {add('tomato-halves');drop('tomato-slice');}
+      if (act('halve|cut','(?:large |fresh )?tomato(?:es)?') && fmt('halve|half|halves') && !has(ingredient+' '+clause,'cherry|tinned|canned|wedges?|dice|strips?')) {add('tomato-halves');drop('tomato-slice');}
       if (act('tear','mozzarella')) add('mozzarella-tear');
       else if (act('slice','mozzarella')) add('mozzarella-slice');
       if (act('halve|cut','(?:baking|jacket) potatoes?') && fmt('halve|half|halves') && !fmt('cooked|baked|wedges?')) {add('baking-potato-halves');drop('potato-prep');}
@@ -190,8 +190,8 @@
       if (act('cut|slice','parsnips?') && fmt('half.moons?')) {add('parsnip-half-moons');drop('parsnip-dice');}
       if (act('halve|cut','(?:pitted |green |black )?olives?') && fmt('halve|half|halves') && !fmt('slices?|dice')) add('olive-halves');
       if (act('halve|cut','dried apricots?') && fmt('halve|half|halves')) add('apricot-halves');
-      if (act('quarter|cut','cherry tomatoes?') && fmt('quarter|quarters?')) {add('cherry-tomato-quarters');drop('cherry-tomatoes-halved');}
-      else if (act('halve|slice|cut','cherry tomatoes?') && fmt('halve|half|halves') && !fmt('dice|quarters?')) {add('cherry-tomatoes-halved');drop('tomato-halves');drop('tomato-slice');}
+      if (act('quarter|cut','cherry tomato(?:es)?') && fmt('quarter|quarters?')) {add('cherry-tomato-quarters');drop('cherry-tomatoes-halved');}
+      else if (act('halve|slice|cut','cherry tomato(?:es)?') && fmt('halve|half|halves') && !fmt('dice|quarters?')) {add('cherry-tomatoes-halved');drop('tomato-halves');drop('tomato-slice');}
       if (act('dice|cube|cut','chorizo') && fmt('dice|cube|cubes?') && has(text+' '+ingredient,'ready.to.eat|cured')) add('chorizo-dice');
       else if (act('slice','chorizo') && has(text+' '+ingredient,'ready.to.eat|cured')) add('chorizo-slice');
       if (act('slice|cut','(?:ripe )?peaches?|peach') && fmt('thinly|slices?|slice|wedges?') && !fmt('dice|cubes?')) add('peach-slice');
@@ -221,7 +221,7 @@
  const normalize=s=>String(s||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[–—]/g,'-');
  const directions=/\b(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim)\b/;
  const startAction=/^(?:(?:first|carefully|finely|roughly|thinly|evenly|coarsely|gently|now)\s+)*(?:cut|chop|dice|mince|slice|baton|halve|quarter|peel|grate|trim|wash|rinse)\b/;
- const foodPatterns={onion:'(?:red |brown |white |yellow )?onions?',carrot:'carrots?',pepper:'(?:red |yellow |green |bell |mixed )?peppers?',potato:'(?:(?:baby|new|baking|jacket|sweet) )?potato(?:es)?',cucumber:'cucumbers?',tomato:'(?:cherry |fresh |large )?tomatoes?',mushroom:'mushrooms?',garlic:'garlic(?: cloves?)?',courgette:'courgettes?',apple:'apples?',parsnip:'parsnips?',chicken:'chicken(?: breasts?| thighs?| fillets?)?',leek:'leeks?'};
+ const foodPatterns={onion:'(?:red |brown |white |yellow )?onions?',carrot:'carrots?',pepper:'(?:red |yellow |green |bell |mixed )?peppers?',potato:'(?:(?:baby|new|baking|jacket|sweet) )?potato(?:es)?',cucumber:'cucumbers?',tomato:'(?:cherry |fresh |large )?tomato(?:es)?',mushroom:'mushrooms?',garlic:'garlic(?: cloves?)?',courgette:'courgettes?',apple:'apples?',parsnip:'parsnips?',chicken:'chicken(?: breasts?| thighs?| fillets?)?',leek:'leeks?'};
  const onionKeys=['onion-halves','dice','slice-onion','onion-wedges','onion-grate'];
  const carrotKeys=['peel-carrot','carrot-slice','carrot-batons','carrot-dice','carrot-grate'];
  const excluded=/\b(?:already|pre[- ]?(?:cut|chopped|diced|sliced)|ready[- ]?(?:cut|chopped|diced|sliced)|do not|don't|no need to)\b/;
@@ -378,7 +378,7 @@
    if(action('courgettes?|zucchinis?','halve|cut','lengthways|lengthwise')&&!has(text,'scoop|hollow|boats?|chunks?|pieces|half.moons?|cubes?'))add('courgette-halves',['courgette-boats','courgette-chunks']);
    // Existing guides: accept exact everyday synonyms and quantified food names.
    if(action('parmesan|cheddar|cheese','grate',null))add('grate');
-   if(action('cherry tomatoes?','halve|cut','halve|half|halves'))add('cherry-tomatoes-halved',['tomato-halves','tomato-dice']);
+   if(action('cherry tomato(?:es)?','halve|cut','halve|half|halves'))add('cherry-tomatoes-halved',['tomato-halves','tomato-dice']);
    if(action('(?:cold )?butter','cut|dice|cube','cubes?|dice'))add('butter-cubes');
    if(action('(?:fresh )?ginger','peel|grate','grate'))add('ginger-grate',['grate']);
    if(action('lemons?|limes?|(?:green |yellow )?(?:lemon|lime) skin','grate|zest','grate|zest|skin'))add('citrus-zest');

@@ -61,3 +61,10 @@ Added matching Cooking School lessons and new WebP artwork for citrus zest, citr
 Outstanding: additional distinct prep techniques need artwork, including garlic grating and pressing, onion and apple grating, slicing cabbage, washing leaves/produce, draining sweetcorn and tuna, citrus wedges, halving strawberries and tomatoes, and meatball shaping. Routine weighing, counting, refrigeration and notes that describe no action should not get misleading prep pictures. Verify remaining unmatched notes and appliance/portion variants, then manually check mobile placement. No claim of full prep coverage is made.
 
 The illustration matcher tests, task placement tests and catalogue render checks pass (66 exposed approved guides, 1,398 rendered references across the catalogue). The new guides have caption/three-step text in the shared catalogue, with recipe-specific instructions taking precedence.
+
+
+## 21 December 2026 — cut geometry and wording spot audit
+
+Visually inspected 40 current halving, quartering, wedge, baton and carrot-plank image files (20 halving files including the reported mushroom artwork, and 20 related-cut files). Four halving action illustrations depicted a blade entering an already halved ingredient, effectively quartering or slicing it. Replaced mushroom, aubergine, courgette and large tomato action artwork with visually checked images showing a whole ingredient being cut centrally, with two completed halves alongside. The courgette is trimmed, and the tomato stalk removed, as the written steps specify. Retained the distinct approved carrot plank and baton artwork and the separate tomato finished-result card.
+
+Corrected action matching for singular tomato as well as plural tomatoes, including cherry tomato. Added and ran `node tests/halving-illustrations.cjs`: 18 exact-action selection checks and four halving file/render-reference checks passed locally. This is a targeted visual and matching audit; the remaining illustrations, every recipe placement, and mobile layouts still require review. The automated checks do not assess artwork geometry or hand safety; review those visually before any image is approved.
