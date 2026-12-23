@@ -21203,7 +21203,7 @@ window.COOK_RECIPES = [
     "servings": 4,
     "cost": 0,
     "costStatus": "Not priced",
-    "description": "Mash leaves texture while helping the beans stay inside the crisp wrap.",
+    "description": "Roughly mashing the beans helps the filling hold together while keeping some texture inside the crisp wrap.",
     "tags": [
       "Lunch",
       "Vegetarian",
@@ -21218,21 +21218,21 @@ window.COOK_RECIPES = [
       [
         "black-beans",
         "Black beans, canned",
-        2.0,
+        2,
         "tins",
         "Cupboard"
       ],
       [
         "cheddar",
         "Cheddar cheese",
-        120.0,
+        120,
         "g",
         "Chilled"
       ],
       [
         "spring-onions",
         "Spring onions",
-        4.0,
+        4,
         "whole",
         "Fresh produce"
       ],
@@ -21246,49 +21246,49 @@ window.COOK_RECIPES = [
       [
         "smoked-paprika",
         "Smoked paprika",
-        1.0,
+        1,
         "tsp",
         "Cupboard"
       ],
       [
         "tortillas",
         "Large flour tortillas",
-        4.0,
+        4,
         "whole",
         "Bakery"
       ],
       [
         "plain-yoghurt",
         "Plain yoghurt",
-        120.0,
+        120,
         "g",
         "Chilled"
       ],
       [
         "lime",
         "Lime",
-        1.0,
+        1,
         "whole",
         "Fresh produce"
       ]
     ],
     "steps": [
-      "Mix mashed beans, cheese, spring onions, cumin and paprika. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Fill the wraps.",
-      "Spread an equal share of the filling over half of each tortilla, then fold the empty half over.",
-      "Heat a dry non-stick frying pan over low-medium heat. Cook one or two folded tortillas at a time for 3–4 minutes each side until golden and the cheese melts. Reduce heat if the wrap browns before the centre heats.",
-      "Cut into wedges and serve with yoghurt and lime. Repeat for the remaining wraps."
+      "If you haven't already done the prep, drain, rinse and roughly mash the black beans in a mixing bowl. Mix the roughly mashed black beans, grated cheddar, sliced spring onions, cumin and paprika in the mixing bowl. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
+      "Spread an equal share of the filling over half of each tortilla, leaving a small border at the edge. Fold the empty half over and press lightly.",
+      "Heat a dry non-stick frying pan over low-medium heat. Cook one or two folded tortillas at a time for 3–4 minutes on each side, using a wide spatula to turn them. Repeat for any remaining folded tortillas. If the tortilla browns before the filling is hot and the cheese has melted, turn the heat down and cook a little longer. Transfer each cooked wrap to a clean plate.",
+      "Cut the cooked quesadillas into wedges and serve with the yoghurt and lime wedges."
     ],
     "prep": {
-      "black-beans": "Drain and rinse the listed number of 400g tins (about 240g drained per tin).",
+      "black-beans": "Drain and rinse the listed number of 400g tins (about 240g drained per tin). Tip the beans into a mixing bowl and roughly mash with a fork or potato masher, leaving a few small pieces for texture.",
       "cheddar": "Grate vegetarian cheddar.",
       "spring-onions": "Trim and finely slice.",
       "ground-cumin": "Measure the amount shown in your ingredients list.",
       "smoked-paprika": "Measure the amount shown in your ingredients list.",
-      "tortillas": "Measure the amount shown in your ingredients list.",
+      "tortillas": "Count out the number of tortillas shown. Keep them covered until you fill them.",
       "plain-yoghurt": "Measure the amount shown in your ingredients list.",
       "lime": "Cut into wedges."
     },
-    "flavour": "Mash leaves texture while helping the beans stay inside the crisp wrap.",
+    "flavour": "Roughly mashing the beans helps the filling hold together while keeping some texture inside the crisp wrap.",
     "family": "Use the portions selector for ingredients. For larger quantities, use extra pans or trays rather than crowding; cooking may take longer.",
     "reviewStatus": "Published method checked — adapted development recipe; kitchen test pending",
     "reference": "https://www.bbcgoodfood.com/recipes/cheesy-black-bean-quesadillas",
@@ -21309,15 +21309,15 @@ window.COOK_RECIPES = [
       "https://www.bbcgoodfood.com/recipes/cheesy-black-bean-quesadillas"
     ],
     "methodBeforeBeginner": [
-      "Mix mashed beans, cheese, spring onions, cumin and paprika. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Fill the wraps.",
-      "Spread an equal share of the filling over half of each tortilla, then fold the empty half over.",
-      "Heat a dry non-stick frying pan over low-medium heat. Cook one or two folded tortillas at a time for 3–4 minutes each side until golden and the cheese melts. Reduce heat if the wrap browns before the centre heats.",
-      "Cut into wedges and serve with yoghurt and lime. Repeat for the remaining wraps."
+      "If you haven't already done the prep, drain, rinse and roughly mash the black beans in a mixing bowl. Mix the roughly mashed black beans, grated cheddar, sliced spring onions, cumin and paprika in the mixing bowl. Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more.",
+      "Spread an equal share of the filling over half of each tortilla, leaving a small border at the edge. Fold the empty half over and press lightly.",
+      "Heat a dry non-stick frying pan over low-medium heat. Cook one or two folded tortillas at a time for 3–4 minutes on each side, using a wide spatula to turn them. Repeat for any remaining folded tortillas. If the tortilla browns before the filling is hot and the cheese has melted, turn the heat down and cook a little longer. Transfer each cooked wrap to a clean plate.",
+      "Cut the cooked quesadillas into wedges and serve with the yoghurt and lime wedges."
     ],
     "instructionVersion": 29,
     "beginnerTasks": [
       {
-        "title": "Mix mashed beans, cheese, spring onions, cumin and paprika",
+        "title": "Mix the bean and cheese filling",
         "uses": [
           "black-beans",
           "cheddar",
@@ -21328,14 +21328,13 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "The roughly mashed beans, cheese, spring onions and spices are evenly mixed.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Large spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Mix mashed beans, cheese, spring onions, cumin and paprika."
+        "instructions": "Mix the roughly mashed black beans, grated cheddar, sliced spring onions, cumin and paprika in the mixing bowl."
       },
       {
         "title": "Taste the filling and adjust the salt or pepper",
@@ -21343,41 +21342,41 @@ window.COOK_RECIPES = [
           "black-beans",
           "cheddar",
           "spring-onions",
-          "ground-cumin"
+          "ground-cumin",
+          "smoked-paprika"
         ],
         "skills": [
           "taste"
         ],
-        "check": "The flavour is balanced to your taste and the food is safely cooked.",
+        "check": "The seasoning is to your taste.",
         "tools": [
+          "Mixing bowl",
           "Clean tasting spoon"
         ],
         "sourceStage": 0,
-        "instructions": "Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more. Fill the wraps."
+        "instructions": "Taste with a clean spoon. Add one small pinch of salt if needed, or a small pinch of ground black pepper for a little warmth. Stir and taste again before adding more."
       },
       {
-        "title": "Spread an equal share of the filling over half of each…",
-        "uses": [],
+        "title": "Fill and fold the tortillas",
+        "uses": [
+          "tortillas"
+        ],
         "skills": [
           "mix"
         ],
-        "check": "Ingredients are evenly distributed or coated.",
+        "check": "Each tortilla is evenly filled, folded and has a small gap at the edge.",
         "tools": [
-          "Bowl or pan",
-          "Large spoon",
-          "Heatproof spoon or spatula"
+          "Mixing bowl",
+          "Large spoon"
         ],
         "sourceStage": 1,
-        "instructions": "Spread an equal share of the filling over half of each tortilla, then fold the empty half over."
+        "instructions": "Spread an equal share of the filling over half of each tortilla, leaving a small border at the edge. Fold the empty half over and press lightly."
       },
       {
         "title": "Heat a dry non-stick frying pan over low-medium heat",
-        "uses": [
-          "cheddar",
-          "tortillas"
-        ],
+        "uses": [],
         "skills": [],
-        "check": "The ingredients are added or combined as stated here. Continue with the next cooking action; this is not a final doneness check.",
+        "check": "The dry pan is ready over low-medium heat.",
         "tools": [
           "Non-stick frying pan"
         ],
@@ -21385,51 +21384,50 @@ window.COOK_RECIPES = [
         "instructions": "Heat a dry non-stick frying pan over low-medium heat."
       },
       {
-        "title": "Cook one or two folded tortillas at a time for 3–4 minutes…",
+        "title": "Toast the folded tortillas",
         "uses": [
           "cheddar",
           "tortillas"
         ],
         "skills": [],
-        "check": "Check that golden and the cheese melts.",
+        "check": "Both sides are golden, the filling is hot and the cheese has melted.",
         "tools": [
           "Non-stick frying pan",
-          "Heatproof spoon or spatula"
+          "Wide spatula"
         ],
         "sourceStage": 2,
-        "instructions": "Cook one or two folded tortillas at a time for 3–4 minutes each side until golden and the cheese melts."
+        "instructions": "Cook one or two folded tortillas at a time for 3–4 minutes on each side, using a wide spatula to turn them. Repeat for any remaining folded tortillas."
       },
       {
-        "title": "Reduce heat if the wrap browns before the centre heats",
+        "title": "Check the filling and transfer to a plate",
         "uses": [
-          "cheddar",
           "tortillas"
         ],
-        "skills": [
-          "reduce"
-        ],
-        "check": "The sauce is thicker and clings as the recipe describes, without burnt patches.",
+        "skills": [],
+        "check": "All the quesadillas are golden with hot filling and melted cheese.",
         "tools": [
           "Non-stick frying pan",
-          "Heatproof spoon"
+          "Wide spatula",
+          "Clean plate"
         ],
         "sourceStage": 2,
-        "instructions": "Reduce heat if the wrap browns before the centre heats."
+        "instructions": "If the tortilla browns before the filling is hot and the cheese has melted, turn the heat down and cook a little longer. Transfer each cooked wrap to a clean plate."
       },
       {
-        "title": "Cut into wedges and serve with yoghurt and lime",
+        "title": "Cut into wedges and serve",
         "uses": [
           "plain-yoghurt",
           "lime"
         ],
         "skills": [],
-        "check": "The food has the cut and size stated here and is ready for the next action.",
+        "check": "The cooked quesadillas are cut into wedges and ready to serve with yoghurt and lime.",
         "tools": [
-          "Non-slip board and knife",
-          "Clean serving spoon"
+          "Clean chopping board",
+          "Knife",
+          "Serving plates"
         ],
         "sourceStage": 3,
-        "instructions": "Cut into wedges and serve with yoghurt and lime. Repeat for the remaining wraps."
+        "instructions": "Cut the cooked quesadillas into wedges and serve with the yoghurt and lime wedges."
       }
     ]
   },

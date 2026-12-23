@@ -46,6 +46,15 @@
     task('Fill and roll the wraps','tortillas chicken-breast lettuce cucumber mayonnaise','Spread the garlic mayo down the middle of each wrap. Add lettuce, cucumber and the chicken you cooked. Fold the bottom up, fold the sides in and roll. Serve immediately. If packing for later, first cool the chicken promptly in the fridge and keep the assembled wrap chilled.','Wraps are snug and ready to serve.',['Spoon'])
   ]});
   chickenRecipe('chicken-cheddar-quesadillas',220,35);
+  {const r=get('chicken-cheddar-quesadillas');if(r){
+    const stage=r.beginnerTasks.find(t=>t.instructions.includes('Mix the shredded chicken'));
+    if(stage){
+      stage.instructions=stage.instructions.replace('Mix the shredded chicken with the spring onion and paprika.', 'Mix the cooked chicken strips with the sliced spring onions and paprika in a clean bowl.');
+      stage.tools=['Clean mixing bowl','Spoon'];
+      r.steps[stage.sourceStage]=stage.instructions;
+      r.methodBeforeBeginner=[...r.steps];
+    }
+  }}
   chickenRecipe('lunch-chicken-pesto-spinach-toasties',160,30);
   chickenRecipe('lunch-coronation-chicken-sandwiches',540,40,{cool:true,steps:[
     task('Make the coronation dressing','mayonnaise curry-powder mango-chutney','Mix mayonnaise, mild curry powder and mango chutney in a bowl. Taste with a clean spoon.','The dressing is smooth and balanced.',['Bowl','Spoon']),

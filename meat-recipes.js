@@ -91,6 +91,23 @@
           : 'Keep chilled until the cooking task. Use separate equipment and wash your hands after handling.';
       }
     }
+    // Do not assume an egg has already been beaten when the prep only lists a quantity.
+    if (prep.eggs === 'Measure the amount shown and set it aside until the task that uses it.') {
+      const eggStage = tasks.findIndex(stage => stage.uses.includes('eggs') && /\bbeaten eggs?\b/i.test(stage.instructions));
+      if (eggStage >= 0 && !tasks.slice(0, eggStage).some(stage => /\b(?:beat|whisk)\b.*\beggs?\b/i.test(stage.instructions))) {
+        prep.eggs = 'Count out the eggs shown. Keep them in their shells until the cooking step that asks you to beat them.';
+        tasks = tasks.map((stage, i) => {
+          if (i !== eggStage) return stage;
+          const shallow = stage.tools.some(tool => /shallow dishes/i.test(tool));
+          const bowl = stage.tools.some(tool => /bowl/i.test(tool));
+          const dish = shallow ? 'one of the shallow dishes' : bowl ? 'the clean bowl' : 'a clean small bowl';
+          const tools = [...stage.tools];
+          if (!shallow && !bowl) tools.push('Small bowl');
+          if (!tools.some(tool => /fork/i.test(tool))) tools.push('Fork');
+          return {...stage, tools, instructions: 'Crack the eggs into '+dish+' and beat with a fork until the yolks and whites are evenly mixed. Wash your hands after handling the shells. '+stage.instructions};
+        });
+      }
+    }
     const allergens = [...new Set(ingredients.flatMap(([key]) => allergensByIngredient[key]?.split(', ') || []))];
     const [emoji,theme] = appearances[category];
     const beginnerTasks = tasks.map((stage, sourceStage) => ({...stage, sourceStage, ...(['rosemary-lamb-steaks-mash','peppercorn-steak-rosemary-chips','harissa-lamb-steaks-roast-squash','lamb-steak-chickpea-tomato-ragout'].includes(id) && stage.instructions.includes('Rest for 5 minutes. Start the resting timer,') ? {whileCooking:'Once the meat is safely cooked and on the plate, start its resting timer and continue with the remaining sides or sauce. Serve only after the resting time is complete.'} : {})}));
