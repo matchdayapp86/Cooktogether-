@@ -16,6 +16,7 @@ on:
       - 'tests/household-split.cjs'
       - 'tests/mixed-method-warning.cjs'
       - 'tests/easy-soups.cjs'
+      - 'tests/prep-state-regressions.cjs'
       - 'everyday-meals.js'
       - 'sunday-roasts.js'
       - 'recipe-page-data.js'
@@ -42,6 +43,8 @@ jobs:
         run: node tests/mixed-method-warning.cjs
       - name: Check removed soup menu and retained recipes
         run: node tests/easy-soups.cjs
+      - name: Check prep continuity, ingredient links and cooking guide completion cues
+        run: node tests/prep-state-regressions.cjs
       - name: Check illustration matching, cut stages and Cooking School
         run: |
           node tests/illustrations.cjs

@@ -1,0 +1,47 @@
+// Regression checks for prep and Cook Along instruction continuity.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const context = vm.createContext({window:{}});
+for (const file of ["recipe-catalogue.js","breakfast-options.js","recipe-methods.js","recipes-november.js","meat-recipes.js","sunday-roasts.js","accompaniments.js","everyday-meals.js","from-scratch-recipes.js","cooking-time-audit.js","chicken-cuts.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, {filename:file});
+}
+const recipes = context.window.COOK_RECIPES;
+const get = id => { const recipe = recipes.find(r=>r.id===id); assert(recipe,id); return recipe; };
+let tasks = 0;
+for (const r of recipes) {
+  const known = new Set(r.ingredients.map(i=>i[0]));
+  const linked = new Set();
+  for (const [i,t] of r.beginnerTasks.entries()) {
+    const tag = r.id+' step '+(i+1);
+    assert(t.instructions?.trim(),tag+' missing instruction');
+    assert(t.check?.trim(),tag+' missing completion check');
+    assert(Array.isArray(t.tools),tag+' missing equipment list');
+    for (const key of t.uses||[]) {
+      assert(known.has(key),tag+' unknown ingredient '+key);
+      linked.add(key);
+    }
+    assert(!/^Check that (?:needed|serving|assembling|eaten|golden|softened|tender|cooked|crisp|thickened|fragrant|wilted|risen|elastic|melted|brown(?:ed)?|deeply|lightly|fully|puffed|pourable|comfortable|safe to handle|sweet|richer|glossy|soft|firm|set|piping|steaming|bubbling|just|nearly|moistened)\b/i.test(t.check),tag+' incomplete check: '+t.check);
+    if (i) assert.notEqual(t.instructions.trim(),r.beginnerTasks[i-1].instructions.trim(),tag+' repeats previous instruction');
+    if (/\bbeaten eggs?\b/i.test(t.instructions) && r.prep?.eggs && /^Measure the amount shown and set it aside/i.test(r.prep.eggs)) {
+      assert(r.beginnerTasks.slice(0,i+1).some(stage=>/\b(?:beat|whisk)\b.*\beggs?\b|\bcrack\b.*\bbeat\b/i.test(stage.instructions)),tag+' uses beaten eggs without a preparation action');
+    }
+    tasks++;
+  }
+  for (const key of known) assert(linked.has(key),r.id+' ingredient not linked to any task: '+key);
+}
+const beans = get('lunch-black-bean-quesadillas');
+assert.match(beans.prep['black-beans'],/mash.*fork/i);
+assert.match(beans.beginnerTasks[0].instructions,/mashed black beans/i);
+assert(!beans.beginnerTasks.some(t=>/the sauce is thicker/i.test(t.check)));
+for (const id of ["lamb-pea-mint-hand-pies","turkey-sage-meatballs-tomato-orzo","beef-potato-parsnip-pasties","sausage-apple-sage-pastry-rolls","pork-leek-mushroom-puff-pie","crispy-lamb-cutlets-mustard-lemon","oven-crispy-turkey-cutlets","turkey-broccoli-cheddar-turnovers","chicken-carrot-parsley-puff-pie","chicken-sweetcorn-cheddar-pasties","lemon-crumbed-chicken-peas-potatoes","mince-pea-gravy-puff-pie","beef-mushroom-thyme-pasties","beef-parsley-rissoles-mash","pork-apple-carrot-puff-pie","pork-leek-mustard-pasties","pork-sage-rissoles-peas-mash","pork-parsley-crumb-broccoli-potatoes","lamb-leek-thyme-puff-pie","lamb-carrot-rosemary-pasties","lamb-mint-rissoles-carrots-mash","lamb-thyme-crumbed-cutlets-carrots"]) {
+  const r=get(id);
+  const t=r.beginnerTasks.find(t=>/beaten eggs?/i.test(t.instructions));
+  assert(t && /Crack the eggs into.*beat with a fork/i.test(t.instructions),id+' missing egg beating instruction');
+  assert(t.tools.some(tool=>/fork/i.test(tool)),id+' missing fork');
+}
+const chicken=get('chicken-cheddar-quesadillas');
+assert(!chicken.beginnerTasks.some(t=>/shredded chicken/i.test(t.instructions)));
+assert(chicken.beginnerTasks.some(t=>/cooked chicken strips/i.test(t.instructions)));
+console.log('PASS: '+recipes.length+' recipe records, '+tasks+' cooking tasks; ingredient links, repeated steps, nonempty checks and equipment lists and prep regression cases.');

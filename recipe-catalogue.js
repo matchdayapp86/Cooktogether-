@@ -1400,7 +1400,7 @@ window.COOK_RECIPES = [
           "onion"
         ],
         "skills": [],
-        "check": "Check that softened with charred edges.",
+        "check": "The peppers and onion are softened with charred edges.",
         "tools": [
           "Large frying pan",
           "Heatproof spoon"
@@ -2775,7 +2775,7 @@ window.COOK_RECIPES = [
           "garlic"
         ],
         "skills": [],
-        "check": "Check that soft and lightly golden.",
+        "check": "The onion and carrots are soft and lightly golden; the garlic is fragrant.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -3075,7 +3075,7 @@ window.COOK_RECIPES = [
           "onion"
         ],
         "skills": [],
-        "check": "Check that deeply golden.",
+        "check": "The sliced onions are deeply golden.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -3371,7 +3371,7 @@ window.COOK_RECIPES = [
           "dice",
           "soften"
         ],
-        "check": "Check that sweet and translucent.",
+        "check": "The onion is soft and translucent, and the garlic is fragrant.",
         "tools": [
           "Non-slip board",
           "Sharp knife",
@@ -3404,7 +3404,7 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that richer and thicker, stirring occasionally.",
+        "check": "The passata sauce is richer and thicker.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -3958,7 +3958,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that edges colour, turning halfway.",
+        "check": "The roasted vegetables have coloured edges and are tender.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -4017,7 +4017,7 @@ window.COOK_RECIPES = [
           "halloumi"
         ],
         "skills": [],
-        "check": "Check that crisp and golden.",
+        "check": "The halloumi is crisp and golden.",
         "tools": [
           "Large baking tray"
         ],
@@ -4587,7 +4587,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that bubbling and golden on top.",
+        "check": "The pasta bake is bubbling and golden on top.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -5039,7 +5039,7 @@ window.COOK_RECIPES = [
           "sausages"
         ],
         "skills": [],
-        "check": "Check that deeply browned and cooked through.",
+        "check": "The sausage pieces are deeply browned and cooked through.",
         "tools": [
           "Non-slip board and knife",
           "Saucepan or frying pan already in use"
@@ -5099,7 +5099,7 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that thickened.",
+        "check": "The sauce has thickened.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -5345,7 +5345,7 @@ window.COOK_RECIPES = [
           "olive-oil"
         ],
         "skills": [],
-        "check": "Check that fully cooked through.",
+        "check": "The pork chops are fully cooked through.",
         "tools": [
           "Heavy frying pan"
         ],
@@ -5390,7 +5390,7 @@ window.COOK_RECIPES = [
           "apples"
         ],
         "skills": [],
-        "check": "Check that golden at the edges.",
+        "check": "The apple slices are golden at the edges.",
         "tools": [
           "Heavy frying pan"
         ],
@@ -5421,7 +5421,7 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that lightly thickened.",
+        "check": "The mustard sauce is lightly thickened.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -5725,7 +5725,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Check that glossy and thickened.",
+        "check": "The sauce is glossy, thickened and coats the stir-fry.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
@@ -5950,7 +5950,7 @@ window.COOK_RECIPES = [
           "dice",
           "soften"
         ],
-        "check": "Check that soft and lightly golden, not just translucent.",
+        "check": "The onion is soft and lightly golden, not just translucent.",
         "tools": [
           "Non-slip board",
           "Sharp knife",
@@ -5986,7 +5986,7 @@ window.COOK_RECIPES = [
           "tomato-puree"
         ],
         "skills": [],
-        "check": "Check that fragrant, adding a splash of water if the spices begin to catch.",
+        "check": "The spices are fragrant, with no dry or scorched patches.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
@@ -6239,7 +6239,7 @@ window.COOK_RECIPES = [
         "skills": [
           "dice"
         ],
-        "check": "Check that soft and the mushrooms begin to colour.",
+        "check": "The onion and carrots are soft, and the mushrooms are beginning to colour.",
         "tools": [
           "Non-slip board",
           "Sharp knife",
@@ -6270,7 +6270,7 @@ window.COOK_RECIPES = [
           "tomato-puree"
         ],
         "skills": [],
-        "check": "Check that fragrant and the tomato purée darkens.",
+        "check": "The spices and tomato purée smell fragrant, and the tomato purée has darkened.",
         "tools": [
           "Wide saucepan"
         ],
@@ -6302,7 +6302,7 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that thick and glossy.",
+        "check": "The lentil sauce is thick and glossy.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -6618,7 +6618,7 @@ window.COOK_RECIPES = [
           "peppers"
         ],
         "skills": [],
-        "check": "Check that softened and beginning to take on colour.",
+        "check": "The onion and peppers are softened and beginning to take on colour.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -6665,7 +6665,7 @@ window.COOK_RECIPES = [
         "skills": [
           "taste"
         ],
-        "check": "Check that fragrant.",
+        "check": "The spices smell fragrant.",
         "tools": [
           "Clean tasting spoon",
           "Heatproof spoon or spatula"
@@ -7043,7 +7043,7 @@ window.COOK_RECIPES = [
           "rapeseed-oil"
         ],
         "skills": [],
-        "check": "Check that tender with golden edges.",
+        "check": "The vegetables are tender with golden edges.",
         "tools": [
           "Large frying pan",
           "Heatproof spoon",
@@ -8028,7 +8028,7 @@ window.COOK_RECIPES = [
           "aubergine"
         ],
         "skills": [],
-        "check": "Check that golden and softened, about 10 minutes.",
+        "check": "The aubergine is golden and softened.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
@@ -8655,7 +8655,7 @@ window.COOK_RECIPES = [
         "skills": [
           "spinach"
         ],
-        "check": "Check that wilted, then turn off the heat.",
+        "check": "The spinach has wilted; switch off the heat.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Spoon",
@@ -8930,7 +8930,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mushrooms"
         ],
-        "check": "Check that they release moisture and brown, 6–8 minutes.",
+        "check": "The mushrooms have released their moisture and started to brown.",
         "tools": [
           "Wide frying pan",
           "Heatproof spoon"
@@ -8994,7 +8994,7 @@ window.COOK_RECIPES = [
         "skills": [
           "whisk"
         ],
-        "check": "Check that smooth and warm through without boiling hard.",
+        "check": "The cream cheese sauce is smooth and warm through without boiling hard.",
         "tools": [
           "Bowl or jug",
           "Whisk or fork"
@@ -9259,7 +9259,7 @@ window.COOK_RECIPES = [
         "skills": [
           "soften"
         ],
-        "check": "Check that fragrant and the carrot begins to soften.",
+        "check": "The garlic and ginger are fragrant and the carrot has begun to soften.",
         "tools": [
           "Wide frying pan",
           "Heatproof spoon"
@@ -9992,7 +9992,7 @@ window.COOK_RECIPES = [
           "potato-prep",
           "simmer"
         ],
-        "check": "Check that soft, about 15 minutes.",
+        "check": "The sweet potatoes are soft enough to mash.",
         "tools": [
           "Peeler",
           "Board",
@@ -10419,7 +10419,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that piping hot throughout with a bubbling top.",
+        "check": "The enchiladas are piping hot throughout with a bubbling top.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -10695,7 +10695,7 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that thick and less acidic.",
+        "check": "The tomato sauce is thick and less acidic.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -10971,7 +10971,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mushrooms"
         ],
-        "check": "Check that their moisture evaporates and the edges brown, then return all mushrooms to the pan.",
+        "check": "The mushrooms have lost their excess moisture and have browned edges; return both batches to the pan.",
         "tools": [
           "Wide frying pan",
           "Heatproof spoon",
@@ -11322,7 +11322,7 @@ window.COOK_RECIPES = [
           "simmer",
           "reduce"
         ],
-        "check": "Check that lightly thickened and savoury.",
+        "check": "The tomato and bean sauce is lightly thickened and savoury.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -11354,7 +11354,7 @@ window.COOK_RECIPES = [
         "skills": [
           "spinach"
         ],
-        "check": "Check that wilted without breaking up cod.",
+        "check": "The spinach has wilted and the cod is still in intact pieces.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Spoon",
@@ -12244,7 +12244,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Check that piping hot and evenly coated.",
+        "check": "The pork, vegetables and noodles are piping hot and evenly coated.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
@@ -13424,7 +13424,7 @@ window.COOK_RECIPES = [
           "dried-oregano"
         ],
         "skills": [],
-        "check": "Check that sweet.",
+        "check": "The onion is soft and tastes sweet, and the garlic and oregano are fragrant.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -13718,7 +13718,7 @@ window.COOK_RECIPES = [
         "skills": [
           "whisk"
         ],
-        "check": "Check that pourable.",
+        "check": "The peanut sauce is smooth and pourable.",
         "tools": [
           "Bowl or jug",
           "Whisk or fork"
@@ -15233,7 +15233,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that well risen and lightly golden.",
+        "check": "The scones are well risen and lightly golden.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -15524,7 +15524,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that risen, golden and a clean skewer inserted into the centre shows no wet batter.",
+        "check": "The muffins are risen and golden; a skewer inserted in the centre has no wet batter.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -15995,7 +15995,7 @@ window.COOK_RECIPES = [
         "skills": [
           "cool"
         ],
-        "check": "Check that completely cool and set before lifting out and slicing fully.",
+        "check": "The flapjack is completely cool and set before lifting it from the tin.",
         "tools": [
           "Cooling rack or heat-safe surface"
         ],
@@ -16214,7 +16214,7 @@ window.COOK_RECIPES = [
           "olive-oil"
         ],
         "skills": [],
-        "check": "Check that softened and lightly coloured.",
+        "check": "The peppers and onion are softened and lightly coloured.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
@@ -16328,7 +16328,7 @@ window.COOK_RECIPES = [
         "skills": [
           "probe"
         ],
-        "check": "Check that fully cooked: the thickest piece must reach 75°C for 30 seconds with a clean food thermometer (or a recognised equivalent).",
+        "check": "The chicken is fully cooked: the thickest piece must reach 75°C for 30 seconds with a clean food thermometer (or a recognised equivalent).",
         "tools": [
           "Clean food thermometer"
         ],
@@ -16849,7 +16849,7 @@ window.COOK_RECIPES = [
           "pitta-breads"
         ],
         "skills": [],
-        "check": "Check that just cool enough to hold.",
+        "check": "The pittas are cool enough to hold comfortably.",
         "tools": [
           "Heatproof surface",
           "Dry oven gloves for hot cookware"
@@ -16907,7 +16907,7 @@ window.COOK_RECIPES = [
         "skills": [
           "chill"
         ],
-        "check": "Check that eaten.",
+        "check": "The filled pittas are ready to serve, or are covered and kept chilled until eaten.",
         "tools": [
           "Clean serving spoon"
         ],
@@ -17389,7 +17389,7 @@ window.COOK_RECIPES = [
           "eggs"
         ],
         "skills": [],
-        "check": "Check that cool enough to handle.",
+        "check": "The eggs are cool enough to handle.",
         "tools": [
           "Heatproof surface",
           "Dry oven gloves for hot cookware"
@@ -17501,7 +17501,7 @@ window.COOK_RECIPES = [
           "eggs"
         ],
         "skills": [],
-        "check": "Check that needed.",
+        "check": "The sandwiches are ready to eat, or are covered and refrigerated until needed.",
         "tools": [
           "Clean serving spoon"
         ],
@@ -17669,7 +17669,7 @@ window.COOK_RECIPES = [
         "skills": [
           "grate"
         ],
-        "check": "Check that needed.",
+        "check": "The cheddar is grated and chilled until needed.",
         "tools": [
           "Grater",
           "Board",
@@ -17685,7 +17685,7 @@ window.COOK_RECIPES = [
           "baked-beans-tins"
         ],
         "skills": [],
-        "check": "Check that steaming hot throughout.",
+        "check": "The baked beans are steaming hot throughout.",
         "tools": [
           "Dry oven gloves"
         ],
@@ -17965,7 +17965,7 @@ window.COOK_RECIPES = [
           "reduce",
           "taste"
         ],
-        "check": "Check that thick enough to hold a spoon-made well.",
+        "check": "The tomato and pepper sauce is thick enough to hold a spoon-made well.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -18598,7 +18598,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that risen and golden, checking from 15 minutes.",
+        "check": "The scones are risen and golden; check them from 15 minutes.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -18766,7 +18766,7 @@ window.COOK_RECIPES = [
           "porridge-oats"
         ],
         "skills": [],
-        "check": "Check that serving.",
+        "check": "The oats have softened overnight and are kept chilled until serving.",
         "tools": [
           "Covered container",
           "Fridge"
@@ -18951,7 +18951,7 @@ window.COOK_RECIPES = [
           "bread-slices"
         ],
         "skills": [],
-        "check": "Check that moistened but still firm enough to lift.",
+        "check": "The bread has absorbed some egg but is still firm enough to lift.",
         "tools": [
           "Clean spoon or spatula",
           "Bowl or plate already in use"
@@ -18979,7 +18979,7 @@ window.COOK_RECIPES = [
           "large-eggs"
         ],
         "skills": [],
-        "check": "Check that golden, with the egg coating set through the centre.",
+        "check": "The French toast is golden, with the egg coating set through the centre.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -19144,7 +19144,7 @@ window.COOK_RECIPES = [
         "skills": [
           "potato-boil"
         ],
-        "check": "Check that nearly tender.",
+        "check": "The potatoes are nearly tender.",
         "tools": [
           "Saucepan",
           "Spoon",
@@ -19443,7 +19443,7 @@ window.COOK_RECIPES = [
         "skills": [
           "spinach"
         ],
-        "check": "Check that wilted.",
+        "check": "The tomatoes have softened and the spinach has wilted.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Spoon",
@@ -19475,7 +19475,7 @@ window.COOK_RECIPES = [
           "reduce",
           "mix"
         ],
-        "check": "Check that set with no liquid egg remaining.",
+        "check": "The eggs are set with no liquid egg remaining.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon",
@@ -19648,7 +19648,7 @@ window.COOK_RECIPES = [
           "potato-boil",
           "drain"
         ],
-        "check": "Check that tender.",
+        "check": "The sliced potatoes are tender.",
         "tools": [
           "Saucepan",
           "Spoon",
@@ -19908,7 +19908,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mushrooms"
         ],
-        "check": "Check that their liquid evaporates and edges brown.",
+        "check": "The mushrooms have lost their excess liquid and the edges are browned.",
         "tools": [
           "Wide frying pan",
           "Heatproof spoon",
@@ -20158,7 +20158,7 @@ window.COOK_RECIPES = [
         "skills": [
           "mix"
         ],
-        "check": "Check that lightly coated.",
+        "check": "The oats and seeds are lightly coated.",
         "tools": [
           "Bowl or pan",
           "Large spoon",
@@ -20738,7 +20738,7 @@ window.COOK_RECIPES = [
           "milk"
         ],
         "skills": [],
-        "check": "Check that piping hot without a hard boil.",
+        "check": "The soup is piping hot without a hard boil.",
         "tools": [
           "Heatproof spoon or spatula"
         ],
@@ -21183,7 +21183,7 @@ window.COOK_RECIPES = [
           "salad-leaves"
         ],
         "skills": [],
-        "check": "Check that serving.",
+        "check": "The salad is ready to serve, or the bean mixture is covered and chilled with the leaves kept separate.",
         "tools": [
           "Clean serving spoon"
         ],
@@ -21691,7 +21691,7 @@ window.COOK_RECIPES = [
           "vegetable-oil"
         ],
         "skills": [],
-        "check": "Check that golden, firm and hot through.",
+        "check": "The falafel patties are golden, firm and hot through.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
@@ -22150,7 +22150,7 @@ window.COOK_RECIPES = [
           "salad-leaves"
         ],
         "skills": [],
-        "check": "Check that assembling.",
+        "check": "The ciabatta is ready to serve; keep any prepared dairy filling chilled until assembling.",
         "tools": [
           "Clean serving spoon"
         ],
@@ -22385,7 +22385,7 @@ window.COOK_RECIPES = [
         "skills": [
           "taste"
         ],
-        "check": "Check that piping hot.",
+        "check": "The soup is piping hot.",
         "tools": [
           "Clean tasting spoon"
         ],
@@ -22603,7 +22603,7 @@ window.COOK_RECIPES = [
           "vegetable-oil"
         ],
         "skills": [],
-        "check": "Check that browned and set inside.",
+        "check": "The fritters are browned and set inside.",
         "tools": [
           "Clean serving spoon"
         ],
@@ -24327,7 +24327,7 @@ window.COOK_RECIPES = [
           "cinnamon-stick"
         ],
         "skills": [],
-        "check": "Check that soft and golden.",
+        "check": "The onion is soft and golden.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -24665,7 +24665,7 @@ window.COOK_RECIPES = [
           "reduce",
           "milk-sauce"
         ],
-        "check": "Check that thick and chicken is cooked through.",
+        "check": "The filling is thick and the chicken is cooked through.",
         "tools": [
           "Saucepan or casserole",
           "Heatproof spoon",
@@ -24753,7 +24753,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that puffed, golden and filling piping hot at the centre.",
+        "check": "The pastry is puffed and golden, and the filling is piping hot at the centre.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -25325,7 +25325,7 @@ window.COOK_RECIPES = [
           "roast",
           "probe"
         ],
-        "check": "Check that crisp and cooked through.",
+        "check": "The cutlets are crisp and cooked through.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves",
@@ -25392,7 +25392,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that melted.",
+        "check": "The mozzarella and hard cheese have melted.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves",
@@ -25712,7 +25712,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that browned and cooked through.",
+        "check": "The chicken is browned and cooked through.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -25952,7 +25952,7 @@ window.COOK_RECIPES = [
           "roast",
           "mix"
         ],
-        "check": "Check that tender and golden.",
+        "check": "The potato wedges are tender and golden.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves",
@@ -26040,7 +26040,7 @@ window.COOK_RECIPES = [
         "skills": [
           "probe"
         ],
-        "check": "Check that thoroughly cooked.",
+        "check": "The burgers are thoroughly cooked; check the centre reaches 75°C for 30 seconds.",
         "tools": [
           "Clean food thermometer",
           "Frying pan"
@@ -26323,7 +26323,7 @@ window.COOK_RECIPES = [
           "chopped-tomatoes"
         ],
         "skills": [],
-        "check": "Check that browned.",
+        "check": "The mince is browned.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
@@ -26652,7 +26652,7 @@ window.COOK_RECIPES = [
           "butter"
         ],
         "skills": [],
-        "check": "Check that softened and browned.",
+        "check": "The mushrooms are softened and browned.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -28405,7 +28405,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that bubbling hot throughout and fish is opaque and flakes easily.",
+        "check": "The fish pie is bubbling hot throughout and the fish is opaque and flakes easily.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -28931,7 +28931,7 @@ window.COOK_RECIPES = [
           "roast",
           "probe"
         ],
-        "check": "Check that crisp and thoroughly cooked.",
+        "check": "The schnitzels are crisp and thoroughly cooked.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves",
@@ -29493,7 +29493,7 @@ window.COOK_RECIPES = [
         "skills": [
           "cool"
         ],
-        "check": "Check that comfortable to handle, about 15 minutes.",
+        "check": "The mash is cool enough to handle comfortably.",
         "tools": [
           "Cooling rack or heat-safe surface"
         ],
@@ -29557,7 +29557,7 @@ window.COOK_RECIPES = [
         "title": "Fry in uncrowded batches for 4–5 minutes per side until crisp…",
         "uses": [],
         "skills": [],
-        "check": "Check that crisp and piping hot through the centre.",
+        "check": "The fishcakes are crisp and piping hot through the centre.",
         "tools": [
           "Saucepan or frying pan already in use"
         ],
@@ -30119,7 +30119,7 @@ window.COOK_RECIPES = [
           "nutmeg"
         ],
         "skills": [],
-        "check": "Check that safe to handle, squeeze very dry and chop finely.",
+        "check": "The spinach is cool enough to handle, squeezed dry and finely chopped.",
         "tools": [
           "Non-slip board and knife"
         ],
@@ -31448,7 +31448,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that golden and the topping is set at the centre.",
+        "check": "The moussaka is golden and the topping is set at the centre.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -31697,7 +31697,7 @@ window.COOK_RECIPES = [
         "skills": [
           "scramble"
         ],
-        "check": "Check that set.",
+        "check": "The scrambled eggs are set.",
         "tools": [
           "Non-stick frying pan",
           "Silicone spatula"
@@ -31727,7 +31727,7 @@ window.COOK_RECIPES = [
           "cooked-rice"
         ],
         "skills": [],
-        "check": "Check that the rice is steaming hot throughout, following any longer pouch heating instruction.",
+        "check": "The rice is steaming hot throughout.",
         "tools": [
           "Saucepan or frying pan already in use",
           "Heatproof spoon or spatula"
@@ -32069,7 +32069,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that risen, golden and hot through.",
+        "check": "The pastry is risen and golden, and the filling is hot throughout.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -32989,7 +32989,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that golden, bubbling and the pasta is tender.",
+        "check": "The pasta bake is golden, bubbling and the pasta is tender.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -33199,7 +33199,7 @@ window.COOK_RECIPES = [
         "skills": [
           "whisk"
         ],
-        "check": "Check that thick, pale and leaving a ribbon when lifted.",
+        "check": "The egg and sugar mixture is thick, pale and leaving a ribbon when lifted.",
         "tools": [
           "Bowl or jug",
           "Whisk or fork"
@@ -33489,7 +33489,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that risen and a skewer from the centre comes out clean.",
+        "check": "The cake is risen and a skewer from the centre comes out clean.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -33985,7 +33985,7 @@ window.COOK_RECIPES = [
         "skills": [
           "knead"
         ],
-        "check": "Check that elastic.",
+        "check": "The dough is elastic after kneading.",
         "tools": [
           "Clean work surface",
           "Mixing bowl",
@@ -34068,7 +34068,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that golden on top and cooked underneath.",
+        "check": "The focaccia is golden on top and cooked underneath.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
@@ -34325,7 +34325,7 @@ window.COOK_RECIPES = [
         "skills": [
           "roast"
         ],
-        "check": "Check that golden and springy with a clean skewer from the centre.",
+        "check": "The sponge is golden and springy with a clean skewer from the centre.",
         "tools": [
           "Oven-safe tray or dish",
           "Dry oven gloves"
