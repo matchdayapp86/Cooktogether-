@@ -98,16 +98,16 @@
         'Cover the roast potatoes with cold water and bring to a boil. Once boiling, cook for 8 minutes. ' +
         'Drain, let the steam escape for a minute, then shake the colander gently to roughen the edges.',
         'The potatoes are soft on the outside and still firm in the middle.',
-        ['Saucepan', 'Colander'], {ingredientAmounts:{potatoes:650}});
+        ['Saucepan', 'Colander'], {ingredientAmounts:{potatoes:650},ingredientStates:{potatoes:'Peeled and cut potatoes for roasting'}});
       if (airPotatoes) task('Air-fry the roast potatoes', ['potatoes', 'rapeseed-oil'],
         'Coat the drained potatoes with their measured oil. Set the air fryer to 200°C. Spread in one layer and cook for 18–20 minutes, shaking the basket after 10 minutes. Work in batches if needed. Move on while they cook and check each batch is crisp outside and tender inside before serving.',
         'The potatoes are crisp and a fork slides through the centre.', ['Air fryer', 'Mixing bowl'],
-        {ingredientAmounts:{potatoes:650,'rapeseed-oil':2},whileCooking:'Move on once the first batch is cooking. Shake the basket halfway through and start any remaining batches promptly.'});
+        {ingredientAmounts:{potatoes:650,'rapeseed-oil':2},ingredientStates:{potatoes:'Par-boiled, drained potatoes (from the previous step)'},whileCooking:'Move on once the first batch is cooking. Shake the basket halfway through and start any remaining batches promptly.'});
       else task('Roast the potatoes', ['potatoes', 'rapeseed-oil'],
         'Toss the drained potatoes with their measured oil in a shallow roasting tray. Spread in one layer. ' +
         'Roast for 40–50 minutes at 180°C fan or 200°C conventional. Turn halfway with a clean spatula. Keep the timer running and move on to the other sides at their stated start times.',
         'The potatoes are in one layer with room to crisp up.',
-        ['Roasting tray', 'Oven gloves', 'Spatula'], {ingredientAmounts:{potatoes:650,'rapeseed-oil':2},whileCooking:'Continue while the potatoes roast, keeping their timer running. Start the next selected side at its scheduled time; turn the potatoes halfway and check they are crisp before serving.'});
+        ['Roasting tray', 'Oven gloves', 'Spatula'], {ingredientAmounts:{potatoes:650,'rapeseed-oil':2},ingredientStates:{potatoes:'Par-boiled, drained potatoes (from the previous step)'},whileCooking:'Continue while the potatoes roast, keeping their timer running. Start the next selected side at its scheduled time; turn the potatoes halfway and check they are crisp before serving.'});
     }
 
     if (picked('cheese')) {
@@ -155,7 +155,7 @@
       allergens.add('Milk (mash)');
       task('Put the mash potatoes on', ['potatoes'],
         'Start about 30 minutes before the meat is due out; allow longer for bigger batches or a slow hob. Bring the mash potatoes to a boil in fresh water, then cook for 15–20 minutes after boiling until a fork slides through the largest piece. Move on while they cook, and mash them during the meat’s resting time.',
-        'The mash potatoes are simmering in their own pan.', ['Saucepan'], {ingredientAmounts:{potatoes:600}});
+        'The mash potatoes are simmering in their own pan.', ['Saucepan'], {ingredientAmounts:{potatoes:600},ingredientStates:{potatoes:'Peeled and cut potatoes for mash'}});
     }
 
     task('Check and rest the ' + category.toLowerCase(), [meatId],
@@ -189,7 +189,7 @@
     }
     if (picked('mash')) task('Mash the potatoes', ['potatoes', 'butter', 'milk'],
       'When the potatoes are tender, drain them and return them to the warm pan off the heat. Let them steam dry for a minute. Mash in the butter, then add the measured milk a little at a time until smooth. Put the lid on to keep the mash hot.',
-      'The mash is smooth, hot and covered.', ['Colander', 'Saucepan', 'Masher'], {ingredientAmounts:{potatoes:600}});
+      'The mash is smooth, hot and covered.', ['Colander', 'Saucepan', 'Masher'], {ingredientAmounts:{potatoes:600},ingredientStates:{potatoes:'Potatoes for mash already cooking (from the earlier step)'}});
     if (picked('gravy')) {
       ingredient('gravy-granules', 'Onion gravy granules', 20, 'g', 'Tins & jars', 'Check the packet for how much boiling water to add to the measured granules.');
       allergens.add('Check gravy granules for wheat and other allergens');

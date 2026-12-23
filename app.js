@@ -1617,7 +1617,8 @@ function beginnerIngredientRows(r,task,portions,tools=[],optionalThermometer=fal
  const explanation=notes||amounts?'Use the stated step amounts.':`Original amounts for ${portions} ${r.fixedBatch&&!r.batchNote?'pieces per batch':'portions'}. No need to weigh again. For divided ingredients, use only the portion named in this step.`;
  return `<section class="beginner-amounts beginner-step-needs" id="guide-task-amounts" tabindex="-1" aria-label="${esc(heading)}"><h4>${heading}</h4>${items.length?`<div class="beginner-step-ingredients"><h5>Ingredients</h5><p>${explanation}</p><ul>${items.map(i=>{
    const note=notes?.[i[0]];
-   const stepName=note||Object.hasOwn(amounts||{},i[0])?i[1]:stepIngredientLabel(r,task,i);
+   const stateLabel=task.ingredientStates?.[i[0]];
+   const stepName=stateLabel||(note||Object.hasOwn(amounts||{},i[0])?i[1]:stepIngredientLabel(r,task,i));
    const measured=Object.hasOwn(amounts||{},i[0])?[i[0],i[1],amounts[i[0]],i[3]]:i;
    return `<li><strong>${esc(stepName)}</strong><span${note?' class="ingredient-usage"':''}>${note?esc(note):recipeItemAmount(r,measured,portions)}</span></li>`;
  }).join('')}</ul></div>`:''}${equipment.length?`<div class="beginner-step-equipment"><h5>Equipment</h5><ul>${equipment.map(tool=>`<li>${esc(tool)}</li>`).join('')}</ul></div>`:''}</section>`;

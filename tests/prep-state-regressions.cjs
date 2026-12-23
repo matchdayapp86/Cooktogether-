@@ -45,3 +45,40 @@ const chicken=get('chicken-cheddar-quesadillas');
 assert(!chicken.beginnerTasks.some(t=>/shredded chicken/i.test(t.instructions)));
 assert(chicken.beginnerTasks.some(t=>/cooked chicken strips/i.test(t.instructions)));
 console.log('PASS: '+recipes.length+' recipe records, '+tasks+' cooking tasks; ingredient links, repeated steps, nonempty checks and equipment lists and prep regression cases.');
+
+const appSource=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+const renderer=appSource.slice(appSource.indexOf('function beginnerIngredientRows('),appSource.indexOf('function renderGlobalBeginnerTimers('));
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','recipe-page-data.js'),'utf8'),context);
+const renderRows=new Function('stepTools','esc','recipeItemAmount','stepIngredientLabel',renderer+';return beginnerIngredientRows;')(
+  tools=>tools,s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),context.window.CookRecipePageData.recipeItemAmount,(_r,_t,i)=>i[1]);
+let variantChecks=0,ingredientRows=0;
+for (const recipe of recipes) {
+  const ids=new Set();
+  for (const ing of recipe.ingredients) {
+    assert(!ids.has(ing[0]),recipe.id+' duplicate ingredient '+ing[0]);ids.add(ing[0]);ingredientRows++;
+    assert(Number.isFinite(ing[2])&&ing[2]>0&&ing[3],recipe.id+' invalid amount '+ing[0]);
+    for (const p of recipe.fixedBatch?[recipe.servings]:[1,2,4,6]) {
+      const measured=context.window.CookRecipePageData.recipeItemMeasure(recipe,ing,p);
+      // Validate the actual displayed measurement without assuming practical rounding is linear.
+      assert(Number.isFinite(measured.qty)&&measured.qty>0&&measured.unit,recipe.id+' invalid scaled amount '+ing[0]);
+    }
+  }
+  for(const t of recipe.beginnerTasks)for(const [id,amount] of Object.entries(t.ingredientAmounts||{})){
+    const ingredient=recipe.ingredients.find(i=>i[0]===id);
+    assert(ingredient&&Number.isFinite(amount)&&amount>0&&amount<=ingredient[2]+1e-7,recipe.id+' invalid explicit step amount '+id);
+  }
+}
+for(const base of ['sunday-roast-chicken','sunday-roast-beef'])for(const mask of [1,2,3,7,15,2047])for(const method of ['','a','m','am']){
+  const r=context.window.CookSunday.resolve(base+'~'+mask.toString(36)+(method?'~'+method:''));
+  for(const task of r.beginnerTasks.filter(t=>t.ingredientAmounts?.potatoes)){
+    assert(task.ingredientStates?.potatoes,r.id+' missing potato state '+task.title);
+    for(const p of [2,4,6]){
+      const text=renderRows(r,task,p,task.tools);
+      const scaled=task.ingredientAmounts.potatoes*p/4;
+      assert(text.includes(task.ingredientStates.potatoes),r.id+' missing state in step display '+task.title);
+      assert(text.includes(scaled+'g'),r.id+' changed potato quantity '+task.title);
+      variantChecks++;
+    }
+  }
+}
+console.log('PASS: '+ingredientRows+' ingredient rows and '+variantChecks+' roast-variant step/portion displays.');
