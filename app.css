@@ -1597,3 +1597,14 @@ body:has(.picker-ingredients-dialog[open]){overflow:hidden}
 .ready-technique .beginner-prep-help{margin-top:8px}
 .ready-final-note{font-size:.8rem;line-height:1.5}
 @media(max-width:360px){.ready-prep-list .ready-item-heading{flex-wrap:wrap}.ready-prep-list .ready-item-qty{max-width:100%;text-align:left}.ready-technique{margin-left:12px}}
+
+/* Compact, accessible alternative doneness checks in Cook Along. */
+details.thermometer-alternative{padding:0;margin:10px 0;border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+details.thermometer-alternative>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;font-weight:750;color:#244e3d;line-height:1.35}
+details.thermometer-alternative>summary::-webkit-details-marker{display:none}
+details.thermometer-alternative>summary::after{content:'⌄';font-size:1.2em;line-height:1;flex:none}
+details.thermometer-alternative[open]>summary::after{content:'⌃'}
+details.thermometer-alternative>summary:focus-visible{outline:3px solid #196944;outline-offset:-3px}
+.thermometer-alternative-body{padding:0 12px 12px}
+.thermometer-alternative-body p{margin:0 0 6px}
+.thermometer-alternative-body a{text-decoration:underline}
