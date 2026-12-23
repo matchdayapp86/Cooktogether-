@@ -113,3 +113,48 @@ for(const id of ['beef-paprika-goulash','beef-coconut-lemongrass','beef-japanese
  assert.match(r.beginnerTasks[i].instructions,/packet directions|packet reminder/,id);
 }
 console.log('PASS: 15 cooking-sequence regressions, including final temperature checks, short-method consistency and rice timing.');
+
+// Exercise the actual displayed instruction scaler, not just the shopping-list
+// arithmetic. A recipe total scales; an individual serving or fixed-size pan
+// does not. Include odd portions and the app's full selectable range.
+const scalingSource=appSource.slice(appSource.indexOf('function scaledInstruction('),appSource.indexOf('const GUIDE_ACTION_BREAK'));
+const dishSizeSource=appSource.slice(appSource.indexOf('const OVEN_DISH_LITRES='),appSource.indexOf('function ovenDishNotice('));
+vm.runInContext(dishSizeSource+'\n'+scalingSource,context);
+const scale=vm.runInContext('scaledInstruction',context);
+let renderedTasks=0;
+for(const r of recipes)for(const p of r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)){
+ for(const t of r.beginnerTasks){
+   const s=scale(t.instructions,r,p);
+   assert(s.trim()&&!/NaN\b|__PACK\d+__|\bundefined\b/.test(s),r.id+' invalid display at '+p+' portions');
+   renderedTasks++;
+ }
+}
+for(const n of [1,2,3,4,6,8,12]){
+ const orzo=get('lunch-tomato-pea-feta-orzo');
+ assert.match(scale(orzo.beginnerTasks[0].instructions,orzo,n),/125 ml water per portion/);
+ const skillet=get('beef-tomato-skillet-eggs');
+ assert.match(scale(skillet.beginnerTasks.at(-1).instructions,skillet,n),/Crack one egg into each/);
+ const rosti=get('breakfast-crispy-rosti-eggs');
+ assert.match(scale(rosti.beginnerTasks.at(-1).instructions,rosti,n),/Put one egg on each rösti/);
+ const shakshuka=get('breakfast-smoky-pepper-shakshuka');
+ assert.match(scale(shakshuka.beginnerTasks.at(-1).instructions,shakshuka,n),/two eggs per person/);
+ const french=get('breakfast-cinnamon-french-toast');
+ assert(french.beginnerTasks.some(t=>/up to two slices at a time/.test(scale(t.instructions,french,n))),n+' French toast pan capacity changed');
+ const satay=get('beef-pepper-peanut-satay-rice');
+ assert.match(scale(satay.beginnerTasks[0].instructions,satay,n),/last batch goes into the pan/);
+ const mayo=get('lunch-egg-cress-sandwiches');
+ assert.match(scale(mayo.beginnerTasks[0].instructions,mayo,n),/boil the next whole egg/);
+}
+const base4={servings:4,id:'scaling-regression'};
+assert.equal(scale('Use 100 ml stock per portion. Add 1 tsp at a time.',base4,6),'Use 100 ml stock per portion. Add 1 tsp at a time.');
+assert.equal(scale('Add 100 ml stock a little at a time.',base4,6),'Add 150ml stock a little at a time.');
+assert.equal(scale('Use two eggs for each plate.',base4,6),'Use two eggs for each plate.');
+assert.equal(scale('Add 400g tomatoes, 2 eggs and 100ml stock.',base4,6),'Add 600g tomatoes, 3 eggs and 150ml stock.');
+for(const id of ['chicken-carrot-yorkshire-dinner','beef-mushroom-yorkshire-pudding-dinner','pork-pea-yorkshire-dinner','lamb-leek-yorkshire-dinner']){
+ const r=get(id);
+ assert.match(r.beginnerTasks[0].instructions,/Put all the remaining flour into the batter bowl/);
+ assert.match(r.beginnerTasks[1].instructions,/flour reserved for the gravy/);
+ assert.match(r.prep.eggs,/required fraction/);
+ assert.match(r.beginnerTasks[0].handoff,/Check the pudding/);
+}
+console.log('PASS: '+renderedTasks+' displayed task/portion combinations, per-unit amounts, fixed pan capacity, and split flour checks.');

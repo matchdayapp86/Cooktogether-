@@ -578,17 +578,19 @@ function scaledInstruction(text,r,portions){
  });
  s=s.replace(/\b(\d+(?:\.\d+)?)(?:\s*([–-])\s*(\d+(?:\.\d+)?))?\s*(g|ml|tsp|tbsp|tablespoons?|teaspoons?|litres?|liters?)\b/g,(all,lo,dash,hi,unit,offset)=>{
   const after=s.slice(offset+all.length,offset+all.length+50),before=s.slice(Math.max(0,offset-25),offset);
-  if(/^\s*(?:tin|can|pouch|pack)\b/i.test(after)||/\b(?:each|per potato|per pancake)\b/i.test(after)||/^\s*batter/i.test(after)||/(?:per|each)\s*$/i.test(before))return all;
+  // A per-unit amount or an incremental addition is already a rate, not a recipe total.
+  if(/^\s*(?:tin|can|pouch|pack)\b/i.test(after)||/^\s*(?:(?:of\s+)?[a-z-]+\s+){0,4}(?:each|per\s+(?:person|portion|serving|potato|pancake|batch|piece))\b/i.test(after)||/^\s*(?:(?:of\s+)?(?:water|stock|milk|juice)\s+)?at a time\b/i.test(after)||/^\s*batter/i.test(after)||/(?:per|each)\s*$/i.test(before))return all;
   const scaleMeasure=n=>Number((window.CookRecipePageData.kitchenQuantity?.(Number(n)*ratio,unit)??Number(n)*ratio).toFixed(2));
   const first=scaleMeasure(lo),last=hi?scaleMeasure(hi):null;
   return `${first}${hi?dash+last:''}${['g','ml'].includes(unit.toLowerCase())?'':' '}${unit}`;
  });
  s=s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)\s+(eggs?|bread slices?|slices|baking potatoes|tortillas?|wraps?|pancakes?|pittas?|flatbreads?|sandwiches|pockets|sausages|wells|koftas|meatballs|fishcakes|patties)\b/gi,(all,num,noun,offset)=>{
   const after=s.slice(offset+all.length,offset+all.length+20),before=s.slice(Math.max(0,offset-20),offset);
-  if(/^\s*(?:per|each|at a time)\b/i.test(after)||/(?:each|per|one by)\s*$/i.test(before))return all;
+  // Counts per plate, well or other individual item do not change with servings.
+  if(/^\s*(?:per|each|at a time|(?:into|on|for|in|to|over)\s+each)\b/i.test(after)||/(?:each|per|one by|one or|per person with|per portion with|per serving with)\s*$/i.test(before))return all;
   return `${Number((Number(words[num.toLowerCase()]||num)*ratio).toFixed(2))} ${noun}`;
  });
- s=s.replace(/\btwo batches\b/gi,'uncrowded batches');
+ s=s.replace(/\bin two batches\b/gi,'in uncrowded batches');
  s=s.replace(/__PACK(\d+)__/g,(_,n)=>packageTokens[Number(n)]);
  return s;
 }

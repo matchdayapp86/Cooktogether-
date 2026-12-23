@@ -323,3 +323,56 @@
     revise(r,2,check.replace('When the timer finishes, Probe','When the first simmer timer finishes, probe')+' '+original.slice(prefix[0].length).replace(/^use two spoons/,'Use two spoons'),{uses:unique(ts[2].uses,[meatKey,flavourKey]),ingredientStates:{'self-raising-flour':'Prepared dumpling dough',[meatKey]:'Meat in the simmering stew'},ingredientNotes:{'self-raising-flour':'Use the dough from the previous step',[meatKey]:'Already in the stew — do not add more'},tools:unique(ts[2].tools,['Food thermometer','Wooden spoon']),check:'The stew has passed its meat and vegetable checks and the dumplings are fluffy all the way through.'});
   }
 })();
+
+// Portion scaling: a pan's capacity and unit-by-unit instructions are not
+// ingredient totals. Review comparisons (original instructions below):
+// https://www.bbcgoodfood.com/recipes/french-toast
+// https://www.bbcgoodfood.com/recipes/shakshuka
+// https://www.bbcgoodfood.com/recipes/one-pot-tomato-orzo
+// https://realfood.tesco.com/videos/one-pan-orzo-and-prawns.html
+// https://www.bbcgoodfood.com/recipes/yorkshire-puddings-for-two
+(() => {
+  const get=id=>{const r=window.COOK_RECIPES.find(x=>x.id===id);if(!r)throw Error(id);return r;};
+  function replace(r,from,to){
+    let edited=0;
+    for(const key of ['steps','methodBeforeBeginner'])if(r[key])r[key]=r[key].map(s=>s.replaceAll(from,to));
+    for(const t of r.beginnerTasks){
+      if(t.instructions.includes(from)){t.instructions=t.instructions.replaceAll(from,to);edited++;}
+      if(t.title.includes(from))t.title=t.title.replaceAll(from,to);
+    }
+    if(!edited)throw Error(r.id+' portion wording not found: '+from);
+  }
+  const french=get('breakfast-cinnamon-french-toast');
+  replace(french,'Cook two slices for 3–4 minutes each side','Fry only as many slices as fit in one layer without touching, up to two slices at a time, for 3–4 minutes each side');
+  french.beginnerTasks.find(t=>t.instructions.startsWith('Fry only as many slices')).title='Fry the French toast in batches';
+  const toasties=get('lunch-cheddar-tomato-toasties');
+  replace(toasties,'Place in one or two sandwiches, depending on pan size.','Cook as many sandwiches as fit comfortably in a single layer, up to two at a time.');
+  toasties.beginnerTasks.find(t=>t.instructions.startsWith('Cook as many sandwiches')).title='Cook the toasties in batches';
+  const shakshuka=get('breakfast-smoky-pepper-shakshuka');
+  replace(shakshuka,'Warm flatbreads according to the pack instructions and serve one per person with two eggs and tomato sauce.','Warm the flatbreads following their packet directions. Serve two eggs per person with tomato sauce and a flatbread.');
+  replace(shakshuka,'Make eight wells in the sauce.','Make a separate well for every egg. If needed, divide the sauce between lidded pans so all the eggs fit without crowding.');
+  shakshuka.beginnerTasks.find(t=>t.instructions.startsWith('Make a separate well')).title='Make room for the eggs';
+  const fajitas=get('veggie-fajitas');
+  replace(fajitas,'Heat a large frying pan over medium-high heat and cook the vegetables in two batches for 6–8 minutes each, turning occasionally, until tender with golden edges. Put the first batch back in the mixing bowl while you fry the second.','Heat a large frying pan over medium-high heat. Fry the vegetables in uncrowded batches for 6–8 minutes per batch, turning occasionally until tender and lightly browned. Transfer each cooked batch to a clean bowl. Return all the vegetables briefly to the pan to heat through if needed.');
+  const satay=get('beef-pepper-peanut-satay-rice');
+  replace(satay,'For 10-minute rice and two batches, start the rice as the second batch goes in.','For 10-minute rice and multiple beef batches, start the rice as the last batch goes into the pan.');
+  const eggMayo=get('lunch-egg-cress-sandwiches');
+  replace(eggMayo,'Put six eggs in a saucepan in a single layer and cover them with cool water by about 2 cm.','Put the measured eggs in a saucepan in a single layer. If the quantity includes a half egg, boil the next whole egg and use only the required half after peeling. Cover the eggs with cool water by about 2 cm.');
+  replace(eggMayo,'Crack and peel all six eggs, checking for pieces of shell.','Crack and peel the boiled eggs, checking for pieces of shell. Use the measured quantity of egg in the filling and promptly refrigerate any unused half in a covered container.');
+  eggMayo.beginnerTasks.find(t=>t.instructions.startsWith('Put the measured eggs')).title='Put the eggs on to boil';
+  eggMayo.beginnerTasks.find(t=>t.instructions.startsWith('Crack and peel the boiled eggs')).title='Peel and measure the boiled eggs';
+  for(const id of ['chicken-carrot-yorkshire-dinner','beef-mushroom-yorkshire-pudding-dinner','pork-pea-yorkshire-dinner','lamb-leek-yorkshire-dinner']){
+    const r=get(id),bake=r.beginnerTasks[0],fill=r.beginnerTasks[1],serve=r.beginnerTasks[2];
+    replace(r,'Put 105g of the flour into a bowl and reserve 15g for the gravy.','Set aside 15g of the measured flour for the gravy. Put all the remaining flour into the batter bowl.');
+    replace(r,'Put half the oil in a small metal roasting tin and heat it in the oven for 5 minutes.','Use enough metal roasting tin space to keep the batter shallow; for larger portions, divide it between tins rather than making one deeper pudding. Put half the measured oil into the tin or tins and heat in the oven for 5 minutes.');
+    replace(r,'Start the filling while it bakes.','Start the filling as soon as the batter goes into the oven. Check the pudding when its timer sounds and take it out when puffed and set.');
+    replace(r,'Sprinkle the reserved 15g of flour over the filling','Sprinkle the flour reserved for the gravy over the filling');
+    bake.ingredientNotes={...bake.ingredientNotes,'plain-flour':'All the measured flour except the reserved gravy amount','rapeseed-oil':'Half the measured oil'};
+    fill.ingredientNotes={...fill.ingredientNotes,'plain-flour':'Reserved gravy flour from the first step','rapeseed-oil':'Remaining half'};
+    bake.check='The batter is in its hot tin and the baking timer is running.';
+    bake.handoff='Start the filling straight away. Check the pudding when the oven timer sounds; remove it when puffed and set, even if the filling is not yet ready.';
+    fill.handoff='Check that the filling passes the meat and vegetable checks and that the Yorkshire pudding is fully baked before serving.';
+    replace(r,'Use oven gloves to lift the tin out.','If the pudding has not yet been removed, use oven gloves to lift the tin out once it is puffed and set. Check that the filling has passed its cooking checks.');
+    r.prep.eggs='Use the egg quantity shown. If it includes part of an egg, beat one egg in a separate bowl and measure the required fraction before adding it to the batter.';
+  }
+})();
