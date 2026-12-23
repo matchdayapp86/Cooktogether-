@@ -224,3 +224,102 @@
  r.prep.garlic='Peel and crush the measured garlic.';
  r.prep['spring-onion']='Trim and thinly slice the spring onions.';
 })();
+
+// Cook Along continuity: distinguish the start of a component's cooking time
+// from its end-of-cooking checks. Preserve the original cooking times and
+// temperatures; these are sequence corrections, not kitchen-tested recipes.
+(() => {
+  const get=id=>{const r=window.COOK_RECIPES.find(r=>r.id===id);if(!r)throw Error('Cooking continuity: '+id);return r;};
+  const unique=(a,b)=>[...new Set([...a,...b])];
+  function revise(r,i,instructions,meta={}){
+    const t=r.beginnerTasks[i],old=t.instructions;
+    for(const key of ['steps','methodBeforeBeginner']){
+      if(!r[key])continue;
+      if(r[key][t.sourceStage]?.includes(old))r[key][t.sourceStage]=r[key][t.sourceStage].replace(old,instructions);
+      else if(r[key].length===r.beginnerTasks.length)r[key][i]=instructions;
+      else throw Error(r.id+' cannot synchronise '+key+' task '+i);
+    }
+    Object.assign(t,meta,{instructions});
+  }
+  function splitCheck(t,phrase){
+    const i=t.instructions.indexOf(phrase);
+    if(i<0)throw Error('Cooking check not found: '+t.title);
+    return [t.instructions.slice(0,i).trim(),t.instructions.slice(i)];
+  }
+  {
+    const r=get('turkey-sage-meatballs-tomato-orzo'),ts=r.beginnerTasks;
+    const [start,check]=splitCheck(ts[1],'Probe the centre');
+    revise(r,0,ts[0].instructions.replace('in batches for 5 minutes','in batches for 5 minutes per batch').replace('Lift onto a plate.','Lift each browned batch onto a plate. The meatballs still need to finish cooking in the sauce.'));
+    revise(r,1,start+' Start the simmer timer when the sauce is gently bubbling. Move on to start the orzo so it finishes with the meatballs.',{check:'The meatballs are simmering in the sauce and the timer is running.',handoff:'Read the orzo packet now. Allow time to bring the water to a boil and aim for the orzo to finish at the end of the simmer. Turn the meatballs halfway.'});
+    revise(r,2,ts[2].instructions.replace('While the meatballs simmer, cook the orzo in a saucepan following the packet instructions.','Read the orzo packet and allow time to boil water. Start cooking the orzo in a separate saucepan when its packet cooking time remains on the meatball simmer. Keep the meatballs simmering and turn them halfway.').replace('Serve with the meatballs and tomato sauce.',check+' Only serve the orzo once the meatballs have passed this check and the sauce is ready.'),{check:'The courgette and orzo are tender, the meatballs have passed the temperature check and the sauce is hot.',uses:unique(ts[2].uses,['turkey-mince']),ingredientStates:{'turkey-mince':'Meatballs in the tomato sauce'},ingredientNotes:{'turkey-mince':'Already simmering — do not add more'},tools:unique(ts[2].tools,['Food thermometer','Tongs'])});
+  }
+  {
+    const r=get('cajun-chicken-corn-potato-skillet'),ts=r.beginnerTasks;
+    const [start,end]=splitCheck(ts[1],'Probe the centre');
+    const check=end.replace('Move the cooked chicken to a clean plate.','').trim();
+    revise(r,1,start.replace('Fry for 7–9 minutes, turning often with tongs. Start the vegetable skillet as soon as the chicken is frying. Return to this pan to turn and check the chicken.','Keep the chicken in a single layer; cook in batches if your pan is crowded. Fry for 7–9 minutes per batch, turning often with tongs. Before removing any earlier batch, '+check.replace(/^Probe/,'probe')+' Keep those batches hot on a clean covered plate. When the last batch starts frying, move straight on to the vegetable skillet.'),{check:'The last batch of chicken is frying in a single layer; all earlier batches, if any, have passed the temperature check.',whileCooking:undefined,handoff:'Start the vegetable skillet when the last chicken batch goes into the pan. Keep its timer running and turn the chicken frequently.'});
+    revise(r,2,ts[2].instructions.replace('Keep an eye on the chicken while the vegetables cook. Once the chicken has passed the doneness check from the previous task, serve it with the hot vegetables and sliced spring onions.','Turn the chicken often and check it as soon as its timer sounds. '+check+' Return any cooked earlier batches to the pan briefly to heat through if needed. Serve only when the chicken has passed its checks and the vegetables are hot. Scatter over the sliced spring onions.'),{check:'The corn and potatoes are hot, and all batches of chicken have passed the temperature check.',uses:unique(ts[2].uses,['chicken-breast']),ingredientStates:{'chicken-breast':'Cajun chicken from the previous step','baby-potatoes':'Boiled potatoes'},ingredientNotes:{'chicken-breast':'Already frying — do not add more','baby-potatoes':'From the first cooking step'},tools:unique(ts[2].tools,['Tongs','Food thermometer'])});
+  }
+  {
+    const r=get('chicken-olive-cacciatore'),ts=r.beginnerTasks;
+    const i=ts.findIndex(t=>t.title==='Simmer the chicken');
+    const [start,check]=splitCheck(ts[i],'Check the thickest centre');
+    revise(r,i,start+' Start the chicken simmer timer. Get the potatoes on so the mash can finish with the chicken.',{check:'The chicken is simmering gently and its timer is running.',handoff:'Move on to the potatoes when the chicken starts simmering. Allow time for their water to boil and stir the chicken occasionally.'});
+    revise(r,i+1,ts[i+1].instructions.replace('Meanwhile cover','While the chicken simmers, cover')+' When the chicken simmer timer sounds, check the chicken as directed in the final step.',{handoff:'When the mash is ready and the chicken timer sounds, move on to the final chicken check. Keep the mash covered.'});
+    revise(r,i+2,check+' '+ts[i+2].instructions,{check:'The chicken has passed its temperature check and the mash and sauce are hot.',tools:unique(ts[i+2].tools,['Food thermometer'])});
+  }
+  {
+    const r=get('pork-schnitzel-potatoes'),ts=r.beginnerTasks;
+    const i=ts.findIndex(t=>t.title.startsWith('Bake for 20–25 minutes'));
+    const last=ts.at(-1);
+    const start='Bake for 20–25 minutes, turning halfway. Start the potatoes as soon as the schnitzels go in. Keep the oven timer running.';
+    const finish='When the oven timer sounds, check the schnitzels are crisp and thoroughly cooked: use a clean probe to check the thickest parts reach 75°C for 30 seconds. If not, bake longer and check again. ';
+    revise(r,i,start,{title:'Bake the schnitzels',check:'The schnitzels are in the oven and the timer is running.',handoff:'Start the potatoes now. Return to the oven to turn the schnitzels halfway and check them at the end.'});
+    revise(r,i+1,'Cover the potatoes with cold water, bring to the boil and simmer for 15–20 minutes. Start the potato timer and move on to plan the peas.' ,{check:'The potatoes are simmering and their timer is running.',handoff:'Start cooking the peas so they finish near the end of the potato and oven timers. Check the potatoes with a fork before draining.'});
+    revise(r,i+2,'Read the pea packet. Start the peas when their packet cooking time remains on the potato or oven timer, whichever is due to finish later. Cook following the packet. Check the potatoes when their timer sounds; if a fork slides through the largest piece, drain them, otherwise continue simmering and check again.',{uses:unique(ts[i+2].uses,['baby-potatoes']),ingredientStates:{'baby-potatoes':'Potatoes simmering in the other pan'},ingredientNotes:{'baby-potatoes':'Already cooking — do not add more'},tools:unique(ts[i+2].tools,['Fork','Colander']),check:'The potatoes are tender and drained, and the peas are cooked and hot.',handoff:'Move on to the final oven check when the schnitzel timer sounds. Make sure the potatoes and peas are hot.'});
+    revise(r,ts.length-1,finish+last.instructions,{check:'The schnitzels have passed the temperature check and the potatoes and peas are hot.',tools:unique(last.tools,['Food thermometer','Oven gloves'])});
+  }
+  {
+    const r=get('pork-toad-hole'),ts=r.beginnerTasks;
+    const i=ts.findIndex(t=>t.title==='Add batter and bake');
+    const [start,check]=splitCheck(ts[i],'Check the thickest centre');
+    revise(r,i,start,{check:'The tin is back in the preheated oven, the oven timer is running and the door is shut.'});
+    const last=ts.at(-1);
+    revise(r,ts.length-1,'Wait for the oven timer, then check the batter is well risen and set, not wet underneath. '+check.replace('the thickest centre','the centre of the thickest sausage')+' '+last.instructions,{check:'The batter is set, the sausages have passed the temperature check, and the gravy and peas are hot.',tools:unique(last.tools,['Food thermometer','Oven gloves'])});
+  }
+  // A long braise/slow cook is less predictable than its side. Use the
+  // tenderness check before starting the rice rather than promising that
+  // both timers will necessarily end together.
+  for(const id of ['beef-paprika-goulash','beef-coconut-lemongrass','beef-japanese-style-curry','slow-beef-black-bean','slow-smoky-three-bean']){
+    const r=get(id),ts=r.beginnerTasks;
+    const i=ts.findIndex(t=>t.title==='Cook the rice'),main=ts[i-1];
+    revise(r,i-1,main.instructions+' Read the rice packet before the main cooking time ends. Start the rice only once the main dish passes its cooking and tenderness checks.',{handoff:'Once the main dish is hot and fully tender, move on to cook the rice. Keep the main dish hot until serving.'});
+    const rice=ts[i];
+    const keep=id.startsWith('slow-')?'Keep the finished slow-cooker dish covered on LOW while the rice cooks.':'Keep the tender beef and sauce covered over low heat while the rice cooks. If the sauce needs reducing, uncover it during the rice cooking time and stir occasionally.';
+    revise(r,i,'Read the packet for the rice cooking and resting times. '+keep+' Cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.',{handoff:'Serve once the rice is tender and the main dish is hot and ready.'});
+    if(!id.startsWith('slow-')&&ts.at(-1).instructions.includes('If the sauce is thin once the meat is tender, uncover and simmer for 5–10 minutes.')){
+      revise(r,ts.length-1,ts.at(-1).instructions.replace('If the sauce is thin once the meat is tender, uncover and simmer for 5–10 minutes.','If the sauce needed reducing, check it has thickened. Make sure it is hot before serving.'));
+    }
+  }
+  {
+    const r=get('chicken-adobo-rice'),ts=r.beginnerTasks;
+    const i=ts.findIndex(t=>t.title==='Simmer and reduce');
+    const [,check]=splitCheck(ts[i],'Check the thickest centre');
+    // Let the covered stage finish before moving on to the shorter reduction.
+    revise(r,i,'Cover and simmer for 25 minutes, stirring occasionally. Read the rice packet now and allow time to heat its water. Start rice early enough to finish alongside the 5–10-minute uncovered reduction that follows.',{check:'The chicken is simmering and the covered-stage timer is running.',handoff:'Move on to plan the rice while the covered simmer runs. Only uncover the chicken after its full 25-minute covered stage.'});
+    revise(r,i+1,'Read the rice packet for the cooking and resting times. Start the rice so it finishes alongside the 5–10-minute uncovered reduction, allowing for any remaining covered cooking time and time to boil the water. Cook the rice in a separate saucepan using its packet directions. When the chicken has completed its full 25-minute covered simmer, uncover and simmer for a further 5–10 minutes until the sauce lightly coats a spoon. Start the reduction timer and move on to the broccoli. Add a splash of water if drying before the chicken is cooked.',{check:'The covered chicken stage is complete, the sauce is reducing and the rice is planned or cooking.',handoff:'Start the broccoli during the uncovered reduction. Keep both the reduction and rice timers running.',tools:unique(ts[i+1].tools,['Wooden spoon'])});
+    revise(r,i+2,'Boil the broccoli in a separate pan for 4–6 minutes until tender. Aim for it to finish with the rice and uncovered chicken reduction. Check the rice at its packet time and drain only if required. Drain the broccoli carefully when a fork pierces the stems. When the reduction timer sounds, '+check.replace(/^Check/,'check')+' Only serve when all three components are ready.',{check:'Broccoli and rice are tender, and the chicken has passed the temperature check.',uses:unique(ts[i+2].uses,['rice']),ingredientStates:{rice:'Rice from the previous cooking step'},ingredientNotes:{rice:'Already cooking — do not add more'},tools:unique(ts[i+2].tools,['Food thermometer','Colander','Fork'])});
+  }
+  // The dough must not be added just because the first timer has sounded.
+  for(const id of ['chicken-leek-dumpling-supper','beef-mushroom-spoon-dumplings','pork-carrot-sage-dumpling-stew','lamb-leek-spoon-dumpling-stew']){
+    const r=get(id),ts=r.beginnerTasks;
+    const [start,check]=splitCheck(ts[0],'When the timer finishes,');
+    const meatKey=ts[0].uses[0],flavourKey=ts[0].uses[4];
+    revise(r,0,start,{uses:ts[0].uses.filter((_,i)=>i!==4),tools:ts[0].tools.filter(tool=>tool!=='Food thermometer'),check:'The stew is simmering gently and the first timer is running.',handoff:'Move on as soon as the first simmer timer starts. Do not add the dumpling dough yet.'});
+    revise(r,1,ts[1].instructions.replace('Leave the dough in its bowl. Wait until the stew has finished its initial simmer and the meat is cooked before adding the dumplings.','Leave the dough in its bowl until the first simmer timer sounds. The next step checks the meat and vegetables before any dumplings are added.'),{handoff:'Wait for the first simmer timer. Then go to the next step to check the stew before dropping in the dumplings.'});
+    const original=ts[2].instructions;
+    const prefix=original.match(/^Once the initial 10-minute simmer is finished,? (?:and the meat is safely cooked, |check that the meat is cooked through\. )/);
+    if(!prefix)throw Error(id+' dumpling start mismatch');
+    revise(r,2,check.replace('When the timer finishes, Probe','When the first simmer timer finishes, probe')+' '+original.slice(prefix[0].length).replace(/^use two spoons/,'Use two spoons'),{uses:unique(ts[2].uses,[meatKey,flavourKey]),ingredientStates:{'self-raising-flour':'Prepared dumpling dough',[meatKey]:'Meat in the simmering stew'},ingredientNotes:{'self-raising-flour':'Use the dough from the previous step',[meatKey]:'Already in the stew — do not add more'},tools:unique(ts[2].tools,['Food thermometer','Wooden spoon']),check:'The stew has passed its meat and vegetable checks and the dumplings are fluffy all the way through.'});
+  }
+})();

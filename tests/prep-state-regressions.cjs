@@ -82,3 +82,34 @@ for(const base of ['sunday-roast-chicken','sunday-roast-beef'])for(const mask of
   }
 }
 console.log('PASS: '+ingredientRows+' ingredient rows and '+variantChecks+' roast-variant step/portion displays.');
+
+// Timing-handoff regressions: a stage that starts a timer must not also
+// require the final doneness check before opening the concurrent side stage.
+const continuity=[
+ ['turkey-sage-meatballs-tomato-orzo',1,2,/simmering/],
+ ['cajun-chicken-corn-potato-skillet',1,2,/last batch/],
+ ['chicken-olive-cacciatore',4,6,/simmering/],
+ ['pork-schnitzel-potatoes',4,7,/timer is running/],
+ ['pork-toad-hole',3,6,/timer is running/],
+ ['chicken-adobo-rice',4,6,/timer is running/],
+ ['chicken-leek-dumpling-supper',0,2,/timer is running/],
+ ['beef-mushroom-spoon-dumplings',0,2,/timer is running/],
+ ['pork-carrot-sage-dumpling-stew',0,2,/timer is running/],
+ ['lamb-leek-spoon-dumpling-stew',0,2,/timer is running/]
+];
+for(const [id,startIndex,finishIndex,ongoing] of continuity){
+ const r=get(id),start=r.beginnerTasks[startIndex],finish=r.beginnerTasks[finishIndex];
+ assert.match(start.check,ongoing,id+' starting stage must describe food still cooking');
+ assert.match(finish.instructions,/75°C (?:held for|maintained for|for) 30 seconds/,id+' missing final food temperature check');
+ assert(finish.tools.some(x=>/thermometer/i.test(x)),id+' missing thermometer on final check');
+ assert(r.steps.some(s=>s.includes(finish.instructions)),id+' short method missing final check');
+ if(id!=='cajun-chicken-corn-potato-skillet')assert(!/75°C/.test(start.instructions),id+' premature doneness check');
+ if(id.includes('dumpling')) assert(finish.instructions.indexOf('75°C')<finish.instructions.indexOf('drop two spoonfuls'),id+' dough added before checking meat');
+}
+for(const id of ['beef-paprika-goulash','beef-coconut-lemongrass','beef-japanese-style-curry','slow-beef-black-bean','slow-smoky-three-bean']){
+ const r=get(id),i=r.beginnerTasks.findIndex(t=>t.title==='Cook the rice');
+ assert.match(r.beginnerTasks[i-1].handoff,/fully tender/,id);
+ assert.match(r.beginnerTasks[i].instructions,/Keep the (?:finished slow-cooker dish|tender beef and sauce)/,id);
+ assert.match(r.beginnerTasks[i].instructions,/packet directions|packet reminder/,id);
+}
+console.log('PASS: 15 cooking-sequence regressions, including final temperature checks, short-method consistency and rice timing.');
