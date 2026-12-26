@@ -1217,7 +1217,7 @@
   };
   const meatKeys = new Set(['chicken-breast','turkey-breast','pork-tenderloin','diced-lamb','beef-mince','turkey-mince','pork-mince','lamb-mince','pork-sausages','bacon','back-bacon','cod','white-fish','salmon','puff-pastry','eggs','peas','frozen-peas']);
   const clean = 'Wash your hands and any board, knife or utensil that touched the raw meat or fish. Use clean utensils and plates for the cooked food.';
-  const probe = food => 'Use a clean food thermometer to check the centre of '+food+' reaches 75°C for 30 seconds. If not, continue cooking and check again using a clean probe.';
+  const probe = food => 'Use a clean food thermometer to check '+(/^the centre of /i.test(food)?food:'the centre of '+food)+' reaches 75°C for 30 seconds. If not, continue cooking and check again using a clean probe.';
   const fishCheck = 'Check the thickest part is opaque, steaming hot throughout and flakes easily with a fork. Cook longer and check again if needed. Wash any utensil used to check undercooked fish before rechecking.';
   const salt = 'salt:0.5 black-pepper:0.25';
   const oil = 'vegetable-oil:2';
@@ -1801,7 +1801,8 @@
   const splitQuantity=(r,key,note)=>{
     const i=r.ingredients.find(i=>i[0]===key);if(!i)return null;
     const s=note.toLowerCase();
-    if(/three.quarters/.test(s)&&!/if too wet|adjust texture/.test(s))return i[2]*.75;
+    if(/three.quarters/.test(s)&&/if too wet|adjust texture/.test(s))return i[2]; // both allocations are used or reserved within this one step
+    if(/three.quarters/.test(s))return i[2]*.75;
     if(/remaining quarter/.test(s))return i[2]*.25;
     if(/four.fifths/.test(s))return i[2]*.8;
     if(/remaining fifth|one.fifth/.test(s))return i[2]*.2;

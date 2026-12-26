@@ -237,6 +237,7 @@
   function cookingPictureKeys(action,instruction,context){
     const s=String(action).toLowerCase(),full=String(instruction).toLowerCase();
     const out=[];
+    const veggiePatty=/^family-(?:mushroom-lentil|black-bean-sweetcorn|chickpea-carrot)-burgers$/.test(context.recipeId||'');
     const timingOnly=/^(?:aim to finish|move on|start .* when|during |while |when .*timer|once .* (?:finished|ends?)\b)/;
     const referenceOnly=timingOnly.test(s)||/\b(?:simmer timer|simmering stew|simmer is finished|simmer ends)\b/.test(s)&&!/(?:bring|keep) [^.;]*\bsimmer\b/.test(s);
     if(!referenceOnly){
@@ -247,7 +248,7 @@
       !/\b(?:golden|brown|carameli[sz]\w*|crisp|raw meat|beef|chicken|pork|lamb|stir[- ]fry|edges? (?:begin|start) to colour|little bite)\b/.test(s)&&
       !/^(?:keep|serve|add .* softened)\b/.test(s))out.push('soften');
     const potatoes=/\bpotato(?:es)?\b/.test(full)|| (context.taskIngredients||[]).some(id=>/^(?:potato(?:es)?|floury-potatoes|baby-potatoes|new-potatoes)$/.test(id));
-    if(potatoes&&!/\bsweet[- ]potato(?:es)?\b/.test(full)&&
+    if(potatoes&&!veggiePatty&&!/\bsweet[- ]potato(?:es)?\b/.test(full)&&
       !/\b(?:mash the flesh|mash it with a fork|spoon over|serve over|mash ridges|mash with a fork|check the potatoes at the bell)\b/.test(s)&&
       /(?:^|[,;]|\band\s+|\bthen\s+)(?:\s*)mash\b/.test(s))out.push('mash');
     if(/\bspinach\b/.test(s)&&
@@ -282,7 +283,7 @@
     ))out.push('drain');
     if(act(/(?:^|[,;]|\b(?:and|then)\s+)\s*(?:bake|roast)\b(?!d|ing)\s+(?:the |at |for |until |another |\d|[a-z])/)
       ||act(/^(?:put|place|transfer|return|slide)\b[^.;]*\b(?:tray|dish|tin)\b[^.;]*\b(?:into|in|to) the (?:preheated |hot )?oven\b/))out.push('roast');
-    if(!act(/\b(?:without|no|don't use|do not use)\s+(?:a |the )?(?:clean |food )?(?:thermometer|probe)\b/)&&
+    if(!veggiePatty&&!act(/\b(?:without|no|don't use|do not use)\s+(?:a |the )?(?:clean |food )?(?:thermometer|probe)\b/)&&
       act(/\b(?:thermometer|probe)\b/)&&act(/\b(?:insert|check|test|measure|hold)\b/)&&
       act(/\b(?:centre|center|middle|thickest|\d+\s*°c|away from the pan)\b/))out.push('probe');
     if(act(/\b(?:reduce|reduces|reduced)(?!-)\b[^.;]*\b(?:sauce|glaze|liquid|spoon.coating|thick|half)\b/)&&

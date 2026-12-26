@@ -643,7 +643,6 @@
   function thermometerAlternative(recipe, text, uses){
     if(!thermometerCheck.test(text)||noThermometer.test(text))return '';
     // Explicit references take priority in mixed dishes, such as sausages served with a beef roast.
-    if(/\b(?:pigs in blankets|sausages?|burgers?|patties|koftas?|meatballs?|rissoles?|meatloaf|kebabs?|rolled joint|dumpling filling)\b/i.test(text))return doneness.formed;
     if(/\ba mound of mince\b/i.test(text))return doneness.mince;
     const ingredients=recipe.ingredients||[];
     const targets=uses?.length?ingredients.filter(([id])=>uses.includes(id)):[];
@@ -651,6 +650,10 @@
     const available=kinds(targets);
     const recipeKinds=available.length?available:kinds(ingredients);
     if(!recipeKinds.length)return doneness.dish;
+    if(/\b(?:pigs in blankets|sausages?|burgers?|patties|koftas?|meatballs?|rissoles?|meatloaf|kebabs?|rolled joint|dumpling filling)\b/i.test(text)){
+      if(recipeKinds.every(kind=>kind==='fish'||kind==='shellfish'))return doneness[recipeKinds[0]];
+      return doneness.formed;
+    }
     if(/\b(?:frittata|lasagne|pastry|filling|batter)\b/i.test(text)&&/\b(?:centre of (?:the )?(?:dish|frittata|filling|pie|batter)|pastry|the dish is)\b/i.test(text))return doneness.dish;
     if(recipeKinds.includes('bird'))return doneness.bird;
     if(recipeKinds.includes('poultryOrPork'))return doneness.poultryOrPork;

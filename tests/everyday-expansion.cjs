@@ -22,6 +22,7 @@ for(const r of added){
   categoryCounts[r.category]=(categoryCounts[r.category]||0)+1;
   assert.equal(r.servings,4);
   assert(r.time>0 && a.price(r,4)>0,r.id+' missing price or time');
+  assert(!r.steps.some(s=>s.includes('centre of the centre')),r.id+' duplicate temperature wording');
   assert.equal(r.steps.length,r.beginnerTasks.length,r.id+' simple instructions not synchronised');
   for(const [index,t] of r.beginnerTasks.entries())assert.equal(r.steps[index],t.instructions,r.id+' simple instructions mismatch');
   // Every deliberately allocated amount must add up to the recipe total.
@@ -73,6 +74,15 @@ for(const r of added){
       const html=a.render(r,n);renderedSteps++;
       assert(html.includes('Do this')&&!html.includes('undefined'),r.id+' invalid rendered step '+n);
       assert(html.includes('beginner-step-needs'),r.id+' no step ingredients/equipment '+n);
+      if(/^family-(?:mushroom-lentil|black-bean-sweetcorn|chickpea-carrot)-burgers$/.test(r.id)){
+        if(t.title==='Make and chill the veggie patties'){
+          assert.equal(t.ingredientAmounts.breadcrumbs,r.ingredients.find(i=>i[0]==='breadcrumbs')[2],r.id+' all breadcrumbs must be accounted for');
+          assert(!html.includes('Mash cooked potatoes'),r.id+' wrong illustration');
+        }
+        if(t.title==='Fry the veggie patties'){
+          assert(!html.includes('pink meat')&&!html.includes('chicken example'),r.id+' meat-specific veggie instructions');
+        }
+      }
       const options=a.guideTimerOptions(r,t,a.scaled(t.instructions,r,portions));
       const shown=Array.from(html.matchAll(/data-action="beginner-start-timer" data-seconds="(\d+)"/g),m=>Number(m[1]));
       assert.deepEqual(shown,Array.from(options,o=>o.seconds),r.id+' mismatched timer controls '+n);
