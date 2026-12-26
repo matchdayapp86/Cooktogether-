@@ -721,7 +721,7 @@
       ['vegetable-oil', 'Vegetable oil', 1, 'tbsp', cupboard, measure],
       ['american-mustard', 'Yellow mustard', 10, 'g', cupboard, measure]
     ], 'frankfurters hot-dog-rolls onion vegetable-oil american-mustard', [
-      task('Soften and brown the onions', 'onion vegetable-oil', 'Heat the oil in a frying pan over medium heat. Add the sliced onion and cook for 10–12 minutes, stirring every 3 minutes. Reduce the heat if the edges colour before the slices soften. If the pan looks dry, stir in a spoonful of water.', 'The onions are soft and golden with no burnt edges.', ['Frying pan', 'Spoon']),
+      task('Soften and brown the onions', 'onion vegetable-oil', 'Heat the oil in a frying pan over medium heat. Add the sliced onion and cook for 10–12 minutes, stirring regularly. Reduce the heat if the edges colour before the slices soften. If the pan looks dry, stir in a spoonful of water.', 'The onions are soft and golden with no burnt edges.', ['Frying pan', 'Spoon']),
       task('Warm the frankfurters and fill the rolls', 'frankfurters hot-dog-rolls onion american-mustard', 'Heat the frankfurters in a saucepan following their packet. Keep the onions warm over low heat while they cook. Lift the frankfurters out with tongs and let excess water drip off. Put into the split rolls and top with onions and mustard.', 'The frankfurters are steaming hot and the rolls hold the filling.', ['Saucepan', 'Tongs', 'Spoon'])
     ]);
 
@@ -1144,10 +1144,10 @@
     'vegetable-oil':'Vegetable oil','chopped-tomatoes':'Tinned chopped tomatoes','passata':'Tomato passata'
   };
   const prep = {
-    potatoes:'Scrub or peel as directed; cut evenly as described in the cooking steps.',
+    potatoes:'Peel and cut into even 3 cm pieces; keep covered in cold water in the fridge until needed.',
     'baby-potatoes':'Scrub; halve any large potatoes so they are a similar size.',
-    carrots:'Scrub, trim and grate or dice as directed.',
-    onion:'Peel and finely dice unless the step asks for slices.',
+    carrots:'Scrub, trim and finely dice.',
+    onion:'Peel and finely dice.',
     'red-onion':'Peel and thinly slice.',
     garlic:'Peel and finely crush the cloves.',
     leeks:'Trim the root and tough green ends, split lengthways, rinse between layers and thinly slice.',
@@ -1188,7 +1188,7 @@
     'burger-buns':'Split the buns and set aside.',
     tortillas:'Keep covered until serving.',
     'puff-pastry':'Keep chilled until the filling is ready.',
-    eggs:'Keep in their shells until needed.',
+    eggs:'Keep chilled in their shells until needed. If the amount includes a fraction of an egg, beat a whole egg in a clean bowl and weigh or measure the stated fraction; refrigerate leftover beaten egg promptly and use in another fully cooked dish the same day.',
     'frozen-peas':'Keep frozen until cooking.',
     peas:'Keep frozen until cooking.',
     'chicken-breast':'Keep chilled. Cut on a separate raw-meat board only when instructed.',
@@ -1200,18 +1200,25 @@
     'pork-mince':'Keep chilled until cooking.',
     'lamb-mince':'Keep chilled until cooking.',
     'pork-sausages':'Keep chilled until cooking.',
-    bacon:'Keep chilled; cut with clean kitchen scissors just before cooking.',
+    bacon:'Keep chilled; cut into strips with clean kitchen scissors just before cooking.',
     'back-bacon':'Keep chilled until cooking.',
     chorizo:'Remove any inedible casing and slice.',
-    cod:'Keep chilled; check for stray bones just before cooking.',
-    'white-fish':'Keep chilled; check for stray bones just before cooking.',
-    salmon:'Keep chilled; check for stray bones just before cooking.',
-    halloumi:'Drain and cut into thick slices.'
+    cod:'Choose similar-sized fillets, roughly 140–160g each. Keep chilled; if frozen, defrost fully in the fridge first. Check for stray bones just before cooking.',
+    'white-fish':'Keep chilled; if frozen, defrost fully in the fridge first. Check for stray bones just before cooking.',
+    salmon:'Choose similar-sized fillets, roughly 140–160g each. Keep chilled; if frozen, defrost fully in the fridge first. Check for stray bones just before cooking.',
+    halloumi:'Drain, cut into slices about 1 cm thick and pat dry.',
+    'cream-cheese':'Measure the amount shown and refrigerate until needed.',
+    'greek-yoghurt':'Measure the amount shown and refrigerate until needed.',
+    milk:'Measure the amount shown and refrigerate until needed.',
+    butter:'Measure the amount shown and keep chilled until needed.',
+    mayonnaise:'Measure the amount shown and keep chilled until needed.',
+    'salt':'Measure the amount with level measuring spoons.',
+    'black-pepper':'Measure the amount with level measuring spoons; for very small amounts, use a small pinch.'
   };
   const meatKeys = new Set(['chicken-breast','turkey-breast','pork-tenderloin','diced-lamb','beef-mince','turkey-mince','pork-mince','lamb-mince','pork-sausages','bacon','back-bacon','cod','white-fish','salmon','puff-pastry','eggs','peas','frozen-peas']);
-  const clean = 'Wash hands and all equipment that touched raw meat or fish before handling cooked food.';
-  const probe = food => 'Use a clean food thermometer to check the centre of '+food+' reaches 75°C for 30 seconds. Cook longer and check again if needed.';
-  const fishCheck = 'Check the thickest part is opaque, steaming hot throughout and flakes easily with a fork. Cook longer and check again if needed.';
+  const clean = 'Wash your hands and any board, knife or utensil that touched the raw meat or fish. Use clean utensils and plates for the cooked food.';
+  const probe = food => 'Use a clean food thermometer to check the centre of '+food+' reaches 75°C for 30 seconds. If not, continue cooking and check again using a clean probe.';
+  const fishCheck = 'Check the thickest part is opaque, steaming hot throughout and flakes easily with a fork. Cook longer and check again if needed. Wash any utensil used to check undercooked fish before rechecking.';
   const salt = 'salt:0.5 black-pepper:0.25';
   const oil = 'vegetable-oil:2';
   const tool = s=>s.split('|');
@@ -1236,22 +1243,15 @@
       const split=tasks.map(t=>t.ingredientNotes?.[k]).filter(Boolean);
       if(split.length && split.some(v=>/half|quarter|fifth|reserve|remaining/i.test(v)))prepNotes[k]+=' Divide as stated in the cooking steps: '+split.join('; ')+'.';
     }
-    // Used-state guidance prevents a cooked component from being weighed or added again.
-    const seen=new Set();
-    const stages=tasks.map((t,sourceStage)=>{
-      const notes={...t.ingredientNotes};
-      for(const k of t.uses)if(seen.has(k)&&!notes[k])notes[k]='Use the portion or prepared component already described; do not measure again.';
-      t.uses.forEach(k=>seen.add(k));
-      return {...t,sourceStage,...(Object.keys(notes).length?{ingredientNotes:notes}:{})};
-    });
+    const stages=tasks.map((t,sourceStage)=>({...t,sourceStage}));
     catalogue.push({id:'family-'+id,title,category,mealType:'Dinner',servings:4,time,cost:0,requiredAppliances:appliances,
       description,flavour:description,allergens,emoji,theme,tags:['Dinner','Everyday Meals',...(burger?['Burgers']:[]),...(time<=30?['Quick']:[]),'New to test'],
       reviewStatus:'Kitchen test pending',firstPrep,ingredients:rows,prep:prepNotes,steps:stages.map(t=>t.instructions),beginnerTasks:stages});
   }
   const pan='Large frying pan|Heatproof spoon';
-  const pot='Saucepan|Colander|Oven gloves';
+  const pot='Saucepan|Colander';
   const oven='Oven|Baking tray|Oven gloves|Turner';
-  const separate='Separate raw-meat board|Knife|Kitchen paper';
+  const separate='Separate chopping board for raw meat or fish|Knife';
   const safety='Food thermometer';
   const cheeseSauce=(extra='')=>'Melt the butter over medium-low heat. Stir in the flour and cook for 1 minute. Gradually whisk in the milk a little at a time until smooth. Bring to a gentle bubble and simmer for 3–5 minutes, stirring often, until it coats a spoon. Take off the heat and stir in '+extra+'the cheese until melted.';
   const riceTask=()=>task('Start the rice','rice','Check the rice packet now. Rinse if instructed. Start the rice so it finishes with the main dish (allow about 20 minutes for the following main-dish steps, plus extra if cooking in batches). Cook using the packet water quantity and time. Drain if needed and serve promptly; if ready first, cover and keep steaming hot until serving.','The rice is tender and steaming hot.',pot,{whileCooking:'Once the rice is cooking, move on to the main dish. Use the packet time to check and drain the rice.',handoff:'Start the main dish once the rice is cooking; return to check it at the packet time.'});
@@ -1260,7 +1260,7 @@
   // Chicken family dinners.
   function meatPastaBake({id,title,category,meat,amount,extras,extraKeys,method,allergens,description,extraPrep={},time=55}) {
     add(id,title,category,time,['hob','oven'],description,allergens,
-      'pasta:320:g '+meat+':'+amount+':g '+extras+' onion:1 garlic:2 passata:500:ml cheddar:120:g '+oil+' '+salt,[
+      'pasta:320:g '+meat+':'+amount+':'+(meat==='pork-sausages'?'whole':'g')+' '+extras+' onion:1 garlic:2 passata:500:g cheddar:120:g '+oil+' '+salt,[
       task('Preheat the oven and start the pasta','pasta','Heat the oven to 190°C fan / 210°C conventional. Bring a large saucepan of water to a boil and cook the pasta for 2 minutes less than its packet time. Drain when ready.','The pasta is just firm; it will finish cooking in the oven.',pot+'|Oven',{whileCooking:'Start the filling as soon as the pasta goes into the boiling water.',handoff:'Once the pasta is cooking, start the filling and return to drain it at the packet time.'}),
       task('Make the filling',meat+' '+extraKeys+' onion garlic passata vegetable-oil salt black-pepper',method+' Add the diced onion and fry over medium heat for 5 minutes, stirring frequently. Stir in crushed garlic, passata, salt and pepper. Bring to a gentle simmer for 5 minutes, stirring often. '+probe(meat==='pork-sausages'?'the thickest piece of sausage meat':'the thickest piece of chicken'),'The meat is cooked through and the sauce is bubbling.',pan+'|'+separate+'|'+safety),
       task('Assemble and bake','pasta '+meat+' '+extraKeys+' passata cheddar','Mix the drained pasta and hot filling in a roughly 2 litre ovenproof dish (allow about 500 ml capacity per serving; use a larger dish or two dishes for larger batches). Scatter over all the grated cheddar. Bake for 15–20 minutes until bubbling hot and golden.','The middle is piping hot and the cheese is melted and golden. Serve hot.','Oven|Ovenproof dish|Oven gloves|Large spoon',{ingredientStates:{pasta:'Drained pasta',[meat]:'Cooked meat',passata:'Cooked tomato sauce'}})
@@ -1287,13 +1287,13 @@
   // Beef and pork.
   add('beef-meatballs-onion-gravy','Beef meatballs in homemade onion gravy with mash','Beef',50,['hob'],'Juicy beef meatballs simmered in savoury onion gravy with mash and peas.',['Wheat','Egg','Milk','Check stock label'],'beef-mince:500:g breadcrumbs:50:g eggs:1 onion:2 beef-stock:450:ml plain-flour:2:tbsp dried-thyme:1 potatoes:900:g butter:30:g milk:100:ml frozen-peas:200:g '+oil+' '+salt,[
     mashTask(),
-    task('Shape and brown the meatballs','beef-mince breadcrumbs eggs vegetable-oil salt black-pepper','Mix the mince, breadcrumbs, egg and half the salt and pepper gently in a bowl. Divide into 4 meatballs per serving, about 4 cm across. '+clean+' Heat half the oil on medium-high and brown the balls for 5–6 minutes, turning gently; transfer to a clean plate.','The meatballs hold their shape and are browned outside (not yet cooked through).','Bowl|Frying pan|Tongs|Plate',{ingredientNotes:{'vegetable-oil':'Half the measured oil',salt:'Half the measured salt','black-pepper':'Half the measured pepper'}}),
+    task('Shape and brown the meatballs','beef-mince breadcrumbs eggs vegetable-oil salt black-pepper','Mix the mince, breadcrumbs, measured beaten egg and half the salt and pepper gently in a bowl. Divide into 4 meatballs per serving, about 4 cm across. '+clean+' Heat half the oil on medium-high and brown the balls for 5–6 minutes, turning gently; transfer to a plate reserved for part-cooked meat; do not reuse it for cooked food.','The meatballs hold their shape and are browned outside (not yet cooked through).','Bowl|Frying pan|Tongs|Plate',{ingredientNotes:{'vegetable-oil':'Half the measured oil',salt:'Half the measured salt','black-pepper':'Half the measured pepper'}}),
     task('Simmer the onion gravy and meatballs','onion plain-flour beef-stock dried-thyme vegetable-oil beef-mince salt black-pepper','Heat remaining oil over medium-low. Fry thinly sliced onions for 8–10 minutes, stirring frequently, until soft and golden. Stir in flour for 1 minute, gradually stir in stock and thyme. Add remaining seasoning and bring to a gentle simmer. Return the meatballs and simmer for 12–15 minutes, turning them gently once. '+probe('the largest meatball'),'The gravy coats a spoon and each meatball is cooked through.',pan+'|'+safety,{ingredientNotes:{'vegetable-oil':'Remaining half of oil',salt:'Remaining salt','black-pepper':'Remaining pepper'},ingredientStates:{'beef-mince':'Browned meatballs (not yet cooked through)'}}),
     task('Cook the peas and serve','frozen-peas potatoes beef-mince','In the final few minutes of the meatball simmer, cook the peas according to the packet. Drain. Check the mash is hot and the meatballs are cooked through. Spoon meatballs and gravy over the mash, with peas alongside.','All components are steaming hot.','Saucepan|Colander|Plates|Serving spoon',{ingredientStates:{potatoes:'Prepared mash','beef-mince':'Cooked meatballs'}})
   ],{onion:'Peel and thinly slice.'});
   add('loaded-beef-chilli-wedges','Loaded beef chilli wedges with cheddar','Beef',45,['hob','oven'],'Crispy oven wedges topped with a smoky beef and bean chilli and melted cheddar.',['Milk'],'potatoes:1000:g beef-mince:500:g kidney-beans:240:g onion:1 garlic:2 chopped-tomatoes:400:g tomato-puree:1:tbsp smoked-paprika:2 ground-cumin:1 chilli-powder:0.5 cheddar:120:g '+oil+' '+salt,[
     {...roastWedges(),whileCooking:'Start making the chilli as soon as the wedges are in the oven; turn the wedges halfway.',handoff:'Once the wedges are roasting, start the chilli.'},
-    task('Cook the beef and chilli','beef-mince onion garlic kidney-beans chopped-tomatoes tomato-puree smoked-paprika ground-cumin chilli-powder vegetable-oil salt black-pepper','Heat remaining oil on medium-high. Fry onion for 5 minutes, then add mince and break it up with a spoon. Fry for 8–10 minutes until no raw clumps remain. Stir in garlic, spices, tomato purée, tomatoes, drained beans and seasoning. Simmer for 12–15 minutes, stirring every 3 minutes. '+probe('the centre of the chilli'),'The chilli is thick enough to spoon over wedges and the mince is cooked through.',pan+'|'+safety,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'}}),
+    task('Cook the beef and chilli','beef-mince onion garlic kidney-beans chopped-tomatoes tomato-puree smoked-paprika ground-cumin chilli-powder vegetable-oil salt black-pepper','Heat remaining oil on medium-high. Fry onion for 5 minutes, then add mince and break it up with a spoon. Fry for 8–10 minutes until no raw clumps remain. Stir in garlic, spices, tomato purée, tomatoes, drained beans and seasoning. Simmer for 12–15 minutes, stirring regularly. '+probe('the centre of the chilli'),'The chilli is thick enough to spoon over wedges and the mince is cooked through.',pan+'|'+safety,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'}}),
     task('Load the wedges and melt the cheese','potatoes beef-mince cheddar','Check the wedges are golden and tender. Spoon the thick hot chilli over them, sprinkle over the grated cheddar and return the tray to the oven for 5 minutes. Serve straight away.','The cheese has melted and everything is hot throughout.',oven+'|Serving spoon',{ingredientStates:{potatoes:'Roasted wedges','beef-mince':'Cooked chilli'}})
   ]);
   add('creamy-garlic-pork-rice','Creamy garlic pork with rice','Pork',40,['hob'],'Tender pork tenderloin pieces in a creamy garlic and mushroom sauce with rice.',['Milk','Check stock label'],'pork-tenderloin:600:g rice:280:g mushrooms:250:g onion:1 garlic:3 chicken-stock:200:ml cream-cheese:100:g dried-thyme:1 '+oil+' '+salt,[
@@ -1302,26 +1302,26 @@
     task('Make the garlic sauce','mushrooms onion garlic chicken-stock cream-cheese dried-thyme vegetable-oil pork-tenderloin','Heat remaining oil on medium. Fry sliced mushrooms and onion for 6–8 minutes, stirring frequently. Add garlic and thyme for 30 seconds, add stock and simmer for 3–5 minutes. Stir in cream cheese and return the cooked pork. Heat gently until piping hot.','The sauce is smooth, mushrooms are tender and pork is piping hot.',pan,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'},ingredientStates:{'pork-tenderloin':'Cooked pork'}}),
     task('Serve the pork and rice','rice pork-tenderloin','Check the rice is tender and drain if needed. Divide the hot rice and spoon over the creamy pork and mushroom sauce.','Both rice and pork are piping hot.','Colander|Serving spoon|Plates',{ingredientStates:{rice:'Cooked rice','pork-tenderloin':'Cooked pork in sauce'}})
   ]);
-  meatPastaBake({id:'sausage-bacon-pasta-bake',title:'Sausage and bacon tomato pasta bake',category:'Pork',meat:'pork-sausages',amount:450,extras:'bacon:120:g dried-sage:1',extraKeys:'bacon dried-sage',method:'Snip bacon into strips. Remove the casings from the sausages. Heat the oil over medium-high heat and add the sausage meat and bacon; break up the sausage meat with a spoon. Fry for 8–10 minutes, stirring frequently, then stir in the sage. '+clean,allergens:['Milk','Wheat','Check sausage label'],description:'Sage-seasoned sausage meat and bacon in a tomato and cheddar pasta bake.'});
+  meatPastaBake({id:'sausage-bacon-pasta-bake',title:'Sausage and bacon tomato pasta bake',category:'Pork',meat:'pork-sausages',amount:6,extras:'bacon:120:g dried-sage:1',extraKeys:'bacon dried-sage',method:'Snip bacon into strips. Remove the casings from the sausages. Heat the oil over medium-high heat and add the sausage meat and bacon; break up the sausage meat with a spoon. Fry for 8–10 minutes, stirring frequently, then stir in the sage. '+clean,allergens:['Milk','Wheat','Check sausage label'],description:'Sage-seasoned sausage meat and bacon in a tomato and cheddar pasta bake.'});
   add('sausage-vegetable-casserole','Sausage and vegetable casserole with crusty bread','Pork',45,['hob'],'Sausages, carrots and peppers in a thick tomato and thyme casserole.',['Wheat (bread and check sausage label)','Check stock label'],'pork-sausages:8 carrots:2 peppers:2 onion:1 garlic:2 chopped-tomatoes:400:g chicken-stock:250:ml tomato-puree:2:tbsp dried-thyme:1 bread:320:g '+oil+' '+salt,[
-    task('Brown the sausages','pork-sausages vegetable-oil','Heat oil in a large deep pan on medium. Fry whole sausages for 6–8 minutes, turning every 2 minutes until browned on all sides. Move to a clean plate; they are not yet cooked through. '+clean,'The sausages are browned outside.','Deep frying pan|Tongs|Plate'),
-    task('Cook the vegetables and simmer','pork-sausages carrots peppers onion garlic chopped-tomatoes chicken-stock tomato-puree dried-thyme salt black-pepper','Dice the prepared carrots into 1 cm pieces. Fry the onion, carrots and peppers in the same pan on medium for 6–8 minutes, stirring often. Add garlic, purée, tomatoes, stock, thyme and seasoning. Return the sausages, bring to a gentle bubble and cover. Simmer for 20–25 minutes, stirring every 3 minutes. '+probe('the centre of the thickest sausage'),'The vegetables are soft, sauce thickened and sausages cooked through.','Deep pan with lid|Spoon|'+safety,{ingredientStates:{'pork-sausages':'Browned sausages (not yet cooked through)'}}),
+    task('Brown the sausages','pork-sausages vegetable-oil','Heat oil in a large deep pan on medium. Fry whole sausages for 6–8 minutes, turning frequently until browned on all sides. Move to a plate reserved for the part-cooked sausages; do not reuse it for cooked food. '+clean,'The sausages are browned outside.','Deep frying pan|Tongs|Plate'),
+    task('Cook the vegetables and simmer','pork-sausages carrots peppers onion garlic chopped-tomatoes chicken-stock tomato-puree dried-thyme salt black-pepper','Dice the prepared carrots into 1 cm pieces. Fry the onion, carrots and peppers in the same pan on medium for 6–8 minutes, stirring often. Add garlic, purée, tomatoes, stock, thyme and seasoning. Return the sausages, bring to a gentle bubble and cover. Simmer for 20–25 minutes, stirring regularly. '+probe('the centre of the thickest sausage'),'The vegetables are soft, sauce thickened and sausages cooked through.','Deep pan with lid|Spoon|'+safety,{ingredientStates:{'pork-sausages':'Browned sausages (not yet cooked through)'}}),
     task('Serve with bread','pork-sausages bread','Slice the crusty bread. Divide the hot sausages and vegetables between bowls and serve with bread for dipping.','The casserole is piping hot.','Knife|Board|Serving spoon|Bowls',{ingredientStates:{'pork-sausages':'Cooked sausages'}})
   ],{carrots:'Scrub, trim and dice into 1 cm pieces.'});
   add('lamb-onion-gravy','Slow-cooked lamb with onion gravy, mash and peas','Lamb',160,['hob'],'Tender diced lamb shoulder in rich onion gravy with mashed potatoes and peas.',['Wheat','Milk','Check stock label'],'diced-lamb:650:g onion:2 garlic:2 beef-stock:500:ml plain-flour:2:tbsp dried-rosemary:1 dried-thyme:1 potatoes:900:g milk:100:ml butter:30:g frozen-peas:200:g '+oil+' '+salt,[
-    task('Brown the lamb','diced-lamb vegetable-oil salt black-pepper','Pat the lamb dry with kitchen paper. Season. Heat half the oil in a deep heavy pan on medium-high. Brown the lamb in batches for 5–6 minutes per batch, turning halfway. Transfer to a plate. '+clean,'The lamb is browned outside, not yet cooked through.','Deep pan|Tongs|Plate|Kitchen paper',{ingredientNotes:{'vegetable-oil':'Half the measured oil'}}),
+    task('Brown the lamb','diced-lamb vegetable-oil salt black-pepper','Pat the lamb dry with kitchen paper. Season. Heat half the oil in a deep heavy pan on medium-high. Brown the lamb in batches for 5–6 minutes per batch, turning halfway. Transfer to a plate reserved for part-cooked lamb; do not reuse it for cooked food. '+clean,'The lamb is browned outside, not yet cooked through.','Deep pan|Tongs|Plate|Kitchen paper',{ingredientNotes:{'vegetable-oil':'Half the measured oil'}}),
     task('Make the onion gravy and braise','diced-lamb onion garlic beef-stock plain-flour dried-rosemary dried-thyme vegetable-oil','Heat remaining oil over medium-low and fry sliced onions for 8–10 minutes, stirring frequently until golden. Stir in garlic and flour for 1 minute. Gradually stir in stock, add herbs and lamb. Bring to a gentle bubble, cover and simmer on low for 90–120 minutes, stirring every few minutes and adding a splash of water if the gravy dries. '+probe('the thickest lamb piece')+' Cook until fork-tender.','The meat is tender enough to pull apart with a fork and the gravy is thick.','Deep pan with lid|Spoon|'+safety,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'},ingredientStates:{'diced-lamb':'Browned lamb (not yet cooked through)'},whileCooking:'Start the mash when the lamb is nearly tender and has about 25 minutes remaining.',handoff:'When the lamb is nearly tender, with about 25 minutes left, move on to the mash.'}),
     task('Make the mash','potatoes butter milk','Peel and cut potatoes into 3 cm pieces. Cover in cold water, bring to a boil and simmer for 15–20 minutes. Drain when tender and mash with butter and milk. Keep covered and hot.','A fork slides easily through each piece before mashing.',pot+'|Potato masher'),
     task('Cook the peas and serve','frozen-peas diced-lamb potatoes','Cook peas according to the packet. Drain. Check the lamb is fork-tender and steaming hot; if needed, simmer longer and keep the mash and peas covered. Serve the lamb and onion gravy over the mash with peas.','The lamb is fork-tender and all components are hot.','Saucepan|Colander|Plates|Serving spoon',{ingredientStates:{'diced-lamb':'Cooked lamb in gravy',potatoes:'Prepared mash'}})
   ],{onion:'Peel and thinly slice.'});
   add('lamb-potato-curry','Mild lamb and potato curry with rice','Lamb',130,['hob'],'A mild tomato-based lamb curry with tender potatoes and basmati rice.',['Check curry powder and stock labels'],'diced-lamb:600:g potatoes:500:g rice:240:g onion:1 garlic:3 fresh-ginger:15:g curry-powder:2:tbsp chopped-tomatoes:400:g veg-stock:300:ml tomato-puree:1:tbsp '+oil+' '+salt,[
-    task('Brown the lamb and build the curry','diced-lamb onion garlic fresh-ginger curry-powder chopped-tomatoes veg-stock tomato-puree vegetable-oil salt black-pepper','Heat oil in a deep saucepan on medium-high. Brown the lamb in batches for 5–6 minutes per batch, turning halfway. Set aside on a plate. Reduce heat to medium, fry diced onion for 5 minutes and add garlic, finely grated ginger, curry powder and purée for 1 minute. Stir in tomatoes, stock, seasoning and browned lamb. Cover and simmer gently for 60–75 minutes, stirring every 3 minutes. '+clean,'The lamb has begun to soften and the sauce is thickening.','Deep saucepan with lid|Spoon|Tongs|Plate|Grater'),
-    task('Add the potatoes','potatoes diced-lamb','Peel and cut potatoes into 3 cm chunks. Stir into the curry, cover and simmer for 20–25 minutes, stirring gently every 3 minutes. Add a little water if needed. '+probe('the largest lamb piece')+' Check lamb is fork-tender and potatoes are fully soft.','The potatoes are tender and the lamb is cooked through and soft.','Knife|Board|Saucepan lid|Spoon|'+safety,{ingredientStates:{'diced-lamb':'Part-cooked lamb'},handoff:'Once the potatoes are simmering, start the rice when the curry has the packet cooking time remaining.'}),
+    task('Brown the lamb and build the curry','diced-lamb onion garlic fresh-ginger curry-powder chopped-tomatoes veg-stock tomato-puree vegetable-oil salt black-pepper','Heat oil in a deep saucepan on medium-high. Brown the lamb in batches for 5–6 minutes per batch, turning halfway. Set aside on a plate reserved for part-cooked meat. Reduce heat to medium, fry diced onion for 5 minutes and add garlic, finely grated ginger, curry powder and purée for 1 minute. Stir in tomatoes, stock, seasoning and browned lamb. Cover and simmer gently for 60–75 minutes, stirring regularly. '+clean,'The lamb has begun to soften and the sauce is thickening.','Deep saucepan with lid|Spoon|Tongs|Plate|Grater'),
+    task('Add the potatoes','potatoes diced-lamb','Peel and cut potatoes into 3 cm chunks. Stir into the curry, cover and simmer for 20–25 minutes, stirring gently and regularly. Add a little water if needed. '+probe('the largest lamb piece')+' Check lamb is fork-tender and potatoes are fully soft.','The potatoes are tender and the lamb is cooked through and soft.','Knife|Board|Saucepan lid|Spoon|'+safety,{ingredientStates:{'diced-lamb':'Part-cooked lamb'},handoff:'Once the potatoes are simmering, start the rice when the curry has the packet cooking time remaining.'}),
     task('Cook the rice and serve','rice diced-lamb potatoes','Check the rice packet and cook using its water quantity and time; drain if needed. Check the curry is piping hot, the lamb fork-tender and the potatoes soft; simmer longer if needed. Serve over the hot rice.','Both curry and rice are piping hot.',pot+'|Serving spoon',{ingredientStates:{'diced-lamb':'Cooked lamb',potatoes:'Cooked curry potatoes'}})
   ],{'fresh-ginger':'Peel and finely grate.'});
   // Turkey.
-  add('turkey-bolognese','Turkey mince spaghetti bolognese','Turkey',40,['hob'],'A classic tomato bolognese made with turkey thigh mince and spaghetti.',['Wheat','Milk'],'turkey-mince:500:g spaghetti:320:g onion:1 carrots:1 celery:2 garlic:2 passata:500:ml tomato-puree:2:tbsp italian-herbs:2 hard-cheese:40:g '+oil+' '+salt,[
-    task('Build the bolognese','turkey-mince onion carrots celery garlic passata tomato-puree italian-herbs vegetable-oil salt black-pepper','Heat oil in a deep frying pan on medium. Fry finely diced onion, carrot and celery for 6–8 minutes, stirring often. Add the turkey mince, break up with a spoon and fry for 8–10 minutes. Stir in garlic, tomato purée, passata, herbs and seasoning. Simmer for 15–20 minutes, stirring every 3 minutes. '+probe('the centre of the sauce'),'The mince is cooked through and the tomato sauce thickened.',pan+'|'+safety,{handoff:'When the sauce has roughly the spaghetti packet cooking time remaining, start the spaghetti.',whileCooking:'Start the spaghetti when the sauce has its packet cooking time left.'}),
+  add('turkey-bolognese','Turkey mince spaghetti bolognese','Turkey',40,['hob'],'A classic tomato bolognese made with turkey thigh mince and spaghetti.',['Wheat','Milk'],'turkey-mince:500:g spaghetti:320:g onion:1 carrots:1 celery:2 garlic:2 passata:500:g tomato-puree:2:tbsp italian-herbs:2 hard-cheese:40:g '+oil+' '+salt,[
+    task('Build the bolognese','turkey-mince onion carrots celery garlic passata tomato-puree italian-herbs vegetable-oil salt black-pepper','Heat oil in a deep frying pan on medium. Fry finely diced onion, carrot and celery for 6–8 minutes, stirring often. Add the turkey mince, break up with a spoon and fry for 8–10 minutes. Stir in garlic, tomato purée, passata, herbs and seasoning. Simmer for 15–20 minutes, stirring regularly. '+probe('the centre of the sauce'),'The mince is cooked through and the tomato sauce thickened.',pan+'|'+safety,{handoff:'When the sauce has roughly the spaghetti packet cooking time remaining, start the spaghetti.',whileCooking:'Start the spaghetti when the sauce has its packet cooking time left.'}),
     task('Cook the spaghetti and serve','spaghetti turkey-mince hard-cheese','Bring water to a boil and cook spaghetti for its packet time. Drain and divide into bowls. Check the bolognese is piping hot and spoon it over the pasta; finish with grated hard cheese.','The pasta is tender and the sauce steaming hot.',pot+'|Grater|Serving spoon',{ingredientStates:{'turkey-mince':'Cooked bolognese'}})
   ],{carrots:'Scrub, trim and finely dice.',celery:'Wash, trim and finely dice.','hard-cheese':'Finely grate.'});
   add('turkey-bacon-leek-pie','Turkey, bacon and leek pie with peas','Turkey',65,['hob','oven'],'A creamy turkey, bacon and leek filling under golden puff pastry with garden peas.',['Wheat','Milk','Egg','Check pastry and stock labels'],'turkey-breast:550:g bacon:120:g leeks:300:g puff-pastry:320:g butter:25:g plain-flour:3:tbsp chicken-stock:250:ml milk:200:ml eggs:1 frozen-peas:250:g '+oil+' '+salt,[
@@ -1330,14 +1330,14 @@
     task('Top the pie and bake','puff-pastry eggs turkey-breast leeks','Spoon filling into a shallow roughly 1.5–2 litre pie dish (about 400–500 ml per serving). Let the steam escape for 5 minutes. Lay the pastry over the dish, trim edges, press to seal and cut two small steam vents. Beat egg and brush a thin layer on the top; discard leftover raw egg wash. Bake for 20–25 minutes until pastry is golden and filling piping hot.','The pastry is risen and cooked, and the filling is steaming hot.','Oven|Pie dish|Knife|Bowl|Fork|Pastry brush|Oven gloves',{handoff:'When the pie has about the pea packet cooking time remaining, move on to the peas.',ingredientStates:{'turkey-breast':'Cooked pie filling',leeks:'Cooked leeks'}}),
     task('Cook peas and serve','frozen-peas turkey-breast','Cook peas to packet timing and drain. Check the pie is piping hot in the middle; rest for a few minutes before cutting into portions. Serve with peas.','Pie and peas are hot and the pastry is crisp.',pot+'|Knife|Serving spoon',{ingredientStates:{'turkey-breast':'Baked turkey pie'}})
   ]);
-  add('turkey-meatball-mozzarella-bake','Turkey meatball and mozzarella pasta bake','Turkey',60,['hob','oven'],'Homemade turkey meatballs baked in tomato sauce with pasta and melted mozzarella.',['Egg','Milk','Wheat'],'turkey-mince:500:g breadcrumbs:50:g eggs:1 pasta:320:g passata:600:ml onion:1 garlic:2 dried-oregano:2 mozzarella:150:g '+oil+' '+salt,[
-    task('Shape and bake the meatballs','turkey-mince breadcrumbs eggs salt black-pepper vegetable-oil','Heat oven to 190°C fan / 210°C conventional. Mix mince, breadcrumbs, egg and seasoning gently. Shape 4 balls per serving about 4 cm across. '+clean+' Lightly oil a tray and space the meatballs apart. Bake for 15–20 minutes. '+probe('the largest meatball'),'The meatballs are fully cooked and browned.',oven+'|Bowl|'+safety,{ingredientNotes:{'vegetable-oil':'Half the measured oil'},handoff:'Once the meatballs are in the oven, start the tomato sauce and pasta.',whileCooking:'Cook the sauce and pasta while the meatballs bake; remember to check the meatballs.'}),
-    task('Cook the tomato sauce','onion garlic passata dried-oregano vegetable-oil','Heat remaining oil in a saucepan over medium. Fry onion for 5 minutes, stirring frequently. Add garlic, passata and oregano. Simmer for 8–10 minutes, stirring every 3 minutes.','The sauce has thickened slightly.',pan,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'}}),
+  add('turkey-meatball-mozzarella-bake','Turkey meatball and mozzarella pasta bake','Turkey',60,['hob','oven'],'Homemade turkey meatballs baked in tomato sauce with pasta and melted mozzarella.',['Egg','Milk','Wheat'],'turkey-mince:500:g breadcrumbs:50:g eggs:1 pasta:320:g passata:600:g onion:1 garlic:2 dried-oregano:2 mozzarella:150:g '+oil+' '+salt,[
+    task('Shape and bake the meatballs','turkey-mince breadcrumbs eggs salt black-pepper vegetable-oil','Heat oven to 190°C fan / 210°C conventional. Mix mince, breadcrumbs, measured beaten egg and seasoning gently. Shape 4 balls per serving, roughly 4 cm across. '+clean+' Lightly oil a tray and space the meatballs apart. Bake for 15–20 minutes. '+probe('the largest meatball'),'The meatballs are fully cooked and browned.',oven+'|Bowl|'+safety,{ingredientNotes:{'vegetable-oil':'Half the measured oil'},handoff:'Once the meatballs are in the oven, start the tomato sauce and pasta.',whileCooking:'Cook the sauce and pasta while the meatballs bake; remember to check the meatballs.'}),
+    task('Cook the tomato sauce','onion garlic passata dried-oregano vegetable-oil','Heat remaining oil in a saucepan over medium. Fry onion for 5 minutes, stirring frequently. Add garlic, passata and oregano. Simmer for 8–10 minutes, stirring regularly.','The sauce has thickened slightly.',pan,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'}}),
     task('Cook the pasta','pasta','Bring water to the boil and cook the pasta for 2 minutes less than its packet time. Drain. Check the meatballs when their timer ends.','The pasta is just firm, ready to finish in the oven.',pot),
     task('Combine and bake','pasta turkey-mince passata mozzarella','Tip drained pasta, tomato sauce and fully cooked meatballs into a roughly 2 litre ovenproof dish (500 ml capacity per serving). Tear mozzarella over the top. Bake for 12–15 minutes until the cheese melts and centre is piping hot.','The cheese is bubbling and the middle is steaming hot.','Oven|Ovenproof dish|Oven gloves|Serving spoon',{ingredientStates:{pasta:'Drained pasta','turkey-mince':'Cooked meatballs',passata:'Cooked tomato sauce'}})
   ]);
   add('smoky-turkey-chilli','Smoky turkey and kidney bean chilli with rice','Turkey',35,['hob'],'A colourful tomato chilli with turkey thigh mince, red pepper and kidney beans.',['Check spice and stock labels'],'turkey-mince:500:g rice:280:g kidney-beans:240:g chopped-tomatoes:400:g peppers:1 onion:1 garlic:2 smoked-paprika:2 ground-cumin:1 chilli-powder:0.5 tomato-puree:1:tbsp '+oil+' '+salt,[
-    task('Make the turkey chilli','turkey-mince onion peppers garlic smoked-paprika ground-cumin chilli-powder tomato-puree chopped-tomatoes kidney-beans vegetable-oil salt black-pepper','Heat oil on medium. Fry onion and chopped pepper for 5 minutes, stirring frequently. Add mince, break it up with a spoon and fry for 8–10 minutes. Stir in garlic, spices, purée, tomatoes, drained beans and seasoning. Simmer for 15–20 minutes, stirring every 3 minutes. '+probe('the centre of the chilli'),'The mince is cooked through and sauce thickened.',pan+'|'+safety,{handoff:'Once the chilli is simmering, start the rice when the chilli has its packet cooking time left.',whileCooking:'Cook the rice towards the end of the simmer.'}),
+    task('Make the turkey chilli','turkey-mince onion peppers garlic smoked-paprika ground-cumin chilli-powder tomato-puree chopped-tomatoes kidney-beans vegetable-oil salt black-pepper','Heat oil on medium. Fry onion and chopped pepper for 5 minutes, stirring frequently. Add mince, break it up with a spoon and fry for 8–10 minutes. Stir in garlic, spices, purée, tomatoes, drained beans and seasoning. Simmer for 15–20 minutes, stirring regularly. '+probe('the centre of the chilli'),'The mince is cooked through and sauce thickened.',pan+'|'+safety,{handoff:'Once the chilli is simmering, start the rice when the chilli has its packet cooking time left.',whileCooking:'Cook the rice towards the end of the simmer.'}),
     task('Cook the rice and serve','rice turkey-mince','Check the rice packet. Cook using the packet time and water quantity, then drain if needed. Check the chilli is steaming hot and spoon over the hot rice.','The chilli and rice are hot throughout.',pot+'|Serving spoon',{ingredientStates:{'turkey-mince':'Cooked chilli'}})
   ]);
   add('garlic-turkey-steaks','Garlic butter turkey steaks with new potatoes and peas','Turkey',35,['hob'],'Pan-fried turkey breast steaks basted in garlic butter, with new potatoes and peas.',['Milk'],'turkey-breast:600:g baby-potatoes:800:g frozen-peas:250:g butter:40:g garlic:3 dried-thyme:1 vegetable-oil:1:tbsp '+salt,[
@@ -1352,7 +1352,7 @@
   ]);
   add('honey-bbq-turkey-wraps','Honey barbecue turkey wraps with crunchy slaw','Turkey',25,['hob'],'Sticky turkey strips, crisp cabbage and carrot slaw in warm wraps.',['Wheat','Egg (mayonnaise)','Check barbecue sauce label'],'turkey-breast:600:g tortillas:8 cabbage:200:g carrots:2 mayonnaise:3:tbsp cider-vinegar:1:tbsp bbq-sauce:4:tbsp honey:1:tbsp vegetable-oil:1:tbsp '+salt,[
     task('Make the slaw','cabbage carrots mayonnaise cider-vinegar','Mix shredded cabbage and grated carrot in a bowl. Stir in mayonnaise and vinegar. Refrigerate until serving.','The vegetables are evenly coated and still crisp.','Bowl|Grater|Spoon'),
-    task('Fry and glaze the turkey','turkey-breast bbq-sauce honey vegetable-oil salt black-pepper','Slice turkey into strips about 2 cm thick on a separate board. '+clean+' Heat oil on medium-high. Fry strips in batches for 8–10 minutes, turning halfway. Season and '+probe('the thickest strip')+' Lower heat and stir in barbecue sauce and honey; bubble gently for 2 minutes.','The turkey is cooked through and the glaze is sticky.',pan+'|'+separate+'|'+safety),
+    task('Fry and glaze the turkey','turkey-breast bbq-sauce honey vegetable-oil salt black-pepper','Slice turkey into strips about 2 cm thick on a separate board. '+clean+' Heat oil on medium-high. Fry strips in batches for 8–10 minutes, turning halfway. Season. '+probe('the thickest strip')+' Lower heat and stir in barbecue sauce and honey; bubble gently for 2 minutes.','The turkey is cooked through and the glaze is sticky.',pan+'|'+separate+'|'+safety),
     task('Fill the wraps','tortillas turkey-breast cabbage carrots','Warm tortillas in a clean dry pan according to the packet. Add turkey and slaw, fold up the bottom and roll the sides in. Serve straight away.','The wraps hold the hot turkey and chilled slaw.','Clean frying pan|Tongs|Plates',{ingredientStates:{'turkey-breast':'Cooked glazed turkey',cabbage:'Prepared slaw',carrots:'Prepared slaw'}})
   ],{carrots:'Scrub, trim and coarsely grate.'});
   // Fish family dinners.
@@ -1370,7 +1370,7 @@
   add('tomato-cheddar-fish','Tomato and cheddar baked fish with roast potatoes','Fish',45,['hob','oven'],'White fish baked in tomato sauce under cheddar, with golden roast potatoes.',['Fish','Milk'],'white-fish:600:g potatoes:900:g passata:400:ml onion:1 garlic:2 cheddar:100:g dried-oregano:1 '+oil+' '+salt,[
     task('Roast the potatoes','potatoes vegetable-oil','Heat oven to 200°C fan / 220°C conventional. Cut scrubbed potatoes into 2–3 cm chunks, toss with half the oil and spread on a tray. Roast for 30–35 minutes, turning halfway.','The potatoes are spaced out to crisp up.',oven+'|Knife|Board|Bowl',{ingredientNotes:{'vegetable-oil':'Half the measured oil'},handoff:'Once potatoes are roasting, make the tomato sauce.'}),
     task('Make the tomato sauce','onion garlic passata dried-oregano vegetable-oil salt black-pepper','Heat remaining oil over medium. Fry onion for 5 minutes, stirring frequently. Add garlic, passata, oregano and seasoning. Simmer for 5 minutes until slightly thickened.','The tomato sauce is bubbling and onion soft.',pan,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'}}),
-    task('Bake the fish','white-fish passata cheddar','When potatoes have about 18 minutes remaining, check the fish for bones and place in a shallow ovenproof dish about 1–1.5 litres (allow space for fillets in a single layer). Spoon hot tomato sauce over, sprinkle with cheddar and bake for 15–20 minutes. '+clean+' '+fishCheck,'The fish flakes easily; cheese is melted and sauce bubbles.','Oven|Ovenproof dish|Oven gloves|Fork',{ingredientStates:{passata:'Cooked tomato sauce'}}),
+    task('Bake the fish','white-fish passata cheddar','Check the fish for bones and place in a shallow ovenproof dish about 1–1.5 litres (allow space for fillets in a single layer). Spoon hot tomato sauce over, sprinkle with cheddar and bake for 15–20 minutes. '+clean+' '+fishCheck,'The fish flakes easily; cheese is melted and sauce bubbles.','Oven|Ovenproof dish|Oven gloves|Fork',{ingredientStates:{passata:'Cooked tomato sauce'}}),
     task('Serve','white-fish potatoes','Check potatoes are golden and soft inside, and fish is fully cooked. Divide both between plates and spoon the tomato sauce over the fish.','Both components are steaming hot.','Oven gloves|Serving spoon|Plates',{ingredientStates:{'white-fish':'Baked fish',potatoes:'Roasted potatoes'}})
   ]);
   // Vegetarian family dinners.
@@ -1391,15 +1391,15 @@
     task('Top the pie and bake','puff-pastry eggs potatoes cheddar','Spoon filling into a shallow 1.5–2 litre pie dish (about 400–500 ml capacity per serving). Allow steam to escape for 5 minutes. Unroll pastry, lay over dish, trim, press edges to seal and cut two small steam vents. Beat egg and brush thinly over top; discard leftover egg wash. Bake for 25–30 minutes until crisp and golden.','The pastry is cooked and the centre is piping hot.','Oven|Pie dish|Knife|Fork|Bowl|Pastry brush|Oven gloves',{ingredientStates:{potatoes:'Prepared cheese and potato filling',cheddar:'Cheese in the filling'},handoff:'When the pie has the peas’ packet cooking time left, cook the peas.'}),
     task('Cook peas and serve','frozen-peas potatoes','Cook the frozen peas according to the packet and drain. Rest the hot pie for a few minutes before dividing into portions. Serve with peas.','The pie and peas are hot throughout.',pot+'|Knife|Serving spoon',{ingredientStates:{potatoes:'Baked cheese and potato pie'}})
   ],{onion:'Peel and thinly slice.',cheddar:'Use vegetarian cheddar; grate the cheese.'});
-  add('roast-veg-mozzarella-pasta','Roasted vegetable and mozzarella pasta bake','Vegetarian',55,['hob','oven'],'Roasted peppers, courgette and aubergine in tomato pasta with golden mozzarella.',['Milk','Wheat'],'pasta:320:g peppers:2 courgette:1 aubergine:1 red-onion:1 garlic:2 passata:500:ml dried-oregano:2 mozzarella:200:g '+oil+' '+salt,[
+  add('roast-veg-mozzarella-pasta','Roasted vegetable and mozzarella pasta bake','Vegetarian',55,['hob','oven'],'Roasted peppers, courgette and aubergine in tomato pasta with golden mozzarella.',['Milk','Wheat'],'pasta:320:g peppers:2 courgette:1 aubergine:1 red-onion:1 garlic:2 passata:500:g dried-oregano:2 mozzarella:200:g '+oil+' '+salt,[
     task('Roast the vegetables','peppers courgette aubergine red-onion vegetable-oil salt black-pepper','Heat oven to 200°C fan / 220°C conventional. Cut vegetables into bite-sized 2 cm pieces and onion into wedges. Toss with oil, salt and pepper. Spread on a large tray in a single layer and roast for 20–25 minutes, turning halfway.','The vegetables are soft and lightly browned.',oven+'|Knife|Board|Bowl',{handoff:'Once the vegetables are in the oven, start the sauce and pasta.'}),
-    task('Simmer the tomato sauce','passata garlic dried-oregano','Put passata, crushed garlic and oregano in a saucepan. Bring to a gentle bubble and simmer for 8–10 minutes, stirring every 3 minutes.','The sauce has thickened slightly.','Saucepan|Spoon',{handoff:'Start the pasta while the sauce simmers; check the sauce when its timer sounds.'}),
+    task('Simmer the tomato sauce','passata garlic dried-oregano','Put passata, crushed garlic and oregano in a saucepan. Bring to a gentle bubble and simmer for 8–10 minutes, stirring regularly.','The sauce has thickened slightly.','Saucepan|Spoon',{handoff:'Start the pasta while the sauce simmers; check the sauce when its timer sounds.'}),
     task('Cook the pasta','pasta','Bring a pan of water to the boil. Cook pasta for 2 minutes less than its packet time and drain.','The pasta is just firm; it will finish cooking in the oven.',pot),
     task('Assemble and bake','pasta peppers courgette aubergine red-onion passata mozzarella','Mix the hot roasted vegetables, tomato sauce and drained pasta in a roughly 2.5 litre baking dish (600 ml capacity per serving). Tear mozzarella over the top. Bake for 15–20 minutes until golden and piping hot.','The mozzarella is bubbling and the middle is steaming hot.','Oven|Ovenproof dish|Oven gloves|Serving spoon',{ingredientStates:{pasta:'Drained pasta',peppers:'Roasted peppers',courgette:'Roasted courgette',aubergine:'Roasted aubergine','red-onion':'Roasted onion',passata:'Cooked sauce'}})
   ],{'red-onion':'Peel and cut into wedges.'});
   add('chickpea-potato-curry','Mild chickpea and potato curry with rice','Vegetarian',45,['hob'],'A comforting tomato and potato curry with chickpeas and gentle spices.',['Check curry powder label'],'chickpeas:480:g potatoes:600:g rice:240:g onion:1 garlic:2 fresh-ginger:15:g curry-powder:2:tbsp chopped-tomatoes:400:g veg-stock:250:ml tomato-puree:1:tbsp '+oil+' '+salt,[
     task('Make the curry base','onion garlic fresh-ginger curry-powder chopped-tomatoes veg-stock tomato-puree vegetable-oil salt black-pepper','Heat oil in a deep saucepan on medium. Fry onion for 5 minutes, stirring frequently. Stir in crushed garlic, grated ginger, curry powder and tomato purée for 1 minute. Add tomatoes, stock and seasoning and bring to a gentle bubble.','The onion is soft and the sauce gently bubbling.','Deep saucepan|Spoon|Grater'),
-    task('Simmer the potatoes and chickpeas','potatoes chickpeas','Peel potatoes, cut into 2–3 cm chunks and add to the sauce. Add drained and rinsed chickpeas. Cover and simmer for 20–25 minutes, stirring gently every 3 minutes. Add a splash of water if needed.','Potatoes are soft all the way through and chickpeas steaming hot.','Knife|Board|Saucepan lid|Spoon',{handoff:'When the potatoes have the packet rice cooking time remaining, start the rice.',whileCooking:'Start the rice towards the end of the curry simmer.'}),
+    task('Simmer the potatoes and chickpeas','potatoes chickpeas','Peel potatoes, cut into 2–3 cm chunks and add to the sauce. Add drained and rinsed chickpeas. Cover and simmer for 20–25 minutes, stirring gently and regularly. Add a splash of water if needed.','Potatoes are soft all the way through and chickpeas steaming hot.','Knife|Board|Saucepan lid|Spoon',{handoff:'When the potatoes have the packet rice cooking time remaining, start the rice.',whileCooking:'Start the rice towards the end of the curry simmer.'}),
     task('Cook the rice and serve','rice potatoes chickpeas','Cook rice according to the packet water quantity and timing; drain if needed. Check curry is piping hot and potatoes fully tender, simmer longer if necessary. Serve with hot rice.','The rice and curry are hot throughout.',pot+'|Serving spoon',{ingredientStates:{potatoes:'Cooked curry potatoes',chickpeas:'Cooked chickpeas'}})
   ],{'fresh-ginger':'Peel and finely grate.'});
   // Burger range: use genuine differences in protein, mix, coating or sauce.
@@ -1408,7 +1408,7 @@
     add(id,title,category,45,['hob','oven'],description,allergens,ingredientSpec,[
       roastWedges(),
       task('Prepare the toppings and shape the patties',meat+' '+mixKeys+' '+toppingKeys+' salt black-pepper',
-        (toppingPrep?toppingPrep+' ':'')+'In a bowl, gently mix the mince with the measured salt and pepper'+(mix?', '+mix:'.')+' Divide into one equal patty per person. Press each into a round about 10 cm wide and 1.5–2 cm thick; make a shallow dimple in the middle. Refrigerate until ready to fry. '+clean,
+        (toppingPrep?toppingPrep+' ':'')+'In a bowl, gently mix the mince with the remaining salt and pepper'+(mix?', '+mix:'.')+' Divide into one equal patty per person. Press each into a round about 10 cm wide and 1.5–2 cm thick; make a shallow dimple in the middle. Refrigerate until ready to fry. '+clean,
         'The patties are evenly sized and the toppings are ready away from raw meat.','Bowl|Plate'+(toppingPrep?'|Knife|Board':''),
         {handoff:'Start frying when the wedges have about 15 minutes remaining; allow extra time if cooking in batches.'}),
       task('Fry the patties'+(cookExtra?' and toppings':''),meat+' vegetable-oil '+cookKeys,
@@ -1425,18 +1425,18 @@
   // Mint is also consumed at the serving step.
   catalogue[catalogue.length-1].beginnerTasks.at(-1).uses.push('fresh-mint');
   catalogue[catalogue.length-1].beginnerTasks[1].ingredientNotes={ 'fresh-mint':'Half the chopped mint' };
-  catalogue[catalogue.length-1].beginnerTasks.at(-1).ingredientNotes['fresh-mint']='Remaining half of mint';
-  minceBurger({id:'turkey-cheeseburgers',title:'Turkey cheeseburgers with wedges',category:'Turkey',meat:'turkey-mince',extras:'breadcrumbs:40:g eggs:1 dried-thyme:1',mixKeys:'breadcrumbs eggs dried-thyme',mix:'the breadcrumbs, egg and thyme.',toppings:'cheddar:100:g lettuce:80:g tomatoes:2',toppingKeys:'lettuce tomatoes',toppingPrep:'Wash lettuce and slice tomatoes.',cookKeys:'cheddar',cookExtra:'Lay a slice of cheddar over each cooked patty and cover briefly to melt.',cookTools:'Pan lid',description:'Juicy turkey thigh mince patties with melted cheddar and salad.',allergens:['Wheat','Egg','Milk'],notes:{cheddar:'Cut one slice per burger.'}});
+  catalogue[catalogue.length-1].beginnerTasks.at(-1).ingredientNotes={'fresh-mint':'Remaining half of mint'};
+  minceBurger({id:'turkey-cheeseburgers',title:'Turkey cheeseburgers with wedges',category:'Turkey',meat:'turkey-mince',extras:'breadcrumbs:40:g eggs:1 dried-thyme:1',mixKeys:'breadcrumbs eggs dried-thyme',mix:'the breadcrumbs, egg and thyme.',toppings:'cheddar:100:g lettuce:80:g tomatoes:2',toppingKeys:'lettuce tomatoes',toppingPrep:'Wash lettuce and slice tomatoes.',cookKeys:'cheddar',cookExtra:'Lay a slice of cheddar over each fully cooked patty. Cover the pan over low heat until the cheese melts.',cookTools:'Pan lid',description:'Juicy turkey thigh mince patties with melted cheddar and salad.',allergens:['Wheat','Egg','Milk'],notes:{cheddar:'Cut one slice per burger.'}});
   minceBurger({id:'bbq-onion-burgers',title:'Barbecue beef burgers with golden onions and wedges',category:'Beef',meat:'beef-mince',toppings:'onion:2 lettuce:80:g',toppingKeys:'lettuce',toppingPrep:'Wash and dry the lettuce.',cookKeys:'onion',cookExtra:'While the patties cook, in a separate non-stick pan soften thinly sliced onion over medium-low heat with a splash of water for 10–15 minutes, stirring frequently. Add a little more water if it catches.',cookTools:'Second frying pan',condiment:'bbq-sauce',finish:'Spread buns with barbecue sauce and add lettuce, cooked patties and golden onions.',description:'Beef burgers with slowly softened onions and smoky barbecue sauce.',allergens:['Wheat','Check barbecue sauce label'],notes:{onion:'Peel and thinly slice.'}});
   function filletBurger({id,title,category,meat,qty='600:g',coated=false,season='smoked-paprika:2',seasonKeys='smoked-paprika',seasonText='smoked paprika',condiment='mayonnaise',condimentQty='4:tbsp',extras='',extraKeys='',topping='lettuce:80:g cucumber:0.5:whole',toppingKeys='lettuce cucumber',prepToppings='Wash and dry lettuce and slice cucumber.',finish='',description,allergens,notes={}}) {
     const fish=category==='Fish';
-    const cooking=fish?'12–18':'18–22';
+    const cooking=fish?'15–20':'18–22';
     const coating=coated?'plain-flour:3:tbsp eggs:2 breadcrumbs:100:g ':'';
     add(id,title,category,45,['oven'],description,allergens,'potatoes:1000:g '+meat+':'+qty+' burger-buns:4 '+condiment+':'+condimentQty+' '+coating+season+' '+extras+' '+topping+' '+oil+' '+salt,[
       roastWedges(),
       task('Prepare the bun toppings',toppingKeys+' '+condiment+' '+extraKeys,prepToppings+' '+(extraKeys?'Mix the extra sauce ingredients with the '+(condiment==='greek-yoghurt'?'yoghurt':'mayonnaise')+' in a clean bowl and refrigerate.':'Keep the sauce and toppings chilled until serving.'),'Everything for the buns is ready and kept separate from raw fish or poultry.','Knife|Board|Bowl|Spoon',{handoff:'Start coating the fillets now; put them in the oven when the wedges have about '+(fish?'18':'22')+' minutes left.'}),
       task(coated?'Coat and bake the fillets':'Season and bake the fillets',meat+' '+(coated?'plain-flour eggs breadcrumbs ':'')+seasonKeys+' salt black-pepper vegetable-oil',
-        (fish?'Check each fillet for stray bones and pat dry. Use one piece per burger.':'Cut the breast into one piece per person on a separate raw-meat board. Flatten carefully to an even thickness of about 1.5 cm.')+' '+(coated?'Put flour, beaten egg and breadcrumbs in three shallow dishes; mix '+seasonText+' and seasoning into the crumbs. Coat each piece in flour, then egg, then crumbs. Discard any unused coating that has touched raw food.':'Coat each piece with '+seasonText+' and seasoning.')+' '+clean+' Use a little of the remaining oil to grease a tray, place the fillets on it, drizzle with the rest and bake for '+cooking+' minutes, turning halfway. '+(fish?fishCheck:probe('the thickest fillet')),
+        (fish?'Check each fillet for stray bones and pat dry. Use one piece per burger.':'Cut the breast into one piece per person on a separate raw-meat board. If a piece is thicker, cover it with baking parchment and gently flatten with a rolling pin to about 1.5 cm thick.')+' '+(coated?'Put flour, beaten egg and breadcrumbs in three shallow dishes; mix '+seasonText+' and seasoning into the crumbs. Coat each piece in flour, then egg, then crumbs. Discard any unused coating that has touched raw food.':'Coat each piece with '+seasonText+' and seasoning.')+' '+clean+' Use a little of the remaining oil to grease a tray, place the fillets on it, drizzle with the rest and bake for '+cooking+' minutes, turning halfway. '+(fish?fishCheck:probe('the thickest fillet')),
         'The fillets are golden and cooked right through.',oven+'|'+separate+(coated?'|Three shallow dishes|Fork':'')+(fish?'|Fork':'|'+safety),{ingredientNotes:{'vegetable-oil':'Remaining half of oil'}}),
       task('Build the burgers and serve','burger-buns '+meat+' '+condiment+' '+extraKeys+' '+toppingKeys+' potatoes','Check wedges are golden and tender. '+(finish||'Spread the split buns with the prepared sauce, add salad and one cooked fillet each.')+' Serve immediately with wedges.','The filling is cooked through and the wedges are hot.','Plates|Turner|Spoon',{ingredientStates:{[meat]:'Cooked fillets',potatoes:'Roasted wedges'}})
     ],notes);
@@ -1452,16 +1452,16 @@
   ]);
   function beanBurger({id,title,pulse,extras,extraKeys,mix,prepExtra='',description,allergens,notes={}}) {
     add(id,title,'Vegetarian',50,['hob','oven'],description,allergens,
-      'potatoes:1000:g '+pulse+':480:g '+extras+' breadcrumbs:70:g eggs:1 onion:1 garlic:2 smoked-paprika:1 burger-buns:4 lettuce:80:g greek-yoghurt:120:g lemon-juice:15:ml '+oil+' '+salt,[
+      'potatoes:1000:g '+pulse+(pulse==='lentils'?':1.5:tins':':360:g')+' '+extras+' breadcrumbs:60:g eggs:1 onion:0.5 garlic:2 smoked-paprika:1 burger-buns:4 lettuce:80:g greek-yoghurt:120:g lemon-juice:15:ml '+oil+' '+salt,[
       roastWedges(),
       task('Prepare toppings and burger mixture',pulse+' '+extraKeys+' breadcrumbs eggs onion garlic smoked-paprika lettuce greek-yoghurt lemon-juice salt black-pepper',
-        'Wash and dry lettuce. Mix yoghurt with lemon juice and refrigerate. '+prepExtra+' Pat the drained '+(pulse==='lentils'?'lentils':pulse==='black-beans'?'black beans':'chickpeas')+' dry and mash firmly in a bowl, leaving a little texture. Mix in '+mix+', finely diced onion, crushed garlic, paprika, breadcrumbs, egg, salt and pepper. Divide into one patty per person, about 9 cm wide and 1.5 cm thick. If too wet, squeeze the mixture and reshape; chill for 10 minutes if time allows. Wash hands after handling raw egg.',
+        'Wash and dry lettuce. Mix yoghurt with lemon juice and refrigerate. '+prepExtra+' Pat the drained '+(pulse==='lentils'?'lentils':pulse==='black-beans'?'black beans':'chickpeas')+' dry and mash firmly in a bowl, leaving a little texture. Mix in '+mix+', finely diced onion, crushed garlic, paprika, most of the breadcrumbs, measured beaten egg, and remaining salt and pepper. Divide into one patty per person, about 10–11 cm wide and no more than 2 cm thick. If the mixture is too wet, stir in the reserved breadcrumbs and reshape. Chill for 10 minutes. Wash hands after handling raw egg.',
         'The mixture holds together without crumbling or leaking liquid.','Bowl|Fork|Knife|Board|Plate|Spoon'+(prepExtra?'|Frying pan|Grater':''),{handoff:'Start frying when the wedges have about 12 minutes left.'}),
       task('Fry the veggie patties',pulse+' '+extraKeys+' vegetable-oil','Heat remaining oil over medium heat. Fry patties in a single layer for 10–12 minutes, turning carefully halfway. Work in batches if needed. '+probe('the centre of each patty')+' Avoid pressing down while cooking.','The patties are golden, firm and piping hot throughout.',pan+'|Turner|'+safety,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'},ingredientStates:{[pulse]:'Shaped patties'}}),
       task('Build the burgers and serve','burger-buns '+pulse+' lettuce greek-yoghurt potatoes','Check the wedges are golden and soft in the middle. Spread buns with lemon yoghurt and add lettuce and a hot cooked patty to each. Serve immediately with wedges.','The patties are cooked through and wedges are piping hot.','Plates|Turner|Spoon',{ingredientStates:{[pulse]:'Cooked veggie patties',potatoes:'Roasted wedges'}})
     ],notes);
   }
-  beanBurger({id:'mushroom-lentil-burgers',title:'Mushroom and lentil burgers with wedges',pulse:'lentils',extras:'mushrooms:250:g',extraKeys:'mushrooms',mix:'the cooled mushrooms',prepExtra:'Finely chop mushrooms and dry-fry in a non-stick pan over medium-high for 6–8 minutes, stirring often, until their liquid evaporates. Cool briefly.',description:'Homemade savoury mushroom and lentil patties with lemon yoghurt.',allergens:['Wheat','Egg','Milk'],notes:{mushrooms:'Wipe clean and finely chop.'}});
+  beanBurger({id:'mushroom-lentil-burgers',title:'Mushroom and lentil burgers with wedges',pulse:'lentils',extras:'mushrooms:200:g',extraKeys:'mushrooms',mix:'the cooled mushrooms',prepExtra:'Finely chop mushrooms and dry-fry in a non-stick pan over medium-high for 6–8 minutes, stirring often, until their liquid evaporates. Cool briefly.',description:'Homemade savoury mushroom and lentil patties with lemon yoghurt.',allergens:['Wheat','Egg','Milk'],notes:{mushrooms:'Wipe clean and finely chop.'}});
   beanBurger({id:'black-bean-sweetcorn-burgers',title:'Smoky black bean and sweetcorn burgers',pulse:'black-beans',extras:'sweetcorn:120:g',extraKeys:'sweetcorn',mix:'the drained and dried sweetcorn',description:'Smoky black bean patties with sweetcorn, lettuce and lemon yoghurt.',allergens:['Wheat','Egg','Milk']});
   beanBurger({id:'chickpea-carrot-burgers',title:'Chickpea and carrot burgers with wedges',pulse:'chickpeas',extras:'carrots:1 ground-cumin:1',extraKeys:'carrots ground-cumin',mix:'the finely grated and squeezed carrot and cumin',description:'Cumin-spiced chickpea and carrot patties with cooling yoghurt.',allergens:['Wheat','Egg','Milk'],notes:{carrots:'Scrub, trim, finely grate and squeeze out excess moisture.'}});
   add('portobello-garlic-burgers','Garlic mushroom and cheddar burgers with wedges','Vegetarian',40,['oven'],'Roasted whole portobello mushrooms with garlic and melted vegetarian cheddar.',['Milk','Wheat','Egg (mayonnaise)'],'potatoes:1000:g portobello:4 cheddar:100:g garlic:2 burger-buns:4 lettuce:80:g mayonnaise:4:tbsp '+oil+' '+salt,[
@@ -1470,4 +1470,396 @@
     task('Roast and melt the cheddar','portobello garlic cheddar vegetable-oil salt black-pepper','Rub mushrooms with the remaining oil, garlic, salt and pepper. Put cap-side down on a separate baking tray. Roast for 12–15 minutes, then top each with cheddar and roast for 3–5 minutes more.','The mushrooms are soft and steaming, and the cheddar fully melted.',oven,{ingredientNotes:{'vegetable-oil':'Remaining half of oil'}}),
     task('Build and serve','burger-buns portobello lettuce mayonnaise potatoes','Carefully lift mushrooms from the tray, allowing excess moisture to drain. Spread buns with mayonnaise and add lettuce and a hot cheese-topped mushroom to each. Serve with the golden, tender wedges.','The mushrooms and wedges are hot.','Turner|Spoon|Plates',{ingredientStates:{portobello:'Roasted mushrooms',potatoes:'Roasted wedges'}})
   ],{cheddar:'Use vegetarian cheddar and slice.'});
+
+  // Publication audit: recipe-specific timings, handoffs and component states.
+  // Keep an action which starts an overlapping timer distinct from the final doneness check.
+  const family = id => catalogue.find(r=>r.id==='family-'+id);
+  const set = (id,stages,time) => {const r=family(id);r.beginnerTasks=stages;if(time)r.time=time;};
+  const stage = (id,n) => family(id).beginnerTasks[n];
+  const edit = (id,n,changes) => Object.assign(stage(id,n),changes);
+  const use = (...keys) => keys.filter(Boolean).join(' ');
+  const keepHot='If a component finishes first, cover it and keep it piping hot for the short remaining cooking time; never serve before the other checks pass.';
+  const getReady=(id,key,note)=>family(id).prep[key]=note;
+  const startPasta=(bake=false)=>task('Cook the pasta','pasta',
+    'Bring the water to a boil. Add the dry pasta and cook '+(bake?'for the packet cooking time minus two minutes':'for its packet cooking time')+'. '+(bake?'Drain when just firm.':'Reserve a mug of the pasta water, then drain when tender with a little bite.'),
+    bake?'The drained pasta is just firm; it will finish in the oven.':'The pasta is tender with a little bite.',pot+(bake?'':'|Mug'));
+  const boilNew=()=>task('Boil the new potatoes','baby-potatoes','Cover the scrubbed, evenly sized potatoes with cold water. Bring to a boil and simmer for 15–20 minutes until pierced easily with a fork. Drain when tender.','The potatoes are tender all the way through.',pot);
+  const cookRice=(mainKey,mainLabel,finish)=>task('Cook the rice and serve',use('rice',mainKey),
+    'Check the rice packet for the water quantity and cooking time, and cook the rice accordingly. Drain if the packet directs. '+finish+' Serve promptly with the piping-hot rice. '+keepHot,
+    'The rice is tender and the main dish is cooked through and hot.',pot+'|Serving spoon',{ingredientStates:{[mainKey]:mainLabel},ingredientNotes:{[mainKey]:'Prepared main dish from the earlier step; no extra ingredient.'}});
+  const ovenDish='Oven|Ovenproof dish|Oven gloves|Serving spoon';
+  const plate='Plate reserved for part-cooked food';
+  const tongs='Tongs';
+  // Pasta bakes: build the sauce before starting pasta. Separate real timed actions
+  // so identical timer durations never suppress a required timer.
+  for(const id of ['chicken-bacon-pasta-bake','sausage-bacon-pasta-bake']){
+    const r=family(id),isChicken=r.category==='Chicken',meat=isChicken?'chicken-breast':'pork-sausages';
+    const raw=stage(id,1).instructions.split(' Add the diced onion')[0];
+    const extras=isChicken?'bacon':'bacon dried-sage';
+    set(id,[
+      task('Preheat the oven and cook the meat',use(meat,extras,'vegetable-oil'),
+        'Heat the oven to 190°C fan / 210°C conventional. '+raw+' '+probe(isChicken?'the thickest chicken piece':'the thickest piece of sausage meat')+' Move the cooked meat to a clean bowl.',
+        'The meat is fully cooked, including the bacon.',pan+'|Oven|'+separate+'|Kitchen scissors|'+safety+'|Bowl'),
+      task('Soften the onion and make the tomato sauce',use('onion','garlic','passata','salt','black-pepper',meat,'bacon'),
+        'Lower the heat to medium. Fry the diced onion in the same pan for 5 minutes, stirring frequently; add a splash of water if the pan looks dry. Add the crushed garlic and stir for 30 seconds. Add passata, seasoning and cooked meat. Bring the sauce to a gentle simmer. Simmer for 8–10 minutes, stirring regularly.',
+        'The onion is soft and the sauce is gently bubbling.',pan,{ingredientStates:{[meat]:'Cooked meat',bacon:'Cooked bacon'},handoff:'Once the sauce is simmering, start the pasta in a separate pan. Check the sauce at its timer and keep it hot.'}),
+      startPasta(true),
+      task('Assemble and bake',use('pasta',meat,'bacon','passata','cheddar'),
+        'Make sure the sauce and meat are piping hot and the drained pasta is still just firm. Combine in the ovenproof dish suggested in Get Ready. Scatter over the grated cheddar. Bake for 20–25 minutes until golden and the centre is piping hot. Serve straight away.',
+        'The middle is steaming hot and cheese melted and golden.',ovenDish,{ingredientStates:{pasta:'Drained part-cooked pasta',[meat]:'Cooked meat in tomato sauce',bacon:'Cooked bacon in sauce',passata:'Prepared tomato sauce'}})
+    ],65);
+  }
+  // Creamy hob pastas: start pasta only once the meat and vegetables are nearly ready.
+  for(const id of ['chicken-chorizo-pasta','creamy-turkey-mushroom-pasta']){
+    const r=family(id),ch=r.category==='Chicken',meat=ch?'chicken-breast':'turkey-breast';
+    const hot=ch?'chorizo':'mushrooms onion';
+    const first=task(ch?'Cook the chicken and chorizo':'Cook the turkey',
+      use(meat,ch?'chorizo':'','vegetable-oil','salt','black-pepper'),
+      'Cut the '+(ch?'chicken':'turkey')+' into even 2 cm pieces on a separate raw-meat board. '+clean+' Heat the oil in a wide pan on medium-high. Fry the '+(ch?'chicken and sliced chorizo':'turkey')+' for 8–10 minutes, stirring frequently. Work in uncrowded batches if necessary. Season. '+probe('the thickest piece')+' Transfer the cooked meat to a clean plate.',
+      'The poultry is cooked through and browned.',pan+'|'+separate+'|'+safety+'|Plate');
+    const veg=task('Cook the vegetables and start the sauce',use('onion','garlic',ch?'smoked-paprika':'mushrooms dried-thyme chicken-stock'),
+      'Lower to medium heat. In the same pan, fry the '+(ch?'diced onion':'sliced mushrooms and diced onion')+' for '+(ch?'5–7':'6–8')+' minutes, stirring frequently. '+(ch?'Stir in garlic and paprika for 30 seconds.':'Stir in garlic and thyme for 30 seconds. Add the stock and simmer for 3 minutes.')+' Add a splash of water if the pan dries.',
+      'The onion is soft and the vegetables are tender.',pan,{handoff:'Start the pasta when the vegetables are nearly tender. Keep the pan on low heat once the vegetables are ready.'});
+    const last=task('Finish the creamy sauce and serve',use('pasta','cream-cheese',meat,hot),
+      'Lower the heat. Return the cooked meat to the pan with the vegetables and stir in cream cheese and a splash of reserved pasta water. Gently heat until piping hot. Toss through drained pasta, adding a little reserved water if needed. Serve immediately.',
+      'The hot sauce evenly coats the pasta and the meat is hot throughout.',pan,{ingredientStates:{pasta:'Drained pasta',[meat]:'Cooked poultry',...(ch?{chorizo:'Cooked chorizo'}:{mushrooms:'Cooked mushrooms',onion:'Cooked onion'})}});
+    set(id,[first,veg,startPasta(false),last],40);
+  }
+  // Rice: start the main first, then set a packet timer close to the end; do not
+  // invent a fixed rice cooking duration or leave rice at room temperature.
+  {
+    const id='bbq-chicken-rice',base=stage(id,1),glaze=stage(id,2),last=stage(id,3);
+    base.handoff='Once the pepper mixture is ready, get the rice water boiling and check its packet time.';
+    const rice=task('Start the rice','rice','Check the rice packet now. Get the water boiling and start the rice so it finishes with the next step (cooking the chicken and glazing it). Follow the packet water quantity and cooking time; drain if needed.','The rice is tender and hot when its timer ends.',pot,{handoff:'Once the rice is cooking, move on to the chicken. If its packet time is shorter than the chicken cooking time, start the chicken first and add the rice at the appropriate point.'});
+    glaze.instructions='Cut the chicken into 2 cm pieces on a separate raw-meat board. '+clean+' Heat the remaining oil on medium-high. Fry chicken in an uncrowded layer for 8–10 minutes, turning halfway; allow extra time for batches. '+probe('the thickest chicken piece')+' Reduce the heat. Stir in barbecue sauce and gently bubble for 2 minutes until sticky.';
+    glaze.handoff='Once the chicken is fully cooked and sticky, check the rice timer and proceed to serve.';
+    last.instructions='Drain the rice if needed. Gently reheat the pepper mixture in a clean pan with the hot rice, stirring until steaming hot. Divide rice between plates and top with the glazed chicken. Serve straight away.';
+    last.tools=['Saucepan','Heatproof spoon','Serving plates','Colander'];
+    set(id,[base,rice,glaze,last],40);
+  }
+  {
+    const id='creamy-garlic-pork-rice',fry=stage(id,1),sauce=stage(id,2),last=stage(id,3);
+    fry.handoff='When the pork has passed the temperature check, start the mushroom sauce.';
+    sauce.instructions='Heat the remaining oil on medium. Fry sliced mushrooms and diced onion for 6–8 minutes, stirring frequently. Add garlic and thyme and stir for 30 seconds. Add the stock and bring to a gentle simmer. Simmer for 3–5 minutes until the stock has reduced slightly. Stir in cream cheese, return the cooked pork and heat gently until piping hot.';
+    sauce.handoff='Once the mushrooms are frying, start the rice when its packet cooking time remains before the sauce is ready. Keep tracking the sauce and check the pork is hot again before serving.';
+    last.instructions='Check the rice packet. Cook using its water quantity and timing, then drain if required. Check the pork and sauce are piping hot; heat gently if needed. Spoon the creamy pork and mushroom sauce over the hot rice and serve.';
+    last.title='Cook the rice and serve';last.tools=['Saucepan','Colander','Serving spoon','Plates'];
+    delete last.ingredientStates.rice;
+    set(id,[fry,sauce,last],40);
+  }
+  // Broccoli and cheese bake: potatoes cook alongside the oven stage, not 30 minutes earlier.
+  {
+    const id='chicken-broccoli-cheese-bake',ch=stage(id,1),sauce=stage(id,2);
+    const broc=task('Preheat and blanch the broccoli','broccoli','Heat the oven to 190°C fan / 210°C conventional. Bring water to a boil in a saucepan and boil broccoli florets for 3 minutes. Drain well.','The broccoli is bright green and still firm.',pot+'|Oven');
+    const bake=task('Assemble the bake','chicken-breast broccoli cheddar','Combine the fully cooked chicken, drained broccoli and hot cheese sauce in the ovenproof dish suggested in Get Ready. Scatter over the remaining grated cheddar. Bake for 20–25 minutes until the centre is steaming hot and top golden.','The dish is in the oven and the bake timer is running.',ovenDish,{ingredientNotes:{cheddar:'Remaining quarter of grated cheese'},ingredientStates:{'chicken-breast':'Cooked chicken',broccoli:'Part-cooked broccoli'},handoff:'Once the dish is in the oven, put the new potatoes on to boil. Check the bake when its timer sounds.'});
+    set(id,[broc,ch,sauce,bake,boilNew(),task('Check the bake and serve','chicken-breast broccoli baby-potatoes','Check the bake is piping hot throughout and the cheese is melted. If needed bake longer. Drain the potatoes when tender and serve alongside the hot bake. '+keepHot,'The bake is golden and hot in the middle; the potatoes are tender.', 'Oven gloves|Serving spoon|Colander|Plates',{ingredientStates:{'chicken-breast':'Baked chicken in cheese sauce',broccoli:'Baked broccoli','baby-potatoes':'Boiled new potatoes'}})],60);
+  }
+  // Mash and meatballs: time potatoes to the gravy and peas to the final check.
+  {
+    const id='beef-meatballs-onion-gravy',shape=stage(id,1),gravy=stage(id,2);
+    shape.instructions=shape.instructions.replace('4 meatballs per serving, about 4 cm across','4 meatballs per serving, roughly 4 cm across').replace('Heat half the oil','Heat half the oil');
+    shape.tools.push('Fork');
+    const potatoes=task('Start boiling the potatoes','potatoes','Peel and cut potatoes into 3 cm chunks if not already prepared. Cover in cold water, bring to a boil and simmer for 15–20 minutes until fork-tender.','The potatoes are simmering.',pot,{handoff:'Once the potatoes are simmering, start the onion gravy. Check and drain potatoes at their timer; cover until mashing.'});
+    gravy.instructions='Heat the remaining oil on medium-low. Fry the sliced onions for 8–10 minutes, stirring frequently, until soft and golden. Stir in flour for 1 minute. Slowly stir in the stock, thyme and remaining seasoning until smooth. Bring to a gentle simmer and return the browned meatballs. Simmer gently for 12–15 minutes, turning them carefully halfway through.';
+    gravy.check='The meatballs are simmering in gravy; complete the doneness check before serving.';
+    gravy.handoff='As soon as the meatballs are gently simmering, move on to prepare the mash and peas; return to check the meatballs at their timer.';
+    const mash=task('Drain and mash the potatoes','potatoes butter milk','Check the potatoes are fork-tender and drain them. Mash with the measured butter and milk until smooth. Cover and keep the mash hot.','The mash is smooth, soft and hot.','Colander|Potato masher|Saucepan',{ingredientStates:{potatoes:'Boiled potatoes'}});
+    const final=task('Cook peas, test meatballs and serve','frozen-peas potatoes beef-mince','Cook the peas for their packet cooking time near the end of the gravy simmer, then drain. '+probe('the centre of the largest meatball')+' Check every batch is thoroughly cooked, and the gravy and mash are hot. Spoon the meatballs and gravy over the mash and serve with peas.','The meatballs are fully cooked, gravy coats a spoon and all sides are piping hot.',pot+'|Plates|Serving spoon|'+safety,{ingredientStates:{potatoes:'Prepared mash','beef-mince':'Simmered meatballs'}});
+    set(id,[shape,potatoes,gravy,mash,final],55);
+  }
+  // Wedges and casseroles.
+  edit('loaded-beef-chilli-wedges',1,{instructions:'Heat remaining oil on medium-high. Fry the diced onion for 5 minutes. Add beef mince, break it up with a spoon and fry for 8–10 minutes. Stir in garlic, spices and tomato purée for 30 seconds. Add tomatoes, drained beans and seasoning. Simmer for 12–15 minutes, stirring regularly. '+probe('the centre of the chilli'),check:'The mince is cooked through, the chilli is thick enough to spoon over wedges.',handoff:'When the chilli is thick and fully cooked, check that the wedges are golden and tender before loading them.'});
+  edit('sausage-vegetable-casserole',0,{instructions:'Heat oil in a large deep pan over medium heat. Fry the whole sausages for 6–8 minutes, turning regularly with tongs until browned on all sides. Move to a plate reserved for the part-cooked sausages. '+clean,tools:['Deep frying pan','Tongs',plate]});
+  edit('sausage-vegetable-casserole',1,{instructions:'Fry the prepared diced carrots, onion and peppers in the same pan on medium heat for 6–8 minutes, stirring often. Add garlic, tomato purée, tomatoes, stock, thyme and seasoning. Return the sausages, bring to a gentle bubble and cover. Simmer for 20–25 minutes, stirring regularly. '+probe('the centre of the thickest sausage')+' Check every sausage is cooked throughout. If the sauce is very thin, simmer uncovered until it coats a spoon.',tools:['Deep pan with lid','Heatproof spoon','Food thermometer']});
+  family('sausage-vegetable-casserole').time=55;
+  // Long braises: separate the point at which cooking can overlap from final safety/tenderness checks.
+  {
+    const id='lamb-onion-gravy';
+    const braise=stage(id,1);
+    braise.instructions='Heat the remaining oil over medium-low heat. Fry the sliced onions for 8–10 minutes, stirring frequently, until golden. Stir in garlic and flour for 1 minute. Gradually stir in stock, add the herbs and browned lamb. Bring to a gentle bubble, cover and simmer on low for 90–120 minutes. Stir occasionally, and add a little water if drying out.';
+    braise.check='The lamb is braising gently; when nearly tender, start the mash.';
+    braise.handoff='Check the lamb at the lower end of the time range. When it is nearly fork-tender, start the mash; continue braising until fully tender.';
+    delete braise.whileCooking;
+    const last=stage(id,3);last.instructions='Cook peas according to the packet and drain. '+probe('the thickest piece of lamb')+' Check the lamb is fork-tender; simmer longer if needed. Check the gravy coats a spoon; if thin, simmer uncovered. Serve the piping-hot lamb and onion gravy over the hot mash with peas.';last.tools.push(safety);
+    family(id).time=170;
+  }
+  {
+    const id='lamb-potato-curry',first=stage(id,0),second=stage(id,1);
+    first.instructions='Heat oil in a deep saucepan on medium-high. Brown the lamb in batches for 5–6 minutes per batch, turning halfway. Move to a plate reserved for part-cooked meat. '+clean+' Reduce heat to medium, fry diced onion for 5 minutes. Add garlic, grated ginger, curry powder and purée and stir for 1 minute. Stir in tomatoes, stock, seasoning and browned lamb. Cover and simmer gently for 60–75 minutes, stirring regularly. Check the lamb is beginning to soften before adding potatoes; if still tough, cook longer first.';
+    second.instructions='Stir the prepared 3 cm potato chunks into the curry; cover and simmer gently for 20–25 minutes, stirring gently and regularly. Add a little water if the sauce becomes too thick.';
+    second.check='The potatoes are simmering; check their tenderness and lamb temperature before serving.';
+    second.handoff='Once the potatoes are simmering, start rice when the curry has its packet cooking time remaining (allow time for the water to boil).';
+    second.tools=['Deep saucepan with lid','Heatproof spoon'];
+    set(id,[first,second,cookRice('diced-lamb','Lamb curry from the previous stages',probe('the largest lamb piece')+' Check lamb is fork-tender and potatoes completely soft; simmer longer if needed.')],135);
+    stage(id,2).uses.push('potatoes');stage(id,2).ingredientStates.potatoes='Cooked curry potatoes';stage(id,2).tools.push(safety,'Fork');
+  }
+  // Turkey bolognese and chilli: move the temperature checks to the finishing step.
+  for(const [id,starch,meatLabel] of [['turkey-bolognese','spaghetti','Turkey bolognese'],['smoky-turkey-chilli','rice','Turkey chilli']]){
+    const start=stage(id,0),end=stage(id,1);
+    start.instructions=start.instructions.split(' '+probe('the centre of the '+(starch==='rice'?'chilli':'sauce')))[0];
+    start.check='The sauce is gently simmering; check the mince is cooked through before serving.';
+    start.tools=start.tools.filter(x=>x!==safety);
+    end.instructions=(starch==='rice'?'Check the rice packet and cook using its water quantity and cooking time. Drain if needed.':'Bring water to a boil and cook the spaghetti for its packet cooking time. Drain when tender.')+' '+probe('the centre of the '+(starch==='rice'?'chilli':'sauce'))+' Check the sauce is thick and piping hot. '+(starch==='rice'?'Serve spooned over the hot rice.':'Serve over the hot spaghetti, topped with grated hard cheese.');
+    end.ingredientStates['turkey-mince']=meatLabel+' from earlier';end.tools.push(safety);
+    family(id).time=45;
+  }
+  {
+    const id='turkey-bacon-leek-pie';
+    edit(id,0,{instructions:stage(id,0).instructions.replace('Transfer to a plate.','Transfer to a clean plate for cooked food.'),tools:[...stage(id,0).tools,'Kitchen scissors']});
+    edit(id,2,{instructions:'Spoon the hot filling into the pie dish suggested in Get Ready. Let excess steam escape for 5 minutes while you work with the chilled pastry. Roll or trim the pastry to cover the dish; leave a small overhang, press to seal, and cut two small steam vents. Beat the measured egg and brush a thin layer over the pastry. Discard leftover raw egg wash. Bake for 25–30 minutes until risen, golden and piping hot in the centre.',check:'The pie is in the oven and the bake timer is running.'});
+    edit(id,3,{instructions:'When the pie has its final packet pea cooking time remaining, cook the peas according to their packet and drain. Check the pie is golden and the filling is piping hot in the middle. Rest briefly before cutting into portions and serve with the hot peas.',tools:['Saucepan','Colander','Oven gloves','Knife','Serving spoon','Plates']});
+    family(id).time=70; family(id).prep['puff-pastry']='Keep chilled; unroll just before topping the pie. Use enough to cover the dish suggested in Get Ready; roll gently a little thinner if needed.';
+  }
+  {
+    const id='turkey-meatball-mozzarella-bake';
+    edit(id,0,{instructions:'Heat oven to 190°C fan / 210°C conventional. Mix mince, breadcrumbs, the measured beaten egg and seasoning gently in a bowl. Shape into 4 meatballs per serving, about 4 cm across. '+clean+' Use half the oil to grease the baking tray and space the meatballs apart. Bake for 15–20 minutes.',check:'The meatballs are baking; test the centre before adding them to the pasta.',tools:['Oven','Baking tray','Oven gloves','Bowl','Turner'],handoff:'Once the meatballs are in the oven, move on to the tomato sauce; check the meatballs at their timer.'});
+    edit(id,1,{handoff:'When the sauce begins to simmer, start the pasta in a separate saucepan. Keep checking both timers.',tools:['Saucepan','Heatproof spoon']});
+    edit(id,2,{instructions:'Bring water to the boil and cook the pasta for the packet cooking time minus two minutes. Drain when just firm. Check the meatballs when their oven timer ends. '+probe('the largest meatball')+' If not cooked, return them to the oven and check again. Use a clean utensil to remove the cooked meatballs.',uses:['pasta','turkey-mince'],ingredientStates:{'turkey-mince':'Baked meatballs to check'},tools:['Saucepan','Colander','Food thermometer','Oven gloves','Turner']});
+    edit(id,3,{instructions:'Mix the drained pasta, hot tomato sauce and fully cooked meatballs in the ovenproof dish suggested in Get Ready. Tear mozzarella over the top. Bake for 15–20 minutes until the cheese is melted and the centre is piping hot. Serve straight away.'});
+    family(id).time=65;
+  }
+  {
+    const id='garlic-turkey-steaks';
+    edit(id,0,{instructions:'Cover scrubbed, evenly sized new potatoes in cold water. Bring to a boil and simmer for 15–20 minutes. Drain when easily pierced with a fork.',check:'The potatoes are simmering; check tenderness at their timer.',handoff:'Prepare the turkey while the potatoes simmer. Start frying when the potatoes have roughly 12 minutes remaining; allow more time if frying in batches.'});
+    edit(id,1,{instructions:'On a separate board, slice the breast into one steak per person, about 1.5 cm thick. Season both sides. '+clean+' Heat oil in a large frying pan on medium-high. Fry steaks in a single layer for 10–12 minutes, turning halfway; use two pans or fry in batches if needed. Near the end, lower heat, add butter, garlic and thyme and spoon over the steaks. '+probe('the thickest steak')+' Place fully cooked steaks on warm clean plates and cover briefly while the peas cook.',handoff:'Start the peas during the last few minutes of frying if you have a spare pan; complete the turkey temperature check before serving.',tools:[...stage(id,1).tools,'Plates']});
+    family(id).time=40;
+  }
+  {
+    const id='honey-bbq-turkey-wraps';
+    getReady(id,'carrots','Scrub, trim and coarsely grate.');
+    edit(id,1,{instructions:'Slice turkey into strips about 2 cm thick on a separate raw-meat board. '+clean+' Heat oil over medium-high. Fry strips in uncrowded batches for 8–10 minutes, turning halfway. Season. '+probe('the thickest strip')+' Reduce heat, return all the cooked strips, stir in barbecue sauce and honey, and gently bubble for 2 minutes until sticky.'});
+    edit(id,2,{uses:['tortillas','turkey-breast','cabbage','carrots','mayonnaise'],ingredientStates:{'turkey-breast':'Cooked glazed turkey',cabbage:'Prepared slaw',carrots:'Prepared slaw',mayonnaise:'Mayonnaise already in slaw'}});
+    family(id).time=35;
+  }
+  // Fish: use explicit independent oven/packet timers and final checks before serving.
+  {
+    const id='salmon-broccoli-pasta';
+    edit(id,0,{instructions:'Heat the oven to 190°C fan / 210°C conventional. Pat the chilled, boneless fillets dry, check for stray bones and place on a lightly oiled tray. Season. '+clean+' Bake for 12–18 minutes depending on thickness.',check:'The salmon is in the oven; check it before flaking.',tools:['Oven','Baking tray','Oven gloves','Kitchen paper'],handoff:'Once the salmon is in the oven, start the pasta. Boil broccoli for its own timed period before draining.'});
+    const pasta=task('Cook pasta and broccoli','pasta broccoli','Bring a large pan of water to the boil and add pasta. Check the pasta packet and follow its cooking time. When the pasta has only a few minutes left, add the small broccoli florets and boil for 4 minutes; if the pasta packet time is shorter, start broccoli first or cook it separately. Reserve a mug of cooking water and drain.', 'Pasta and broccoli are both tender.',pot+'|Mug');
+    const finish=task('Check the salmon and finish the sauce','salmon pasta broccoli cream-cheese garlic lemon-juice','When the salmon timer ends, '+fishCheck.charAt(0).toLowerCase()+fishCheck.slice(1)+' Put the drained pasta and broccoli back in the saucepan over low heat. Stir in crushed garlic, cream cheese and a splash of reserved pasta water. Heat gently for 2–3 minutes, stirring often. Stir in lemon juice. Flake the fully cooked salmon into large pieces, fold through and serve immediately.','The fish is cooked through and the pasta and sauce are piping hot.','Oven gloves|Fork|Saucepan|Heatproof spoon',{ingredientStates:{salmon:'Baked salmon to check',pasta:'Drained pasta',broccoli:'Cooked broccoli'}});
+    set(id,[stage(id,0),pasta,finish],35);
+  }
+  {
+    const id='cod-parsley-mash';
+    const [potato,fish,sauce,last]=family(id).beginnerTasks;
+    potato.instructions='Heat the oven to 190°C fan / 210°C conventional. Cover the peeled, even potato chunks with cold water. Bring to a boil and simmer for 15–20 minutes until fork-tender.';
+    potato.title='Start boiling the potatoes';potato.uses=['potatoes'];delete potato.ingredientNotes;potato.tools=['Oven','Saucepan','Colander'];
+    potato.check='The potatoes are simmering.';
+    potato.handoff='When the potatoes have the oven fish cooking time remaining, start the cod; the oven should already be hot. Drain and mash potatoes when tender.';
+    fish.instructions='Check the chilled cod fillets for stray bones, pat dry and place on a lightly oiled tray. Season. '+clean+' Bake for 12–18 minutes depending on thickness.';
+    fish.check='The cod is in the oven; check it before serving.';
+    fish.tools=['Oven','Baking tray','Oven gloves','Kitchen paper'];fish.handoff='As soon as the fish is in the oven, make the parsley sauce.';
+    sauce.ingredientNotes={butter:'Half the measured butter',milk:'Four-fifths of the milk'};sauce.instructions='Melt half the measured butter over medium-low heat. Stir in flour for 1 minute. Gradually whisk in four-fifths of the measured milk until smooth. Simmer gently for 3–5 minutes, stirring often, until it coats a spoon. Stir in chopped parsley.';
+    sauce.handoff='Once the sauce is smooth and the potatoes are tender, finish the mash and cook the peas while the fish finishes.';
+    const mash=task('Finish the mash','potatoes butter milk','Drain potatoes when tender. Mash with the remaining half of the butter and remaining fifth of the milk until smooth. Cover and keep hot.','The mash is smooth and hot.','Colander|Saucepan|Potato masher',{ingredientNotes:{butter:'Remaining half of butter',milk:'Remaining fifth of milk'},ingredientStates:{potatoes:'Boiled potatoes'}});
+    last.instructions='Cook the peas according to the packet and drain. When the cod timer ends, '+fishCheck.charAt(0).toLowerCase()+fishCheck.slice(1)+' Make sure the parsley sauce is hot and spoon it over the cooked cod. Serve with the hot mash and peas.';
+    last.tools=['Saucepan','Colander','Oven gloves','Fork','Serving spoon','Plates'];last.ingredientStates.cod='Baked cod to check';
+    set(id,[potato,fish,sauce,mash,last],40);
+  }
+  {
+    const id='tomato-cheddar-fish',potatoes=stage(id,0),sauce=stage(id,1),fish=stage(id,2),last=stage(id,3);
+    potatoes.instructions='Heat the oven to 200°C fan / 220°C conventional. Cut scrubbed potatoes into even 2–3 cm chunks, toss with half the oil and spread in one layer on a large tray. Roast for 35–40 minutes, turning halfway. Use two trays if crowded.';
+    potatoes.check='The potatoes are roasting and spaced out evenly.';
+    sauce.handoff='When the sauce is ready and the potatoes have about 20 minutes remaining, start the fish bake.';
+    fish.instructions='Check chilled fish for stray bones and pat dry. Place fillets in a single layer in the shallow ovenproof dish suggested in Get Ready. Spoon hot tomato sauce over and sprinkle with grated cheddar. '+clean+' Bake for 15–20 minutes. '+fishCheck;
+    fish.tools=['Oven','Ovenproof dish','Oven gloves','Kitchen paper','Fork'];fish.check='The fish is cooked through and sauce piping hot; cheese has melted.';
+    last.instructions='Check potatoes are golden and soft inside; if needed roast a little longer. Make sure the cooked fish and sauce are hot and divide between plates with the potatoes. '+keepHot;
+    family(id).time=50;getReady(id,'potatoes','Scrub and dry, then cut into even 2–3 cm chunks.');
+  }
+  // Cheese bakes: dish headroom and potatoes timed alongside the last bake.
+  {
+    const id='cauliflower-broccoli-cheese',veg=stage(id,1),sauce=stage(id,2),bake=stage(id,3);
+    veg.instructions='Heat the oven to 200°C fan / 220°C conventional. Bring water to a boil in a large pan. Add cauliflower florets and boil for 5 minutes. Add broccoli florets and boil for another 3 minutes. Drain very thoroughly.';
+    veg.tools=['Oven','Saucepan','Colander'];veg.handoff='Once the vegetables are drained, make the cheese sauce.';
+    sauce.handoff='Once the sauce is smooth, start roasting the potatoes; the cheese bake will go into the oven shortly afterwards.';
+    const roast=stage(id,0);roast.instructions='Toss the prepared 2–3 cm potato chunks with oil, salt and pepper. Spread in one layer on a large tray. Roast for 35–40 minutes, turning halfway; use two trays if crowded.';roast.check='The potatoes are roasting in one layer.';roast.handoff='Once the potatoes are roasting, assemble the cheese bake. Put it in the oven when the potatoes have about 20 minutes remaining; keep the sauce and vegetables hot until then.';
+    bake.instructions='Tip drained florets into the ovenproof dish suggested in Get Ready. Pour over the hot cheese sauce and top with the remaining grated cheese. Bake for 20–25 minutes until golden and the centre is piping hot. Check the potatoes are golden and fully tender, then serve together. '+keepHot;
+    // Start the potatoes before the vegetables so roast and bake finish together with independent timers.
+    roast.instructions='Heat the oven to 200°C fan / 220°C conventional. '+roast.instructions;
+    roast.handoff='Once the potatoes go in, cook the cauliflower and broccoli and make the sauce.';
+    veg.instructions=veg.instructions.replace('Heat the oven to 200°C fan / 220°C conventional. ','');
+    veg.tools=veg.tools.filter(x=>x!=='Oven');
+    sauce.handoff='As soon as sauce is ready, assemble and bake. Aim for the cheese bake to finish with the potatoes; keep checking both timers.';
+    set(id,[roast,veg,sauce,bake],55);
+    getReady(id,'potatoes','Scrub and dry, then cut into even 2–3 cm chunks.');
+  }
+  {
+    const id='garlic-mushroom-pasta',mush=stage(id,1),pasta=stage(id,0),finish=stage(id,2);
+    mush.instructions='Heat oil and butter in a wide frying pan over medium-high heat. Fry mushrooms in a single layer for 6–8 minutes, stirring occasionally; use batches if crowded. Lower heat, add diced onion and fry for 5 minutes, stirring frequently. Stir in garlic, thyme and seasoning for 30 seconds.';
+    mush.handoff='When the mushrooms are almost cooked and the onion is softening, cook the pasta; lower the heat once vegetables are ready so they do not burn.';
+    pasta.instructions='Bring water to a boil and cook pasta for its packet cooking time. Reserve a mug of cooking water and drain.';
+    delete pasta.handoff;
+    finish.instructions='Pour stock into the mushroom pan and simmer for 3 minutes. Lower the heat, stir in cream cheese until smooth and toss through drained pasta. Add a little reserved pasta water if needed. Sprinkle with grated vegetarian hard cheese and serve piping hot.';
+    set(id,[mush,pasta,finish],35);
+  }
+  {
+    const id='cheese-potato-onion-pie';
+    edit(id,0,{instructions:'Cover the peeled, even potato chunks with cold water. Bring to the boil and simmer for 15–20 minutes until fork-tender. Drain when the timer sounds.',check:'The potatoes are boiling; check they are tender before mashing.',handoff:'Once the potatoes are simmering, fry the onions and preheat the oven.'});
+    edit(id,1,{instructions:'Heat the oven to 190°C fan / 210°C conventional. Melt butter in a frying pan over medium-low heat. Fry the sliced onions for 8–10 minutes, stirring frequently until soft and lightly golden. Wait until the potatoes are fully tender and drained. Mash with the milk, then fold in the buttery onion, grated vegetarian cheddar, salt and pepper.',tools:['Oven','Frying pan','Heatproof spoon','Saucepan','Potato masher','Colander']});
+    edit(id,2,{instructions:'Spoon the filling into the pie dish suggested in Get Ready. Let steam escape for 5 minutes. Unroll the chilled pastry, cover the dish, trim edges, press to seal and cut two small steam vents. Brush a thin layer of the measured beaten egg over the top; discard leftover raw egg wash. Bake for 25–30 minutes until risen and golden and the filling is piping hot in the centre.',check:'The assembled pie is baking; check the centre before serving.'});
+    edit(id,3,{instructions:'When the pie has its final packet pea cooking time remaining, cook peas according to their packet and drain. Check the pastry is golden and the pie is piping hot in the middle. Rest briefly, divide and serve with hot peas.',tools:['Saucepan','Colander','Oven gloves','Knife','Serving spoon','Plates']});
+    family(id).time=70;
+    getReady(id,'puff-pastry','Keep chilled until topping the pie. Use enough to cover the dish suggested in Get Ready; roll gently a little thinner if necessary.');
+  }
+  {
+    const id='roast-veg-mozzarella-pasta';
+    getReady(id,'red-onion','Peel and cut into wedges.');
+    edit(id,0,{instructions:'Heat the oven to 200°C fan / 220°C conventional. Spread prepared 2 cm vegetables and onion wedges on a tray in one layer, tossing with oil, salt and pepper. Roast for 20–25 minutes, turning halfway. Use two trays if crowded.',check:'The vegetables are roasting; check they are tender before adding to pasta.'});
+    edit(id,1,{instructions:'Put passata, crushed garlic and oregano in a saucepan. Bring to a gentle bubble. Simmer for 8–10 minutes, stirring regularly.',handoff:'As soon as the sauce simmers, start the pasta in a separate pan.'});
+    edit(id,2,{instructions:'Bring water to the boil and cook pasta for the packet cooking time minus two minutes. Drain. When the vegetable timer sounds, check the vegetables are tender and lightly browned; roast longer if needed.'});
+    edit(id,3,{instructions:'Mix the hot roasted vegetables, tomato sauce and drained pasta in the ovenproof dish suggested in Get Ready. Tear mozzarella over the top. Bake for 20–25 minutes until golden and piping hot in the centre. Serve hot.'});
+    family(id).time=60;
+  }
+  {
+    const id='chickpea-potato-curry';
+    edit(id,1,{instructions:'Add the prepared 2–3 cm potato chunks and drained, rinsed chickpeas to the curry sauce. Cover and simmer for 20–25 minutes, stirring gently and regularly. Add a splash of water if the sauce dries.',check:'The potatoes and chickpeas are simmering; check tenderness and heat before serving.'});
+    edit(id,2,{instructions:'Cook the rice according to its packet water quantity and cooking time and drain if needed. Check the curry is steaming hot throughout, chickpeas hot, and potatoes soft all the way through; simmer longer if needed. Serve promptly with hot rice.'});
+    family(id).time=50;
+  }
+  // All burgers: one coherent set of wedge, patty and side timings. Split oil
+  // and seasoning at prep, use tray/pan batches, and check each patty/fillet.
+  const burgerIds=['bacon-cheeseburgers','pork-apple-burgers','mint-lamb-burgers','turkey-cheeseburgers','bbq-onion-burgers','southern-chicken-burgers','peri-peri-chicken-burgers','crispy-cod-tartare-burgers','halloumi-burgers','mushroom-lentil-burgers','black-bean-sweetcorn-burgers','chickpea-carrot-burgers','portobello-garlic-burgers'];
+  for(const id of [...burgerIds,'loaded-beef-chilli-wedges']){
+    const r=family(id),w=r.beginnerTasks[0],halloumi=id==='halloumi-burgers';
+    getReady(id,'potatoes','Scrub and dry the potatoes; cut into even wedges about 2 cm thick.');
+    w.uses=['potatoes','vegetable-oil','salt','black-pepper'];
+    w.instructions='Heat oven to 200°C fan / 220°C conventional. Toss prepared potato wedges with half the oil, '+(halloumi?'the measured salt and half the pepper':'half the salt and half the pepper')+'. Spread in a single layer on a large tray, using two trays if crowded. Roast for 35–40 minutes, turning halfway through. Check they are golden and soft inside; roast longer if needed.';
+    w.ingredientNotes={'vegetable-oil':'Half the measured oil',salt:halloumi?'All the measured salt':'Half the measured salt','black-pepper':'Half the measured pepper'};
+    w.check='The wedges are in the oven with space to crisp up.';
+    w.handoff=id==='loaded-beef-chilli-wedges'?'Once the wedges are roasting, start the chilli.':'Once the wedges are roasting, prepare the burgers and toppings. Keep the wedge timer running.';
+    delete w.whileCooking;
+    r.time=Math.max(r.time,50);
+    if(id==='loaded-beef-chilli-wedges'){
+      stage(id,1).instructions=stage(id,1).instructions.replace('and seasoning.','and the remaining salt and pepper.');
+      stage(id,1).ingredientNotes={...stage(id,1).ingredientNotes,salt:'Remaining half of salt','black-pepper':'Remaining half of pepper'};
+      continue;
+    }
+    const seasoningStage=r.beginnerTasks.find((t,i)=>i>0&&t.uses.includes('salt')&&t.uses.includes('black-pepper'));
+    if(seasoningStage){
+      seasoningStage.ingredientNotes={...seasoningStage.ingredientNotes,salt:'Remaining half of salt','black-pepper':'Remaining half of pepper'};
+      if(halloumi){seasoningStage.uses=seasoningStage.uses.filter(k=>k!=='salt');delete seasoningStage.ingredientNotes.salt;seasoningStage.instructions=seasoningStage.instructions.replace('Season lightly with pepper and only a little salt if needed; halloumi is already salty.','Season with the remaining pepper; halloumi is already salty.');}
+      else if(id==='portobello-garlic-burgers')seasoningStage.instructions=seasoningStage.instructions.replace('garlic, salt and pepper','garlic and the remaining salt and pepper');
+      else if(/southern|peri-peri|crispy-cod/.test(id))seasoningStage.instructions=seasoningStage.instructions.replace(/and seasoning/g,'and the remaining salt and pepper');
+    }
+  }
+  // Minced patties: explicit fully-cooked checks and separate topping actions.
+  for(const id of ['bacon-cheeseburgers','pork-apple-burgers','mint-lamb-burgers','turkey-cheeseburgers','bbq-onion-burgers']){
+    const r=family(id),shape=stage(id,1),fry=stage(id,2),finish=stage(id,3);
+    shape.instructions=shape.instructions.replace('10 cm wide and 1.5–2 cm thick','10–11 cm wide and no more than 2 cm thick').replace('mix the mince with the remaining salt and pepper','mix the mince with the remaining salt and pepper').replace('the breadcrumbs, egg and thyme','the breadcrumbs, measured beaten egg and thyme');
+    shape.handoff='Keep the shaped patties chilled. Start frying with about 15 minutes remaining on the wedge timer; if using several batches, start earlier and keep earlier cooked patties piping hot.';
+    fry.instructions=fry.instructions.replace('Work in batches if necessary.','Use two pans or work in batches if necessary. Check each batch and use a clean plate for cooked patties.');
+    fry.check='Every patty has passed the temperature check and is browned on both sides.';
+    if(id==='bacon-cheeseburgers'||id==='bbq-onion-burgers'){
+      const bacon=id==='bacon-cheeseburgers';
+      const topping=bacon?task('Cook the bacon','back-bacon','In a separate clean frying pan over medium heat, fry bacon rashers for 5–8 minutes depending on thickness, turning halfway with tongs. Follow the packet if it specifies different cooking guidance and check the bacon is fully cooked. Move cooked bacon to a clean plate.','The bacon is fully cooked.','Second frying pan|Tongs|Plate',{handoff:'When the bacon is nearly ready, fry the patties in the other pan; keep cooked bacon hot.'}):
+        task('Soften the barbecue onions','onion','Heat a non-stick frying pan over medium-low heat. Add the sliced onions and a splash of water, then fry for 10–15 minutes, stirring frequently. Add a little more water if the onions catch.','The onions are soft and golden.','Second frying pan|Heatproof spoon',{handoff:'As the onions start to soften, fry the patties in the other pan so both finish with the wedges.'});
+      fry.uses=fry.uses.filter(k=>k!==(bacon?'back-bacon':'onion'));
+      fry.instructions=fry.instructions.split(bacon?' While the patties cook, fry bacon':' While the patties cook, in a separate non-stick pan')[0]+(bacon?' When the patties are fully cooked, top each with a slice of cheddar and cover over low heat until melted.':'');
+      fry.tools=fry.tools.filter(k=>k!=='Second frying pan');
+      set(id,[stage(id,0),shape,topping,fry,finish],55);
+      finish.ingredientStates[bacon?'back-bacon':'onion']=bacon?'Cooked bacon':'Cooked golden onions';
+    }
+    if(id==='mint-lamb-burgers'){shape.ingredientNotes['fresh-mint']='Half the chopped mint';finish.ingredientNotes['fresh-mint']='Remaining half of mint';}
+  }
+  // Fillet burgers: no knife/pan actions in a topping-only step; raw food
+  // preparation occurs on a separate board, not beside salad.
+  for(const id of ['southern-chicken-burgers','peri-peri-chicken-burgers','crispy-cod-tartare-burgers']){
+    const fish=id==='crispy-cod-tartare-burgers',coated=id!=='peri-peri-chicken-burgers',before=stage(id,1),cook=stage(id,2),finish=stage(id,3);
+    before.handoff='Once the salad and sauce are ready, move on to preparing the raw '+(fish?'fish':'chicken')+'. Put the fillets in the oven when wedges have roughly '+(fish?'20':'22')+' minutes left.';
+    if(id==='southern-chicken-burgers')cook.instructions=cook.instructions.replace('mix paprika, crushed garlic and thyme and the remaining salt and pepper into the crumbs.','rub the crushed garlic onto the chicken; mix paprika, thyme and the remaining salt and pepper into the crumbs.');
+    cook.instructions=cook.instructions.replace('pat dry. Use one piece per burger.','pat dry with kitchen paper. Use one piece per burger.');
+    cook.tools=Array.from(new Set([...cook.tools,'Kitchen paper',...(!fish?['Baking parchment','Rolling pin']:[])]));
+    cook.handoff='After the fillets are thoroughly cooked, check the wedges are tender. If the wedges require a little longer, keep the cooked fillets hot and check again.';
+    finish.ingredientStates={...finish.ingredientStates,[fish?'cod':'chicken-breast']:'Cooked burger fillets'};
+    if(fish)getReady(id,'cod','Choose similar-sized skinless boneless fillets of about 140–160g each. Defrost frozen fish fully in the fridge; check for stray bones before coating.');
+  }
+  // Halloumi and portobello toppings.
+  edit('halloumi-burgers',2,{instructions:'Pat the prepared 1 cm thick halloumi slices dry. Season with the remaining pepper; halloumi is already salty. Heat remaining oil over medium-high heat. Fry in one layer for 4–6 minutes, turning halfway, until both sides are golden. Use a second pan or batches for larger quantities.',tools:['Large frying pan','Turner','Kitchen paper']});
+  edit('portobello-garlic-burgers',2,{instructions:'Rub the mushrooms with the remaining oil, garlic and the remaining salt and pepper. Put cap-side down on a separate baking tray. Roast for 12–15 minutes. Top each with cheddar and roast for 3–5 minutes more until soft and steaming hot.',check:'The mushrooms are tender and hot and the cheddar has melted.'});
+  // Bean patties: make a cohesive filling with fully cooked tinned pulses;
+  // use a measured egg fraction and a realistic patty thickness.
+  for(const id of ['mushroom-lentil-burgers','black-bean-sweetcorn-burgers','chickpea-carrot-burgers']){
+    const r=family(id),fry=stage(id,2),finish=stage(id,3);
+    const pulse=id.startsWith('mushroom')?'lentils':id.startsWith('black')?'black-beans':'chickpeas';
+    const extras=id.startsWith('mushroom')?'mushrooms':id.startsWith('black')?'sweetcorn':'carrots ground-cumin';
+    const prepTop=task('Prepare the burger toppings','lettuce greek-yoghurt lemon-juice','Wash and dry lettuce. Mix the measured yoghurt and lemon juice in a clean bowl and refrigerate until serving.','The salad and sauce are ready and chilled.','Bowl|Spoon');
+    const extraPrep=id.startsWith('mushroom')?'Finely chop the mushrooms. Dry-fry in a wide non-stick frying pan over medium-high heat for 6–8 minutes, stirring frequently, until their liquid evaporates. Add finely diced onion for the final few minutes of cooking. Cool briefly.':id.startsWith('black')?'Pat drained sweetcorn dry with kitchen paper. Dry-fry finely diced onion in a non-stick pan over medium heat for 4–5 minutes with a splash of water until soft; cool briefly.':'Squeeze excess moisture from the grated carrot with clean kitchen paper. Dry-fry the carrot and finely diced onion in a non-stick pan over medium heat for 4–5 minutes, stirring frequently; cool briefly.';
+    const mix=task('Make and chill the veggie patties',use(pulse,extras,'onion','garlic','smoked-paprika','breadcrumbs','eggs','salt','black-pepper'),
+      extraPrep+' Pat the drained, ready-cooked '+(pulse==='lentils'?'lentils':pulse==='black-beans'?'black beans':'chickpeas')+' very dry with kitchen paper. Mash thoroughly in a bowl, leaving just a little texture. Mix in the prepared vegetables, crushed garlic, paprika'+(pulse==='chickpeas'?', cumin':'')+', three-quarters of the breadcrumbs, measured beaten egg and remaining salt and pepper. The mix should hold together when squeezed. Add some or all of the reserved crumbs if too wet. Divide into one even patty per person, about 10–11 cm across and no more than 2 cm thick. Chill on a covered plate for 10 minutes. Wash hands after handling egg.',
+      'The patties hold their shape and are chilled and firm.','Non-stick frying pan|Heatproof spoon|Bowl|Fork|Kitchen paper|Plate',{ingredientNotes:{breadcrumbs:'Three-quarters of the measured crumbs, with the remaining quarter reserved to adjust texture if needed.',salt:'Remaining half of salt','black-pepper':'Remaining half of pepper'},handoff:'Start frying when the wedges have about 12 minutes left; allow extra time if cooking in batches.'});
+    fry.uses=[pulse,'vegetable-oil'];
+    fry.instructions='Heat the remaining oil in a non-stick frying pan over medium heat. Fry patties in a single layer for 10–12 minutes, turning gently halfway with a wide spatula; work in batches if needed. '+probe('the centre of each patty')+' If the outside browns too fast, lower the heat.';
+    fry.tools=['Non-stick frying pan','Wide turner','Food thermometer'];fry.ingredientStates={[pulse]:'Chilled shaped veggie patties'};
+    finish.ingredientStates={[pulse]:'Cooked veggie patties',potatoes:'Roasted wedges',lettuce:'Prepared lettuce','greek-yoghurt':'Prepared lemon yoghurt'};
+    set(id,[stage(id,0),prepTop,mix,fry,finish],60);
+    getReady(id,pulse,pulse==='lentils'?'Use commercially canned, ready-cooked lentils. Drain and rinse the measured tins (a standard 400g tin usually yields about 240g drained); pat very dry.':'Use commercially canned, ready-cooked beans or chickpeas. Drain, rinse and weigh the drained amount; pat very dry.');
+  }
+
+  // The user's normal pantry identities and step amounts are retained.
+  // Every reused cooked component is clearly labelled; only truly divided
+  // ingredients have a second scaled measure, rather than a repeated total.
+  const splitQuantity=(r,key,note)=>{
+    const i=r.ingredients.find(i=>i[0]===key);if(!i)return null;
+    const s=note.toLowerCase();
+    if(/three.quarters/.test(s)&&!/if too wet|adjust texture/.test(s))return i[2]*.75;
+    if(/remaining quarter/.test(s))return i[2]*.25;
+    if(/four.fifths/.test(s))return i[2]*.8;
+    if(/remaining fifth|one.fifth/.test(s))return i[2]*.2;
+    if(/\bhalf\b/.test(s))return i[2]*.5;
+    if(/remaining (?:salt|pepper)/.test(s))return i[2]*.5;
+    if(/all the measured/.test(s))return i[2];
+    return null;
+  };
+  for(const r of catalogue.filter(r=>r.id.startsWith('family-'))){
+    if(r.ingredients.some(i=>i[0]==='diced-lamb'))r.prep['diced-lamb']='Buy boneless diced lamb shoulder, around 3 cm pieces. Keep chilled until cooking; use separate raw-meat utensils.';
+    if(r.ingredients.some(i=>i[0]==='eggs'))r.prep.eggs=prep.eggs;
+    if(r.ingredients.some(i=>i[0]==='bacon'))r.prep.bacon=prep.bacon;
+    const seen = new Set();
+    for(const [index,t] of r.beginnerTasks.entries()){
+      t.sourceStage=index;
+      t.uses=[...new Set(t.uses)];t.tools=[...new Set(t.tools)];
+      const notes={...t.ingredientNotes},amounts={...t.ingredientAmounts},states={...t.ingredientStates};
+      for(const key of t.uses){
+        const n=notes[key];
+        if(n){
+          const qty=splitQuantity(r,key,n);
+          if(qty!==null){amounts[key]=qty;delete notes[key];states[key]=(states[key]||r.ingredients.find(i=>i[0]===key)[1])+' — '+n.toLowerCase();}
+          else if(/use the portion or prepared component already described/.test(n))delete notes[key];
+        }
+        if(seen.has(key)&&!Object.hasOwn(amounts,key)&&!notes[key])notes[key]=states[key]?'Already prepared; no extra amount.':'Use the prepared component from the earlier step; no extra amount.';
+        if(Object.hasOwn(amounts,key)&&notes[key])delete notes[key];
+        seen.add(key);
+      }
+      t.ingredientNotes=Object.fromEntries(Object.entries(notes).filter(([k])=>t.uses.includes(k)));
+      t.ingredientAmounts=Object.fromEntries(Object.entries(amounts).filter(([k])=>t.uses.includes(k)));
+      t.ingredientStates=Object.fromEntries(Object.entries(states).filter(([k])=>t.uses.includes(k)));
+      if(!Object.keys(t.ingredientNotes).length)delete t.ingredientNotes;
+      if(!Object.keys(t.ingredientAmounts).length)delete t.ingredientAmounts;
+      if(!Object.keys(t.ingredientStates).length)delete t.ingredientStates;
+    }
+    // Prep notes show how to divide ingredients; the actual step quantities
+    // are computed from these amounts at the selected portion size.
+    for(const ingredient of r.ingredients){
+      const k=ingredient[0],used=r.beginnerTasks.filter(t=>Object.hasOwn(t.ingredientAmounts||{},k));
+      r.prep[k]=(r.prep[k]||prep[k]||'Measure the amount shown.').split(' Divide as stated')[0];
+      if(used.length>1){
+        r.prep[k]=(r.prep[k]||prep[k]||'Measure the amount shown.').split(' Divide as stated')[0]+' Divide the measured amount between '+used.length+' cooking steps; the exact quantity for each is shown in Cook Along.';
+      }
+    }
+    const ids=new Set(r.ingredients.map(i=>i[0]));
+    const allergenChecks=[];
+    if(ids.has('mustard'))allergenChecks.push('Mustard');
+    if(ids.has('mayonnaise'))allergenChecks.push('Egg; check mayonnaise for mustard');
+    if(ids.has('hard-cheese'))allergenChecks.push('Milk; check hard cheese for egg-derived lysozyme');
+    if(['beef-stock','chicken-stock','veg-stock'].some(k=>ids.has(k)))allergenChecks.push('Check stock for celery, gluten, milk or soya');
+    if(ids.has('pork-sausages'))allergenChecks.push('Check sausage label for gluten and sulphites');
+    if(ids.has('bbq-sauce')||ids.has('ketchup'))allergenChecks.push('Check bottled sauce labels for mustard, soya and gluten');
+    if(ids.has('burger-buns')||ids.has('tortillas'))allergenChecks.push('Check buns or wraps for sesame, milk, egg and soya');
+    if(ids.has('chorizo')||ids.has('bacon')||ids.has('back-bacon'))allergenChecks.push('Check cured-meat labels for allergens');
+    if(ids.has('puff-pastry'))allergenChecks.push('Check pastry label for milk and soya');
+    r.allergens=[...new Set([...r.allergens,...allergenChecks])];
+    r.steps=r.beginnerTasks.map(t=>t.instructions);
+    r.tags=r.tags.filter(tag=>tag!=='Quick'||r.time<=30);
+  }
+
 })();

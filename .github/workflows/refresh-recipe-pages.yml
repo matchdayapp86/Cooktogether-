@@ -17,6 +17,7 @@ on:
       - 'tests/mixed-method-warning.cjs'
       - 'tests/easy-soups.cjs'
       - 'tests/prep-state-regressions.cjs'
+      - 'tests/everyday-expansion.cjs'
       - 'everyday-meals.js'
       - 'sunday-roasts.js'
       - 'recipe-page-data.js'
@@ -45,6 +46,8 @@ jobs:
         run: node tests/easy-soups.cjs
       - name: Check prep continuity, ingredient links and cooking guide completion cues
         run: node tests/prep-state-regressions.cjs
+      - name: Check family recipe preparation, portions, timers and pantry review
+        run: node tests/everyday-expansion.cjs
       - name: Check illustration matching, cut stages and Cooking School
         run: |
           node tests/illustrations.cjs

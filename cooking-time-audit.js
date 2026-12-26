@@ -293,7 +293,7 @@
   for(const id of ['beef-paprika-goulash','beef-coconut-lemongrass','beef-japanese-style-curry','slow-beef-black-bean','slow-smoky-three-bean']){
     const r=get(id),ts=r.beginnerTasks;
     const i=ts.findIndex(t=>t.title==='Cook the rice'),main=ts[i-1];
-    revise(r,i-1,main.instructions+' Read the rice packet before the main cooking time ends. Start the rice only once the main dish passes its cooking and tenderness checks.',{handoff:'Once the main dish is hot and fully tender, move on to cook the rice. Keep the main dish hot until serving.'});
+    revise(r,i-1,main.instructions+' Read the rice packet before the main cooking time ends. Start the rice only once the main dish passes its cooking and tenderness checks.',{handoff:'Check the rice packet now. Once the main dish is hot and fully tender, cook the rice and keep the main dish hot until serving.'});
     const rice=ts[i];
     const keep=id.startsWith('slow-')?'Keep the finished slow-cooker dish covered on LOW while the rice cooks.':'Keep the tender beef and sauce covered over low heat while the rice cooks. If the sauce needs reducing, uncover it during the rice cooking time and stir occasionally.';
     revise(r,i,'Read the packet for the rice cooking and resting times. '+keep+' Cook the measured rice in a separate saucepan using the water amount, heat and time on its packet. Start the packet reminder when cooking begins. Drain only if the packet method requires it.',{handoff:'Serve once the rice is tender and the main dish is hot and ready.'});

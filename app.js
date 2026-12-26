@@ -723,7 +723,20 @@ function contextualTimerName(r,task,text,option){
 }
 function guideTimerOptions(r,task,text){
  return rawGuideTimerOptions(r,task,text).map(option=>{
-  if(!option.perSide||option.bothSides)return contextualTimerName(r,task,text,option);
+  if(!option.perSide||option.bothSides){
+    const result=contextualTimerName(r,task,text,option);
+    if(/^family-/.test(r.id)){
+      const action=text.split(GUIDE_ACTION_BREAK)[option.actionIndex]||'';
+      const duration=option.rangeLabel||option.label;
+      const prefix=timedClauseName(action.slice(0,action.indexOf(duration)));
+      const verb=prefix.match(/^(?:bake|roast|simmer|fry|boil|chill|rest|cook)$/i);
+      if(verb){
+        const named=verb[0]+' — '+task.title.replace(/ and serve$/i,'');
+        return {...result,timerName:duration+' · '+named,title:'Check '+task.title.toLowerCase()};
+      }
+    }
+    return result;
+  }
   // A quoted duration is for one side. Check at the lower end of the range on each side.
   const seconds=2*option.seconds;
   return {...option,seconds,bothSides:true,simmer:false,idSuffix:(option.idSuffix||'')+'|both-'+option.actionIndex,
@@ -5573,7 +5586,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
 
 
   // Estimated oven-dish capacity based on the original recipe yield.
-  const OVEN_DISH_LITRES={"shepherds-pie":3,"tuna-pasta":3,"beef-sweet-potato-pie":3,"sweet-potato-enchiladas":3,"chicken-leek-puff-pie":2,"beef-lasagne":2.5,"beef-ale-puff-pie":2,"fish-pie-cheddar-mash":2,"spinach-ricotta-cannelloni":2,"lentil-cottage-pie":2,"lentil-aubergine-moussaka":2,"rice-chickpea-stuffed-peppers":3,"broccoli-cheddar-pasta-bake":2,"chicken-black-bean-enchiladas":3,"ham-potato-gratin":3,"pork-stuffed-courgettes":3,"beef-aubergine-yoghurt-moussaka":3,"chicken-chorizo-gnocchi-bake":3,"chicken-spinach-white-lasagne":3,"beef-kidney-bean-enchiladas":3,"beef-tomato-cabbage-rolls":3,"beef-ricotta-cannelloni":3,"pork-leek-mushroom-puff-pie":2.5,"lamb-black-bean-nachos":2.5,"lamb-feta-oregano-pasta-bake":3,"turkey-sweet-potato-cottage-pie":3,"chicken-carrot-parsley-puff-pie":2,"chicken-cabbage-sage-mash-pie":2.5,"chicken-carrot-thyme-hotpot":2.5,"chicken-pea-parsley-pasta-bake":3,"chicken-leek-potato-egg-bake":2.5,"mince-pea-gravy-puff-pie":2,"beef-carrot-cheddar-cottage-pie":2.5,"beef-mince-leek-hotpot":2.5,"beef-sweetcorn-pasta-bake":3,"beef-spinach-potato-egg-bake":2.5,"pork-apple-carrot-puff-pie":2,"pork-and-leek-mash-pie":2.5,"pork-mince-leek-cheddar-pasta-bake":3,"pork-pea-potato-egg-bake":2.5,"lamb-leek-thyme-puff-pie":2,"lamb-shepherds-pie-cabbage-thyme":2.5,"quick-lamb-peas-lancashire-style-hotpot":2.5,"lamb-leek-cheddar-pasta-bake":3,"black-bean-salsa-nachos":1.5};
+  const OVEN_DISH_LITRES={"family-chicken-bacon-pasta-bake":3,"family-sausage-bacon-pasta-bake":3,"family-chicken-broccoli-cheese-bake":2.5,"family-turkey-bacon-leek-pie":2,"family-turkey-meatball-mozzarella-bake":3,"family-tomato-cheddar-fish":1.5,"family-cauliflower-broccoli-cheese":2.5,"family-cheese-potato-onion-pie":2,"family-roast-veg-mozzarella-pasta":3,"shepherds-pie":3,"tuna-pasta":3,"beef-sweet-potato-pie":3,"sweet-potato-enchiladas":3,"chicken-leek-puff-pie":2,"beef-lasagne":2.5,"beef-ale-puff-pie":2,"fish-pie-cheddar-mash":2,"spinach-ricotta-cannelloni":2,"lentil-cottage-pie":2,"lentil-aubergine-moussaka":2,"rice-chickpea-stuffed-peppers":3,"broccoli-cheddar-pasta-bake":2,"chicken-black-bean-enchiladas":3,"ham-potato-gratin":3,"pork-stuffed-courgettes":3,"beef-aubergine-yoghurt-moussaka":3,"chicken-chorizo-gnocchi-bake":3,"chicken-spinach-white-lasagne":3,"beef-kidney-bean-enchiladas":3,"beef-tomato-cabbage-rolls":3,"beef-ricotta-cannelloni":3,"pork-leek-mushroom-puff-pie":2.5,"lamb-black-bean-nachos":2.5,"lamb-feta-oregano-pasta-bake":3,"turkey-sweet-potato-cottage-pie":3,"chicken-carrot-parsley-puff-pie":2,"chicken-cabbage-sage-mash-pie":2.5,"chicken-carrot-thyme-hotpot":2.5,"chicken-pea-parsley-pasta-bake":3,"chicken-leek-potato-egg-bake":2.5,"mince-pea-gravy-puff-pie":2,"beef-carrot-cheddar-cottage-pie":2.5,"beef-mince-leek-hotpot":2.5,"beef-sweetcorn-pasta-bake":3,"beef-spinach-potato-egg-bake":2.5,"pork-apple-carrot-puff-pie":2,"pork-and-leek-mash-pie":2.5,"pork-mince-leek-cheddar-pasta-bake":3,"pork-pea-potato-egg-bake":2.5,"lamb-leek-thyme-puff-pie":2,"lamb-shepherds-pie-cabbage-thyme":2.5,"quick-lamb-peas-lancashire-style-hotpot":2.5,"lamb-leek-cheddar-pasta-bake":3,"black-bean-salsa-nachos":1.5};
   function ovenDishSize(recipe,portions){
     const id=recipe.id.split('~')[0],base=OVEN_DISH_LITRES[id];
     if(!base)return null;
