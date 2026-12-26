@@ -8,7 +8,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,shop:shopIngredients,reminders:reminderOptions,guideTimerOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n, extend:extendBeginnerTimer, timerActions:taskTimerActions, simmer:simmerStirAllowed, price:recipeCost, amount:recipeItemAmount, scaled:scaledInstruction, stock:stockRow, dish:ovenDishSize, openReview:openCookReview, saveReview:saveCookReview, reviewUsage:gatherCookReviewUsage,resetNav:()=>{guideClosing=false;finishedCookHomePending=false;}};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,overviewIllustrations,shop:shopIngredients,reminders:reminderOptions,guideTimerOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n, extend:extendBeginnerTimer, timerActions:taskTimerActions, simmer:simmerStirAllowed, price:recipeCost, amount:recipeItemAmount, scaled:scaledInstruction, stock:stockRow, dish:ovenDishSize, openReview:openCookReview, saveReview:saveCookReview, reviewUsage:gatherCookReviewUsage,resetNav:()=>{guideClosing=false;finishedCookHomePending=false;}};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -77,10 +77,10 @@ for(const r of added){
       if(/^family-(?:mushroom-lentil|black-bean-sweetcorn|chickpea-carrot)-burgers$/.test(r.id)){
         if(t.title==='Make and chill the veggie patties'){
           assert.equal(t.ingredientAmounts.breadcrumbs,r.ingredients.find(i=>i[0]==='breadcrumbs')[2],r.id+' all breadcrumbs must be accounted for');
-          assert(!html.includes('Mash cooked potatoes'),r.id+' wrong illustration');
+          assert(!html.includes('Mash cooked potatoes')&&!a.overviewIllustrations(r,t.instructions).includes('mash'),r.id+' wrong illustration');
         }
         if(t.title==='Fry the veggie patties'){
-          assert(!html.includes('pink meat')&&!html.includes('chicken example'),r.id+' meat-specific veggie instructions');
+          assert(!html.includes('pink meat')&&!html.includes('chicken example')&&!a.overviewIllustrations(r,t.instructions).includes('probe'),r.id+' meat-specific veggie instructions');
         }
       }
       const options=a.guideTimerOptions(r,t,a.scaled(t.instructions,r,portions));
