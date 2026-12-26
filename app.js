@@ -7,7 +7,14 @@
     cookingSafetyUrl='https://www.food.gov.uk/safety-hygiene/cooking-your-food',
     thermometerCheck=/\b(?:thermometer|probe)\b/i,
     thermometerAlternative=()=>''} = window.CookRecipePageData;
-  const ingredientAmount=(qty,unit)=>unit==='cloves'&&Number(qty)===1?'1 clove':formatIngredientAmount(qty,unit);
+  // Format countable units for display without changing the canonical stock unit.
+  const countableUnitLabels={cloves:['clove','cloves'],heads:['head','heads'],tins:['tin','tins'],
+    slices:['slice','slices'],pack:['pack','packs'],bunch:['bunch','bunches'],cups:['cup','cups'],
+    handful:['handful','handfuls'],pinch:['pinch','pinches'],litre:['litre','litres']};
+  const ingredientAmount=(qty,unit)=>{
+    const text=formatIngredientAmount(qty,unit), labels=countableUnitLabels[unit];
+    return labels?text.slice(0,-unit.length)+labels[Number(qty)>0&&Number(qty)<=1?0:1]:text;
+  };
   // Third-party photographs, verified on their individual Commons file pages.
   const stockRecipePhotos=Object.freeze({
   "bakery-chocolate-chip-cookies": {
@@ -4261,7 +4268,8 @@ function ingredientPreparationHelp(r,i,portions){
   function shoppingBuyRow(item,day='',grouped=false){
     const id=`shop-${day?day+'-':''}${item.key}`;
     const needed=day?item.qty:item.need, amount=day?item.buyQty:item.qty;
-    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(meatShopName(item.id,item.name))} ${esc(ingredientAmount(amount,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(meatShopName(item.id,item.name))}</span><span>Amount to buy</span>`:esc(meatShopName(item.id,item.name))}</label><span class="item-qty">${ingredientAmount(amount,item.unit)}${needed<amount-.001?`<small>Need ${ingredientAmount(needed,item.unit)} · rounded to pack size</small>`:''}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='chopped-tomatoes'||item.id==='coconut-milk'?`<small>${Math.ceil(amount/400)} × 400${item.unit} tin${amount>400?'s':''}; check pack size</small>`:item.id==='spring-onions'?`<small>Buy about ${Math.ceil(amount/6)} bunch${amount>6?'es':''}; check it contains ${Math.ceil(amount)} individual onions</small>`:item.id==='fresh-mint'?`<small>Buy whole bunches; recipes specify leaves to use</small>`:item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(amount/10))} small florets; sizes vary</small>`:''}</span></div>`;
+    const notes=`${needed<amount-.001?`<small>Need ${ingredientAmount(needed,item.unit)} · rounded to pack size</small>`:''}${item.have>0?`<small>${ingredientAmount(item.have,item.unit)} at home</small>`:''}${item.id==='chopped-tomatoes'||item.id==='coconut-milk'?`<small>${Math.ceil(amount/400)} × 400${item.unit} tin${amount>400?'s':''}; check pack size</small>`:item.id==='spring-onions'?`<small>Buy about ${Math.ceil(amount/6)} bunch${amount>6?'es':''}; check it contains ${Math.ceil(amount)} individual onions</small>`:item.id==='fresh-mint'?`<small>Buy whole bunches; recipes specify leaves to use</small>`:item.id==='broccoli'?`<small>About ${Math.max(1,Math.round(amount/10))} small florets; sizes vary</small>`:''}`;
+    return `<div class="shopping-item"><input class="check-round" id="${esc(id)}" type="checkbox" data-action="tick-ingredient" data-key="${esc(item.key)}"${day?` data-day="${esc(day)}"`:''} aria-label="Mark ${esc(meatShopName(item.id,item.name))} ${esc(ingredientAmount(amount,item.unit))} bought"><label for="${esc(id)}">${grouped?`<span class="sr-only">${esc(meatShopName(item.id,item.name))}</span><span>Amount to buy</span>`:esc(meatShopName(item.id,item.name))}</label><span class="item-qty">${ingredientAmount(amount,item.unit)}</span>${notes?`<div class="shopping-item-notes">${notes}</div>`:''}</div>`;
   }
   function shoppingGroups(items,day){
     const groups=[...new Set(items.map(item=>item.aisle))].sort();
@@ -4337,7 +4345,7 @@ function ingredientPreparationHelp(r,i,portions){
         ${batchControl(items.length)}
         ${pending?'':complete?'<p class="shopping-list-empty">Nothing left to buy. Your purchases are under Bought.</p>':meals.length?'<p class="shopping-list-empty">Your Pantry covers the ingredients for your planned meals.</p>':'<p class="shopping-list-empty">Your shopping list is empty. Plan a meal to add its ingredients, or add an item yourself.</p>'}
         ${shoppingGroups(items)}
-        ${manualToBuy.length?`<section class="shopping-group"><h3>Added by you <span>${manualToBuy.length} item${manualToBuy.length===1?'':'s'}</span></h3>${manualToBuy.map(m=>`<div class="shopping-item"><input class="check-round" id="manual-${esc(m.id)}" type="checkbox" data-action="tick-manual" data-id="${esc(m.id)}"><label for="manual-${esc(m.id)}">${esc(m.name)}</label><span class="item-qty">${esc(m.qty)}</span><button class="icon-btn" data-action="delete-manual" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" style="width:27px;height:27px">${ic('trash')}</button></div>`).join('')}</section>`:''}
+        ${manualToBuy.length?`<section class="shopping-group"><h3>Added by you <span>${manualToBuy.length} item${manualToBuy.length===1?'':'s'}</span></h3>${manualToBuy.map(m=>`<div class="shopping-item shopping-item-manual"><input class="check-round" id="manual-${esc(m.id)}" type="checkbox" data-action="tick-manual" data-id="${esc(m.id)}"><label for="manual-${esc(m.id)}">${esc(m.name)}</label><span class="item-qty">${esc(m.qty)}</span><button class="icon-btn" data-action="delete-manual" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" style="width:27px;height:27px">${ic('trash')}</button></div>`).join('')}</section>`:''}
         ${stocked().length||partialStock().length?`<div class="notice" style="margin-top:14px"><strong>Check your pantry:</strong> The list subtracts the amounts saved in Pantry. Confirm you still have them before you shop. ${btn('Update pantry','go-pantry','','btn btn-sm')}</div>`:''}
       </div></details>
     ${selected?renderShoppingMeal(selected):`<details class="simple-extra shopping-individual" data-shopping-list="individual"${openShoppingLists?.has('individual')?' open':''}><summary>Shopping lists by meal</summary>${meals.map(renderShoppingMeal).join('')}</details>`}

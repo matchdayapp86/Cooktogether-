@@ -9,7 +9,7 @@ ctx.window=ctx;
 const paths=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^?"]+)/g)].map(m=>m[1]);
 for(const file of paths){
  let source=fs.readFileSync(file,'utf8');
- if(file==='app.js')source=source.slice(0,source.indexOf('  schedulePlanDateRefresh();'))+`window.test={RECIPES,shopIngredients,cleanInventory,cleanPurchases,recipeStock,shoppingByMeal,toBuyIngredients,stockAmount,pantryKey,catalogByKey,ingredientAmount,save,getState:()=>state,sauceItemsForPlan,renderShopping,orderedSlots,cleanCooked,commitKitchenFields,validateImport,replaceSavedKitchen,load};})();`;
+ if(file==='app.js')source=source.slice(0,source.indexOf('  schedulePlanDateRefresh();'))+`window.test={RECIPES,CATALOGUE,shoppingBuyRow,shopIngredients,cleanInventory,cleanPurchases,recipeStock,shoppingByMeal,toBuyIngredients,stockAmount,pantryKey,catalogByKey,ingredientAmount,save,getState:()=>state,sauceItemsForPlan,renderShopping,orderedSlots,cleanCooked,commitKitchenFields,validateImport,replaceSavedKitchen,load};})();`;
  vm.runInContext(source,ctx,{filename:file});
 }
 const t=ctx.test;
@@ -33,6 +33,21 @@ assert.equal(Object.keys(bought.find(x=>x.id==='flatbread').mealAmounts).length,
 assert.equal(totals.filter(x=>x.id==='flatbread').length,1);
 assert.equal(totals.filter(x=>x.id==='garlic').length,1);
 assert.equal(t.ingredientAmount(1,'cloves'),'1 clove');
+assert.equal(t.ingredientAmount(.5,'cloves'),'½ clove');
+assert.equal(t.ingredientAmount(1,'heads'),'1 head');
+assert.equal(t.ingredientAmount(.5,'heads'),'½ head');
+assert.equal(t.ingredientAmount(2,'heads'),'2 heads');
+assert.equal(t.ingredientAmount(2,'bunch'),'2 bunches');
+assert.equal(t.ingredientAmount(1,'tins'),'1 tin');
+const cabbageRow=t.shoppingBuyRow({id:'red-cabbage',key:'red-cabbage::heads',name:'Red cabbage',unit:'heads',qty:1,need:.5,have:0});
+assert.match(cabbageRow,/<label[^>]*>Red cabbage<\/label><span class="item-qty">1 head<\/span><div class="shopping-item-notes"><small>Need ½ head · rounded to pack size<\/small>/);
+for(const ingredient of t.CATALOGUE){
+ const row=t.shoppingBuyRow({...ingredient,qty:1,need:.5,have:.25});
+ assert.match(row,/<span class="item-qty">[^<]+<\/span><div class="shopping-item-notes">/);
+ assert.match(row,/<small>Need [^<]+rounded to pack size<\/small>/);
+}
+console.log('PASS: Pack-size and stock notes are separated from the primary amount for all '+t.CATALOGUE.length+' catalogue stock entries; countable unit labels are readable.');
+
 const state=t.getState(), slots=t.orderedSlots();
 state.plan={[slots[0]]:{id:a.id,servings:a.servings},[slots[1]]:{id:b.id,servings:b.servings}};
 state.inventory=inventory;
