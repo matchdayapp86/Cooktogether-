@@ -34,9 +34,12 @@ async function start(){
  const browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('Browser page error:',e.message);});
   await page.route(/\/app\.js(?:\?.*)?$/,route=>route.fulfill({contentType:'application/javascript',body:source.replace(marker,hook+marker)}));
-  await page.goto(base+'/#recipes');await page.locator('#recipe-results').waitFor();
+  await page.goto(base+'/#recipes');
+  // A fresh device must first complete or skip the appliance setup.
+  await page.getByRole('button',{name:'Skip for now',exact:true}).click();
+  await page.locator('#recipe-results').waitFor();
   const outer=page.locator('main .recipe-category-browser'),inner=outer.locator('.ingredient-exclusions');
   assert.equal(await outer.evaluate(e=>e.open),false);
   assert.equal(await inner.isVisible(),false);
