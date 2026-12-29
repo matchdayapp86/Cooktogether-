@@ -8,7 +8,7 @@ vm.createContext(sandbox);
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  let code=m[1]?fs.readFileSync(m[1].split('?')[0],'utf8'):m[2];
- code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,overviewIllustrations,recipesInSelectedTabs,filteredPickerRecipes,recipeResults,renderRecipeCategories,renderIngredientExclusions,setIngredientExclusion,recipeAllowedByExclusions,exclusionChoiceLabels,setBrowse:(q,tabs)=>{search=q;selectedRecipeTabs.clear();tabs.forEach(t=>selectedRecipeTabs.add(t));},setPicker:(q,tabs)=>{pickerQuery=q;selectedPickerTabs.clear();tabs.forEach(t=>selectedPickerTabs.add(t));},shop:shopIngredients,reminders:reminderOptions,guideTimerOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n, extend:extendBeginnerTimer, timerActions:taskTimerActions, simmer:simmerStirAllowed, price:recipeCost, amount:recipeItemAmount, scaled:scaledInstruction, stock:stockRow, dish:ovenDishSize, openReview:openCookReview, saveReview:saveCookReview, reviewUsage:gatherCookReviewUsage,resetNav:()=>{guideClosing=false;finishedCookHomePending=false;}};return;const initial=location.hash.slice(1);`);
+ code=code.replace('const initial=location.hash.slice(1);',`window.testApi={recipes:RECIPES,resolve:recipeById,tasks:guideTasks,handoff:nextTaskTiming,prep:prepDisplay,render:renderBeginnerTask,overviewIllustrations,recipesInSelectedTabs,filteredPickerRecipes,recipeResults,suggestedRecipes,renderTonight,renderPantryNearIdeas,setTonight:filter=>tonightFilter=filter,setNutrition:value=>{nutritionSort=value;pickerNutritionSort=value},renderRecipeCategories,renderIngredientExclusions,setIngredientExclusion,recipeAllowedByExclusions,exclusionChoiceLabels,setBrowse:(q,tabs)=>{search=q;selectedRecipeTabs.clear();tabs.forEach(t=>selectedRecipeTabs.add(t));},setPicker:(q,tabs)=>{pickerQuery=q;selectedPickerTabs.clear();tabs.forEach(t=>selectedPickerTabs.add(t));},shop:shopIngredients,reminders:reminderOptions,guideTimerOptions,actions:taskTurnReminders,start:startBeginnerTimer,timers:()=>beginnerTimers,dismiss:dismissBeginnerTimer,getState:()=>state,reload:()=>{state=load();return state},save,toBuyIngredients,shoppingTotal,renderPlanner,renderShopping,renderPantry,show:showRecipe,validate:validateImport,defaults:defaultState,favourites:()=>{selectedRecipeTabs.clear();selectedRecipeTabs.add('Favourites');return recipeResults()},setPortions:n=>guideServings=n, extend:extendBeginnerTimer, timerActions:taskTimerActions, simmer:simmerStirAllowed, price:recipeCost, amount:recipeItemAmount, scaled:scaledInstruction, stock:stockRow, dish:ovenDishSize, openReview:openCookReview, saveReview:saveCookReview, reviewUsage:gatherCookReviewUsage,resetNav:()=>{guideClosing=false;finishedCookHomePending=false;}};return;const initial=location.hash.slice(1);`);
  vm.runInContext(code,sandbox);sandbox.CookIllustrations=sandbox.window.CookIllustrations;
 }
 const a=sandbox.window.testApi,b=sandbox.window.CookBreakfast;
@@ -161,3 +161,44 @@ assert.deepEqual(JSON.parse(storage.get('itsCookingSimple.excludedRecipeIngredie
 assert(rules.suggest('cheddar',without).every(x=>x.kind!=='recipe'||without.some(r=>r.id===x.value)));
 console.log(JSON.stringify({added:added.length,breakfast:25,lunch:25,total:a.recipes.length,categoryCounts,tasks,timers,packetTimers,renderedSteps,prepScreens,stockChecks,pantryReviews,timerStarts,timerEdits,temperatureChecks,excludedCheese:baseline-without.length,cheeseFilterResults:without.length},null,2));
 console.log('PASS: breakfast and lunch recipes, all scales, cost/nutrition, shopping/pantry, timers, and ingredient exclusion.');
+
+/* Consistent meals-first ordering in browse, mixed filters, picker and pantry. */
+const extraRecipe=r=>r.drink||r.category==='Drinks'||['Smoothies','Milkshakes','Mocktails','Sauces','Dips','Dressings'].includes(r.mealType);
+const orderedIds=html=>Array.from(html.matchAll(/<article class="(?:recipe-card|suggest-card)[^"]*"[^>]*data-id="([^"]+)"/g),m=>m[1]);
+function assertMealsFirst(ids,label){
+ const types=Array.from(ids,id=>!!extraRecipe(a.resolve(id)));
+ assert(types.includes(false)&&types.includes(true),label+' fixture needs meals and extras');
+ assert(!types.slice(types.indexOf(true)).includes(false),label+' has a meal below an extra');
+}
+a.getState().useApplianceFilter=false;
+a.setBrowse('',[]);
+assertMealsFirst(orderedIds(a.recipeResults()),'all recipes');
+a.setBrowse('', ['Breakfast','Drinks','Sauces']);
+assertMealsFirst(orderedIds(a.recipeResults()),'mixed category filters');
+a.setBrowse('', ['Drinks']);
+assert(orderedIds(a.recipeResults()).every(id=>extraRecipe(a.resolve(id))));
+a.setBrowse('chicken',[]);
+const chickenIds=orderedIds(a.recipeResults());
+assert(chickenIds.length&&chickenIds.some(id=>!extraRecipe(a.resolve(id))));
+a.setPicker('', ['Breakfast','Drinks','Sauces']);
+assertMealsFirst(a.filteredPickerRecipes().map(r=>r.id),'mixed picker filters');
+a.setBrowse('',[]);
+a.setNutrition('protein');
+assertMealsFirst(orderedIds(a.recipeResults()),'nutrition-sorted recipes');
+a.setNutrition('');
+const kitchen=a.getState();kitchen.inventory={};kitchen.servings=4;
+for(const r of a.recipes)for(const item of a.shop([{id:r.id,servings:r.fixedBatch?r.servings:4}])){
+ kitchen.inventory[item.key]={...item,qty:100000};
+}
+for(const key of Object.keys(kitchen.inventory))if(/^milk::|^onion::/.test(key))delete kitchen.inventory[key];
+const pantryOptions=a.suggestedRecipes();
+assertMealsFirst(pantryOptions.map(o=>o.recipe.id),'pantry all ideas');
+assertMealsFirst(pantryOptions.filter(o=>o.ready).map(o=>o.recipe.id),'pantry ready');
+assertMealsFirst(pantryOptions.filter(o=>o.near&&o.details.some(i=>i.have>0)).map(o=>o.recipe.id),'pantry one or two missing');
+for(const filter of ['all','ready','near','pantry']){
+ a.setTonight(filter);
+ assertMealsFirst(orderedIds(a.renderTonight()),'pantry '+filter+' screen');
+}
+const preview=Array.from(a.renderPantryNearIdeas(true).matchAll(/data-action="recipe" data-id="([^"]+)"/g),m=>m[1]);
+assert(preview.length===3&&preview.every(id=>!extraRecipe(a.resolve(id))),'pantry preview should promote meals');
+console.log('PASS: meals precede stand-alone sauces, dips, dressings and drinks in mixed browse, picker and pantry results.');

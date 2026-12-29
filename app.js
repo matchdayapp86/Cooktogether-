@@ -3295,7 +3295,7 @@ function ingredientPreparationHelp(r,i,portions){
     const score=(missing.length===0?100:missing.length<=2?60:0)+(faves*11)+(positive*14)+(votedCount(r.id)*12)-Math.min(50,r.time/4);
     return {recipe:r,portions,details,missing,roughGap,score,ready:missing.length===0,near:missing.length>0&&missing.length<=2};
   }
-  function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>recipeStock(r)).sort((a,b)=>b.score-a.score||a.recipe.time-b.recipe.time)}
+  function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>recipeStock(r)).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)||b.score-a.score||a.recipe.time-b.recipe.time)}
   function suggestionCard(info){
     const r=info.recipe,ms=info.missing,people=votedCount(r.id),positive=state.feedback?.[r.id]?.verdict==='yes';
     const status=info.ready?'Ready to cook':info.near?`${ms.length} item${ms.length===1?'':'s'} missing`:`${ms.length} items missing`;
@@ -3320,15 +3320,20 @@ function ingredientPreparationHelp(r,i,portions){
       : `<p class="surface">${empty}</p>`;
     const readyEmpty='Your recorded pantry stock doesn’t cover a full recipe yet.';
     const nearEmpty='No recipes are one or two ingredients away with your current pantry amounts.';
+    // Show both meal groups before any stand-alone extras, even if an extra is ready now.
+    const mainReady=ready.filter(o=>recipeBrowseRank(o.recipe)===0);
+    const mainNear=near.filter(o=>recipeBrowseRank(o.recipe)===0);
+    const extras=[...ready,...near].filter(o=>recipeBrowseRank(o.recipe)>0);
     const pantryResults=someStock?`
       <section class="pantry-meal-group" aria-labelledby="pantry-ready-title">
         <h2 id="pantry-ready-title">Ready to cook</h2>
-        ${grid(ready,readyEmpty)}
+        ${grid(mainReady,'Your recorded pantry stock doesn’t cover a full meal yet.')}
       </section>
       <section class="pantry-meal-group" aria-labelledby="pantry-near-title">
         <h2 id="pantry-near-title">One or two ingredients away</h2>
-        ${grid(near,nearEmpty)}
-      </section>`:'';
+        ${grid(mainNear,'No meals are one or two ingredients away with your current pantry amounts.')}
+      </section>
+      ${extras.length?`<section class="pantry-meal-group" aria-labelledby="pantry-extras-title"><h2 id="pantry-extras-title">Sauces, dips, dressings &amp; drinks</h2>${grid(extras,'')}</section>`:''}`:'';
     return `${pageHead('FROM YOUR PANTRY','What can I cook?','Find recipes that match what you’ve got at home.',btn(ic('pantry')+' Back to pantry','go-pantry','','btn'))}
      <p class="tonight-pantry-note">These suggestions are based on the quantities saved in your pantry. Keep them accurate and choose meals using food you already have to help reduce food waste and shopping costs. Check freshness and use-by dates before cooking.</p>
      <div class="tonight-stats"><button type="button" data-action="tonight-stat" data-filter="ready" aria-label="Show ${ready.length} recipes ready with stock"><strong>${ready.length}</strong><span>Ready with stock</span></button><button type="button" data-action="tonight-stat" data-filter="near" aria-label="Show ${near.length} recipes nearly there"><strong>${near.length}</strong><span>Nearly there</span></button><button type="button" data-action="tonight-stat" data-filter="family" aria-label="Show family picks"><strong>${matches.family.length}</strong><span>Family picks</span></button></div>
@@ -4120,12 +4125,11 @@ function ingredientPreparationHelp(r,i,portions){
     const exactTitle=RECIPES.some(recipe=>recipe.title.toLocaleLowerCase('en-GB')===query);
     return /[,+]/.test(query)&&!exactTitle?terms:[];
   }
-  // Keep the existing order within each group, including nutrition and Budget sorts.
-  function recipeBrowseRank(recipe,tabs=selectedRecipeTabs){
+  // Meals always precede stand-alone extras in mixed results. Category-only filters
+  // still show their chosen category; nutrition, price and stock rankings stay within each group.
+  function recipeBrowseRank(recipe){
     const section=mealSection(recipe);
-    const drink=recipe.drink||recipe.category==='Drinks'||DRINK_TABS.includes(section);
-    if(!drink&&!ACCOMPANIMENT_TABS.includes(section))return 0;
-    return tabs.has(section)||(drink&&tabs.has('Drinks'))?-1:1;
+    return recipe.drink||recipe.category==='Drinks'||DRINK_TABS.includes(section)||ACCOMPANIMENT_TABS.includes(section)?1:0;
   }
   // One shuffle per app load, shared across all visits to Recipes.
   let browseOrder=null;
@@ -5989,7 +5993,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
   function filteredPickerRecipes(){
     const q=pickerQuery.trim().toLocaleLowerCase('en-GB'),terms=recipeIngredientTerms(q);
-    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>terms.length?terms.every(term=>recipeHasIngredient(r,term)):recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a,selectedPickerTabs)-recipeBrowseRank(b,selectedPickerTabs));
+    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>terms.length?terms.every(term=>recipeHasIngredient(r,term)):recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a)-recipeBrowseRank(b));
   }
   function pickerNeedsOptions(r){
     return Boolean(r.drink||drinkMatches.has(r.id)||mealSides.has(r.id)||yorkshireBase(r)||r.breakfast||r.sundayRoast||chickenCuts?.supports(r)||householdMeals?.supports(r));
@@ -6039,7 +6043,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   }
   function pickerResults(list){
     if(!list.length)return `<div class="picker-empty"><span aria-hidden="true">🥗</span><h3>No matching meals yet</h3><p>Try another search or remove a filter.</p><button class="picker-reset" type="button" data-action="picker-reset">Clear search and filters</button></div>`;
-    if(pickerNutritionSort)return window.CookNutrition.sortRecipes(list,pickerNutritionSort).sort((a,b)=>recipeBrowseRank(a.recipe,selectedPickerTabs)-recipeBrowseRank(b.recipe,selectedPickerTabs)).map(({recipe,nutritionLabel})=>pickerCard(recipe,nutritionLabel)).join('');
+    if(pickerNutritionSort)return window.CookNutrition.sortRecipes(list,pickerNutritionSort).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)).map(({recipe,nutritionLabel})=>pickerCard(recipe,nutritionLabel)).join('');
     return list.map(recipe=>pickerCard(recipe)).join('');
   }
   function updatePickerResults(scrollTop=false){
