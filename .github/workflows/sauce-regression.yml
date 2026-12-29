@@ -41,6 +41,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
           node tests/ingredient-exclusion-layout.cjs
       - name: Entire recipe catalogue and action reminders
         if: ${{ !cancelled() }}

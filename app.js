@@ -2991,12 +2991,13 @@ function ingredientPreparationHelp(r,i,portions){
   const excludedRecipeIngredients=new Set();
   try {
     const savedExclusions=JSON.parse(localStorage.getItem(EXCLUSION_KEY)||'[]');
-    if(Array.isArray(savedExclusions))for(const id of savedExclusions)if(exclusionChoiceLabels.has(id))excludedRecipeIngredients.add(id);
+    if(Array.isArray(savedExclusions))for(const savedId of savedExclusions){const id=window.CookRecipeSearch?.canonicalExclusion(savedId)||savedId;if(exclusionChoiceLabels.has(id))excludedRecipeIngredients.add(id);}
   } catch {}
   function recipeAllowedByExclusions(recipe){
     return !excludedRecipeIngredients.size||window.CookRecipeSearch.allowsRecipe(recipe,excludedRecipeIngredients);
   }
   function setIngredientExclusion(id,operation='add'){
+    id=window.CookRecipeSearch?.canonicalExclusion(id)||id;
     if(operation==='clear')excludedRecipeIngredients.clear();
     else if(exclusionChoiceLabels.has(id)){
       if(operation==='remove')excludedRecipeIngredients.delete(id);

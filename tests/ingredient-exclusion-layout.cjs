@@ -42,6 +42,8 @@ async function start(){
   assert.equal(await inner.isVisible(),false);
   await outer.locator(':scope > summary').click();
   await inner.locator(':scope > summary').click();
+  const individualNames=await page.locator('#recipe-exclude-ingredient optgroup[label="Individual ingredients"] option').allTextContents();
+  assert.equal(new Set(individualNames.map(s=>s.toLowerCase())).size,individualNames.length);
   await page.locator('#recipe-exclude-ingredient').selectOption('group:cheese');
   assert.deepEqual(await page.evaluate(()=>exclusionTest.choices()),['group:cheese']);
   assert.equal(await outer.evaluate(e=>e.open),true);assert.equal(await inner.evaluate(e=>e.open),true);

@@ -118,6 +118,20 @@ for(const r of added){
 // Ingredient exclusions must combine with categories, multiple search terms,
 // nutrition and picker results, while leaving saved recipe IDs accessible.
 const rules=sandbox.window.CookRecipeSearch;
+const choiceLabels=[...a.exclusionChoiceLabels.values()];
+assert.equal(new Set(choiceLabels.map(x=>x.toLowerCase())).size,choiceLabels.length,'duplicate exclusion labels');
+const allIngredientNames=new Map();
+for(const recipe of a.recipes)for(const [id,label] of recipe.ingredients){
+ if(!allIngredientNames.has(id))allIngredientNames.set(id,label.replace(/\s*\(optional\)\s*$/i,'').trim());
+}
+const groupsByName=new Map();
+for(const [id,label] of allIngredientNames){const key=label.toLowerCase();if(!groupsByName.has(key))groupsByName.set(key,[]);groupsByName.get(key).push(id);}
+let duplicates=0;
+for(const ids of groupsByName.values())if(ids.length>1){
+ duplicates++;const choice=rules.canonicalExclusion('ingredient:'+ids[0]);
+ for(const id of ids){assert.equal(rules.canonicalExclusion('ingredient:'+id),choice);assert(rules.exclusionMatch({ingredients:[[id,allIngredientNames.get(id)]]},choice));}
+}
+assert(duplicates>0,'duplicate-name test coverage');
 const explicitCheese=/cheese|cheddar|parmesan|feta|mozzarella|ricotta|halloumi|paneer|mascarpone|stilton|pesto/i;
 assert(a.exclusionChoiceLabels.has('group:cheese'));
 const baseline=a.recipesInSelectedTabs().length;

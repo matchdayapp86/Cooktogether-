@@ -73,24 +73,35 @@
     ['group:egg','Eggs and egg products', /\b(?:egg|eggs|mayonnaise|mayo)\b/],
     ['group:fish','Fish (including fish sauce)', /\b(?:fish|cod|salmon|tuna|haddock|mackerel|anchovy|anchovies|sardine|sardines|trout|tilapia|pollock)\b/]
   ];
+  const exclusionAlias = new Map();
+  const canonicalExclusion = value => exclusionAlias.get(value) || value;
   const exclusionMatch = (recipe, exclusion) => {
     const group = exclusionGroups.find(([id]) => id === exclusion);
     if(group)return recipe.ingredients.some(([key,name])=>group[2].test(normalise(key+' '+name)));
     if(!exclusion.startsWith('ingredient:'))return false;
-    const key=exclusion.slice(11);
-    return recipe.ingredients.some(([id])=>id===key);
+    const key=canonicalExclusion(exclusion);
+    return recipe.ingredients.some(([id])=>canonicalExclusion('ingredient:'+id)===key);
   };
   function exclusionOptions(recipes){
     const ingredients=new Map();
     for(const recipe of recipes)for(const [id,name] of recipe.ingredients){
       if(!ingredients.has(id))ingredients.set(id, String(name).replace(/\s*\(optional\)\s*$/i,'').trim());
     }
-    const specific=[...ingredients].map(([id,label])=>['ingredient:'+id,label]).sort((a,b)=>a[1].localeCompare(b[1],'en-GB'));
+    // Different stock IDs can display exactly the same ingredient name.
+    // Retain one choice and match every ID behind that label.
+    const byLabel=new Map();
+    exclusionAlias.clear();
+    for(const [id,label] of ingredients){
+      const value='ingredient:'+id, key=normalise(label);
+      if(!byLabel.has(key))byLabel.set(key,[value,label]);
+      exclusionAlias.set(value,byLabel.get(key)[0]);
+    }
+    const specific=[...byLabel.values()].sort((a,b)=>a[1].localeCompare(b[1],'en-GB'));
     return [...exclusionGroups.map(([id,label])=>[id,label]),...specific];
   }
   function allowsRecipe(recipe,exclusions){
     return ![...exclusions].some(exclusion=>exclusionMatch(recipe,exclusion));
   }
 
-  window.CookRecipeSearch = {suggest,exclusionOptions,allowsRecipe,exclusionMatch};
+  window.CookRecipeSearch = {suggest,exclusionOptions,allowsRecipe,exclusionMatch,canonicalExclusion};
 })();
