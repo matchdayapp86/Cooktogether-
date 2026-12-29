@@ -39,7 +39,7 @@ jobs:
         run: node tests/recipe-audit.cjs
       - name: New dinners and slow cooker section
         if: ${{ !cancelled() }}
-        run: node tests/november-recipes.cjs
+        run: node tests/november-recipes.cjs && node tests/chicken-cut-coverage.cjs
       - name: Core traybake and timer regression
         if: ${{ !cancelled() }}
         run: node tests/traybake-timers.cjs

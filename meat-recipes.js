@@ -1845,7 +1845,7 @@
     carrots: {label:'Extra carrots', prep:'Peel and slice into even 1 cm rounds.'},
     potatoes: {label:'Potatoes', prep:'Peel and cut into 1 cm cubes so they soften with the carrots.'}
   };
-  const supportsFamilyStew = recipe => (recipe?.household?.base || recipe?.id) === familyStewId;
+  const supportsFamilyStew = recipe => (recipe?.household?.base || recipe?.chickenCut?.base || recipe?.id) === familyStewId;
   const familyStewIdFor = (meat, vegetarian, root) => {
     if (!Number.isInteger(meat) || !Number.isInteger(vegetarian) || meat < 0 || vegetarian < 0 ||
       !validSplit(meat,vegetarian) || !Object.hasOwn(rootChoices,root)) return null;
@@ -2020,7 +2020,10 @@
 
   function householdIdFor(recipe, {meat, vegetarian, root}) {
     if (!validSplit(meat,vegetarian)) return null;
-    if (supportsFamilyStew(recipe)) return familyStewIdFor(meat,vegetarian,root);
+    if (supportsFamilyStew(recipe)) {
+      const id = familyStewIdFor(meat,vegetarian,root);
+      return id && meat && recipe.chickenCut?.selected === 'breast' ? id + '~breast' : id;
+    }
     const pair = pairFor(recipe.household?.base||recipe.id);
     if (!pair) return null;
     if (!meat) return pair.vegetarian;
