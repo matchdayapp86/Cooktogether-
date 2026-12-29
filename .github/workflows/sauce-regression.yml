@@ -34,6 +34,14 @@ jobs:
       - name: Breakfast choices, cooking methods and shopping totals
         if: ${{ !cancelled() }}
         run: node tests/breakfasts.cjs
+      - name: Breakfast and lunch expansion and ingredient dislikes
+        if: ${{ !cancelled() }}
+        run: node tests/breakfast-lunch-expansion.cjs
+      - name: Mobile ingredient exclusion dropdown
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --no-save --no-package-lock playwright
+          node tests/ingredient-exclusion-layout.cjs
       - name: Entire recipe catalogue and action reminders
         if: ${{ !cancelled() }}
         run: node tests/recipe-audit.cjs

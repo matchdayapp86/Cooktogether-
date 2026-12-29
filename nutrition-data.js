@@ -40,6 +40,8 @@ window.CookNutritionData = {
     "beef-steak": ["UK:18-471", "Beef rump steak, raw, lean and fat", [174, 726, 20.7, 0, 10.1, 4.3, 0, 0, 0.14]],
     "beef-stock": ["https://www.oxo.co.uk/products/oxo-12-beef-stock-cubes/", "OXO beef stock, one 5.9 g cube per 190 ml prepared", [8.22895, 34.68579, 0.54032, 1.10858, 0.15216, 0.07453, 0.06832, 0.13042, 0.95332], "ml"],
     "beef-strips": ["UK:18-043", "Beef, rump steak, raw, lean", [125.0, 526.0, 22.0, 0.0, 4.1, 1.7, 0.0, 0, 0.15]],
+    "blueberries": ["US:09050", "Blueberries, raw", [57, 240, 0.74, 12.09, 0.33, 0.028, 9.96, 2.4, 0.0025]],
+    "raspberries": ["US:09302", "Raspberries, raw", [52, 218, 1.2, 5.44, 0.65, 0.019, 4.42, 6.5, 0.0025]],
     "berries": ["UK:14-324", "Strawberries, raw", [30.0, 126.0, 0.6, 6.1, 0.5, 0.04, 6.1, 3.8, 0.0025]],
     "bicarb": ["UK:17-356", "Bicarbonate of soda", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 68.45]],
     "black-bean-sauce": ["https://www.tesco.com/shop/en-GB/products/308118839", "Tesco fermented black bean stir-fry sauce", [123, 516, 4.7, 15.7, 4.0, 0.4, 13.2, 2.6, 2.6]],

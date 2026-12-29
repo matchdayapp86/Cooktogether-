@@ -153,10 +153,10 @@ a.getState().appliances=null;
 a.getState().useApplianceFilter=true;
 
 const everyday = a.picker('Everyday Meals');
-assert.equal(everyday.length, 101);
-assert.equal(everyday.filter(r => r.mealType === 'Lunch').length, 25);
-assert.equal(a.picker('Breakfast').length, 36);
-assert.equal(a.picker('Lunch').length, 43);
+assert.equal(everyday.length, 151);
+assert.equal(everyday.filter(r => r.mealType === 'Lunch').length, 50);
+assert.equal(a.picker('Breakfast').length, 61);
+assert.equal(a.picker('Lunch').length, 68);
 const panToasties = a.picker('Lunch').filter(r => r.title.startsWith('Pan-fried'));
 assert.equal(panToasties.length, 5);
 assert(panToasties.every(r => equipment.supports(r, ['hob']) && !equipment.supports(r, ['toaster'])));
@@ -256,7 +256,7 @@ function assertShoppingScale(recipe,portions,shopping){
  for(const [key,qty] of expected){const item=shopping.find(row=>row.key===key);assert(item,recipe.id+' missing '+key);assert(Math.abs(item.qty-qty)<1e-8,recipe.id+' combined quantity '+key);}
 }
 for (const r of everyday) {
-  assert.equal(r.servings, r.id.startsWith("family-") ? 4 : 2);
+  assert.equal(r.servings, /^(?:family-|everyday-(?:breakfast|lunch)-)/.test(r.id) ? 4 : 2);
   assert.equal(r.reviewStatus,r.fromScratch?'From-scratch method updated · Kitchen test pending':'Kitchen test pending');
   assert(r.firstPrep.length > 0);
   const ingredients = r.ingredients.map(([key]) => key).sort();

@@ -1691,3 +1691,18 @@ details.thermometer-alternative>summary:focus-visible{outline:3px solid #196944;
   .shopping-item-notes {grid-column:1 / -1;}
   .shopping-item-manual .item-qty {grid-column:1;}
 }
+
+/* Ingredient dislikes stay inside the existing filters dropdown on both
+   browsing screens. Keep the select full-width and chips naturally wrapping. */
+.ingredient-exclusions{min-width:0;margin:8px 0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 10px}
+.ingredient-exclusions>summary{cursor:pointer;color:var(--forest);font-weight:700;min-height:44px;padding:11px 2px;line-height:1.35;overflow-wrap:normal}
+.ingredient-exclusion-body{display:grid;gap:8px;min-width:0;padding:4px 2px 12px}
+.ingredient-exclusion-body label{font-weight:700;font-size:.9rem}
+.ingredient-exclusion-body .select-field{width:100%;min-width:0;max-width:100%;min-height:44px;font-size:1rem}
+.ingredient-exclusion-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.ingredient-exclusion-chips:empty{display:none}
+.ingredient-exclusion-chips button{max-width:100%;white-space:normal;text-align:left;min-height:38px;overflow-wrap:break-word}
+.ingredient-exclusion-body p{font-size:.8rem;line-height:1.45;margin:0;color:var(--ink)}
+.recipe-exclusions-summary,.ingredient-exclusion-count{font-size:.85em;font-weight:600}
+.recipe-category-browser .ingredient-exclusions>summary{width:100%;border:0;border-radius:0;background:transparent;margin:0;padding:11px 2px;box-shadow:none}
+.ingredient-exclusion-chips button{min-height:44px}

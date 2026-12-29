@@ -2985,6 +2985,49 @@ function ingredientPreparationHelp(r,i,portions){
   const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||s.version!==1)return defaultState();return {...defaultState(),...s,appliances:cleanAppliances(s.appliances),useApplianceFilter:s.useApplianceFilter!==false,plan:s.plan&&typeof s.plan==='object'?s.plan:{},favorites:Array.isArray(s.favorites)?s.favorites:[],pantry:Array.isArray(s.pantry)?[...new Set(s.pantry.map(id=>stockId(id)))]:[],inventory:cleanInventory(s.inventory),purchased:cleanPurchases(s.purchased),manual:Array.isArray(s.manual)?s.manual:[],members:Array.isArray(s.members)?s.members:[],checked:s.checked&&typeof s.checked==='object'?s.checked:{},feedback:s.feedback&&typeof s.feedback==='object'?s.feedback:{},votes:cleanVotes(s.votes),cooked:cleanCooked(s.cooked,s.plan),cookAlong:cleanCookAlong(s.cookAlong),standaloneCooked:cleanStandaloneCooked(s.standaloneCooked),votePerson:String(s.votePerson||'You').slice(0,40)}}catch{return defaultState()}};
   let state=load(),page='home',search='',pendingDay=null,visibleRecipeId=null,toastTimer=null;
   const selectedRecipeTabs=new Set();
+  const ingredientExclusionChoices=window.CookRecipeSearch?.exclusionOptions?.(RECIPES)||[];
+  const exclusionChoiceLabels=new Map(ingredientExclusionChoices);
+  const EXCLUSION_KEY='itsCookingSimple.excludedRecipeIngredients';
+  const excludedRecipeIngredients=new Set();
+  try {
+    const savedExclusions=JSON.parse(localStorage.getItem(EXCLUSION_KEY)||'[]');
+    if(Array.isArray(savedExclusions))for(const id of savedExclusions)if(exclusionChoiceLabels.has(id))excludedRecipeIngredients.add(id);
+  } catch {}
+  function recipeAllowedByExclusions(recipe){
+    return !excludedRecipeIngredients.size||window.CookRecipeSearch.allowsRecipe(recipe,excludedRecipeIngredients);
+  }
+  function setIngredientExclusion(id,operation='add'){
+    if(operation==='clear')excludedRecipeIngredients.clear();
+    else if(exclusionChoiceLabels.has(id)){
+      if(operation==='remove')excludedRecipeIngredients.delete(id);
+      else excludedRecipeIngredients.add(id);
+    }
+    try{localStorage.setItem(EXCLUSION_KEY,JSON.stringify([...excludedRecipeIngredients]));}catch{}
+  }
+  function exclusionSummary(){return excludedRecipeIngredients.size?' · '+excludedRecipeIngredients.size+' excluded':'';}
+  function ingredientExclusionBody(picker=false){
+    const id=picker?'picker-exclude-ingredient':'recipe-exclude-ingredient';
+    const options=ingredientExclusionChoices.filter(([value])=>!excludedRecipeIngredients.has(value));
+    const optionList=values=>values.map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('');
+    const chips=[...excludedRecipeIngredients].map(value=>`<button type="button" class="recipe-selected-category" data-action="remove-ingredient-exclusion" data-value="${esc(value)}" aria-label="Remove exclusion: ${esc(exclusionChoiceLabels.get(value))}">${esc(exclusionChoiceLabels.get(value))} <span aria-hidden="true">×</span></button>`).join('');
+    return `<label for="${id}">Choose ingredients to leave out</label><select id="${id}" class="select-field ingredient-exclude-select" aria-describedby="${id}-note"><option value="">Select an ingredient…</option><optgroup label="Ingredient groups">${optionList(options.filter(([v])=>v.startsWith('group:')))}</optgroup><optgroup label="Individual ingredients">${optionList(options.filter(([v])=>v.startsWith('ingredient:')))}</optgroup></select><div class="ingredient-exclusion-chips" aria-label="Excluded ingredients" aria-live="polite">${chips}${chips?`<button type="button" class="recipe-selected-category clear-categories" data-action="clear-ingredient-exclusions">Clear excluded ingredients</button>`:''}</div><p id="${id}-note">Hides recipes with listed ingredients (including common cheese-containing pesto). Not an allergy check; check labels and optional extras.</p>`;
+  }
+  function renderIngredientExclusions(picker=false){
+    return `<details class="ingredient-exclusions" data-picker="${picker?'yes':'no'}"><summary>Exclude ingredients<span class="ingredient-exclusion-count">${exclusionSummary()}</span></summary><div class="ingredient-exclusion-body">${ingredientExclusionBody(picker)}</div></details>`;
+  }
+  function refreshIngredientExclusionControls(){
+    for(const panel of document.querySelectorAll('.ingredient-exclusions')){
+      panel.querySelector('.ingredient-exclusion-count').textContent=exclusionSummary();
+      panel.querySelector('.ingredient-exclusion-body').innerHTML=ingredientExclusionBody(panel.dataset.picker==='yes');
+    }
+    for(const count of document.querySelectorAll('.recipe-exclusions-summary'))count.textContent=exclusionSummary();
+  }
+  function refreshExclusionResults(){
+    refreshIngredientExclusionControls();
+    if(document.getElementById('recipe-results')){updateRecipeFilters();closeSearchSuggestions();}
+    if(document.getElementById('picker-results'))updatePickerResults();
+  }
+
   let nutritionSort='';
   let recipePreviewKey=null, recipePreviewPortions=null;
   let recipePage=null,guideClosing=false,guideOpener=null,guideAfterClose=null,finishedCookHomePending=false;
@@ -3895,7 +3938,7 @@ function ingredientPreparationHelp(r,i,portions){
     }
     const groups=[...alternatives.values()];
     const matches=recipesInTab(source,picker).filter(recipe=>{
-      return groups.every(group=>group.some(tab=>matchesRecipeTab(recipe,tab,picker)));
+      return recipeAllowedByExclusions(recipe)&&groups.every(group=>group.some(tab=>matchesRecipeTab(recipe,tab,picker)));
     });
     // Prioritise dinners in Budget's default order, keeping catalogue order within each group.
     if(tabs.has('Budget')){
@@ -3923,12 +3966,17 @@ function ingredientPreparationHelp(r,i,portions){
       button.setAttribute('aria-pressed',String(active));
       const check=button.querySelector('.recipe-category-check');
       if(check)check.hidden=!active;
+      const label=recipeTabLabel(button.dataset.filter);
+      const count=recipesInTab(button.dataset.filter,action==='picker-filter').filter(recipeAllowedByExclusions).length;
+      const text=button.querySelector('.recipe-category-label');
+      if(text)text.textContent=label+' · '+count;
+      button.setAttribute('aria-label',label+', '+count+' '+(count===1?'recipe':'recipes'));
     }
     region.innerHTML=selectedCategoryButtons(tabs,action);
   }
   function drinkTabs(){
     if(!['Drinks',...DRINK_TABS].some(k=>selectedRecipeTabs.has(k)))return '';
-    return '<div class="drink-tabs" role="group" aria-label="Choose a drink category">'+['Drinks',...DRINK_TABS].map(k=>'<button type="button" class="recipe-category-button '+(selectedRecipeTabs.has(k)?'active':'')+'" data-action="drink-tab" data-tab="'+k+'" aria-pressed="'+selectedRecipeTabs.has(k)+'">'+(k==='Drinks'?'All drinks':k)+' · '+recipesInTab(k).length+'</button>').join('')+'</div>';
+    return '<div class="drink-tabs" role="group" aria-label="Choose a drink category">'+['Drinks',...DRINK_TABS].map(k=>'<button type="button" class="recipe-category-button '+(selectedRecipeTabs.has(k)?'active':'')+'" data-action="drink-tab" data-tab="'+k+'" aria-pressed="'+selectedRecipeTabs.has(k)+'">'+(k==='Drinks'?'All drinks':k)+' · '+recipesInTab(k).filter(recipeAllowedByExclusions).length+'</button>').join('')+'</div>';
   }
   function updateRecipeFilters(){
     const tabs=document.getElementById('drink-menu');
@@ -4023,17 +4071,18 @@ function ingredientPreparationHelp(r,i,portions){
     const kitchen=recipesForKitchen(RECIPES);
     const categoryButton=tab=>{
       const label=recipeTabLabel(tab);
-      const count=recipesInTab(tab,picker,kitchen).length;
+      const count=recipesInTab(tab,picker,kitchen).filter(recipeAllowedByExclusions).length;
       const active=isRecipeTabSelected(selected,tab);
       const check=tab==='All'?'':`<span class="recipe-category-check" aria-hidden="true" ${active?'':'hidden'}>✓ </span>`;
-      return `<button type="button" class="recipe-category-button ${active?'active':''}" data-action="${action}" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${count} ${count===1?'recipe':'recipes'}">${check}${esc(label)} · ${count}</button>`;
+      return `<button type="button" class="recipe-category-button ${active?'active':''}" data-action="${action}" data-filter="${esc(tab)}" aria-pressed="${active}" aria-label="${esc(label)}, ${count} ${count===1?'recipe':'recipes'}"> ${check}<span class="recipe-category-label">${esc(label)} · ${count}</span></button>`;
     };
     const shortcuts=`<div class="recipe-category-shortcuts">${RECIPE_SHORTCUTS.map(categoryButton).join('')}</div>`;
     return `<div class="recipe-categories" role="group" aria-label="${picker?'Filter meals':'Recipe categories'}">
       ${shortcuts}
       <div id="${picker?'picker':'recipe'}-active-categories" class="recipe-selected-categories" role="group" aria-label="Selected categories">${selectedCategoryButtons(selected,action)}</div>
       <details class="recipe-category-browser">
-        <summary>${picker?'Browse categories':'Filter and sort recipes'}</summary>
+        <summary>${picker?'Browse categories':'Filter and sort recipes'}<span class="recipe-exclusions-summary">${exclusionSummary()}</span></summary>
+        ${renderIngredientExclusions(picker)}
         <div class="recipe-category-groups">${RECIPE_GROUPS.map(([title,tabs])=>{
           const options=picker&&title==='Quick filters'?[...tabs,'Family']:tabs;
           return `<fieldset><legend>${title}</legend><div class="recipe-category-options">${options.map(categoryButton).join('')}</div></fieldset>`;
@@ -5570,8 +5619,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   function bakingBatchNotice(recipe,portions){
     const id=recipe.id.split('~')[0];
     const bakedOats=id==='breakfast-strawberry-lemon-baked-oats';
-    const pancakes=['breakfast-lemon-pancakes','breakfast-apple-oat-pancakes'].includes(id);
-    if(!id.startsWith('bakery-')&&!bakedOats&&!pancakes)return '';
+    const pancakes=['breakfast-lemon-pancakes','breakfast-apple-oat-pancakes','everyday-breakfast-blueberry-lemon-pancakes'].includes(id);
+    const breakfastBakes=['everyday-breakfast-banana-blueberry-oat-cups','everyday-breakfast-apple-oat-breakfast-squares','everyday-breakfast-ham-egg-cups','everyday-breakfast-sweetcorn-egg-muffins','everyday-breakfast-banana-raisin-bread-pudding','everyday-breakfast-cheddar-chive-savoury-muffins'].includes(id);
+    if(!id.startsWith('bakery-')&&!bakedOats&&!pancakes&&!breakfastBakes)return '';
     const eggs=recipe.ingredients.filter(i=>/^(?:large-|medium-|small-)?eggs?$/.test(i[0]));
     const raising=recipe.ingredients.filter(i=>/baking-powder|bicarb|yeast|baking-soda/.test(i[0]));
     const base=Number(recipe.servings);
@@ -5586,7 +5636,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
 
 
   // Estimated oven-dish capacity based on the original recipe yield.
-  const OVEN_DISH_LITRES={"family-chicken-bacon-pasta-bake":3,"family-sausage-bacon-pasta-bake":3,"family-chicken-broccoli-cheese-bake":2.5,"family-turkey-bacon-leek-pie":2,"family-turkey-meatball-mozzarella-bake":3,"family-tomato-cheddar-fish":1.5,"family-cauliflower-broccoli-cheese":2.5,"family-cheese-potato-onion-pie":2,"family-roast-veg-mozzarella-pasta":3,"shepherds-pie":3,"tuna-pasta":3,"beef-sweet-potato-pie":3,"sweet-potato-enchiladas":3,"chicken-leek-puff-pie":2,"beef-lasagne":2.5,"beef-ale-puff-pie":2,"fish-pie-cheddar-mash":2,"spinach-ricotta-cannelloni":2,"lentil-cottage-pie":2,"lentil-aubergine-moussaka":2,"rice-chickpea-stuffed-peppers":3,"broccoli-cheddar-pasta-bake":2,"chicken-black-bean-enchiladas":3,"ham-potato-gratin":3,"pork-stuffed-courgettes":3,"beef-aubergine-yoghurt-moussaka":3,"chicken-chorizo-gnocchi-bake":3,"chicken-spinach-white-lasagne":3,"beef-kidney-bean-enchiladas":3,"beef-tomato-cabbage-rolls":3,"beef-ricotta-cannelloni":3,"pork-leek-mushroom-puff-pie":2.5,"lamb-black-bean-nachos":2.5,"lamb-feta-oregano-pasta-bake":3,"turkey-sweet-potato-cottage-pie":3,"chicken-carrot-parsley-puff-pie":2,"chicken-cabbage-sage-mash-pie":2.5,"chicken-carrot-thyme-hotpot":2.5,"chicken-pea-parsley-pasta-bake":3,"chicken-leek-potato-egg-bake":2.5,"mince-pea-gravy-puff-pie":2,"beef-carrot-cheddar-cottage-pie":2.5,"beef-mince-leek-hotpot":2.5,"beef-sweetcorn-pasta-bake":3,"beef-spinach-potato-egg-bake":2.5,"pork-apple-carrot-puff-pie":2,"pork-and-leek-mash-pie":2.5,"pork-mince-leek-cheddar-pasta-bake":3,"pork-pea-potato-egg-bake":2.5,"lamb-leek-thyme-puff-pie":2,"lamb-shepherds-pie-cabbage-thyme":2.5,"quick-lamb-peas-lancashire-style-hotpot":2.5,"lamb-leek-cheddar-pasta-bake":3,"black-bean-salsa-nachos":1.5};
+  const OVEN_DISH_LITRES={"everyday-breakfast-banana-raisin-bread-pudding":1.5,"family-chicken-bacon-pasta-bake":3,"family-sausage-bacon-pasta-bake":3,"family-chicken-broccoli-cheese-bake":2.5,"family-turkey-bacon-leek-pie":2,"family-turkey-meatball-mozzarella-bake":3,"family-tomato-cheddar-fish":1.5,"family-cauliflower-broccoli-cheese":2.5,"family-cheese-potato-onion-pie":2,"family-roast-veg-mozzarella-pasta":3,"shepherds-pie":3,"tuna-pasta":3,"beef-sweet-potato-pie":3,"sweet-potato-enchiladas":3,"chicken-leek-puff-pie":2,"beef-lasagne":2.5,"beef-ale-puff-pie":2,"fish-pie-cheddar-mash":2,"spinach-ricotta-cannelloni":2,"lentil-cottage-pie":2,"lentil-aubergine-moussaka":2,"rice-chickpea-stuffed-peppers":3,"broccoli-cheddar-pasta-bake":2,"chicken-black-bean-enchiladas":3,"ham-potato-gratin":3,"pork-stuffed-courgettes":3,"beef-aubergine-yoghurt-moussaka":3,"chicken-chorizo-gnocchi-bake":3,"chicken-spinach-white-lasagne":3,"beef-kidney-bean-enchiladas":3,"beef-tomato-cabbage-rolls":3,"beef-ricotta-cannelloni":3,"pork-leek-mushroom-puff-pie":2.5,"lamb-black-bean-nachos":2.5,"lamb-feta-oregano-pasta-bake":3,"turkey-sweet-potato-cottage-pie":3,"chicken-carrot-parsley-puff-pie":2,"chicken-cabbage-sage-mash-pie":2.5,"chicken-carrot-thyme-hotpot":2.5,"chicken-pea-parsley-pasta-bake":3,"chicken-leek-potato-egg-bake":2.5,"mince-pea-gravy-puff-pie":2,"beef-carrot-cheddar-cottage-pie":2.5,"beef-mince-leek-hotpot":2.5,"beef-sweetcorn-pasta-bake":3,"beef-spinach-potato-egg-bake":2.5,"pork-apple-carrot-puff-pie":2,"pork-and-leek-mash-pie":2.5,"pork-mince-leek-cheddar-pasta-bake":3,"pork-pea-potato-egg-bake":2.5,"lamb-leek-thyme-puff-pie":2,"lamb-shepherds-pie-cabbage-thyme":2.5,"quick-lamb-peas-lancashire-style-hotpot":2.5,"lamb-leek-cheddar-pasta-bake":3,"black-bean-salsa-nachos":1.5};
   function ovenDishSize(recipe,portions){
     const id=recipe.id.split('~')[0],base=OVEN_DISH_LITRES[id];
     if(!base)return null;
@@ -5600,6 +5650,15 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(id==='breakfast-strawberry-lemon-baked-oats'){
       const count=Number(portions)||recipe.servings,dishes=Math.ceil(count/4),width=Math.max(10,Math.ceil(Math.sqrt(200*count/2/dishes)/5)*5);
       return `<div class="ready-important"><strong>Oven dish for ${count} portions</strong><p>Suggested size: ${dishes>1?dishes+' dishes, each ':''}about ${width} × ${width} cm internally, or similar individual ramekins. Keep the mixture about 3 cm deep; use a wider dish if needed. Dish measurements are estimates.</p></div>`;
+    }
+    const muffinCount={'everyday-breakfast-banana-blueberry-oat-cups':2,'everyday-breakfast-ham-egg-cups':1,'everyday-breakfast-sweetcorn-egg-muffins':2,'everyday-breakfast-cheddar-chive-savoury-muffins':2}[id];
+    if(muffinCount){
+      const count=Number(portions)||recipe.servings,holes=muffinCount*count;
+      return `<div class="ready-important"><strong>Muffin tin for ${count} portions</strong><p>Use ${holes} muffin tin ${holes===1?'hole':'holes'}. Use additional tins or bake separate batches if needed. Keep each hole no more than three-quarters full (except whole egg cups, which must fit without overflowing).</p></div>`;
+    }
+    if(id==='everyday-breakfast-apple-oat-breakfast-squares'){
+      const count=Number(portions)||recipe.servings,dishes=Math.ceil(count/4),width=Math.max(10,Math.ceil(Math.sqrt(400*count/4/dishes)/5)*5);
+      return `<div class="ready-important"><strong>Baking tin for ${count} portions</strong><p>Use ${dishes>1?dishes+' tins, each ':''}roughly ${width} × ${width} cm. Keep the mixture around 2–3 cm deep; check the centre is set.</p></div>`;
     }
     if(!size)return '';
     const {count,dishes,litres}=size;
@@ -5928,8 +5987,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   });
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
   function filteredPickerRecipes(){
-    const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
-    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a,selectedPickerTabs)-recipeBrowseRank(b,selectedPickerTabs));
+    const q=pickerQuery.trim().toLocaleLowerCase('en-GB'),terms=recipeIngredientTerms(q);
+    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>terms.length?terms.every(term=>recipeHasIngredient(r,term)):recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a,selectedPickerTabs)-recipeBrowseRank(b,selectedPickerTabs));
   }
   function pickerNeedsOptions(r){
     return Boolean(r.drink||drinkMatches.has(r.id)||mealSides.has(r.id)||yorkshireBase(r)||r.breakfast||r.sundayRoast||chickenCuts?.supports(r)||householdMeals?.supports(r));
@@ -6421,7 +6480,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       return;
     }
     if(act==='picker-clear-search'){pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus()}updatePickerResults(true);return}
-    if(act==='picker-reset'){selectedPickerTabs.clear();pickerQuery='';const field=document.getElementById('picker-search');if(field){field.value='';field.focus({preventScroll:true})}updatePickerResults(true);return}
+    if(act==='picker-reset'){selectedPickerTabs.clear();pickerQuery='';setIngredientExclusion(null,'clear');refreshIngredientExclusionControls();const field=document.getElementById('picker-search');if(field){field.value='';field.focus({preventScroll:true})}updatePickerResults(true);return}
     if(act==='picker-favourite'){toggleFav(id,true);return}
     if(act==='picker-details'){showPickerIngredients(recipeById(id));return}
     if(act==='picker-add'){
@@ -6455,7 +6514,8 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       focusCategoryAfterRemoval(document.getElementById('recipe-active-categories'));
       return;
     }
-    if(act==='clear-filter'){selectedRecipeTabs.clear();search='';nutritionSort='';render();return}
+    if(act==='remove-ingredient-exclusion'||act==='clear-ingredient-exclusions'){const picker=el.closest('.ingredient-exclusions')?.dataset.picker==='yes';setIngredientExclusion(el.dataset.value,act==='clear-ingredient-exclusions'?'clear':'remove');refreshExclusionResults();document.getElementById(picker?'picker-exclude-ingredient':'recipe-exclude-ingredient')?.focus({preventScroll:true});return}
+    if(act==='clear-filter'){selectedRecipeTabs.clear();search='';nutritionSort='';setIngredientExclusion(null,'clear');render();return}
     if(act==='planner-day'&&orderedDays().includes(day)){
       plannerDay=dayForSlot(day);render();
       if(el.classList.contains('planner-overview-meal')){
@@ -6633,6 +6693,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   });
   document.addEventListener('change',async(e)=>{
     const el=e.target;
+    if(el.id==='recipe-exclude-ingredient'||el.id==='picker-exclude-ingredient'){
+      if(el.value){setIngredientExclusion(el.value);refreshExclusionResults();document.getElementById(el.id)?.focus({preventScroll:true});}
+      return;
+    }
+
     if(el.name==='appliance'){
       const root=el.closest('.appliance-setup');
       if(root)root.querySelector('.appliance-count').textContent=applianceCount(root.querySelectorAll('input[name="appliance"]:checked').length);

@@ -688,7 +688,7 @@
     'back-bacon': 7.5, banana: 1.1, 'bbq-sauce': 4.8, 'baby-potatoes': 1.73, 'baby-spinach': 7,
     'baked-beans': 0.38 / 0.42, 'baking-powder': 6, 'bay-leaves': 210,
     'beef-brisket': 12, 'beef-mince': 10.4, 'beef-roasting-joint': 14, 'beef-steak': 19,
-    'beef-strips': 15, berries: 8, bicarb: 6, 'black-bean-sauce': 4.8, 'black-beans': 2.5, 'black-pepper': 35,
+    'beef-strips': 15, berries: 8, blueberries: 8, raspberries: 8, bicarb: 6, 'black-bean-sauce': 4.8, 'black-beans': 2.5, 'black-pepper': 35,
     bread: 1.75, 'bread-flour': 1.25, breadcrumbs: 5, 'breaded-fish-fillets': 8,
     broccoli: 2.3, 'brown-sugar': 2, butter: 7.8, 'butternut-squash': 1.7, cabbage: 1.25,
     'cajun-spice': 45, 'cannellini-beans': 2.5, cannelloni: 5.6, capers: 14,
@@ -769,7 +769,7 @@
   const aliases = {
     bacon: 'back-bacon', bananas: 'banana', 'balti-paste': 'curry-paste',
     chicken: 'chicken-breast', flatbreads: 'flatbread', 'frozen-peas': 'peas',
-    'ground-black-pepper': 'black-pepper', 'ground-cinnamon': 'cinnamon', 'ground-cumin': 'cumin',
+    'ground-black-pepper': 'black-pepper', ginger: 'fresh-ginger', 'ground-cinnamon': 'cinnamon', 'ground-cumin': 'cumin',
     'less-salt-soy': 'soy-sauce', 'mature-cheddar': 'cheddar', 'orange-juice': 'orange', sausages: 'pork-sausages',
     'spring-onion': 'spring-onions', 'sweet-paprika': 'paprika', 'tikka-paste': 'curry-paste',
     'unsalted-butter': 'butter', 'vegetable-stock': 'veg-stock', yoghurt: 'plain-yoghurt'

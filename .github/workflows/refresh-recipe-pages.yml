@@ -18,6 +18,7 @@ on:
       - 'tests/easy-soups.cjs'
       - 'tests/prep-state-regressions.cjs'
       - 'tests/everyday-expansion.cjs'
+      - 'tests/breakfast-lunch-expansion.cjs'
       - 'everyday-meals.js'
       - 'sunday-roasts.js'
       - 'recipe-page-data.js'
@@ -48,6 +49,8 @@ jobs:
         run: node tests/prep-state-regressions.cjs
       - name: Check family recipe preparation, portions, timers and pantry review
         run: node tests/everyday-expansion.cjs
+      - name: Check new breakfast and lunch recipes and ingredient exclusions
+        run: node tests/breakfast-lunch-expansion.cjs
       - name: Check illustration matching, cut stages and Cooking School
         run: |
           node tests/illustrations.cjs

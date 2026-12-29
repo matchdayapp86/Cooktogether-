@@ -61,5 +61,36 @@
       .slice(0, 6);
   }
 
-  window.CookRecipeSearch = {suggest};
+  // A dislike filter checks declared ingredients, not incidental mentions in
+  // descriptions. Known compound foods such as standard pesto may contain
+  // cheese, so they are conservatively excluded with the cheese group.
+  const exclusionGroups = [
+    ['group:cheese','Cheese (all types)', /\b(?:cheese|cheeses|cheddar|parmesan|feta|mozzarella|ricotta|halloumi|paneer|mascarpone|stilton|brie|camembert|gouda|edam|pecorino|gruyere|gorgonzola|wensleydale|leicester|pesto)\b/],
+    ['group:onion','Onions (all types)', /\b(?:onion|onions|shallot|shallots)\b/],
+    ['group:mushroom','Mushrooms (all types)', /\b(?:mushroom|mushrooms|portobello|shiitake)\b/],
+    ['group:tomato','Tomatoes (all types)', /\b(?:tomato|tomatoes|passata|ketchup)\b/],
+    ['group:chicken','Chicken (including stock)', /\bchicken\b/],
+    ['group:egg','Eggs and egg products', /\b(?:egg|eggs|mayonnaise|mayo)\b/],
+    ['group:fish','Fish (including fish sauce)', /\b(?:fish|cod|salmon|tuna|haddock|mackerel|anchovy|anchovies|sardine|sardines|trout|tilapia|pollock)\b/]
+  ];
+  const exclusionMatch = (recipe, exclusion) => {
+    const group = exclusionGroups.find(([id]) => id === exclusion);
+    if(group)return recipe.ingredients.some(([key,name])=>group[2].test(normalise(key+' '+name)));
+    if(!exclusion.startsWith('ingredient:'))return false;
+    const key=exclusion.slice(11);
+    return recipe.ingredients.some(([id])=>id===key);
+  };
+  function exclusionOptions(recipes){
+    const ingredients=new Map();
+    for(const recipe of recipes)for(const [id,name] of recipe.ingredients){
+      if(!ingredients.has(id))ingredients.set(id, String(name).replace(/\s*\(optional\)\s*$/i,'').trim());
+    }
+    const specific=[...ingredients].map(([id,label])=>['ingredient:'+id,label]).sort((a,b)=>a[1].localeCompare(b[1],'en-GB'));
+    return [...exclusionGroups.map(([id,label])=>[id,label]),...specific];
+  }
+  function allowsRecipe(recipe,exclusions){
+    return ![...exclusions].some(exclusion=>exclusionMatch(recipe,exclusion));
+  }
+
+  window.CookRecipeSearch = {suggest,exclusionOptions,allowsRecipe,exclusionMatch};
 })();
