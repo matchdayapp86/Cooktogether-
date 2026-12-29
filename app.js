@@ -268,14 +268,14 @@
     if(id.startsWith('drink-'))return drinkPhoto(recipeById(id));
     const selected=typeof id==='string'&&id.includes('~')?recipeById(id):null;
     if(selected?.household?.vegetarian&&!selected.household.meat)return '';
-    const local = localRecipePhoto(selected?.sip&&baseMeal(selected).id||selected?.main?.id||selected?.household?.base||selected?.yorkshireBase||id);
+    const local = localRecipePhoto(selected?.sip&&baseMeal(selected).id||selected?.main?.id||selected?.household?.base||selected?.yorkshireBase||selected?.produceBase||id);
     return local ? `<img data-recipe-photo class="recipe-card-photo" src="${esc(local)}" alt="" loading="lazy" decoding="async" >` : stockPhoto(id,true);
   }
   function recipeDetailPhoto(recipe){
     if(recipe.drink)return drinkPhoto(recipe,true);
     if(recipe.main)return recipeDetailPhoto(recipe.main);
     if(recipe.household?.vegetarian&&!recipe.household.meat)return '';
-    const generated = generatedRecipePhoto(recipe.household?.base||recipe.yorkshireBase||recipe.sundayRoast?.base||recipe.breakfast?.base||recipe.id);
+    const generated = generatedRecipePhoto(recipe.household?.base||recipe.yorkshireBase||recipe.sundayRoast?.base||recipe.breakfast?.base||recipe.produceBase||recipe.id);
     if(generated)return `<figure class="recipe-photo-figure"><img data-recipe-photo class="recipe-detail-photo" src="${esc(generated)}" alt="${esc(recipe.household?'Serving suggestion for the base recipe':recipe.title)}" width="768" height="512"><figcaption><small>${esc(recipe.household?'Serving suggestion for the base recipe. '+generatedPhotoNote:generatedPhotoNote)}</small></figcaption></figure>`;
     if(stockRecipePhotos[recipe.id])return stockPhoto(recipe.id)+stockPhotoCredit(recipe.id);
     const local = localRecipePhoto(recipe.id);
@@ -310,7 +310,7 @@
 
   // Research-informed sauce add-ons never alter base ingredients, timed cooking tasks, or recipe status.
   const OPTIONAL_SAUCES=window.COOK_OPTIONAL_SAUCES||{};
-  function sauceFor(r){return r&&OPTIONAL_SAUCES[r.chickenCut?.base||r.yorkshireBase||r.id]||null;}
+  function sauceFor(r){return r&&OPTIONAL_SAUCES[r.chickenCut?.base||r.yorkshireBase||r.produceBase||r.id]||null;}
   function sauceIngredientsHtml(s,portions){
     return '<ul class="optional-sauce-ingredients">'+s.ingredients.map(i=>'<li><span>'+esc(i[0])+'</span><strong>'+ingredientAmount(i[1]*portions/4,i[2])+'</strong></li>').join('')+'</ul>';
   }
@@ -397,7 +397,7 @@ const cookingTransitions = {
 };
 
 function plannedHandoff(recipe,index,task,next){
- const id=recipe.chickenCut?.base||recipe.id;
+ const id=recipe.chickenCut?.base||recipe.produceBase||recipe.id;
  if(task.handoff)return task.handoff;
  const custom=cookingTransitions[id]?.[index];
  if(custom)return custom;
@@ -1885,6 +1885,7 @@ function recipeIllustrationHints(r){
  return hints;
 }
 function recipePrepIllustrationKeys(r,i,note=prepNoteForStart(r,i)){
+ if(r.produceChoices?.some(key=>ALTERNATIVE_FOODS[key]?.id===i[0]))return [];
  return CookIllustrations.select(note,{ingredient:i[1].toLowerCase(),ingredientId:i[0],ingredientUnit:i[3],prepHints:recipeIllustrationHints(r)});
 }
 function ingredientPreparationHelp(r,i,portions){
@@ -2415,7 +2416,147 @@ function ingredientPreparationHelp(r,i,portions){
       }).join('')+'<div aria-live="polite">'+(picked?'<strong>Extra ingredients for '+n+'</strong><ul>'+picked.ingredients.filter(i=>i[4]!=='Kitchen').map(i=>'<li>'+esc(i[1])+' · '+esc(recipeItemAmount(picked,i,n))+'</li>').join('')+'</ul>'+(picked.allergens.length?'Check allergens including '+esc(picked.allergens.join(', '))+'. ':''):'')+
       (day?'Changes update this meal and your shopping list.':'Add the meal to your week to update your shopping list.')+'</div></fieldset>';
   }
-  const recipeById=id=>typeof id==='string'&&id.includes('~sip-')?withDrink(id):typeof id==='string'&&id.includes('~side-')?pairedRecipe(id):typeof id==='string'&&id.endsWith(yorkshireSuffix)?resolveYorkshires(id):RECIPES.find(r=>r.id===id)||
+  // Audited ingredient alternatives: retain the original form unless explicitly chosen.
+  // Fruit weights are edible/drained weights, not the weight of the unopened tin.
+  const PRODUCE_ALTERNATIVES={
+    'everyday-breakfast-pear-ginger-porridge':['pears'],
+    'breakfast-fruit-yoghurt-bowl':['strawberries'],
+    'breakfast-granola-yoghurt-pots':['berries'],
+    'drink-kiwi-pear':['pears'],
+    'drink-peach':['peaches'],
+    'drink-peach-tea':['peaches'],
+    'drink-mango-pineapple':['mango','pineapple'],
+    'drink-carrot-orange':['pineapple'],
+    'pork-sweet-sour-pineapple':['pineapple'],
+    'mushroom-risotto':['dried-thyme'],
+    'shepherds-pie':['dried-rosemary'],
+    'lunch-vegetable-minestrone':['dried-oregano'],
+    'lemon-chickpea-orzo':['dried-oregano'],
+    'crispy-garlic-chicken-crushed-potatoes':['fresh-parsley'],
+    'falafel-hummus-wraps':['fresh-parsley'],
+    'lamb-pea-mint-hand-pies':['fresh-mint'],
+    'everyday-lunch-pea-mint-soup':['fresh-mint'],
+    'family-cod-parsley-mash':['fresh-parsley']
+  };
+  const ALTERNATIVE_FOODS={
+    strawberries:{id:'tinned-fruit-cocktail',name:'Tinned fruit cocktail in juice (drained)',unit:'g',aisle:'Cupboard',prep:'Drain in a sieve, weigh the drained fruit and cut any large pieces into bite-sized chunks.'},
+    berries:{id:'tinned-fruit-cocktail',name:'Tinned fruit cocktail in juice (drained)',unit:'g',aisle:'Cupboard',prep:'Drain in a sieve. Weigh the drained fruit, not the liquid.'},
+    pears:{id:'tinned-pears',name:'Tinned pears in juice (drained)',unit:'g',aisle:'Cupboard',prep:'Drain in a sieve. Weigh the drained fruit, not the liquid. Cut into the size specified in the recipe.'},
+    peaches:{id:'tinned-peaches',name:'Tinned peaches in juice (drained)',unit:'g',aisle:'Cupboard',prep:'Drain in a sieve, weigh the drained fruit and slice if needed. Handle gently as the fruit is soft.'},
+    mango:{id:'tinned-mango',name:'Tinned mango in juice (drained)',unit:'g',aisle:'Cupboard',prep:'Drain in a sieve, weigh the drained fruit and cut into 2 cm pieces if needed.'},
+    pineapple:{id:'fresh-pineapple',name:'Fresh pineapple flesh',unit:'g',aisle:'Fresh produce',prep:'Remove the skin, eyes and tough core, then cut the flesh into small chunks. Weigh the prepared edible flesh.'},
+    'dried-thyme':{id:'fresh-thyme',name:'Fresh thyme leaves',unit:'tbsp',aisle:'Fresh produce',prep:'Rinse and dry the thyme. Strip the leaves from the woody stems and measure loosely in level tablespoons.'},
+    'dried-rosemary':{id:'fresh-rosemary',name:'Fresh rosemary leaves, finely chopped',unit:'tbsp',aisle:'Fresh produce',prep:'Rinse and dry. Strip the leaves from the woody stems, finely chop and measure in level tablespoons.'},
+    'fresh-mint':{id:'dried-mint',name:'Dried mint',unit:'tsp',aisle:'Cupboard',prep:'Measure the dried mint with a level measuring spoon.'},
+    'fresh-parsley':{id:'dried-parsley',name:'Dried parsley',unit:'tsp',aisle:'Cupboard',prep:'Measure the dried parsley with a level measuring spoon.'},
+    'dried-oregano':{id:'fresh-oregano',name:'Fresh oregano leaves, chopped',unit:'tbsp',aisle:'Fresh produce',prep:'Rinse and dry. Pick the leaves, chop and measure in level tablespoons.'}
+  };
+  // Recipe-specific starting quantities for dried leaves, rather than converting
+  // grams of fresh leaves as if they were teaspoons. Test seasoning in the kitchen.
+  const DRIED_HERB_AMOUNTS={
+    'crispy-garlic-chicken-crushed-potatoes':1.5,
+    'falafel-hummus-wraps':1,
+    'lamb-pea-mint-hand-pies':1,
+    'everyday-lunch-pea-mint-soup':1,
+    'family-cod-parsley-mash':1.5
+  };
+  const produceAmount=(base,key,quantity)=>key.startsWith('fresh-')?DRIED_HERB_AMOUNTS[base.id]*quantity/base.ingredients.find(i=>i[0]===key)[2]:quantity;
+  const produceBase=id=>typeof id==='string'&&id.split('~')[0];
+  const produceKeys=id=>{
+    const match=typeof id==='string'&&id.match(/~produce-([a-z.-]+)$/);
+    return match?match[1].split('.'):[];
+  };
+  function produceVariant(base,keys){
+    const allowed=PRODUCE_ALTERNATIVES[base?.id];
+    if(!allowed||!keys.length||new Set(keys).size!==keys.length||keys.some(key=>!allowed.includes(key)))return null;
+    if(keys.some(key=>!base.ingredients.some(i=>i[0]===key&&i[3]===(key.startsWith('dried-')?'tsp':'g'))))return null;
+    const chosen=allowed.filter(key=>keys.includes(key));
+    const transforms=new Map(chosen.map(key=>[key,ALTERNATIVE_FOODS[key]]));
+    const keyFor=key=>transforms.get(key)?.id||key;
+    const mapFields=(fields,convert)=>Object.fromEntries(Object.entries(fields).map(([key,value])=>[keyFor(key),convert(key,value)]));
+    // A level tablespoon of fresh leaves replaces one teaspoon of dried leaves;
+    // the numeric quantity is the same because the unit is changing.
+    function rewrite(text){
+      if(typeof text!=='string')return text;
+      for(const key of chosen){
+        if(key==='strawberries'){
+          text=text.replace(/Rinse the strawberries and cut away the green tops\. Cut large berries into quarters\./gi,'Drain the tinned fruit cocktail and cut any large pieces into bite-sized chunks.')
+            .replace(/\bstrawberries\b/gi,'drained fruit cocktail');
+        }else if(key==='berries'){
+          text=text.replace(/\b(?:fresh )?berries\b/gi,'drained fruit cocktail');
+        }else if(key==='pears'){
+          text=text.replace(/Dice the washed and cored pears into 1 cm pieces\./gi,'Use the drained tinned pears cut into 1 cm pieces.')
+            .replace(/the juice, pear and kiwi slices/gi,'the juice, drained pear and kiwi slices');
+        }else if(key==='peaches'){
+          text=text.replace(/add the peach/gi,'add the drained peach').replace(/Press the peach slices/gi,'Press the drained peach slices');
+        }else if(key==='mango'){
+          text=text.replace(/the juice, mango and/gi,'the juice, drained mango and');
+        }else if(key==='pineapple'){
+          text=text.replace(/Drain pineapple\./gi,'Use the prepared fresh pineapple chunks.').replace(/drained pineapple/gi,'fresh pineapple chunks');
+        }else if(key==='fresh-parsley'){
+          text=text.replace(/Rinse and dry the parsley\.\s*/gi,'')
+            .replace(/Simmer gently for 3–5 minutes, stirring often, until it coats a spoon\. Stir in chopped parsley\./gi,'Stir in the measured dried parsley and simmer gently for 3–5 minutes, stirring often, until it coats a spoon.')
+            .replace(/\b(?:(?:fresh|finely chopped|chopped) )?parsley\b/gi,'dried parsley')
+            .replace(/dried dried parsley/gi,'dried parsley');
+        }else if(key==='fresh-mint'){
+          text=text.replace(/Simmer uncovered for 6 minutes\./gi,'Stir in the measured dried mint and simmer uncovered for 6 minutes.')
+            .replace(/Stir in the mint and spread/gi,'Spread')
+            .replace(/bring to the boil and gently simmer 7–10 minutes/gi,'stir in the measured dried mint, bring to the boil and gently simmer 7–10 minutes')
+            .replace(/Stir in chopped mint and pepper/gi,'Stir in the pepper')
+            .replace(/\b(?:(?:fresh|chopped) )?mint\b/gi,'dried mint')
+            .replace(/dried dried mint/gi,'dried mint');
+        }else{
+          const herb=key.slice(6);
+          text=text.replace(new RegExp('\\b(?:dried )?'+herb+'\\b','gi'),'fresh '+herb+' leaves');
+        }
+      }
+      return text;
+    }
+    const prep={...base.prep};
+    for(const [key,food] of transforms){delete prep[key];prep[food.id]=food.prep;}
+    const ingredients=base.ingredients.map(i=>{const food=transforms.get(i[0]);return food?[food.id,food.name,produceAmount(base,i[0],i[2]),food.unit,food.aisle,...i.slice(5)]:i;});
+    const tasks=guideTasks(base).map(task=>({...task,
+      instructions:rewrite(task.instructions),title:rewrite(task.title),check:rewrite(task.check),
+      ...(task.handoff?{handoff:rewrite(task.handoff)}:{}),
+      uses:(task.uses||[]).map(keyFor),
+      ...(task.ingredientAmounts?{ingredientAmounts:mapFields(task.ingredientAmounts,(key,value)=>transforms.has(key)?produceAmount(base,key,value):value)}:{}),
+      ...(task.ingredientStates?{ingredientStates:mapFields(task.ingredientStates,(_,value)=>rewrite(value))}:{}),
+      ...(task.ingredientNotes?{ingredientNotes:mapFields(task.ingredientNotes,(_,value)=>rewrite(value))}:{})
+    }));
+    const result={...base,id:base.id+'~produce-'+chosen.join('.'),produceBase:base.id,produceChoices:chosen,ingredients,prep,
+      steps:base.steps.map(rewrite),beginnerTasks:tasks,firstPrep:base.firstPrep?.map(keyFor),
+      reviewStatus:'Kitchen test pending',
+      // Alternative-specific costs are not guessed from prices of the original foods.
+      cost:0};
+    return result;
+  }
+  function resolveProduceVariant(id){
+    const slug=produceBase(id),keys=produceKeys(id);
+    if(!keys.length||id!==slug+'~produce-'+keys.join('.'))return null;
+    const base=RECIPES.find(r=>r.id===slug);
+    const candidate=produceVariant(base,keys);
+    return candidate?.id===id?candidate:null;
+  }
+  function produceVariantsFor(base){
+    const keys=PRODUCE_ALTERNATIVES[base?.id]||[];
+    return Array.from({length:2**keys.length-1},(_,i)=>produceVariant(base,keys.filter((_,j)=>(i+1)&(1<<j)))).filter(Boolean);
+  }
+  function produceChoices(recipe,portions,disabled=false){
+    const base=RECIPES.find(r=>r.id===(recipe.produceBase||recipe.id));
+    const keys=PRODUCE_ALTERNATIVES[base?.id]||[];
+    if(!keys.length)return '';
+    const selected=recipe.produceChoices||[];
+    return '<details class="simple-extra produce-options"'+(selected.length?' open':'')+'><summary>Ingredient alternatives</summary><p>Keep the original ingredient unless you prefer an alternative. The amounts below are for '+portions+' '+(portions===1?'portion':'portions')+'.</p>'+
+      keys.map(key=>{
+        const original=base.ingredients.find(i=>i[0]===key),food=ALTERNATIVE_FOODS[key];
+        if(!original)return '';
+        const replacement=[food.id,food.name,produceAmount(base,key,original[2]),food.unit,food.aisle];
+        const originalAmount=recipeItemAmount(base,original,portions),alternativeAmount=recipeItemAmount(base,replacement,portions);
+        const tip=['berries','strawberries'].includes(key)?'Tinned mixed fruit replaces the berries in this recipe. Drain before weighing.':key.startsWith('fresh-')?'Dried leaves are more concentrated. Use the smaller amount shown; adjust seasoning to taste.':key.startsWith('dried-')?'Fresh leaves are less concentrated; one teaspoon dried is approximately one tablespoon fresh.':'Use the same edible weight. For tinned fruit in juice, drain before weighing.';
+        return '<label class="field-label" style="display:block;min-width:0">'+esc(original[1])+'<select style="display:block;width:100%;min-width:0;max-width:100%" class="select-field" data-produce-choice="'+esc(key)+'"'+(disabled?' disabled':'')+'><option value="original"'+(!selected.includes(key)?' selected':'')+'>'+esc(originalAmount+' · '+original[1])+'</option><option value="alternative"'+(selected.includes(key)?' selected':'')+'>'+esc(alternativeAmount+' · '+food.name)+'</option></select></label><p class="recipe-portions-note"><strong>'+esc(selected.includes(key)?alternativeAmount+' '+food.name:originalAmount+' '+original[1])+'</strong> · '+esc(tip)+'</p>';
+      }).join('')+'<p>Changing a planned meal updates its shopping list and Pantry ingredient quantities. Alternative nutrition and cost estimates may be incomplete.</p></details>';
+  }
+  const recipeById=id=>typeof id==='string'&&id.includes('~produce-')?resolveProduceVariant(id):typeof id==='string'&&id.includes('~sip-')?withDrink(id):typeof id==='string'&&id.includes('~side-')?pairedRecipe(id):typeof id==='string'&&id.endsWith(yorkshireSuffix)?resolveYorkshires(id):RECIPES.find(r=>r.id===id)||
     (typeof id==='string'&&id.includes('~table-')&&tableRecipe(id))||
     (typeof id==='string'&&id.includes('~')&&householdMeals?.resolve(id,RECIPES.find(r=>r.id===id.split('~')[0]),scaledInstruction))||
     chickenCuts?.resolve(id)||sundayRoasts?.resolve(id)||window.CookBreakfast?.resolve(id)||window.CookMethods?.resolve(id)||(window.COOK_LEGACY_RECIPES||[]).find(r=>r.id===id);
@@ -2811,6 +2952,13 @@ function ingredientPreparationHelp(r,i,portions){
       const row=stockRow(r,ingredient,r.servings);
       if(!map.has(row.key))map.set(row.key,{key:row.key,id:row.id,name:optional?row.name.replace(/ \(optional\)$/, ''):row.name,unit:row.unit,aisle});
     }
+    for(const food of Object.values(ALTERNATIVE_FOODS)){
+      const key=pantryKey(food.id,food.unit);
+      if(!map.has(key))map.set(key,{key,id:food.id,name:food.name,unit:food.unit,aisle:food.aisle});
+    }
+    for(const [id,name] of [['tinned-apricots','Tinned apricots in juice (drained)'],['tinned-mandarins','Tinned mandarin segments in juice (drained)'],['tinned-fruit-cocktail','Tinned fruit cocktail in juice (drained)']]){
+      const key=pantryKey(id,'g');if(!map.has(key))map.set(key,{key,id,name,unit:'g',aisle:'Cupboard'});
+    }
     return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
   }
   const CATALOGUE=ingredientCatalogue();
@@ -2985,7 +3133,7 @@ function ingredientPreparationHelp(r,i,portions){
   const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||s.version!==1)return defaultState();return {...defaultState(),...s,appliances:cleanAppliances(s.appliances),useApplianceFilter:s.useApplianceFilter!==false,plan:s.plan&&typeof s.plan==='object'?s.plan:{},favorites:Array.isArray(s.favorites)?s.favorites:[],pantry:Array.isArray(s.pantry)?[...new Set(s.pantry.map(id=>stockId(id)))]:[],inventory:cleanInventory(s.inventory),purchased:cleanPurchases(s.purchased),manual:Array.isArray(s.manual)?s.manual:[],members:Array.isArray(s.members)?s.members:[],checked:s.checked&&typeof s.checked==='object'?s.checked:{},feedback:s.feedback&&typeof s.feedback==='object'?s.feedback:{},votes:cleanVotes(s.votes),cooked:cleanCooked(s.cooked,s.plan),cookAlong:cleanCookAlong(s.cookAlong),standaloneCooked:cleanStandaloneCooked(s.standaloneCooked),votePerson:String(s.votePerson||'You').slice(0,40)}}catch{return defaultState()}};
   let state=load(),page='home',search='',pendingDay=null,visibleRecipeId=null,toastTimer=null;
   const selectedRecipeTabs=new Set();
-  const ingredientExclusionChoices=window.CookRecipeSearch?.exclusionOptions?.(RECIPES)||[];
+  const ingredientExclusionChoices=window.CookRecipeSearch?.exclusionOptions?.([...RECIPES,{ingredients:Object.values(ALTERNATIVE_FOODS).map(food=>[food.id,food.name])}])||[];
   const exclusionChoiceLabels=new Map(ingredientExclusionChoices);
   const EXCLUSION_KEY='itsCookingSimple.excludedRecipeIngredients';
   const excludedRecipeIngredients=new Set();
@@ -3205,6 +3353,7 @@ function ingredientPreparationHelp(r,i,portions){
   const btn=(text,action,extra='',cls='btn')=>`<button type="button" class="${cls}" data-action="${action}" ${extra}>${text}</button>`;
   const isKitchenTested = recipe => Boolean(recipe.reviewStatus?.startsWith('Kitchen-tested'));
   function kitchenTestFor(recipe){
+    if(recipe.produceChoices?.length)return null;
     if(isKitchenTested(recipe))return recipe;
     const breastMethod=chickenCuts?.resolve(recipe.id+'~breast');
     return breastMethod&&isKitchenTested(breastMethod)?breastMethod:null;
@@ -3295,7 +3444,7 @@ function ingredientPreparationHelp(r,i,portions){
     const score=(missing.length===0?100:missing.length<=2?60:0)+(faves*11)+(positive*14)+(votedCount(r.id)*12)-Math.min(50,r.time/4);
     return {recipe:r,portions,details,missing,roughGap,score,ready:missing.length===0,near:missing.length>0&&missing.length<=2};
   }
-  function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>recipeStock(r)).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)||b.score-a.score||a.recipe.time-b.recipe.time)}
+  function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>[r,...produceVariantsFor(r)].filter(recipe=>recipe===r||recipeAllowedByExclusions(recipe)).map(recipe=>recipeStock(recipe)).reduce((best,info)=>!best||info.missing.length<best.missing.length?info:best,null)).filter(Boolean).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)||b.score-a.score||a.recipe.time-b.recipe.time)}
   function suggestionCard(info){
     const r=info.recipe,ms=info.missing,people=votedCount(r.id),positive=state.feedback?.[r.id]?.verdict==='yes';
     const status=info.ready?'Ready to cook':info.near?`${ms.length} item${ms.length===1?'':'s'} missing`:`${ms.length} items missing`;
@@ -4277,7 +4426,7 @@ function ingredientPreparationHelp(r,i,portions){
         ${r?`
         <button type="button" class="plan-meal-trigger" data-action="plan-open" data-id="${mealId}" data-day="${day}" aria-label="Open ${esc(r.title)} recipe for ${planDayLabel(day)}">
           <span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span>
-          <span class="plan-meal-copy"><strong>${esc(baseMeal(r).title)}</strong><small>${r.chickenCut?'Chicken breast · ':''}${portionLabel(p.servings)} · ${recipeDuration(r)} · ${recipePrice(r,p.servings,p.sauceEnabled?sauceFor(r):null)}</small>${r.withdrawn?'<span class="plan-card-hint">Recipe withdrawn · choose another meal</span>':''}</span>
+          <span class="plan-meal-copy"><strong>${esc(baseMeal(r).title)}</strong><small>${r.chickenCut?'Chicken breast · ':''}${r.produceChoices?.length?'Ingredient alternatives · ':''}${portionLabel(p.servings)} · ${recipeDuration(r)} · ${recipePrice(r,p.servings,p.sauceEnabled?sauceFor(r):null)}</small>${r.withdrawn?'<span class="plan-card-hint">Recipe withdrawn · choose another meal</span>':''}</span>
           <span class="plan-open-indicator" aria-hidden="true">→</span>
         </button>
         ${plannedExtras(r,p)}
@@ -5392,6 +5541,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   };
   function prepNoteForStart(recipe,i){
     const baseId = recipe.id.split('~')[0];
+    if(recipe.produceChoices?.some(key=>ALTERNATIVE_FOODS[key]?.id===i[0]))return recipe.prep[i[0]];
     if(i[0]==='fresh-mint')return 'Wash and pick only the leaves indicated in the ingredient amount. Chop or tear them as directed. Do not use the whole bunch; keep the remaining mint for another meal.';
     if(recipe.household?.source&&recipe.prep?.[i[0]+'::'+i[3]])return recipe.prep[i[0]+'::'+i[3]];
     if(recipe.household?.source&&recipe.prep?.[i[0]])return recipe.prep[i[0]];
@@ -5684,7 +5834,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const meatHelpText=fishOnly?'No. Prepare the other ingredients first and keep fish refrigerated until the pan, sauce or tray is ready. Check for bones and cook as directed; do not leave fish out to warm to room temperature. Keep raw fish separate from ready-to-eat foods.':'No room-temperature rest is needed for the meat in this particular recipe. Prepare the other ingredients first and take meat from the fridge near its preparation or cooking step. Some whole-steak and roasting methods suggest a brief stand, but it is not a universal requirement. Do not leave raw meat out unnecessarily. Mince, poultry, pork and processed strips must be cooked as directed for their type.';
     const ingredients = new Map(recipe.ingredients.map((ingredient,index)=>[ingredient[0],index]));
     const firstPrep = (recipe.firstPrep || FIRST_PREP_INGREDIENTS[recipe.id.split('~')[0]] || [])
-      .map(key=>ingredients.get(key)).filter(index=>index!==undefined);
+      .map(key=>ingredients.get(recipe.produceChoices?.includes(key)?ALTERNATIVE_FOODS[key].id:key)).filter(index=>index!==undefined);
     const renderItem = (i,k)=>{
       const yes = checked.includes(k);
       const note = prepNotes[k];
@@ -5923,10 +6073,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     const chosenDay=document.getElementById('meal-day-top')?.value;
     recipePreviewPortions=portions;
     if(planned){
-      state.plan[day].id=next.id;
-      state.plan[day].servings=portions;
-      if(!sauceFor(next))state.plan[day].sauceEnabled=false;
-      save();
+      if(!saveMealChange(day,{...state.plan[day],id:next.id,servings:portions,sauceEnabled:!!(state.plan[day].sauceEnabled&&sauceFor(next))},false))return false;
     }
     if(recipePage){
       recipePage.id=next.id;
@@ -5962,7 +6109,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         <span class="recipe-detail-time">${ic('clock')} ${recipeDuration(r)}</span>
         <p>${esc(r.description)}</p>
       </header>
-      ${photo?`<div class="recipe-overview-photo">${photo}</div>`:''}
+      ${photo?`<div class="recipe-overview-photo">${photo}${r.produceChoices?.length?'<p class="recipe-portions-note">Photo shows the original recipe.</p>':''}</div>`:''}
       <div class="recipe-overview-setup">
 
         ${r.withdrawn?`<p class="notice">This recipe has been withdrawn from the catalogue. ${esc(r.reviewStatus)}</p>`: ''}
@@ -5970,6 +6117,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
         <details class="simple-extra simple-recipe-options" ${optionsOpen||pendingDay||recipePage?.configurePicker?'open':''}><summary>Cooking methods &amp; options</summary>${yorkshireChoice(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
         ${renderRecipeKitchen(r,!!(activeDay&&state.cooked?.[activeDay]))}
         ${window.CookBreakfast?.controls(r,recipePortions)||''}${window.CookMethods?.controls(r)||''}${chickenCuts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}${sundayRoasts?.controls(r,activeDay&&state.cooked?.[activeDay])||''}</details>
+         ${produceChoices(r,recipePortions,!!(activeDay&&state.cooked?.[activeDay]))}
         <div class="recipe-cook-cta" style="flex-direction:column;align-items:stretch"><button type="button" class="btn btn-primary" data-action="guide-start" data-id="${esc(r.id)}" ${activeDay?`data-day="${activeDay}"`:``}>${state.cookAlong?.[(activeDay||'recipe')+'|'+r.id]?.step?'Resume Cook Along':r.sundayRoast?'Continue to Get Ready':'Start Cook Along'} ${ic('arrow')}</button><button type="button" class="btn" data-action="simple-instructions" aria-controls="simple-instructions" style="width:100%;white-space:normal;line-height:1.35;min-height:44px;padding:10px 12px">Don’t want to use Cook Along? Show simple cooking instructions</button>${(r.sundayRoast||householdMeals?.supports(r))&&pendingDay?`<button type="button" class="btn" data-action="add-meal" data-id="${esc(r.id)}" data-day="${esc(pendingDay)}">Add to ${esc(planDayLabel(pendingDay))}</button>`:''}</div>
     <details class="recipe-quick-plan simple-extra" aria-label="Add this recipe to your meal planner" ${planOpen?'open':''}><summary class="recipe-quick-plan-title">Add to meal plan</summary><div class="modal-control"><div><label class="field-label" for="meal-day-top">Choose day &amp; meal</label><select class="select-field" id="meal-day-top" data-plan-sync="day">${orderedSlots().map(d=>`<option value="${d}" ${d===defaultDay?'selected':''}>${planDayLabel(d)}</option>`).join('')}</select></div><div><label class="field-label" for="meal-portions-top">Portions</label><select class="select-field" id="meal-portions-top" data-plan-sync="portions" ${r.fixedBatch?'disabled':''}>${(r.fixedBatch?[r.servings]:Array.from({length:12},(_,i)=>i+1)).map(n=>`<option value="${n}" ${n===recipePortions?'selected':''}>${n}</option>`).join('')}</select></div></div>${sideChoices(r,recipePortions,activeDay)}${drinkChoices(r,recipePortions,activeDay)}<button class="btn" type="button" data-action="add-meal" data-id="${r.id}" ${r.withdrawn?'disabled':''}>${ic('plus')} Add to my week</button></details>
       </div>
@@ -5996,7 +6144,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>terms.length?terms.every(term=>recipeHasIngredient(r,term)):recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a)-recipeBrowseRank(b));
   }
   function pickerNeedsOptions(r){
-    return Boolean(r.drink||drinkMatches.has(r.id)||mealSides.has(r.id)||yorkshireBase(r)||r.breakfast||r.sundayRoast||chickenCuts?.supports(r)||householdMeals?.supports(r));
+    return Boolean(PRODUCE_ALTERNATIVES[r.produceBase||r.id]||r.drink||drinkMatches.has(r.id)||mealSides.has(r.id)||yorkshireBase(r)||r.breakfast||r.sundayRoast||chickenCuts?.supports(r)||householdMeals?.supports(r));
   }
   function pickerCard(r,nutritionLabel=''){
     const planned=recipeById(state.plan[pickerDay]?.id);
@@ -6731,6 +6879,19 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
       if(next)applyRecipeChoice(next,recipePreviewPortions,'[name="'+el.name+'"]:checked');
       return;
     }
+    if(el.hasAttribute('data-produce-choice')&&visibleRecipeId){
+      const current=recipeById(visibleRecipeId),key=el.dataset.produceChoice;
+      const base=RECIPES.find(r=>r.id===(current?.produceBase||current?.id));
+      if(!base||!PRODUCE_ALTERNATIVES[base.id]?.includes(key))return;
+      const chosen=new Set(current.produceChoices||[]);
+      if(el.value==='alternative')chosen.add(key);else chosen.delete(key);
+      const next=chosen.size?produceVariant(base,[...chosen]):base;
+      if(!next||!recipeAllowedByExclusions(next)||!applyRecipeChoice(next,recipePreviewPortions,'[data-produce-choice="'+key+'"]')){
+        el.value=current.produceChoices?.includes(key)?'alternative':'original';
+        if(next&&!recipeAllowedByExclusions(next))toast('This alternative matches an excluded ingredient.');
+      }
+      return;
+    }
     if(el.hasAttribute('data-yorkshires')&&visibleRecipeId){
       const r=recipeById(visibleRecipeId);
       const next=el.checked?addYorkshires(r):recipeById(r.id.slice(0,-yorkshireSuffix.length));
@@ -6941,7 +7102,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   if(base)base.href=base.href; // Keep assets and links rooted on same-document recipe navigation.
   page=navItems.some(n=>n[0]===initial)?initial:(document.body.dataset.appPage||'home');
   const requestedDrink=!initial&&new URLSearchParams(location.search).get('drink');
-  const recipeSlug=RECIPES.find(r=>r.drink&&r.id===requestedDrink)?.id||document.body.dataset.recipeId;
+  const recipeSlug=(requestedDrink&&recipeById(requestedDrink)?.drink?requestedDrink:null)||document.body.dataset.recipeId;
   if(recipeSlug&&!window.history.state?.cookTogetherRecipe){
     const variant=new URLSearchParams(location.search).get('variant');
     const candidate=variant?recipeSlug+'~'+variant:recipeSlug;
