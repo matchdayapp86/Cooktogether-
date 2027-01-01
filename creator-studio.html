@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Creator Studio · It’s Cooking Simple</title><link rel="icon" href="assets/brand/cooking-simple.png"><link rel="stylesheet" href="creator-studio.css"></head>
+<body><header class="top"><a href="./">‹ Back to kitchen</a><strong>It’s Cooking Simple</strong></header>
+<main><div class="heading"><div><h1>Creator Studio</h1><p>Turn recipes and Cooking School techniques into useful, faceless videos.</p></div></div>
+<div class="workspace"><section class="panel settings"><h2>Build your video</h2>
+<label>Video content<select id="mode"><option value="recipe">Full recipe</option><option value="technique">Cooking School technique</option></select></label>
+<label>Find content<input id="search" type="search" placeholder="Search recipes or techniques"></label><label>Choose content<select id="item"></select></label>
+<label>Video format<select id="format"><option value="landscape">YouTube · 16:9</option><option value="portrait">Shorts / TikTok · 9:16</option></select></label>
+<label>Reading speed<select id="pace"><option value="normal">Comfortable</option><option value="slow">Extra reading time</option><option value="fast">Quick</option></select></label>
+<label>Brand<select id="brand"><option>It’s Cooking Simple</option><option>The Kitchen Cheat Sheet</option><option>Unbranded</option></select></label>
+<label>Video title<input id="title" maxlength="100"></label>
+<label class="check"><input type="checkbox" id="outro" checked> Add “Like & subscribe” ending</label>
+<p class="note">Silent by default; add music or narration separately only if you have the necessary rights. These are illustrated guides, not filmed cooking demonstrations.</p>
+<button id="build" class="primary">Generate video preview</button>
+</section><section class="panel preview"><h2>Preview</h2><canvas id="canvas" width="1280" height="720" aria-label="Video preview"></canvas><div class="controls"><button id="prev">Previous</button><span id="counter">–</span><button id="next">Next</button><button id="play">Play preview</button></div><p id="duration" class="note"></p><div id="scenes" class="scenes" aria-label="Video scenes"></div><label class="check"><input type="checkbox" id="review"> I have checked the instructions, visuals and usage rights.</label><button id="export" class="primary" disabled>Render & download video</button><button id="cancel" hidden>Cancel rendering</button><progress id="progress" value="0" max="1" hidden></progress><p id="status" role="status" aria-live="polite"></p><a id="download" hidden>Download video</a></section></div>
+<section class="panel metadata"><h2>Upload details</h2><label>YouTube title<input id="yt-title" readonly></label><label>Description<textarea id="description" rows="6" readonly></textarea></label><button id="copy">Copy title & description</button><p id="copy-status" role="status"></p></section></main>
+<script src="assets/techniques/catalog.js?v=089524185c0f206b"></script>
+<script src="assets/techniques/catalog-extra.js?v=4eebc27cd2cdcc75"></script>
+<script src="illustration-ui.js?v=8f6eefc0f9509db5"></script>
+<script src="illustration-action-matching.js?v=6f332c36d4845f64"></script>
+<script src="illustration-task-matching.js?v=c2d0bf3aa5205f23"></script>
+<script src="sauce-options.js?v=7265a8d02179c202"></script>
+<script src="recipe-catalogue.js?v=5be1749794922180"></script>
+<script src="breakfast-options.js?v=8c7a89f1a930b33a"></script>
+<script src="recipe-methods.js?v=714bbda25cbe3c76"></script>
+<script src="recipes-november.js?v=e2349dca6baaf393"></script>
+<script src="meat-recipes.js?v=4a4f7e3c795e5a36"></script>
+<script src="sunday-roasts.js?v=dbaa5f6f7ba7b7fe"></script>
+<script src="accompaniments.js?v=54d39b64f115a018"></script>
+<script src="everyday-meals.js?v=820d217cc2dc8d52"></script>
+<script src="from-scratch-recipes.js?v=2ba0429cd96f2d9c"></script>
+<script src="breakfast-lunch-options.js?v=18d5b69fd04ef493"></script>
+<script src="cooking-time-audit.js?v=4909fc1b8a9a51ed"></script>
+<script src="chicken-cuts.js?v=3397476b6d1abd3e"></script>
+<script src="recipe-appliances.js?v=e4118b8ed8167e06"></script>
+<script src="nutrition-data.js?v=48228f66b29cc14f"></script>
+<script src="nutrition.js?v=fc37436f1ad937af"></script>
+<script src="recipe-page-data.js?v=5fafe56073a46e3b"></script>
+<script src="creator-studio.js"></script></body></html>
