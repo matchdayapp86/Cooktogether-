@@ -1706,3 +1706,18 @@ details.thermometer-alternative>summary:focus-visible{outline:3px solid #196944;
 .recipe-exclusions-summary,.ingredient-exclusion-count{font-size:.85em;font-weight:600}
 .recipe-category-browser .ingredient-exclusions>summary{width:100%;border:0;border-radius:0;background:transparent;margin:0;padding:11px 2px;box-shadow:none}
 .ingredient-exclusion-chips button{min-height:44px}
+
+/* Weekly meal preview: a compact, accessible form that reflows at narrow widths. */
+.weekly-planner{margin:0 0 16px}
+.weekly-plan-form,.weekly-plan-preview{padding:12px 0;display:grid;gap:12px;min-width:0}
+.weekly-plan-form p,.weekly-plan-preview p,.weekly-plan-preview h3{margin:0}
+.weekly-plan-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.weekly-plan-fields label{display:grid;gap:6px;font-weight:600;min-width:0}
+.weekly-plan-fields input,.weekly-plan-fields select{min-width:0;width:100%;min-height:44px;box-sizing:border-box}
+.weekly-plan-form fieldset{display:flex;gap:12px;flex-wrap:wrap;min-width:0;border:1px solid var(--line,#d4ded6);border-radius:12px;padding:8px 12px}
+.weekly-plan-form fieldset label{display:flex;align-items:center;gap:6px;min-height:44px}
+.weekly-plan-form button,.weekly-plan-preview button{min-height:44px;white-space:normal;justify-self:start}
+.weekly-plan-preview{border-top:1px solid var(--line,#d4ded6)}
+.weekly-plan-preview ul{padding:0;list-style:none;margin:0;display:grid;gap:8px}
+.weekly-plan-preview li{display:grid;gap:4px;border:1px solid var(--line,#d4ded6);padding:10px;border-radius:10px;overflow-wrap:anywhere}
+.weekly-plan-preview li span,.weekly-plan-preview li small{font-size:.86rem}

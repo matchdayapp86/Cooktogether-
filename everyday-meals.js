@@ -49,13 +49,13 @@
       ['smoked-paprika', 'Mild smoked paprika', 1, 'tsp', cupboard, 'Measure for the chicken.'],
       ['baked-beans', 'Baked beans in tomato sauce', 300, 'g', tins, 'Keep the beans in their sauce.']
     ], 'potatoes vegetable-oil smoked-paprika', [
-      task('Get the chips in the oven', 'potatoes vegetable-oil',
+      {...task('Get the chips in the oven', 'potatoes vegetable-oil',
         'Heat the oven to 210°C fan / 230°C conventional. Scrub and dry the potatoes. Cut them into chips about 1 cm thick. Toss with half the oil and spread on a large baking tray in one layer. Roast for 25–30 minutes, turning after 15 minutes.',
         'The chips are spaced out so they can crisp up.', ['Oven', 'Baking tray', 'Knife', 'Board', 'Turner'],
-        'Once the chips are in and the timer is running, open the beans and get the frying pan and separate board ready for the chicken.'),
-      task('Season and fry the chicken', 'chicken-breast smoked-paprika vegetable-oil',
+        'Once the chips are in and the timer is running, open the beans and get the frying pan and separate board ready for the chicken.'), ingredientAmounts:{'vegetable-oil':1}, ingredientStates:{'vegetable-oil':'Vegetable oil · for chips'}},
+      {...task('Season and fry the chicken', 'chicken-breast smoked-paprika vegetable-oil',
         'After turning the chips, cut the chicken into strips about 2 cm thick on a separate board. Coat with the paprika and a small pinch of salt. '+rawCleanup+' Heat the remaining oil in a frying pan over medium-high heat. Fry in one layer for 8–10 minutes, turning the strips halfway through. '+probe('the thickest strip'),
-        'The chicken is browned and cooked through.', ['Knife', 'Separate board', 'Frying pan', 'Tongs', 'Food thermometer']),
+        'The chicken is browned and cooked through.', ['Knife', 'Separate board', 'Frying pan', 'Tongs', 'Food thermometer']), ingredientAmounts:{'vegetable-oil':1}, ingredientStates:{'vegetable-oil':'Vegetable oil · for chicken'}},
       task('Heat the beans and serve', 'baked-beans potatoes chicken-breast',
         'Put the beans and their sauce in a small saucepan. Warm over low heat for 4–5 minutes, stirring often, until steaming hot. Check the chips are golden and soft inside. Serve with the chicken and spoon the beans alongside.',
         'The chips are golden and the chicken and beans are hot.', ['Saucepan', 'Spoon'])

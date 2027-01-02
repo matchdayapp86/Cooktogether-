@@ -4420,6 +4420,124 @@ function ingredientPreparationHelp(r,i,portions){
     if(!rows.length)return '';
     return '<span class="planned-extras">'+rows.map(([label,name])=>'<span><b>'+label+'</b> '+esc(name)+'</span>').join('')+'</span>';
   }
+  // Preview-only weekly planning. No shopping, stock or plan writes occur until Apply.
+  let weeklyOptions=null,weeklyDraft=null;
+  const weekPreferenceText=value=>String(value||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const weekWords=value=>weekPreferenceText(value).split(' ').filter(Boolean).map(w=>w.length>3?w.replace(/ies$/,'y').replace(/s$/,''):w);
+  function weekContainsTerm(value,term){
+    const words=weekWords(value),needle=weekWords(term);
+    return needle.length>0&&words.some((_,i)=>needle.every((word,j)=>words[i+j]===word));
+  }
+  function weekMatchesPreferences(recipe,prefs,diet){
+    const ingredientText=(recipe.ingredients||[]).map(([id,name])=>id+' '+name);
+    const isVegan=categoryMatch(recipe,'Vegan'),isVeg=categoryMatch(recipe,'Vegetarian');
+    if(diet==='Vegan'&&!isVegan||diet==='Vegetarian'&&!isVeg)return false;
+    // Conservative declared-ingredient check as well as the catalogue classification.
+    const meat=/\b(?:chicken|beef|lamb|pork|turkey|duck|bacon|ham|chorizo|sausage|fish|tuna|salmon|cod|haddock|prawn|prawns|shrimp|anchovy|anchovies|gelatine|gelatin)\b/i;
+    const animal=/\b(?:egg|eggs|milk|butter|cheese|cheddar|feta|parmesan|mozzarella|yoghurt|yogurt|cream|honey|mayonnaise|whey|paneer|halloumi)\b/i;
+    // Do not mistake clearly identified plant-based ingredients for their animal equivalents.
+    const plantQualified=text=>weekPreferenceText(text).replace(/\b(?:peanut butter|plant based milk|coconut milk|coconut cream|oat milk|almond milk|soy milk|soya milk|vegan cheese|vegan butter|veggie sausage|vegetarian sausage)\b/g,'');
+    if(diet!=='Any'&&ingredientText.some(t=>meat.test(plantQualified(t))))return false;
+    if(diet==='Vegan'&&ingredientText.some(t=>animal.test(plantQualified(t))))return false;
+    const avoid=prefs.flatMap(p=>String(p.avoid||'').split(/[,;\n]+|\s+and\s+/i)).map(x=>x.trim()).filter(Boolean);
+    return avoid.every(term=>{
+      const group=({'cheese':'cheese','onion':'onion','onions':'onion','mushroom':'mushroom','mushrooms':'mushroom','tomato':'tomato','tomatoes':'tomato','chicken':'chicken','egg':'egg','eggs':'egg','fish':'fish'})[weekPreferenceText(term)];
+      if(group&& !window.CookRecipeSearch.allowsRecipe(recipe,new Set(['group:'+group])))return false;
+      return !ingredientText.some(text=>weekContainsTerm(text,term));
+    });
+  }
+  function weeklyDiet(requested,prefs){
+    return requested==='Vegan'||prefs.some(p=>p.diet==='Vegan')?'Vegan':requested==='Vegetarian'||prefs.some(p=>p.diet==='Vegetarian')?'Vegetarian':'Any';
+  }
+  function weeklySignature(){
+    return JSON.stringify([localDateKey(),state.plan,state.cooked,state.inventory,state.purchased,state.appliances,state.members,state.foodPreferences,state.favorites,state.votes,state.feedback,[...excludedRecipeIngredients]]);
+  }
+  function buildWeeklyPlan(options){
+    const days=orderedDays().slice(options.week===2?7:0,options.week===2?14:7),dates=new Set(days.map(d=>planDate(d)));
+    const prefs=state.members.map(personPrefs),diet=weeklyDiet(options.diet,prefs);
+    const selected=new Set(options.meals),slots=days.flatMap(day=>slotsForDay(day)).filter(slot=>selected.has(slotType(slot)));
+    const empty=slots.filter(slot=>!state.plan[slot]&&!state.cooked?.[slot]);
+    const existing=plannedEntries().filter(meal=>dates.has(planDate(meal.day)));
+    const existingCosts=existing.map(meal=>recipeCost(recipeById(meal.id),meal.servings,meal.sauceEnabled?sauceFor(recipeById(meal.id)):null));
+    const base={rows:[],skipped:[],existing:existing.length,diet,cost:0,existingCost:0,stockKinds:0,signature:weeklySignature()};
+    if(!empty.length)return {...base,message:'All selected meal slots already have meals. Nothing was changed.'};
+    if(!Array.isArray(state.appliances))return {...base,message:'Choose your available appliances in Settings before generating a plan.'};
+    if(existingCosts.some(c=>!(c>0)))return {...base,message:'An existing meal has no cost estimate. A budget-safe plan cannot be calculated without it.'};
+    const existingCents=existingCosts.reduce((sum,c)=>sum+Math.round(c*100),0),budgetCents=Math.round(options.budget*100);
+    base.existingCost=existingCents/100;
+    if(existingCents>=budgetCents)return {...base,message:'Existing meals already use this weekly ingredient budget. Increase the budget or change the existing meals manually.'};
+    // Reserve stock already allocated to every un-cooked planned meal, including the other week.
+    const remaining=new Map(Object.entries(state.inventory||{}).map(([key,row])=>[key,Math.max(0,Number(row.qty)||0)]));
+    for(const entry of shoppingByMeal())for(const item of entry.items)remaining.set(item.key,Math.max(0,(remaining.get(item.key)||0)-item.fromPantry));
+    const likedTypes=new Set(prefs.flatMap(p=>Array.isArray(p.likes)?p.likes:[]));
+    const eligible=new Map();
+    for(const baseRecipe of RECIPES){
+      if(baseRecipe.withdrawn||!selected.has(mealSection(baseRecipe)))continue;
+      const recipe=applianceProfile.match(baseRecipe,state.appliances);
+      if(!recipe||recipe.withdrawn||recipe.time>options.maxMinutes||!recipeAllowedByExclusions(recipe)||!weekMatchesPreferences(recipe,prefs,diet))continue;
+      if(recipe.fixedBatch&&recipe.servings!==options.portions)continue;
+      if(!recipeById(recipe.id)||!applianceProfile.supports(recipe,state.appliances))continue;
+      const cost=recipeCost(recipe,options.portions);
+      if(!(cost>0))continue;
+      const items=shopIngredients([{id:recipe.id,servings:options.portions,sauceEnabled:false}]);
+      if(!items.length)continue;
+      const liked=likedTypes.has(recipe.category)||likedTypes.has('Vegetarian')&&categoryMatch(recipe,'Vegetarian')||likedTypes.has('Vegan')&&categoryMatch(recipe,'Vegan');
+      const score=(liked?6:0)+(state.favorites.includes(recipe.id)?5:0)+(state.feedback?.[recipe.id]?.verdict==='yes'?7:0)+Math.min(8,votedCount(recipe.id)*3)+(kitchenTestFor(recipe)?5:0);
+      const section=mealSection(recipe),list=eligible.get(section)||[];
+      list.push({recipe,items,cents:Math.round(cost*100),score});
+      eligible.set(section,list);
+    }
+    for(const list of eligible.values())list.sort((a,b)=>a.cents-b.cents||a.recipe.id.localeCompare(b.recipe.id));
+    let budgetLeft=budgetCents-existingCents;
+    const seen=new Set(existing.map(p=>p.id.split('~')[0])),lastCategories=[];
+    for(const [idx,slot] of empty.entries()){
+      const list=eligible.get(slotType(slot))||[];
+      if(!list.length){base.skipped.push({slot,reason:'No matching recipes'});continue;}
+      // Reserve enough budget for the cheapest remaining meals when possible; never overspend.
+      const reserve=empty.slice(idx+1).reduce((sum,s)=>sum+(eligible.get(slotType(s))?.[0]?.cents||0),0);
+      const max=budgetLeft>=list[0].cents+reserve?budgetLeft-reserve:budgetLeft;
+      const choices=list.filter(c=>c.cents<=max).map(c=>{
+        const coverage=c.items.reduce((sum,item)=>sum+Math.min(1,(remaining.get(item.key)||0)/item.qty),0)/c.items.length;
+        const root=c.recipe.id.split('~')[0];
+        const repeat=seen.has(root),sameCategory=lastCategories.at(-1)===c.recipe.category;
+        return {...c,coverage,rank:coverage*30+c.score-(repeat?45:0)-(sameCategory?5:0)-c.cents/750-c.recipe.time/120};
+      }).sort((a,b)=>b.rank-a.rank||a.cents-b.cents||a.recipe.id.localeCompare(b.recipe.id));
+      const best=choices[0];
+      if(!best){base.skipped.push({slot,reason:'Remaining budget too low'});continue;}
+      let covered=0;
+      for(const item of best.items){const have=remaining.get(item.key)||0,use=Math.min(have,item.qty);if(use>0)covered++;remaining.set(item.key,Math.max(0,have-use));}
+      base.rows.push({slot,id:best.recipe.id,title:best.recipe.title,servings:options.portions,cost:best.cents/100,minutes:best.recipe.time,covered,items:best.items.length});
+      base.stockKinds+=covered;budgetLeft-=best.cents;seen.add(best.recipe.id.split('~')[0]);lastCategories.push(best.recipe.category);
+    }
+    base.cost=(budgetCents-existingCents-budgetLeft)/100;
+    return base;
+  }
+  function renderWeeklyPlanner(){
+    const o=weeklyOptions||{week:1,budget:state.budget,portions:state.servings,maxMinutes:60,diet:'Any',meals:['Dinner']};
+    const d=weeklyDraft;
+    return `<details class="simple-extra weekly-planner" ${d?'open':''}><summary>Plan a week automatically</summary>
+      <form id="weekly-plan-form" class="weekly-plan-form">
+        <p>Fill empty slots only. Existing meals and pantry stock are kept unchanged until you apply a preview.</p>
+        <div class="weekly-plan-fields"><label>Week <select class="select-field" name="week"><option value="1" ${o.week===1?'selected':''}>Next 7 days</option><option value="2" ${o.week===2?'selected':''}>Following 7 days</option></select></label>
+        <label>Ingredient budget (£) <input class="text-field" name="budget" type="number" min="1" max="2000" step="0.01" value="${esc(o.budget)}" required></label>
+        <label>People eating <input class="text-field" name="portions" type="number" min="1" max="12" step="1" value="${o.portions}" required></label>
+        <label>Maximum recipe time <select class="select-field" name="maxMinutes">${[15,30,45,60,90,120,480].map(n=>`<option value="${n}" ${n===o.maxMinutes?'selected':''}>${n===480?'8 hours':n+' min'}</option>`).join('')}</select></label>
+        <label>Diet <select class="select-field" name="diet">${['Any','Vegetarian','Vegan'].map(x=>`<option ${o.diet===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+        <fieldset><legend>Meals to plan</legend>${['Breakfast','Lunch','Dinner'].map(x=>`<label><input type="checkbox" name="meals" value="${x}" ${o.meals.includes(x)?'checked':''}> ${x}</label>`).join('')}</fieldset>
+        <p class="recipe-portions-note">Uses everyone's saved dietary preferences (the strictest diet applies), ingredient exclusions, recorded appliances and remaining Pantry quantities. Check labels, allergies and freshness. Estimated ingredient-use costs are not full shopping-pack prices.</p>
+        ${!Array.isArray(state.appliances)?btn('Set appliances in Settings','go-settings','','btn btn-sm'):''}
+        <button type="submit" class="btn btn-primary">Preview weekly plan</button>
+      </form>
+      ${d?`<section class="weekly-plan-preview" aria-live="polite" aria-label="Weekly plan preview"><h3>Preview · ${d.diet==='Any'?'Household preferences':esc(d.diet)}</h3>
+      ${d.message?`<p role="status">${esc(d.message)}</p>`:''}
+      <p>${d.existing} existing meal${d.existing===1?'':'s'} kept · ${d.rows.length} new · ${d.skipped.length} unfilled</p>
+      <p><strong>${pounds(d.existingCost+d.cost)}</strong> total estimated ingredient cost (${pounds(d.cost)} new). Target: ${pounds(o.budget)}.</p>
+      ${d.rows.length?`<ul>${d.rows.map(r=>`<li><small>${esc(planDayLabel(r.slot))}</small><strong>${esc(r.title)}</strong><span>${r.servings} portions · ${r.minutes} min · ${pounds(r.cost)} · ${r.covered}/${r.items} ingredient types have some recorded stock</span></li>`).join('')}</ul>`:''}
+      ${d.skipped.length?`<p>Unfilled slots:</p><ul>${d.skipped.map(s=>`<li><strong>${esc(planDayLabel(s.slot))}</strong><span>${esc(s.reason)}</span></li>`).join('')}</ul>`:''}
+      ${d.rows.length?btn('Apply '+d.rows.length+' new meals','weekly-plan-apply','','btn btn-primary'):''} ${btn('Discard preview','weekly-plan-discard','','btn btn-sm')}
+      </section>`:''}</details>`;
+  }
+
   function renderPlanSlot(day){
     const p=state.plan[day],r=p&&recipeById(p.id),mealId=r?esc(r.id):'';
     const mealLabel=r?.household?.vegetarian?`${r.household.meat} meat · ${r.household.vegetarian} vegetarian`:r?mealSection(r):'';
@@ -4434,18 +4552,19 @@ function ingredientPreparationHelp(r,i,portions){
           <span class="plan-open-indicator" aria-hidden="true">→</span>
         </button>
         ${plannedExtras(r,p)}
-        <div class="simple-plan-cook">${btn((state.cookAlong?.[day+'|'+r.id]?.step>0&&Number(state.cookAlong[day+'|'+r.id].portions)===p.servings?'Resume Cook Along ':'Start Cook Along ')+ic('arrow'),'guide-start',`data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}`,'btn btn-primary')}
+        <div class="simple-plan-cook">${!cooked?btn((state.cookAlong?.[day+'|'+r.id]?.step>0&&Number(state.cookAlong[day+'|'+r.id].portions)===p.servings?'Resume Cook Along ':'Start Cook Along ')+ic('arrow'),'guide-start',`data-id="${mealId}" data-day="${day}" ${r.withdrawn?'disabled':''}`,'btn btn-primary'):''}
           ${!state.cooked?.[day]?btn(ic('cart')+' Shopping list for this meal','plan-shopping',`data-day="${day}"`,'btn'):''}
           <div class="day-actions">
             ${!state.cooked?.[day]?`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · check ingredients</button>`:`<button type="button" class="btn btn-sm btn-cooked" data-action="cook-day" data-day="${day}">✓ Cooked · ${Array.isArray(state.cooked[day].used)?'Adjust amounts':'View stock note'}</button>`}
           </div>
         </div>
         ${sauceFor(r)?`<div class="plan-sauce-setting"><span><strong>${p.sauceEnabled?'Added sauce':'Optional sauce'}</strong> ${esc(sauceFor(r).name)}</span><button type="button" class="btn btn-sm" data-action="plan-sauce-toggle" data-day="${day}" ${state.cooked?.[day]?'disabled':''}>${p.sauceEnabled?'Remove sauce':'+ Add sauce'}</button></div>`:''}
-        <details class="simple-extra simple-meal-options" data-slot="${day}"><summary>Meal options · edit, portions &amp; more</summary>
+        ${!cooked?btn('Swap meal','change-day',`data-day="${day}"`,'btn btn-sm plan-recipe-button'):''}
+        <details class="simple-extra simple-meal-options" data-slot="${day}"><summary>Meal options · portions &amp; more</summary>
 
         <div class="plan-primary-actions">
           <div class="plan-edit-actions">
-            ${btn('Swap meal','change-day',`data-day="${day}"`,'btn plan-recipe-button')}
+            ${cooked?btn('Plan a different meal','change-day',`data-day="${day}"`,'btn plan-recipe-button'):''}
             ${btn('Remove meal','remove-day',`data-day="${day}" aria-label="Remove ${planDayLabel(day)} meal"`,'btn btn-plain plan-remove-button')}
           </div>
         </div>
@@ -4468,6 +4587,7 @@ function ingredientPreparationHelp(r,i,portions){
       return `<button type="button" class="planner-date simple-date-tile" data-action="planner-day" data-day="${d}" aria-pressed="${active}" aria-label="${calendarDayLabel(d)}${d===days[0]?', today':''}, ${count} of 3 meals planned"><span>${d===days[0]?'Today':planDayName(d).slice(0,3)}</span><strong>${Number(planDate(d).slice(-2))}</strong><small>${shortPlanDate.format(new Date(planDate(d)+'T12:00:00')).replace(/^\d+\s*/, '')}</small><span class="simple-date-count">${count}/3</span></button>`;
     }).join('');
     return `${pageHead('','Meal plan','Choose breakfast, lunch or dinner for any day.')}
+    ${renderWeeklyPlanner()}
     <section class="simple-planner-calendar" aria-label="Choose a date">
       <div class="simple-calendar-heading"><h2>Your next 14 days</h2><span>Swipe dates ↔</span></div>
       <div class="simple-calendar-row">
@@ -6674,6 +6794,16 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
     if(act==='remove-ingredient-exclusion'||act==='clear-ingredient-exclusions'){const picker=el.closest('.ingredient-exclusions')?.dataset.picker==='yes';setIngredientExclusion(el.dataset.value,act==='clear-ingredient-exclusions'?'clear':'remove');refreshExclusionResults();document.getElementById(picker?'picker-exclude-ingredient':'recipe-exclude-ingredient')?.focus({preventScroll:true});return}
     if(act==='clear-filter'){selectedRecipeTabs.clear();search='';nutritionSort='';setIngredientExclusion(null,'clear');render();return}
+    if(act==='weekly-plan-discard'){weeklyDraft=null;render();document.querySelector('.weekly-planner')?.setAttribute('open','');return;}
+    if(act==='weekly-plan-apply'){
+      if(!weeklyDraft?.rows.length)return;
+      if(weeklyDraft.signature!==weeklySignature()||weeklyDraft.rows.some(row=>!orderedSlots().includes(row.slot)||state.plan[row.slot]||state.cooked?.[row.slot])){weeklyDraft=null;render();toast('Your kitchen changed. Preview the plan again.');return;}
+      const plan={...state.plan};
+      for(const row of weeklyDraft.rows)plan[row.slot]={id:row.id,servings:row.servings,sauceEnabled:false,date:planDate(row.slot)};
+      const count=weeklyDraft.rows.length,first=weeklyDraft.rows[0].slot;
+      if(!commitKitchenFields({plan}))return;
+      weeklyDraft=null;plannerDay=dayForSlot(first);render();toast(count+' meals added; existing meals kept.');return;
+    }
     if(act==='planner-day'&&orderedDays().includes(day)){
       plannerDay=dayForSlot(day);render();
       if(el.classList.contains('planner-overview-meal')){
@@ -6852,6 +6982,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   });
   document.addEventListener('change',async(e)=>{
     const el=e.target;
+    if(el.closest?.('#weekly-plan-form')&&weeklyDraft){weeklyDraft=null;document.querySelector('.weekly-plan-preview')?.remove();return;}
     if(el.id==='recipe-exclude-ingredient'||el.id==='picker-exclude-ingredient'){
       if(el.value){setIngredientExclusion(el.value);refreshExclusionResults();document.getElementById(el.id)?.focus({preventScroll:true});}
       return;
@@ -6993,6 +7124,11 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     }
   });
   document.addEventListener('submit',(e)=>{
+    if(e.target.id==='weekly-plan-form'){
+      e.preventDefault();const data=new FormData(e.target),week=Number(data.get('week')),budget=Number(data.get('budget')),portions=Number(data.get('portions')),maxMinutes=Number(data.get('maxMinutes')),diet=String(data.get('diet')),meals=data.getAll('meals').filter(x=>['Breakfast','Lunch','Dinner'].includes(x));
+      if(![1,2].includes(week)||!Number.isFinite(budget)||budget<1||budget>2000||!Number.isInteger(portions)||portions<1||portions>12||![15,30,45,60,90,120,480].includes(maxMinutes)||!['Any','Vegetarian','Vegan'].includes(diet)||!meals.length){toast('Check the budget, portions and meal choices');return;}
+      weeklyOptions={week,budget,portions,maxMinutes,diet,meals};weeklyDraft=buildWeeklyPlan(weeklyOptions);render();document.querySelector('.weekly-plan-preview h3')?.scrollIntoView({block:'nearest'});return;
+    }
     if(e.target.matches('.food-preferences-form')){
       e.preventDefault();
       const name=state.members[Number(e.target.dataset.person)];
