@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/creator-studio.html",
+      "destination": "/api/creator-studio"
+    },
+    {
+      "source": "/creator-studio",
+      "destination": "/api/creator-studio"
+    }
+  ]
+}
