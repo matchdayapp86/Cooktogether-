@@ -46,3 +46,7 @@ Baseline inspected on production 2 January: Home, Cook Tonight, Recipes, Meal Pl
 - Node syntax checks passed for app.js and recipe-search.js before the small final Home wording/order adjustment.
 - Focused search regression checks passed for independent/reordered terms, exact and related matching, explicit exclusion, avoidance-query handling, empty query. The production catalogue and browser must still be retested after deployment.
 - No paid services, migrations, recipe additions, pantry deductions or household setting changes made in this increment.
+
+- Preview deployment READY; protected Vercel fetch returned 200 and exact app.js and recipe-search.js contents matched branch source.
+- Production commit 392f02a6dfafb03a1f3da5ab48e7d279e3e4d096, deployment dpl_8B12nsgkXoxwTvFn3XTpABZzvvLa READY, production alias assigned. Live desktop browser verified Home with Today’s meals, shopping empty state and three dinner suggestions; Recipes query “chicken chips and beans” returns Paprika chicken with chips and baked beans; Cook Tonight lists dinner-tagged choices first. No app-origin console errors observed during this smoke test (browser extension logged unrelated errors).
+- Remaining verification: narrow mobile screens, accessibility and isolated end-to-end plan, shopping, Cook Along and pantry deduction test; full preference propagation and full-catalogue review not yet complete.
