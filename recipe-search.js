@@ -61,6 +61,43 @@
       .slice(0, 6);
   }
 
+  // Match meaningful words independently, across the title, ingredients and tags.
+  // Full matches are preferred. Related matches are used only when no full match
+  // exists; the UI labels them explicitly instead of presenting them as exact.
+  const stopWords=new Set(['a','an','the','and','with','for','of','please','recipe','recipes','meal','meals','i','want','to','make','cook','some','using']);
+  const singular=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>3&&w.endsWith('s')?w.slice(0,-1):w;
+  const words=value=>normalise(String(value||'')).split(' ').filter(Boolean);
+  const wordMatch=(term,word)=>singular(term)===singular(word)||(term.length>=3&&word.startsWith(term));
+  function searchRecipes(recipes,input){
+    const query=normalise(String(input||''));
+    if(!query)return {matches:recipes.slice(),related:false};
+    // Do not interpret an avoidance query as a positive ingredient search.
+    // Explicit ingredient exclusions have their own persistent filter.
+    if(/\b(?:without|excluding|avoid|no)\b/.test(query))return {matches:[],related:false,avoidance:true};
+    const terms=[...new Set(words(query).filter(w=>!stopWords.has(w)))];
+    if(!terms.length)return {matches:recipes.slice(),related:false};
+    const ranked=[];
+    for(const recipe of recipes){
+      const title=words(recipe.title), context=words([recipe.category,recipe.mealType,...(recipe.tags||[])].join(' '));
+      const ingredientRows=(recipe.ingredients||[]).map(([id,name])=>({id,words:words(id+' '+name)}));
+      const desc=words(recipe.description);
+      let found=0,score=0;
+      for(const term of terms){
+        const titleHit=title.some(w=>wordMatch(term,w));
+        const ingredientHit=ingredientRows.some(row=>!(row.id===term+'-stock'&&!terms.includes('stock'))&&row.words.some(w=>wordMatch(term,w)));
+        const contextHit=context.some(w=>wordMatch(term,w));
+        const descriptionHit=desc.some(w=>wordMatch(term,w));
+        if(titleHit||ingredientHit||contextHit||descriptionHit){found++;score+=titleHit?8:ingredientHit?5:contextHit?3:1;}
+      }
+      if(found)ranked.push({recipe,found,score:score+(normalise(recipe.title)===query?12:normalise(recipe.title).includes(query)?6:0)});
+    }
+    const all=ranked.filter(r=>r.found===terms.length);
+    // At least two relevant words are required before offering partial results.
+    const related=all.length===0&&terms.length>=2;
+    const candidates=all.length?all:related?ranked.filter(r=>r.found>=Math.max(2,terms.length-1)):[];
+    return {matches:candidates.sort((a,b)=>b.found-a.found||b.score-a.score).map(r=>r.recipe),related:related&&candidates.length>0};
+  }
+
   // A dislike filter checks declared ingredients, not incidental mentions in
   // descriptions. Known compound foods such as standard pesto may contain
   // cheese, so they are conservatively excluded with the cheese group.
@@ -103,5 +140,5 @@
     return ![...exclusions].some(exclusion=>exclusionMatch(recipe,exclusion));
   }
 
-  window.CookRecipeSearch = {suggest,exclusionOptions,allowsRecipe,exclusionMatch,canonicalExclusion};
+  window.CookRecipeSearch = {searchRecipes,suggest,exclusionOptions,allowsRecipe,exclusionMatch,canonicalExclusion};
 })();
