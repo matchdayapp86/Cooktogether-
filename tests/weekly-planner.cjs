@@ -1,0 +1,26 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert/strict');
+const local=new Map(),document={addEventListener(){},removeEventListener(){},querySelector(){return null},querySelectorAll(){return []},getElementById(){return null},body:{dataset:{}},baseURI:'https://example.test/'};
+const env={console,document,localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},queueMicrotask(){},addEventListener(){},removeEventListener(){},URL,URLSearchParams,location:{hash:'',search:''},navigator:{},history:{state:{}},performance:{now:()=>0},matchMedia:()=>({matches:false})};env.window=env;
+vm.createContext(env);
+const dir=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+for(const [,file] of html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g)){
+  let code=fs.readFileSync(path.join(dir,file),'utf8');
+  if(file==='app.js')code=code.slice(0,code.indexOf('  schedulePlanDateRefresh();'))+'\nwindow.testAPI={RECIPES,state,stockRows,stockRow,recipeById,recipeCost,guideTasks,recipeItemAmount,orderedDays,orderedSlots,planDate,slotsForDay,shopIngredients,shoppingByMeal,recipeAllowedByExclusions,excludedRecipeIngredients,recipeStock,recipeBrowseRank,mealSection,recipesForKitchen,applianceProfile,buildWeeklyPlan,weeklyDiet,weekMatchesPreferences,weeklySignature,renderWeeklyPlanner,renderPlanner,beginnerIngredientRows,renderOverviewIngredientChips};})();';
+  try{vm.runInContext(code,env,{filename:file})}catch(e){console.error(file,e);process.exit(1)}
+}
+console.log('Loaded',env.testAPI.RECIPES.length,'recipes');
+const api=env.testAPI,s=api.state;
+const opts={week:1,budget:85,portions:4,maxMinutes:45,diet:'Any',meals:['Dinner']};
+function report(name,f){try{f();console.log('PASS',name)}catch(e){console.error('FAIL',name,e);process.exitCode=1}}
+report('onboarding requires appliances (no writes)',()=>{const d=api.buildWeeklyPlan(opts);assert.match(d.message,/appliances/);assert.equal(Object.keys(s.plan).length,0)});
+s.appliances=['hob','oven','microwave','toaster','kettle'];
+report('week dinner preview, real catalogue, no writes',()=>{const d=api.buildWeeklyPlan(opts);console.log(d.rows.map(x=>x.title),d.cost);assert.equal(d.rows.length,7);assert(d.cost<=85);assert.equal(new Set(d.rows.map(r=>r.id.split('~')[0])).size,7);for(const row of d.rows){const r=api.recipeById(row.id);assert.equal(api.mealSection(r),'Dinner');assert(api.applianceProfile.supports(r,s.appliances));assert(r.time<=45);assert.equal(row.servings,4)}assert.equal(Object.keys(s.plan).length,0)});
+const days=api.orderedDays();const existing=days[0];s.plan[existing]={id:'paprika-chicken-chips-beans',servings:2,sauceEnabled:false,date:api.planDate(existing)};
+report('existing meal, tighter budget and no overwrite',()=>{const before=JSON.stringify(s.plan),d=api.buildWeeklyPlan({...opts,budget:30});console.log(d.rows.length,d.skipped.length,d.cost+d.existingCost);assert.equal(d.existing,1);assert(!d.rows.some(x=>x.slot===existing));assert(d.cost+d.existingCost<=30);assert.equal(JSON.stringify(s.plan),before)});
+s.foodPreferences={You:{diet:'Vegetarian',avoid:'mushrooms, cheese',likes:['Vegetarian']}};api.excludedRecipeIngredients.add('group:onion');
+report('household preferences and global exclusion',()=>{const d=api.buildWeeklyPlan({...opts,budget:90,diet:'Any'});console.log(d.rows.map(x=>x.title));assert.equal(d.diet,'Vegetarian');assert(d.rows.length>0);for(const row of d.rows){const r=api.recipeById(row.id);assert(api.weekMatchesPreferences(r,[s.foodPreferences.You],'Vegetarian'));assert(api.recipeAllowedByExclusions(r));assert(!r.ingredients.some(i=>/mushroom|cheddar|cheese|onion|pesto/i.test(i[1])))}});
+s.foodPreferences={};api.excludedRecipeIngredients.clear();
+report('all meals and following week',()=>{const d=api.buildWeeklyPlan({...opts,week:2,budget:150,meals:['Breakfast','Lunch','Dinner']});console.log(d.rows.length,d.cost,d.skipped.length);assert(d.rows.length===21);assert(d.cost<=150);assert(d.rows.every(x=>api.planDate(x.slot)>=api.planDate(days[7])));for(const row of d.rows){assert(api.applianceProfile.supports(api.recipeById(row.id),s.appliances));}});
+report('pantry allocation does not reuse reserved stock',()=>{s.inventory={'potatoes::g':{id:'potatoes',name:'Potatoes',qty:450,unit:'g',aisle:'Fresh produce'}};const d=api.buildWeeklyPlan({...opts,portions:2,budget:90});assert(d.rows.every(x=>x.covered===0));assert.equal(s.inventory['potatoes::g'].qty,450)});
+report('impossible budget leaves slots unfilled',()=>{const d=api.buildWeeklyPlan({...opts,budget:1});assert.equal(d.rows.length,0);assert.match(d.message,/budget/)});
+report('split oil per-step quantity and scaling',()=>{const r=api.recipeById('paprika-chicken-chips-beans'),tasks=api.guideTasks(r);for(const n of [1,2,4,6]){for(const step of [0,1]){assert.equal(tasks[step].ingredientAmounts['vegetable-oil'],1);const rendered=api.beginnerIngredientRows(r,tasks[step],n);const amount=api.recipeItemAmount(r,['vegetable-oil','Vegetable oil',1,'tbsp'],n);assert(rendered.includes(amount));assert(api.renderOverviewIngredientChips(r,step,n).includes(amount))}}});
