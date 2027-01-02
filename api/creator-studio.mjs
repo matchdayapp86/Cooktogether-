@@ -20,9 +20,15 @@ export default function handler(req, res) {
     res.setHeader('Allow','GET, HEAD');
     return send(405,'Method not allowed');
   }
-  const password = process.env.CREATOR_STUDIO_PASSWORD;
-  if (!password || password.length < 24 || password.trim() !== password)
-    return send(503,'Creator Studio is private and has not been configured.');
+  // Ignore accidental surrounding whitespace from password-manager/mobile paste.
+  // Never log the value, its length, or the Authorization header.
+  const rawPassword = process.env.CREATOR_STUDIO_PASSWORD;
+  const password = typeof rawPassword === 'string' ? rawPassword.trim() : '';
+  if (password.length < 24) {
+    const code = rawPassword === undefined ? 'CS01' : 'CS02';
+    console.warn('Creator Studio configuration unavailable: ' + code);
+    return send(503,'Creator Studio is private and configuration is unavailable. Reference: ' + code);
+  }
   const header = req.headers.authorization;
   let supplied = '';
   if (typeof header === 'string' && /^Basic [A-Za-z0-9+/]+={0,2}$/i.test(header)) {
