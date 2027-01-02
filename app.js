@@ -3444,7 +3444,9 @@ function ingredientPreparationHelp(r,i,portions){
     const score=(missing.length===0?100:missing.length<=2?60:0)+(faves*11)+(positive*14)+(votedCount(r.id)*12)-Math.min(50,r.time/4);
     return {recipe:r,portions,details,missing,roughGap,score,ready:missing.length===0,near:missing.length>0&&missing.length<=2};
   }
-  function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>[r,...produceVariantsFor(r)].filter(recipe=>recipe===r||recipeAllowedByExclusions(recipe)).map(recipe=>recipeStock(recipe)).reduce((best,info)=>!best||info.missing.length<best.missing.length?info:best,null)).filter(Boolean).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)||b.score-a.score||a.recipe.time-b.recipe.time)}
+  function suggestedRecipes(){return recipesForKitchen(RECIPES).map(r=>[r,...produceVariantsFor(r)].filter(recipe=>recipeAllowedByExclusions(recipe)).map(recipe=>recipeStock(recipe)).reduce((best,info)=>!best||info.missing.length<best.missing.length?info:best,null)).filter(Boolean).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)||b.score-a.score||a.recipe.time-b.recipe.time)}
+  function dinnerRank(recipe){return recipeBrowseRank(recipe)>0?3:mealSection(recipe)==='Dinner'?0:mealSection(recipe)==='Lunch'?1:2;}
+  function dinnerIdeas(options){return options.slice().sort((a,b)=>dinnerRank(a.recipe)-dinnerRank(b.recipe)||b.score-a.score||a.recipe.time-b.recipe.time);}
   function suggestionCard(info){
     const r=info.recipe,ms=info.missing,people=votedCount(r.id),positive=state.feedback?.[r.id]?.verdict==='yes';
     const status=info.ready?'Ready to cook':info.near?`${ms.length} item${ms.length===1?'':'s'} missing`:`${ms.length} items missing`;
@@ -3457,11 +3459,11 @@ function ingredientPreparationHelp(r,i,portions){
     </article>`;
   }
   function renderTonight(){
-    const options=suggestedRecipes(),ready=options.filter(o=>o.ready),near=options.filter(o=>o.near&&o.details.some(i=>i.have>0));
+    const options=suggestedRecipes(),ready=dinnerIdeas(options.filter(o=>o.ready)),near=dinnerIdeas(options.filter(o=>o.near&&o.details.some(i=>i.have>0)));
     const someStock=Object.values(state.inventory||{}).some(i=>i.qty>0);
     const filters=[['pantry','Ready & nearly there'],['ready','Ready now'],['near','1–2 missing'],['all','All ideas'],['family','Family picks']];
     const matches={
-      ready,near,all:options,
+      ready,near,all:dinnerIdeas(options),
       family:options.filter(o=>votedCount(o.recipe.id)>0||state.feedback?.[o.recipe.id]?.verdict==='yes'||state.favorites.includes(o.recipe.id))
     };
     const grid=(items,empty)=>items.length
@@ -3915,9 +3917,15 @@ function ingredientPreparationHelp(r,i,portions){
     return `<section class="home-dashboard" aria-labelledby="home-today-title"><div class="home-dashboard-title"><h1 class="garden-title garden-home" id="home-today-title">Your kitchen today</h1><p>${esc(calendarDayLabel(today))}</p></div>
       <div class="home-today-panel"><div class="home-today-heading"><h2>Today’s meals</h2>${todayMeals.length?btn('View plan','home-today-plan','','btn btn-sm'):''}</div>
       ${remainingMeals.length?mealRows:todayMeals.length?`<p>✓ All planned meals for today are cooked.</p>`: `<p>No meals planned for today.</p>${findRecipe}${btn(ic('calendar')+' Plan today’s meals','home-today-plan')}`}</div>
-      ${pending||bought?`<section class="home-tasks" aria-label="Shopping and pantry tasks"><h2>To do</h2>${pending?`<button class="home-task" type="button" data-action="home-shopping" data-view="buy"><span class="home-task-icon">${ic('cart')}</span><span><strong>Shopping still to do</strong><small>${pending} item${pending===1?'':'s'} left to buy for your list${todayKeys.size?' · '+todayKeys.size+' for today’s meals':''}</small></span>${ic('arrow')}</button>`:''}
-      ${bought?`<button class="home-task" type="button" data-action="home-put-away"><span class="home-task-icon">${ic('pantry')}</span><span><strong>Put shopping away</strong><small>${bought} bought item${bought===1?'':'s'} to review and add to Pantry</small></span>${ic('arrow')}</button>`:''}</section>`:''}
+      <section class="home-tasks" aria-label="Shopping and pantry tasks"><h2>Shopping</h2>${pending?`<button class="home-task" type="button" data-action="home-shopping" data-view="buy"><span class="home-task-icon">${ic('cart')}</span><span><strong>Shopping still to do</strong><small>${pending} item${pending===1?'':'s'} left to buy for your list${todayKeys.size?' · '+todayKeys.size+' for today’s meals':''}</small></span>${ic('arrow')}</button>`:`<button class="home-task" type="button" data-action="home-shopping" data-view="buy"><span class="home-task-icon">${ic('cart')}</span><span><strong>No items to buy</strong><small>Open your shopping list</small></span>${ic('arrow')}</button>`}
+      ${bought?`<button class="home-task" type="button" data-action="home-put-away"><span class="home-task-icon">${ic('pantry')}</span><span><strong>Put shopping away</strong><small>${bought} bought item${bought===1?'':'s'} to review and add to Pantry</small></span>${ic('arrow')}</button>`:''}</section>
     </section>`;
+  }
+  function homeDinnerIdeas(){
+    const planned=new Set(Object.values(state.plan||{}).map(meal=>meal.id));
+    const candidates=dinnerIdeas(suggestedRecipes()).filter(info=>dinnerRank(info.recipe)===0&&!planned.has(info.recipe.id));
+    const picks=candidates.slice(0,3);
+    return `<section class="home-dinner-ideas" aria-labelledby="home-dinner-title"><div class="home-today-heading"><h2 id="home-dinner-title">Dinner ideas</h2>${btn('See more','home-dinner-more','','btn btn-sm')}</div>${picks.length?picks.map(({recipe:r,missing,portions})=>`<button type="button" class="home-dinner-card" data-action="recipe" data-id="${esc(r.id)}"><span class="mini-art theme-${r.theme}" aria-hidden="true">${r.emoji}${recipeCardPhoto(r.id)}</span><span><strong>${esc(r.title)}</strong><small>${recipeDuration(r)} · ${missing.length?missing.length+' ingredient'+(missing.length===1?'':'s')+' to buy':'Recorded stock covers this'}</small></span>${ic('arrow')}</button>`).join(''):'<p>No dinner ideas match your current restrictions. Check your recipe filters and appliance settings.</p>'}<p class="home-ideas-note">Based on your recorded pantry, ingredient exclusions and enabled appliance filter. Check freshness before cooking.</p></section>`;
   }
   function renderHome(){
     const today=orderedDays()[0];
@@ -3925,11 +3933,10 @@ function ingredientPreparationHelp(r,i,portions){
     const findRecipe=btn(ic('search')+' Find a recipe '+ic('arrow'),'go-recipes','','btn btn-primary');
     return `<div class="home-preview simple-home">
       ${homeTodayDashboard(today,todayMeals,findRecipe)}
+      ${homeDinnerIdeas()}
       <section aria-label="Kitchen shortcuts">
         <div class="home-start-actions">
-          ${btn(ic('book')+' Recipes '+ic('arrow'),'go-recipes')}
-          ${btn(ic('calendar')+' Plan meals '+ic('arrow'),'go-planner')}
-          ${btn(ic('cart')+' Shopping '+ic('arrow'),'home-shopping','data-view="buy"')}
+          ${btn(ic('book')+' Browse recipes '+ic('arrow'),'go-recipes')}
           ${btn(ic('pantry')+' Use my pantry '+ic('arrow'),'go-pantry')}
         </div>
         <details class="home-diners"><summary>Who’s eating? <strong>${esc(chosenDiners().length===1&&chosenDiners()[0]===state.members[0]?'Just me':chosenDiners().length+' people')}</strong></summary>
@@ -3939,8 +3946,7 @@ function ingredientPreparationHelp(r,i,portions){
           </div></details>
       </section>
       <section class="home-welcome" aria-labelledby="home-preview-title">
-        <h2 id="home-preview-title">Welcome to It’s Cooking Simple</h2>
-        <p class="home-welcome-intro">Wondering what to cook? Start with what you’ve already got. Find a meal you fancy, work out what you still need to buy and follow the recipe one step at a time.</p>
+        <h2 id="home-preview-title">New to the kitchen?</h2>
         <details class="simple-extra home-help"><summary>How the app works &amp; food waste tips</summary><p>Browse breakfast, lunch and dinner ideas, or search for an ingredient you want to use up. Keep your <strong>Pantry</strong> up to date and tap <strong>Cook with what’s in my pantry</strong> to find meals you can make now or with one or two more ingredients.</p>
         <p>Plan a meal or a whole week and choose your portions. Your <strong>Shopping List</strong> checks the amounts saved in Pantry. If dinner needs three peppers and you already have two, the list shows one to buy. Estimated recipe costs cover the ingredients used, rather than the full packs you may need to buy.</p>
         <img class="home-welcome-illustration" src="assets/techniques/slice-onion.webp" alt="Illustrated Cook Along tip for slicing an onion. Halve a peeled onion, flat side down. Use a claw grip to slice thin half moons." width="512" height="512" loading="lazy">
@@ -4311,14 +4317,12 @@ function ingredientPreparationHelp(r,i,portions){
   }
   function recipeResults(){
     const query=search.trim().toLocaleLowerCase('en-GB');
-    const ingredients=recipeIngredientTerms(query);
-    const list=recipesInSelectedTabs().filter(recipe=>ingredients.length
-      ?ingredients.every(term=>recipeHasIngredient(recipe,term))
-      :recipeMatchesSearch(recipe,query));
-    if(!list.length)return `<div class="empty-state"><div class="big">🍽️</div><h3>No recipes found</h3><p>${ingredients.length?'Try a different ingredient combination or category.':'Try another search or filter to see more ideas.'}</p>${btn('Clear search and filters','clear-filter')}</div>`;
-    if(nutritionSort)return window.CookNutrition.sortRecipes(list,nutritionSort).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)).map(({recipe,nutritionLabel})=>recipeCard(recipe,nutritionLabel)).join('');
+    const {matches:list,related,avoidance}=window.CookRecipeSearch.searchRecipes(recipesInSelectedTabs(),query);
+    if(!list.length)return `<div class="empty-state"><div class="big">🍽️</div><h3>No recipes found</h3><p>${avoidance?'Use the ingredient exclusion filter to search without an ingredient.':'Try another search or filter to see more ideas.'}</p>${btn('Clear search and filters','clear-filter')}</div>`;
+    const relatedNote=related?'<p class="search-related-note" role="status">No exact match. These related recipes match some of your search words; check the ingredients.</p>':'';
+    if(nutritionSort)return relatedNote+window.CookNutrition.sortRecipes(list,nutritionSort).sort((a,b)=>recipeBrowseRank(a.recipe)-recipeBrowseRank(b.recipe)).map(({recipe,nutritionLabel})=>recipeCard(recipe,nutritionLabel)).join('');
     const results=!query&&!selectedRecipeTabs.size?shuffledBrowseList(list):list.sort((a,b)=>recipeBrowseRank(a)-recipeBrowseRank(b));
-    return results.map(r=>recipeCard(r)).join('');
+    return relatedNote+results.map(r=>recipeCard(r)).join('');
   }
   function renderNutritionSort(id='recipe-nutrition-sort',selection=nutritionSort){
     return `<div class="recipe-nutrition-sort"><label for="${id}">Sort by nutrition</label><select id="${id}" class="select-field" aria-describedby="${id}-description"><option value="">Default order</option>${Object.entries(window.CookNutrition.sortOptions).map(([key,[label]])=>`<option value="${key}" ${key===selection?'selected':''}>${label}</option>`).join('')}</select><p id="${id}-description">Estimated per serving, before optional extras.</p></div>`;
@@ -6140,8 +6144,9 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
   });
   // Accessible, mobile-first meal picker for a particular day. It reuses the existing recipe catalogue.
   function filteredPickerRecipes(){
-    const q=pickerQuery.trim().toLocaleLowerCase('en-GB'),terms=recipeIngredientTerms(q);
-    return recipesInSelectedTabs(selectedPickerTabs,true).filter(r=>terms.length?terms.every(term=>recipeHasIngredient(r,term)):recipeMatchesSearch(r,q)).sort((a,b)=>recipeBrowseRank(a)-recipeBrowseRank(b));
+    const q=pickerQuery.trim().toLocaleLowerCase('en-GB');
+    const {matches,related}=window.CookRecipeSearch.searchRecipes(recipesInSelectedTabs(selectedPickerTabs,true),q);
+    return (related?[]:matches).sort((a,b)=>recipeBrowseRank(a)-recipeBrowseRank(b));
   }
   function pickerNeedsOptions(r){
     return Boolean(PRODUCE_ALTERNATIVES[r.produceBase||r.id]||r.drink||drinkMatches.has(r.id)||mealSides.has(r.id)||yorkshireBase(r)||r.breakfast||r.sundayRoast||chickenCuts?.supports(r)||householdMeals?.supports(r));
@@ -6725,6 +6730,7 @@ const FOCUS_VISUALS = {"peppers":{"src":"data:image/webp;base64,UklGRl4dAABXRUJQ
     if(act==='undo-ingredients'){undoIngredients(day);return}
     if(act==='undo-purchase'){undoPurchase(el.dataset.key);return}
     if(act==='manual-to-pantry'){const m=state.manual.find(x=>x.id===id&&x.checked);if(m)openPantryAdd(m);return}
+    if(act==='home-dinner-more'){tonightFilter='all';navigate('tonight',{fresh:true});return}
     if(act==='home-today-plan'){plannerDay=orderedDays()[0];navigate('planner',{fresh:true});return}
     if(act==='home-put-away'){
       shoppingDay=null;shoppingView='bought';boughtShowAll=true;openShoppingLists=new Set(['all']);
