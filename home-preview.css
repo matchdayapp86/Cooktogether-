@@ -62,3 +62,11 @@
   .main-shell:has(.home-preview) > main { padding-top: 14px; }
   .main-shell:has(.home-preview) > .topbar { height: 56px; }
 }
+
+/* Compact daily decisions, distinct from the general recipe catalogue. */
+.home-dinner-ideas{margin-top:16px;padding:16px;background:#fff;border:1px solid #d6e1d4;border-radius:16px}
+.home-dinner-card{display:grid;grid-template-columns:64px minmax(0,1fr) 22px;align-items:center;text-align:left;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid #e0e9df;background:transparent;color:var(--deep);font:inherit;cursor:pointer;min-height:76px}
+.home-dinner-card .mini-art{width:64px;height:58px;border-radius:9px;overflow:hidden;position:relative}
+.home-dinner-card strong,.home-dinner-card small{display:block;overflow-wrap:anywhere}.home-dinner-card small{margin-top:4px;font-size:.85rem;color:#4b6053}
+.home-ideas-note{font-size:.85rem;color:#4b6053;margin:8px 0 0;line-height:1.45}.search-related-note{grid-column:1/-1;margin:4px 0;padding:12px;border:1px solid #d6e1d4;background:#f5f9f1;border-radius:10px}
+@media(max-width:420px){.home-dinner-ideas{padding:12px}.home-dinner-card{grid-template-columns:54px minmax(0,1fr) 20px;gap:9px}.home-dinner-card .mini-art{width:54px;height:54px}}
